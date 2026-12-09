@@ -1,0 +1,75 @@
+import {useEffect} from 'react';
+import {BalanceSheetModal} from './components/BalanceSheetModal';
+import {BottomNav} from './components/BottomNav';
+import {ToastBanner} from './components/ToastBanner';
+import {TopBar} from './components/TopBar';
+import {CanhGioiScreen} from './screens/CanhGioiScreen';
+import {DongPhuScreen} from './screens/DongPhuScreen';
+import {HoSoScreen} from './screens/HoSoScreen';
+import {NhiemVuScreen} from './screens/NhiemVuScreen';
+import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
+import {DemoDrawer} from './screens/demo/DemoDrawer';
+import {IncomeReceiveModal} from './screens/demo/IncomeReceiveModal';
+import {LoginScreen} from './screens/demo/LoginScreen';
+import {OnboardingIntroScreen} from './screens/demo/OnboardingIntroScreen';
+import {SetupScreen} from './screens/demo/SetupScreen';
+import {SpiritRootTestScreen} from './screens/demo/SpiritRootTestScreen';
+import {WithdrawScreen} from './screens/demo/WithdrawScreen';
+import {useAppStore, type MainTab} from './store/useAppStore';
+
+const TAB_TITLES: Record<MainTab, string> = {
+  'dong-phu': 'Động phủ',
+  'nhiem-vu': 'Nhiệm vụ ngày',
+  'canh-gioi': 'Cảnh giới',
+  'tang-bao-cac': 'Tàng Bảo Các',
+  'ho-so': 'Hồ sơ',
+};
+
+export default function App() {
+  const init = useAppStore((s) => s.init);
+  const loading = useAppStore((s) => s.loading);
+  const activeTab = useAppStore((s) => s.activeTab);
+  const demoScreen = useAppStore((s) => s.demoScreen);
+
+  useEffect(() => {
+    void init();
+  }, [init]);
+
+  return (
+    <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-[#F3EEE3]/8 bg-[#14161F]">
+        <TopBar title={TAB_TITLES[activeTab]} />
+
+        <main className="flex-1 pb-24">
+          {loading ? (
+            <div className="flex min-h-[50vh] items-center justify-center text-sm text-[#F3EEE3]/65">
+              Đang khai mở động phủ...
+            </div>
+          ) : (
+            <>
+              {activeTab === 'dong-phu' && <DongPhuScreen />}
+              {activeTab === 'nhiem-vu' && <NhiemVuScreen />}
+              {activeTab === 'canh-gioi' && <CanhGioiScreen />}
+              {activeTab === 'tang-bao-cac' && <TangBaoCacScreen />}
+              {activeTab === 'ho-so' && <HoSoScreen />}
+            </>
+          )}
+        </main>
+
+        <BottomNav />
+      </div>
+
+      <BalanceSheetModal />
+      <DemoDrawer />
+
+      {demoScreen === 'onboarding-intro' && <OnboardingIntroScreen />}
+      {demoScreen === 'login' && <LoginScreen />}
+      {demoScreen === 'spirit-root-test' && <SpiritRootTestScreen />}
+      {demoScreen === 'setup' && <SetupScreen />}
+      {demoScreen === 'income-receive' && <IncomeReceiveModal />}
+      {demoScreen === 'withdraw' && <WithdrawScreen />}
+
+      <ToastBanner />
+    </div>
+  );
+}

@@ -1,0 +1,129 @@
+import {balance} from '../config/balance';
+
+export type RealmKey = (typeof balance.realms)[number]['key'];
+export type SpiritRootKey = (typeof balance.spiritRoots)[number]['key'];
+export type ElementName = (typeof balance.elements)[number];
+export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
+export type ShopItemType = 'frame' | 'souvenir';
+
+export interface Character {
+  id: string;
+  daoName: string;
+  spiritRootKey: SpiritRootKey;
+  spiritRootName: string;
+  primaryElement: ElementName;
+  elements: ElementName[];
+  realmKey: RealmKey;
+  realmName: string;
+  subRealmName: string;
+  cultivationXp: number;
+  daoAgeDays: number;
+  meritPoints: number;
+  streakDays: number;
+  fullDayStreak7Count: number;
+  equippedFrameId: string | null;
+  equippedSouvenirIds: string[];
+  createdAt: string;
+}
+
+export interface IncomeSource {
+  id: string;
+  name: string;
+  payDay: number; // 1..31
+  isActive: boolean;
+}
+
+export interface IncomeEvent {
+  id: string;
+  sourceId: string;
+  sourceName: string;
+  amount: number;
+  suggestedSaveAmount: number;
+  receivedAt: string;
+}
+
+export interface BalanceRecord {
+  id: string;
+  amount: number;
+  delta: number;
+  note: string;
+  recordedAt: string;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  savePercent: number; // e.g. 0.20
+  periodSavedAmount: number;
+  periodTargetAmount: number;
+  completedCount: number;
+}
+
+export type DailyMissionKey = 'checkIn' | 'abstain' | 'miniGoal' | 'pushUps' | 'reflection';
+
+export interface DailyMission {
+  id: string;
+  key: DailyMissionKey;
+  title: string;
+  description: string;
+  meritReward: number;
+  completed: boolean;
+  targetLabel?: string;
+}
+
+export interface MeritLedgerEntry {
+  id: string;
+  delta: number;
+  reason: string;
+  createdAt: string;
+}
+
+export interface Medal {
+  id: string;
+  name: string;
+  rarityKey: MedalRarityKey;
+  rarityName: string;
+  buffPercent: number;
+  owned: boolean;
+  unlockedAt: string | null;
+}
+
+export type ShopUnlockCondition =
+  | null
+  | {realm: RealmKey}
+  | {fullDayStreak7: number};
+
+export interface ShopItem {
+  id: string;
+  type: ShopItemType;
+  name: string;
+  price: number;
+  unlock: ShopUnlockCondition;
+}
+
+export interface InventoryItem {
+  itemId: string;
+  purchasedAt: string;
+  equipped: boolean;
+}
+
+export interface IdleArrayState {
+  accumulatedHours: number;
+  pendingCultivationXp: number;
+  lastCollectedAt: string;
+}
+
+export interface StreakDayStatus {
+  label: string;
+  dateLabel: string;
+  completed: boolean;
+  isToday: boolean;
+}
+
+export interface WithdrawContext {
+  freeWaiversRemaining: number;
+  depositCount: number;
+  reconcileCount: number;
+}

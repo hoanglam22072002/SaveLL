@@ -1,0 +1,73 @@
+# PROJECT_RULES — Tích Linh Thạch
+
+> Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
+> LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Linh_Thach (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
+> Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
+> Phiên bản: 0.7 — 09/12/2026
+
+## 0. Đọc trước khi làm bất cứ việc gì
+1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm.
+2. Chỉ làm đúng US đó. Không tự thêm tính năng, không tự đổi phạm vi.
+3. Thấy mâu thuẫn hoặc thiếu thông tin thì DỪNG và hỏi, không tự đoán (NT-08).
+4. AI không tạo tài khoản, không đăng nhập và không gõ mật khẩu hộ Sponsor (Supabase, Vercel, GitHub…). Cần bước đó thì dừng lại và nhờ Sponsor tự làm.
+
+## 1. Thứ tự ưu tiên khi xung đột (nguồn trên thắng)
+1. Bất biến INV-01..10 (mục 2)
+2. Quyết định D- mới nhất của Sponsor (BRD)
+3. Tài liệu gốc: BRD về phạm vi · GDD về con số và tham số · SRS về hành vi
+4. Tiêu chí chấp nhận của US trong Backlog
+5. Code đang có. Code không bao giờ thắng tài liệu.
+
+## 2. Bất biến — không được phá
+- INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
+- INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn và huân chương. Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo.
+- INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
+- INV-05 Rút viên mãn không bị phạt. Phạt không bao giờ làm rớt đại cảnh giới.
+- INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
+- INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
+- INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
+- INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH chỉ mua đồ trang trí (khung, vật lưu niệm); không mua được tu vi, buff, hộp mù hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+
+## 3. Quy tắc kỹ thuật
+- Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
+- Mọi tham số cân bằng nằm trong `src/config/balance.ts`, dùng đúng khóa trong bảng Tham số của GDD. Không viết cứng (NT-07).
+- Engine tính toán là hàm thuần trong `src/engine/`, có unit test, kể cả test cho INV-02..07 và INV-10.
+- Schema chỉ đổi qua `supabase/migrations/*.sql`; không sửa tay trên dashboard. Ở giai đoạn MVP migration chỉ thêm, không xóa hay đổi tên cột.
+- Key chỉ nằm trong biến môi trường (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). File `.env` có trong `.gitignore`. service_role key không bao giờ nằm trong repo.
+- Múi giờ Asia/Ho_Chi_Minh; tiền dạng 1.234.567đ; ngày dd/mm/yyyy.
+- Giữ Supabase không bị tạm dừng: endpoint giữ kết nối + Vercel Cron 08:00 giờ VN mỗi ngày (US-35). Cron chỉ chạy trên production (main).
+- "Linh thạch" ở app này = tiền tiết kiệm thật, ngược nghĩa với SIU Chinese (ở đó Linh Thạch là tiền thưởng). Không chép logic Linh Thạch từ SIU Chinese sang.
+
+## 4. Git và phát hành
+- main luôn chạy được. Mỗi US một nhánh `feat/US-xx`; WIP = 1 (chỉ một nhánh mở).
+- Commit bắt đầu bằng mã US: `US-05: cập nhật số dư tăng`.
+- Chỉ gộp vào main khi đạt Definition of Done:
+  - đạt hết tiêu chí chấp nhận, đã test trên điện thoại rộng 360px;
+  - unit test pass;
+  - không có key, không có tham số viết cứng;
+  - đã cập nhật CONTEXT.md.
+- Trước khi chạy migration trên production: xuất file sao lưu JSON.
+- Production lỗi thì quay về bản deploy trước trên Vercel trước, rồi mới tìm nguyên nhân.
+
+## 5. Mức độ lỗi
+- S1 (sai hoặc mất số dư, tu vi lệch nhật ký, lộ dữ liệu, vi phạm INV): dừng mọi việc, sửa ngay.
+- S2 (sai công thức, nhắc sai ngày): sửa trong sprint hiện tại.
+- S3 (giao diện): đưa vào Backlog.
+
+## 6. Nghi thức phiên
+Mở phiên — người dùng dán vào đầu phiên:
+```
+Mũ của phiên này: Dev. US: US-__.
+Hãy đọc PROJECT_RULES.md, CONTEXT.md và tiêu chí chấp nhận của US-__ dưới đây.
+Trước khi viết code, nhắc lại: (1) phạm vi phiên, (2) các bất biến INV liên quan, (3) file sẽ sửa.
+Nếu thấy yêu cầu nào mâu thuẫn với PROJECT_RULES.md thì dừng lại và hỏi, không tự xử lý.
+Không làm gì ngoài US-__.
+[dán tiêu chí chấp nhận]
+```
+Đóng phiên — AI phải làm trước khi kết thúc:
+```
+Viết lại CONTEXT.md gồm US đang làm, đã xong tiêu chí nào, còn dở gì,
+bước tiếp theo, lỗi hoặc nghi vấn mới. Liệt kê file đã sửa. Đề xuất nội dung commit có mã US.
+```
