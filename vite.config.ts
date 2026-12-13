@@ -7,6 +7,10 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    // Chỉ biến có tiền tố này mới vào mã chạy trên trình duyệt. NEXT_PUBLIC_ là biến công khai do tích hợp
+    // Vercel ↔ Supabase tự đồng bộ (URL + publishable/anon key). TUYỆT ĐỐI không thêm tiền tố SUPABASE_ hay POSTGRES_
+    // (sẽ lộ service_role / secret key / mật khẩu DB ra trình duyệt).
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     plugins: [
       react(),
       tailwindcss(),
