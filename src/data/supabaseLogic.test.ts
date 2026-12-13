@@ -120,7 +120,7 @@ describe('US-42 kế hoạch ghi', () => {
   it('mua thiếu CH bị chặn; đủ CH thì trừ đúng giá', () => {
     expect(planBuy(rows(), 'binh-linh-tra').ok).toBe(false);
     const p = planBuy(rows({merit: [{id: 'm', at: '', delta: 200, reason: 'mission', ref_id: null}]}), 'binh-linh-tra');
-    expect(p.ok && p.merit.delta).toBe(-150);
+    expect(p.ok && p.cost).toBe(150);
   });
 
   it('trang bị khung thứ hai gỡ khung cũ', () => {
@@ -131,5 +131,6 @@ describe('US-42 kế hoạch ghi', () => {
       ],
     });
     expect(planEquip(r, 'khung-may-chieu')).toEqual({unequip: ['khung-truc-lam'], itemId: 'khung-may-chieu', equipped: true});
+    expect(buildSnapshot(r, T0).character.equippedFrameId).toBe('khung-truc-lam');
   });
 });

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.13 — 13/12/2026
+> Phiên bản: 0.14 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -102,3 +102,11 @@ Quy tắc khi dùng nhiều AI:
 - Khai Linh lần đầu như nghi thức của SIU: random bằng crypto, lưu nhân vật lên Supabase TRƯỚC khi hiện kết quả (INV-04).
 - Màn Hồ sơ dựng theo màn Nhân Vật của SIU: tab Thông Tin Nhân Vật (Danh tính, Thiên Phú, nhân vật + 10 ô trang bị, Pháp Bảo, Linh Thú, Chỉ Số), Túi Đồ, Danh Hiệu, Khung Avatar, thêm tab Tài khoản giữ chức năng cũ.
 - Đã đăng nhập thì mọi thao tác lưu thật trên Supabase (US-42). Bản máy anh, bản thử (Vercel Preview) và bản chính (Production) dùng chung một dự án Supabase `tich-tieu-thanh-tien`.
+
+### 6d. Động phủ ngồi thiền, nền đổi được, Tàng Bảo Các kiểu SIU (D-23)
+- Nhân vật ở Động phủ ở tư thế ngồi thiền (4 ảnh: 2 ngoại trang × nam/nữ, `ngoai-trang/thien-*.webp`).
+- Nền Động phủ: mặc định theo cảnh giới; mua thêm nền ở Tàng Bảo Các, đổi ở Hồ sơ → tab Nền Động Phủ. Ngoại trang, Linh Thú đổi cùng chỗ.
+- Tàng Bảo Các dựng theo Trân Bảo Các của SIU: ảnh đầu trang, Tài Sản Hiện Có (CH), danh mục Trang Bị / Trứng Linh Thú / Khung / Nền / Ngoại Trang / Vật Lưu Niệm, thẻ có ảnh + tên Hán + mô tả + khóa mở bán, cửa sổ xem tỉ lệ hộp mù, cửa sổ kết quả khai mở.
+- Bảo hộp trang bị (ảnh 200 món của SIU, 5 cấp × 4 phẩm × 10 ô) và trứng Linh Thú là hộp mù đồ ngoại hình: random bằng crypto, lưu trước khi hiện (INV-03/04), tỷ lệ chép SIU trong `balance.blindBox`; trứng không nở trùng con đã có.
+- KHÔNG bán đan dược của SIU (Tẩy Tủy Đan, Đại Đột Phá Đan, Đan Tiến Cấp) vì đổi tư chất/tu vi bằng CH là phạm INV-10.
+- Migration `20261213200000_inventory_cosmetics.sql`: nới `inventory.item_type` (thêm background, outfit, pet, gear), thêm cột `meta jsonb`, chỉ mục 1 món đang dùng mỗi loại / mỗi ô. Sponsor bấm Run trên Supabase.

@@ -90,6 +90,34 @@ export const balance = {
       { id: 'binh-linh-tra',    type: 'souvenir', name: 'Bình linh trà',      price: 150, unlock: null },
       { id: 'lu-huong',         type: 'souvenir', name: 'Lư hương',           price: 300, unlock: null },
       { id: 'tranh-son-thuy',   type: 'souvenir', name: 'Tranh sơn thủy',     price: 600, unlock: null },
+      // D-23 — Tàng Bảo Các kiểu Trân Bảo Các của SIU (chỉ đồ trang trí, INV-10)
+      { id: 'bao-hop-so-cap',    type: 'gear-box',   name: 'Trang Bị Bảo Hộp Sơ Cấp',   price: 100,  unlock: null },
+      { id: 'bao-hop-trung-cap', type: 'gear-box',   name: 'Trang Bị Bảo Hộp Trung Cấp', price: 350,  unlock: { realm: 'truc-co' } },
+      { id: 'bao-hop-cao-cap',   type: 'gear-box',   name: 'Trang Bị Bảo Hộp Cao Cấp',  price: 900,  unlock: { realm: 'ket-dan' } },
+      { id: 'trung-so-cap',      type: 'egg',        name: 'Trứng Linh Thú Sơ Cấp',     price: 300,  unlock: null },
+      { id: 'trung-trung-cap',   type: 'egg',        name: 'Trứng Linh Thú Trung Cấp',  price: 900,  unlock: { realm: 'truc-co' } },
+      { id: 'trung-cao-cap',     type: 'egg',        name: 'Trứng Linh Thú Cao Cấp',    price: 2000, unlock: { realm: 'ket-dan' } },
+      { id: 'trung-than-thoai',  type: 'egg',        name: 'Trứng Linh Thú Thần Thoại', price: 5000, unlock: { realm: 'nguyen-anh' } },
+      { id: 'nen-truc-lam-dinh', type: 'background', name: 'Trúc Lâm Đình',             price: 300,  unlock: null },
+      { id: 'nen-van-hai-phong', type: 'background', name: 'Vân Hải Phong',             price: 600,  unlock: null },
+      { id: 'nen-thien-cung',    type: 'background', name: 'Thiên Cung Vân Điện',       price: 900,  unlock: null },
+      { id: 'ngoai-trang-kim-lan', type: 'outfit',   name: 'Kim Lân Tiên Bào',          price: 800,  unlock: null },
     ],
+  },
+  // D-23 — Tỷ lệ hộp mù đồ ngoại hình (chép từ SIU EQUIPMENT_BOXES / EGG_SHOP_CONFIGS; INV-03, chỉ để ngắm).
+  // gear: classRates theo thứ tự hoang, huyen, dia, thien, than; gradeRates theo ha, trung, thuong, cuc.
+  // egg: tỷ lệ bậc Linh Thú; bậc Địa/Thiên của SIU chưa có ảnh nên dồn vào Huyền.
+  blindBox: {
+    gear: {
+      'bao-hop-so-cap':    { classRates: [0.6, 0.3, 0.1, 0, 0],             gradeRates: [0.45, 0.33, 0.18, 0.04] },
+      'bao-hop-trung-cap': { classRates: [0.55, 0.28, 0.16, 0.01, 0],       gradeRates: [0.35, 0.35, 0.24, 0.06] },
+      'bao-hop-cao-cap':   { classRates: [0.55, 0.28, 0.159, 0.01, 0.001], gradeRates: [0.35, 0.28, 0.22, 0.15] },
+    },
+    egg: {
+      'trung-so-cap':     { pham: 0.7, linh: 0.3,  huyen: 0,    than: 0 },
+      'trung-trung-cap':  { pham: 0,   linh: 0.15, huyen: 0.85, than: 0 },
+      'trung-cao-cap':    { pham: 0,   linh: 0,    huyen: 0.9,  than: 0.1 },
+      'trung-than-thoai': { pham: 0,   linh: 0,    huyen: 0,    than: 1 },
+    },
   },
 } as const;

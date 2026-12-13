@@ -36,6 +36,11 @@ const FRAME_BY_ELEMENT: Record<ElementName, string> = {
   Băng: 'thuy',
   Phong: 'moc',
 };
+/** Nhân vật ngồi thiền ở Động phủ (D-23). */
+export function meditateImage(id: OutfitId, gender: Gender): string {
+  return `${BASE}/ngoai-trang/thien-${id}-${gender}.webp`;
+}
+
 export function frameFor(element: ElementName): string {
   return `${BASE}/khung/ngu-hanh-${FRAME_BY_ELEMENT[element] ?? 'moc'}.webp`;
 }

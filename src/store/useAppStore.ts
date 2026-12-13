@@ -1,6 +1,7 @@
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
 import type {AppSnapshot} from '../data/repository';
+import type {InventoryItem} from '../types';
 import {
   fetchCharacterDaoName,
   getSession,
@@ -42,6 +43,9 @@ interface AppStoreState {
   toast: ToastMessage | null;
   /** 'supabase' khi đang đọc/ghi dữ liệu thật (đã đăng nhập), 'mock' khi là dữ liệu mẫu. */
   repoKind: 'mock' | 'supabase';
+  /** Món vừa khai mở từ hộp mù / trứng (D-23) — Tàng Bảo Các hiện cửa sổ kết quả. */
+  lastOpened: InventoryItem | null;
+  clearLastOpened: () => void;
   /** Đang hiện màn Khai Linh (tạo nhân vật lần đầu) — giữ mở tới khi bấm "Tiến vào". */
   setupFlowOpen: boolean;
   closeSetupFlow: () => void;
@@ -100,6 +104,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   toast: null,
   repoKind: 'mock',
   setupFlowOpen: false,
+  lastOpened: null,
+  clearLastOpened: () => set({lastOpened: null}),
 
   closeSetupFlow: () => set({setupFlowOpen: false, activeTab: 'dong-phu'}),
 
@@ -308,9 +314,16 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       return;
     }
     try {
+      const before = new Set(prev?.inventory.map((i) => i.itemId) ?? []);
       const next = await repository.buyItemMock(itemId);
-      set({snapshot: next});
-      get().showToast(repository.kind === 'supabase' ? `Đã mua ${item?.name ?? 'món đồ'}` : 'Đã mở khóa món đồ mẫu (chế độ demo)');
+      const got = next.inventory.find((i) => !before.has(i.itemId)) ?? null;
+      const blind = got && (got.itemType === 'gear' || got.itemType === 'pet');
+      set({snapshot: next, lastOpened: blind ? got : null});
+      if (!blind) {
+        get().showToast(
+          repository.kind === 'supabase' ? `Đã đổi ${item?.name ?? 'bảo vật'} — vào Hồ sơ để dùng` : `Đã đổi ${item?.name ?? 'bảo vật'} (chế độ demo)`,
+        );
+      }
     } catch (e) {
       get().showToast(errText(e));
     }

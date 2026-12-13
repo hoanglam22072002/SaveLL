@@ -79,6 +79,12 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Kiểm: lint đạt, 65/65 test, build đạt; ảnh màn Hồ sơ 390px đã xem.
 - Còn treo: (1) bật đồng bộ biến Supabase cho Vercel Preview + Development (Supabase → Integrations → Vercel → Edit), auto mode chặn Claude bấm; (2) đổi Site URL xác nhận email sang tich-tieu-thanh-tien.vercel.app; (3) Nhập JSON / Xóa dữ liệu trên tài khoản thật để US-21/22; (4) ghi nhiều bảng không trong một giao dịch (rủi ro đã biết, spec US-42 mục 5).
 
+## 0i. D-23 — ngồi thiền, nền đổi được, Tàng Bảo Các kiểu SIU (13/12/2026)
+- Site URL xác nhận email đã đổi sang https://tich-tieu-thanh-tien.vercel.app (+ redirect /** và localhost:3000/**).
+- Code: `src/config/baoCac.ts`, `src/data/shopLogic.ts` (+6 test), Tàng Bảo Các và Hồ sơ mới, Động phủ dùng ảnh ngồi thiền + nền/ngoại trang/Linh Thú đang dùng. 71/71 test, build đạt.
+- Treo: Sponsor chạy migration `20261213200000_inventory_cosmetics.sql` (đã dán sẵn trong SQL Editor, auto mode chặn Claude bấm Run). Chưa chạy thì mua bảo hộp/trứng/nền/ngoại trang trên tài khoản thật sẽ báo lỗi; khung và vật lưu niệm vẫn mua được.
+- Giới tính nhân vật chưa lưu trên Supabase (vẫn chọn ở Màn hình demo) — cần cột mới nếu muốn.
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.

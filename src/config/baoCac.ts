@@ -1,0 +1,253 @@
+import {balance} from './balance';
+import {classInfo, gradeInfo, type QiClass, type QiGrade} from './linhCan';
+import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId} from './ngoaiHinh';
+import type {GearSlot, InventoryItem, RealmKey, ShopItemType} from '../types';
+
+/**
+ * D-23 — Tàng Bảo Các dựng theo Trân Bảo Các của SIU Chinese: danh mục, ảnh, tên Hán, mô tả.
+ * Giá và tỷ lệ hộp mù chỉ nằm trong balance (shop.catalog, blindBox).
+ */
+const BASE = '/assets/ngoai-hinh';
+
+export const SHOP_HEADER_IMAGE = `${BASE}/bao-cac/tang-bao-cac.webp`;
+
+export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
+  {id: 'gear-box', label: '⚔️ Trang Bị'},
+  {id: 'egg', label: '🥚 Trứng Linh Thú'},
+  {id: 'frame', label: '👑 Khung Ảnh Đại Diện'},
+  {id: 'background', label: '🏞️ Nền Động Phủ'},
+  {id: 'outfit', label: '👘 Ngoại Trang'},
+  {id: 'souvenir', label: '🏺 Vật Lưu Niệm'},
+];
+
+export const GEAR_SLOTS: {key: GearSlot; name: string; chinese: string}[] = [
+  {key: 'vu_khi', name: 'Vũ Khí', chinese: '武器'},
+  {key: 'giap', name: 'Giáp', chinese: '甲'},
+  {key: 'mu', name: 'Mũ', chinese: '帽'},
+  {key: 'bao_tay', name: 'Bao Tay', chinese: '手套'},
+  {key: 'giay', name: 'Giày', chinese: '鞋'},
+  {key: 'ho_uyen', name: 'Hộ Uyển', chinese: '护腕'},
+  {key: 'day_chuyen', name: 'Dây Chuyền', chinese: '项链'},
+  {key: 'ngoc_boi', name: 'Ngọc Bội', chinese: '玉佩'},
+  {key: 'that_lung', name: 'Thắt Lưng', chinese: '腰带'},
+  {key: 'nhan', name: 'Nhẫn', chinese: '戒指'},
+];
+
+export function gearImage(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
+  return `${BASE}/trang-bi/${qiClass}/${qiGrade}/${slot.replace('_', '-')}.webp`;
+}
+
+export function gearName(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
+  const s = GEAR_SLOTS.find((g) => g.key === slot)?.name ?? slot;
+  return `${s} ${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;
+}
+
+/** Ảnh nền Động phủ của từng món nền (dùng lại 4 tranh nền đã vẽ). */
+export const BACKGROUND_IMAGE: Record<string, string> = {
+  'nen-truc-lam-dinh': `${BASE}/nen/truc-co.webp`,
+  'nen-van-hai-phong': `${BASE}/nen/ket-dan.webp`,
+  'nen-thien-cung': `${BASE}/nen/nguyen-anh.webp`,
+};
+
+/** Ngoại trang mua được → mã bộ đồ trong ngoaiHinh.OUTFITS. */
+export const OUTFIT_OF_ITEM: Record<string, 'thanh-sam' | 'kim-lan'> = {
+  'ngoai-trang-kim-lan': 'kim-lan',
+};
+
+interface ItemMeta {
+  chinese: string;
+  description: string;
+  image?: string;
+}
+
+export const ITEM_META: Record<string, ItemMeta> = {
+  'bao-hop-so-cap': {
+    chinese: '初级装备宝盒',
+    description:
+      'Chiếc hộp gỗ đàn hương phong kín bởi trận pháp sơ cấp, phảng phất linh khí sơ khai còn vương lại từ vạn cổ binh khí, chờ kẻ hữu duyên khai mở. Mở ra ngẫu nhiên nhận một trang bị.',
+    image: `${BASE}/bao-cac/bao-hop-so-cap.webp`,
+  },
+  'bao-hop-trung-cap': {
+    chinese: '中级装备宝盒',
+    description:
+      'Bảo hộp bạch ngọc khắc đầy linh văn cổ xưa, bên trong phong ấn dư uy của những pháp khí từng theo chân các bậc kỳ tài Kết Đan chinh chiến. Mở ra ngẫu nhiên nhận một trang bị.',
+    image: `${BASE}/vat-pham/hop-mu-dong.webp`,
+  },
+  'bao-hop-cao-cap': {
+    chinese: '高级装备宝盒',
+    description:
+      'Hộp báu hoàng kim chạm khắc long văn uốn lượn, tương truyền được luyện chế từ tinh hoa thiên địa thuở hồng hoang, ẩn chứa cơ duyên chạm tới cả thần binh tuyệt thế. Mở ra ngẫu nhiên nhận một trang bị.',
+    image: `${BASE}/bao-cac/bao-hop-cao-cap.webp`,
+  },
+  'trung-so-cap': {
+    chinese: '初级灵兽蛋',
+    description: 'Quả trứng còn ấm hơi linh khí, ấp nở ra một Linh Thú bậc Phàm hoặc Linh đồng hành cùng đạo hữu.',
+    image: `${BASE}/linh-thu/trung/trung-so-cap.webp`,
+  },
+  'trung-trung-cap': {
+    chinese: '中级灵兽蛋',
+    description: 'Vỏ trứng vân ngọc lấp lánh, phần lớn nở ra Linh Thú bậc Huyền, đôi khi là bậc Linh.',
+    image: `${BASE}/linh-thu/trung/trung-trung-cap.webp`,
+  },
+  'trung-cao-cap': {
+    chinese: '高级灵兽蛋',
+    description: 'Trứng tỏa kim quang, nở ra Linh Thú bậc Huyền, có cơ duyên gặp cả Thần Thú.',
+    image: `${BASE}/linh-thu/trung/trung-cao-cap.webp`,
+  },
+  'trung-than-thoai': {
+    chinese: '神话灵兽蛋',
+    description: 'Trứng của thượng cổ thần thú, chắc chắn nở ra một Thần Thú.',
+    image: `${BASE}/linh-thu/trung/trung-than-thoai.webp`,
+  },
+  'nen-truc-lam-dinh': {chinese: '竹林亭', description: 'Đình trúc bên vách núi lúc hoàng hôn, đèn ngọc và trận tụ linh khắc trên nền đá.'},
+  'nen-van-hai-phong': {chinese: '云海峰', description: 'Đỉnh núi lơ lửng trên biển mây dưới trăng tròn, trận pháp kim ngọc tỏa sáng.'},
+  'nen-thien-cung': {chinese: '天宫云殿', description: 'Thiên cung mái ngọc viền vàng, thác nước đổ vào mây, mạch linh thạch khổng lồ trong vách đá.'},
+  'ngoai-trang-kim-lan': {chinese: '金鳞仙袍', description: 'Tiên bào lam mực thêu vảy vàng, lớp trong màu ngọc bích, mão kim ngọc — lễ phục của bậc tu sĩ có danh phận.'},
+  'khung-truc-lam': {chinese: '竹林框', description: 'Khung trúc xanh mộc mạc.'},
+  'khung-may-chieu': {chinese: '晚霞框', description: 'Khung mây chiều ánh vàng.'},
+  'khung-truc-co': {chinese: '筑基框', description: 'Khung kỷ niệm đột phá Trúc Cơ.'},
+  'khung-ket-dan': {chinese: '结丹框', description: 'Khung kỷ niệm đột phá Kết Đan.'},
+  'khung-loi-van': {chinese: '雷云框', description: 'Khung mây sấm tím, dành cho tu sĩ viên mãn chuỗi 7 ngày.'},
+  'khung-thanh-lien': {chinese: '青莲框', description: 'Khung sen xanh, dành cho tu sĩ viên mãn chuỗi 7 ngày.'},
+  'binh-linh-tra': {chinese: '灵茶瓶', description: 'Bình trà linh khí bày trong Động phủ.', image: `${BASE}/vat-pham/linh-thach.webp`},
+  'lu-huong': {chinese: '香炉', description: 'Lư hương trầm thơm, khói xanh lượn quanh.', image: `${BASE}/vat-pham/diem-cong-hien.webp`},
+  'tranh-son-thuy': {chinese: '山水画', description: 'Bức sơn thủy treo vách động.', image: `${BASE}/vat-pham/hop-mu-mo.webp`},
+};
+
+// ---------- Hộp mù (INV-03/04: random bằng crypto, kết quả lưu trước khi hiện) ----------
+export type GearBoxId = keyof typeof balance.blindBox.gear;
+export type EggId = keyof typeof balance.blindBox.egg;
+type PetTier = 'pham' | 'linh' | 'huyen' | 'than';
+const CLASS_ORDER: QiClass[] = ['hoang', 'huyen', 'dia', 'thien', 'than'];
+const GRADE_ORDER: QiGrade[] = ['ha', 'trung', 'thuong', 'cuc'];
+const PET_TIERS: PetTier[] = ['pham', 'linh', 'huyen', 'than'];
+
+function pick<T>(items: readonly T[], rates: readonly number[], r: number): T {
+  let acc = 0;
+  for (let i = 0; i < items.length; i += 1) {
+    acc += rates[i];
+    if (r < acc) return items[i];
+  }
+  // Sai số làm tròn: lấy phần tử cuối có tỷ lệ > 0.
+  for (let i = items.length - 1; i >= 0; i -= 1) if (rates[i] > 0) return items[i];
+  return items[items.length - 1];
+}
+
+export function isGearBox(id: string): id is GearBoxId {
+  return id in balance.blindBox.gear;
+}
+export function isEgg(id: string): id is EggId {
+  return id in balance.blindBox.egg;
+}
+
+function shortId(rand: () => number): string {
+  return Math.floor(rand() * 0xffffffff).toString(16).padStart(8, '0');
+}
+
+export function rollGear(boxId: GearBoxId, rand: () => number) {
+  const cfg = balance.blindBox.gear[boxId];
+  const slot = GEAR_SLOTS[Math.min(GEAR_SLOTS.length - 1, Math.floor(rand() * GEAR_SLOTS.length))].key;
+  const qiClass = pick(CLASS_ORDER, cfg.classRates, rand());
+  const qiGrade = pick(GRADE_ORDER, cfg.gradeRates, rand());
+  return {
+    item_id: `gear-${slot}-${qiClass}-${qiGrade}-${shortId(rand)}`,
+    item_type: 'gear' as const,
+    meta: {slot, qiClass, qiGrade},
+  };
+}
+
+/** Nở trứng: bậc theo tỷ lệ, rồi một Linh Thú CHƯA có của bậc đó (hết thì lấy bậc khác); có đủ cả 39 → null. */
+export function rollPet(eggId: EggId, ownedPetIds: readonly string[], rand: () => number) {
+  const dist = balance.blindBox.egg[eggId];
+  const tier = pick(PET_TIERS, PET_TIERS.map((t) => dist[t]), rand());
+  const notOwned = SPIRIT_BEAST_IDS.filter((id) => !ownedPetIds.includes(id));
+  if (notOwned.length === 0) return null;
+  const sameTier = notOwned.filter((id) => spiritBeast(id).tier === tier);
+  const pool = sameTier.length ? sameTier : notOwned;
+  const petId = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))] as SpiritBeastId;
+  return {item_id: `pet-${petId}`, item_type: 'pet' as const, meta: {petId}};
+}
+
+/** Tỷ lệ hiển thị trong cửa sổ "Xem tỉ lệ" (giống SIU EquipmentBoxDropRateList). */
+export function dropRateLines(id: string): string[] {
+  if (isGearBox(id)) {
+    const cfg = balance.blindBox.gear[id];
+    return [
+      ...CLASS_ORDER.map((c, i) => `${classInfo(c).name}: ${(cfg.classRates[i] * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}%`),
+      `Phẩm chất — ${GRADE_ORDER.map((g, i) => `${gradeInfo(g).name} ${Math.round(cfg.gradeRates[i] * 100)}%`).join(' · ')}`,
+    ];
+  }
+  if (isEgg(id)) {
+    const d = balance.blindBox.egg[id];
+    const names: Record<PetTier, string> = {pham: 'Phàm Thú', linh: 'Linh Thú', huyen: 'Huyền Thú', than: 'Thần Thú'};
+    return PET_TIERS.filter((t) => d[t] > 0).map((t) => `${names[t]}: ${Math.round(d[t] * 100)}%`);
+  }
+  return [];
+}
+
+export const PET_TIER_NAME: Record<PetTier, string> = {pham: 'Phàm Thú', linh: 'Linh Thú', huyen: 'Huyền Thú', than: 'Thần Thú'};
+
+/** Tên Linh Thú chép từ SIU (bản _subN là hình thái khác của cùng con). */
+const PET_NAMES: Record<string, string> = {
+  'pham-van-mao-tho': 'Vân Mao Thỏ',
+  'pham-xich-nha-ho': 'Xích Nha Hồ',
+  'pham-thanh-giac-loc': 'Thanh Giác Lộc',
+  'pham-hac-thuy-mieu': 'Hắc Thủy Miêu',
+  'pham-thiet-vi-lang': 'Thiết Vĩ Lang',
+  'pham-hoang-sa-dieu': 'Hoàng Sa Điêu',
+  'pham-luu-quang-diep': 'Lưu Quang Điệp',
+  'pham-u-minh-chuot': 'U Minh Chuột',
+  'linh-thanh-lan-xa': 'Thanh Lân Xà',
+  'linh-bang-tinh-ho': 'Băng Tinh Hồ',
+  'linh-liet-diem-ung': 'Liệt Diễm Ưng',
+  'linh-huyen-thiet-hung': 'Huyền Thiết Hùng',
+  'linh-phong-linh-mieu': 'Phong Linh Miêu',
+  'linh-tu-dien-dieu': 'Tử Điện Điêu',
+  'linh-nguyet-anh-loc': 'Nguyệt Ảnh Lộc',
+  'linh-u-hoa-nha': 'U Hỏa Nha',
+  'huyen-thuong-hai-giao': 'Thương Hải Giao',
+  'huyen-xich-diem-su': 'Xích Diễm Sư',
+  'huyen-thanh-van-hac': 'Thanh Vân Hạc',
+  'huyen-huyen-giap-quy': 'Huyền Giáp Quy',
+  'huyen-loi-van-bao': 'Lôi Vân Báo',
+  'huyen-kim-duc-buc': 'Kim Dực Bức',
+  'huyen-bich-doc-thiem': 'Bích Độc Thiềm',
+  'huyen-tinh-hon-diep': 'Tinh Hồn Điệp',
+  'than-thanh-thien-tu-long': 'Thanh Thiên Tổ Long',
+  'than-bach-kiep-than-ho': 'Bạch Kiếp Thần Hổ',
+  'than-chu-tuoc-niet-ban': 'Chu Tước Niết Bàn',
+  'than-huyen-vu-tran-gioi': 'Huyền Vũ Trấn Giới',
+  'than-hon-don-ky-lan': 'Hỗn Độn Kỳ Lân',
+  'than-thai-hu-con-bang': 'Thái Hư Côn Bằng',
+  'than-thien-menh-nguyen-thu': 'Thiên Mệnh Nguyên Thú',
+};
+
+export function petDisplayName(petId: string): string {
+  const base = petId.replace(/-sub\d+$/, '');
+  const sub = petId.match(/-sub(\d+)$/);
+  const name = PET_NAMES[base] ?? base;
+  return sub ? `${name} · hình thái ${Number(sub[1]) + 1}` : name;
+}
+
+/** Tên hiển thị của một món trong túi đồ. */
+export function inventoryName(inv: InventoryItem): string {
+  if (inv.itemType === 'gear' && inv.meta?.slot && inv.meta.qiClass && inv.meta.qiGrade) {
+    return gearName(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
+  }
+  if (inv.itemType === 'pet' && inv.meta?.petId) return petDisplayName(inv.meta.petId);
+  return balance.shop.catalog.find((c) => c.id === inv.itemId)?.name ?? inv.itemId;
+}
+
+/** Ảnh của một món trong túi đồ (nếu có). */
+export function inventoryImage(inv: InventoryItem): string | undefined {
+  if (inv.itemType === 'gear' && inv.meta?.slot && inv.meta.qiClass && inv.meta.qiGrade) {
+    return gearImage(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
+  }
+  if (inv.itemType === 'pet' && inv.meta?.petId) return spiritBeast(inv.meta.petId as SpiritBeastId).image;
+  if (inv.itemType === 'background') return BACKGROUND_IMAGE[inv.itemId];
+  return ITEM_META[inv.itemId]?.image;
+}
+
+export function realmIndex(key: RealmKey | string): number {
+  return balance.realms.findIndex((r) => r.key === key);
+}

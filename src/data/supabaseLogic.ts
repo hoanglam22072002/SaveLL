@@ -26,6 +26,8 @@ import type {
   StreakDayStatus,
 } from '../types';
 import type {AppSnapshot} from './repository';
+import {equippedFields, planEquipToggle, planPurchase, type PurchasePlan} from './shopLogic';
+import type {InventoryMeta, InventoryType, InventoryItem} from '../types';
 
 // ---------- Kiểu dòng bảng (theo supabase/migrations/20261213000000_init_schema.sql) ----------
 export interface CharacterRow {
@@ -94,9 +96,10 @@ export interface MedalRow {
 }
 export interface InventoryRow {
   item_id: string;
-  item_type: 'frame' | 'souvenir';
+  item_type: InventoryType;
   obtained_at: string;
   equipped: boolean;
+  meta?: InventoryMeta | null;
 }
 
 export interface DbRows {
@@ -251,6 +254,9 @@ export function emptySnapshot(now: number): AppSnapshot {
       fullDayStreak7Count: 0,
       equippedFrameId: null,
       equippedSouvenirIds: [],
+      equippedBackgroundId: null,
+      equippedOutfitId: null,
+      equippedPetId: null,
       createdAt: iso,
     },
     incomeSources: [],
@@ -291,7 +297,13 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const currentBalance = currentBalanceOf(rows);
   const percent = rows.finance ? n(rows.finance.target_percent) : balance.goal.defaultPercent;
   const shop = shopItems();
-  const typeOf = (id: string) => shop.find((s) => s.id === id)?.type;
+  const inventory: InventoryItem[] = rows.inventory.map((i) => ({
+    itemId: i.item_id,
+    purchasedAt: i.obtained_at,
+    equipped: i.equipped,
+    itemType: i.item_type,
+    meta: i.meta ?? null,
+  }));
 
   const sourceName = (id: string) => rows.incomeSources.find((s) => s.id === id)?.name ?? 'Nguồn thu';
   const received = rows.incomeEvents.filter((e) => e.status === 'received').sort((a, b) => a.at.localeCompare(b.at));
@@ -369,8 +381,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       meritPoints: meritTotal(rows),
       streakDays: c.streak_days,
       fullDayStreak7Count: 0,
-      equippedFrameId: rows.inventory.find((i) => i.equipped && i.item_type === 'frame')?.item_id ?? null,
-      equippedSouvenirIds: rows.inventory.filter((i) => i.equipped && i.item_type === 'souvenir').map((i) => i.item_id),
+      ...equippedFields(inventory),
       createdAt: c.created_at,
     },
     incomeSources: rows.incomeSources.map((s) => ({id: s.id, name: s.name, payDay: s.day_of_month, isActive: s.active})),
@@ -398,9 +409,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     meritLedger: rows.merit.map((m) => ({id: m.id, delta: m.delta, reason: MERIT_REASON[m.reason], createdAt: m.at})),
     medals,
     shopItems: shop,
-    inventory: rows.inventory
-      .filter((i) => typeOf(i.item_id))
-      .map((i) => ({itemId: i.item_id, purchasedAt: i.obtained_at, equipped: i.equipped})),
+    inventory,
     idleArray: {
       accumulatedHours: Math.round(idle.hours * 10) / 10,
       pendingCultivationXp: Math.floor(idle.gain),
@@ -551,33 +560,14 @@ export function planToggleMission(rows: DbRows, key: DailyMissionKey, now: numbe
   };
 }
 
-export type BuyPlan =
-  | {ok: true; merit: {delta: number; reason: 'purchase'; ref_id: string}; inventory: {item_id: string; item_type: 'frame' | 'souvenir'}}
-  | {ok: false; error: string};
-
-export function planBuy(rows: DbRows, itemId: string): BuyPlan {
-  const item = balance.shop.catalog.find((i) => i.id === itemId);
-  if (!item) return {ok: false, error: 'Món đồ không tồn tại.'};
-  if (rows.inventory.some((i) => i.item_id === itemId)) return {ok: false, error: 'Đạo hữu đã có món này.'};
-  const total = meritTotal(rows);
-  if (total < item.price) return {ok: false, error: `Chưa đủ Điểm cống hiến (còn ${total}, cần ${item.price}).`};
-  return {
-    ok: true,
-    merit: {delta: -item.price, reason: 'purchase', ref_id: item.id},
-    inventory: {item_id: item.id, item_type: item.type},
-  };
+/** Mua ở Tàng Bảo Các (D-23): kiểm tra mở bán, CH, hộp mù random bằng crypto. */
+export function planBuy(rows: DbRows, itemId: string, rand?: () => number): PurchasePlan {
+  return planPurchase(itemId, rows.inventory, meritTotal(rows), rows.character?.realm ?? 'luyen-khi', 0, rand);
 }
 
-/** Trang bị/gỡ: khung chỉ 1 món (gỡ khung cũ trước). */
+/** Trang bị/gỡ: khung, nền, ngoại trang, Linh Thú chỉ 1 món; trang bị 1 món mỗi ô. */
 export function planEquip(rows: DbRows, itemId: string) {
-  const target = rows.inventory.find((i) => i.item_id === itemId);
-  if (!target) return null;
-  const nextEquipped = !target.equipped;
-  const unequip =
-    nextEquipped && target.item_type === 'frame'
-      ? rows.inventory.filter((i) => i.item_type === 'frame' && i.equipped && i.item_id !== itemId).map((i) => i.item_id)
-      : [];
-  return {unequip, itemId, equipped: nextEquipped};
+  return planEquipToggle(rows.inventory, itemId);
 }
 
 /** Dùng cho màn Hồ sơ: tốc độ tu luyện từ snapshot (không cần dòng bảng). */

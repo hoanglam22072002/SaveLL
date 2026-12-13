@@ -58,7 +58,7 @@ export class SupabaseRepository implements Repository {
       this.db.from('daily_missions').select('date, mission_key, status').gte('date', since),
       this.db.from('merit_ledger').select('id, at, delta, reason, ref_id').order('at'),
       this.db.from('medals').select('medal_id, obtained_at'),
-      this.db.from('inventory').select('item_id, item_type, obtained_at, equipped').order('obtained_at'),
+      this.db.from('inventory').select('item_id, item_type, obtained_at, equipped, meta').order('obtained_at'),
     ]);
     for (const r of [ch, fin, src, inc, bal, goal, mis, mer, med, inv]) {
       if (r.error) fail('Tải dữ liệu', r.error);
@@ -159,11 +159,12 @@ export class SupabaseRepository implements Repository {
   async buyItemMock(itemId: string): Promise<AppSnapshot> {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
+    // Hộp mù: kết quả random (crypto) được tính và LƯU trước khi giao diện hiện (INV-04).
     const plan = planBuy(rows, itemId);
     if (!plan.ok) throw new Error(plan.error);
-    const l = await this.db.from('merit_ledger').insert(plan.merit);
+    const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: plan.catalogId});
     if (l.error) fail('Trừ điểm cống hiến', l.error);
-    const i = await this.db.from('inventory').insert(plan.inventory);
+    const i = await this.db.from('inventory').insert(plan.newItem);
     if (i.error) fail('Cất vào túi đồ', i.error);
     return this.getSnapshot();
   }

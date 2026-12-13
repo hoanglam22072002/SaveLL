@@ -7,6 +7,7 @@ import {
   Gem,
   Hand,
   Link,
+  PawPrint,
   Pencil,
   Save,
   Shield,
@@ -21,7 +22,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {useState, type CSSProperties, type FormEvent, type ReactNode} from 'react';
-import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, DEFAULT_SPIRIT_BEAST_ID, frameFor, outfitImage, spiritBeast} from '../config/ngoaiHinh';
+import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, backgroundFor, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
+import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
+import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, rootNameStyle} from '../config/linhCan';
 import {rateFromSnapshot} from '../data/supabaseLogic';
 import {formatNumber, formatVnd} from '../lib/format';
@@ -33,9 +36,9 @@ import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
  * D-22 — Màn Hồ sơ dựng theo màn "Nhân Vật" (CharacterView) của SIU Chinese:
  * tab Thông Tin Nhân Vật / Túi Đồ / Danh Hiệu / Khung Avatar (+ tab Tài khoản giữ chức năng cũ).
  */
-type HoSoTab = 'info' | 'inventory' | 'titles' | 'frames' | 'account';
+type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'account';
 
-type Slot = {key: string; name: string; icon: LucideIcon};
+type Slot = {key: GearSlot; name: string; icon: LucideIcon};
 const LEFT_COLUMN: Slot[] = [
   {key: 'vu_khi', name: 'Vũ Khí', icon: Sword},
   {key: 'giap', name: 'Giáp', icon: Shirt},
@@ -66,9 +69,9 @@ const SHOP_FRAME_RING: Record<string, string> = {
   'khung-thanh-lien': 'ring-emerald-300',
 };
 
-function AvatarFrame({frameId, element, size}: {frameId: string | null; element: string; size: number}) {
+function AvatarFrame({frameId, element, size, outfitItemId}: {frameId: string | null; element: string; size: number; outfitItemId?: string | null}) {
   const gender = useNgoaiHinhDemo((s) => s.gender) ?? DEFAULT_GENDER;
-  const outfit = useNgoaiHinhDemo((s) => s.outfitId) ?? DEFAULT_OUTFIT_ID;
+  const outfit = useNgoaiHinhDemo((s) => s.outfitId) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
   return (
     <div className="relative shrink-0" style={{width: size, height: size}}>
@@ -110,13 +113,21 @@ export function HoSoScreen() {
   const rate = rateFromSnapshot(snapshot);
   const ownedMedals = medals.filter((m) => m.owned);
   const topMedal = [...ownedMedals].sort((a, b) => b.buffPercent - a.buffPercent)[0];
-  const beast = spiritBeast(DEFAULT_SPIRIT_BEAST_ID);
+  const beast = character.equippedPetId
+    ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
+    : null;
+  const ofType = (t: InventoryItem['itemType']) => inventory.filter((i) => i.itemType === t);
+  const gearOf = (slot: GearSlot) => inventory.filter((i) => i.itemType === 'gear' && i.meta?.slot === slot);
+  const equippedGear = (slot: GearSlot) => gearOf(slot).find((g) => g.equipped);
   const itemName = (id: string) => shopItems.find((s) => s.id === id)?.name ?? id;
-  const ownedFrames = inventory.filter((i) => shopItems.find((s) => s.id === i.itemId)?.type === 'frame');
+  const ownedFrames = inventory.filter((i) => i.itemType === 'frame');
 
   const TABS: {id: HoSoTab; label: string; icon?: ReactNode}[] = [
     {id: 'info', label: 'Thông Tin Nhân Vật', icon: <ShieldPlus className="h-3.5 w-3.5" />},
     {id: 'inventory', label: 'Túi Đồ'},
+    {id: 'pets', label: 'Linh Thú'},
+    {id: 'backgrounds', label: 'Nền Động Phủ'},
+    {id: 'outfits', label: 'Ngoại Trang'},
     {id: 'titles', label: 'Danh Hiệu', icon: <Award className="h-3.5 w-3.5" />},
     {id: 'frames', label: 'Khung Avatar', icon: <Sparkles className="h-3.5 w-3.5" />},
     {id: 'account', label: 'Tài khoản', icon: <UserCog className="h-3.5 w-3.5" />},
@@ -135,9 +146,18 @@ export function HoSoScreen() {
     if (ok) setEditing(false);
   };
 
+  const TIER_BORDER: Record<string, string> = {
+    hoang: 'border-[#4a7ac8]',
+    huyen: 'border-[#3ac878]',
+    dia: 'border-[#a878e8]',
+    thien: 'border-[#ff9040] shadow-[0_0_10px_rgba(255,160,80,0.6)]',
+    than: 'border-[#e04040] shadow-[0_0_12px_rgba(255,90,80,0.8)]',
+  };
+
   const renderRingSlot = (slot: Slot) => {
     const Icon = slot.icon;
     const isSelected = selectedSlot?.key === slot.key;
+    const g = equippedGear(slot.key);
     return (
       <button
         key={slot.key}
@@ -145,12 +165,58 @@ export function HoSoScreen() {
         title={slot.name}
         className={`relative shrink-0 rounded-2xl transition ${isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#4a7ac8]/40 bg-[#14161F]">
-          <Icon className="h-5 w-5 text-[#F3EEE3]/35" />
-        </div>
-        <span className={`absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] ${muted}`}>Trống</span>
+        {g && g.meta?.qiClass && g.meta.qiGrade ? (
+          <div className={`h-12 w-12 overflow-hidden rounded-2xl border-2 bg-[#14161F] ${TIER_BORDER[g.meta.qiClass]}`}>
+            <img src={gearImage(slot.key, g.meta.qiClass, g.meta.qiGrade)} alt={inventoryName(g)} className="h-full w-full object-contain" />
+          </div>
+        ) : (
+          <>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#4a7ac8]/40 bg-[#14161F]">
+              <Icon className="h-5 w-5 text-[#F3EEE3]/35" />
+            </div>
+            <span className={`absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] ${muted}`}>Trống</span>
+          </>
+        )}
       </button>
     );
+  };
+
+  const equipButton = (inv: InventoryItem, onLabel = 'Đang Dùng ✓', offLabel = 'Trang Bị') => (
+    <button
+      onClick={() => void toggleEquip(inv.itemId)}
+      className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+        inv.equipped ? 'border border-amber-500/30 bg-amber-500/20 text-amber-300' : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
+      }`}
+    >
+      {inv.equipped ? onLabel : offLabel}
+    </button>
+  );
+
+  const itemRow = (inv: InventoryItem, sub: string, wide = false) => {
+    const img = inventoryImage(inv);
+    return (
+      <div key={inv.itemId} className={`${card} flex items-center justify-between gap-3 p-3`}>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className={`${wide ? 'h-12 w-20' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10 bg-[#14161F]`}>
+            {img && <img src={img} alt="" className={`h-full w-full ${wide ? 'object-cover' : 'object-contain'}`} />}
+          </div>
+          <div className="min-w-0">
+            <div className={`truncate text-sm font-semibold ${primaryText}`}>{inventoryName(inv)}</div>
+            <div className={`text-[10px] ${muted}`}>{sub}</div>
+          </div>
+        </div>
+        {inv.itemType === 'souvenir' ? equipButton(inv, 'Đang Bày ✓', 'Bày Ra') : equipButton(inv)}
+      </div>
+    );
+  };
+
+  const TYPE_LABEL: Record<InventoryItem['itemType'], string> = {
+    gear: 'Trang bị',
+    pet: 'Linh Thú',
+    frame: 'Khung avatar',
+    background: 'Nền Động phủ',
+    outfit: 'Ngoại trang',
+    souvenir: 'Vật lưu niệm',
   };
 
   return (
@@ -271,7 +337,7 @@ export function HoSoScreen() {
             <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]" />
             <div className="relative flex items-center justify-center gap-2">
               <div className="flex flex-col gap-3.5">{LEFT_COLUMN.map(renderRingSlot)}</div>
-              <AvatarFrame frameId={character.equippedFrameId} element={character.primaryElement} size={150} />
+              <AvatarFrame frameId={character.equippedFrameId} element={character.primaryElement} size={150} outfitItemId={character.equippedOutfitId} />
               <div className="flex flex-col gap-3.5">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
             <div className="relative flex items-center gap-8">
@@ -286,18 +352,24 @@ export function HoSoScreen() {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('dong-phu')}
+                onClick={() => (ofType('pet').length ? setTab('pets') : setActiveTab('tang-bao-cac'))}
                 className="flex flex-col items-center gap-1.5"
-                title="Linh thú đồng hành — xem ở Động phủ"
+                title={beast ? 'Đổi Linh Thú đồng hành' : 'Tới Tàng Bảo Các mua trứng Linh Thú'}
               >
                 <div
                   className={`flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-400/40 ${
-                    beast.transparent ? 'bg-emerald-950/20' : 'bg-[#14161F]'
+                    beast?.transparent ? 'bg-emerald-950/20' : 'bg-[#14161F]'
                   }`}
                 >
-                  <img src={beast.image} alt="" className="h-full w-full object-contain" />
+                  {beast ? (
+                    <img src={beast.image} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <PawPrint className="h-7 w-7 text-emerald-300/70" />
+                  )}
                 </div>
-                <span className="max-w-[7rem] truncate text-[10px] text-emerald-300">Linh Thú</span>
+                <span className="max-w-[7rem] truncate text-[10px] text-emerald-300">
+                  {character.equippedPetId ? inventoryName(inventory.find((i) => i.itemId === character.equippedPetId)!) : 'Linh Thú'}
+                </span>
               </button>
             </div>
 
@@ -309,9 +381,23 @@ export function HoSoScreen() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className={`text-xs italic ${muted}`}>
-                  Trống — hệ trang bị (lấy từ SIU) sẽ mở ở US-41, kèm chỉ số và chiến đấu sau.
-                </p>
+                {gearOf(selectedSlot.key).length === 0 ? (
+                  <p className={`text-xs italic ${muted}`}>
+                    Trống — mở Trang Bị Bảo Hộp ở Tàng Bảo Các rồi trang bị ở đây. Chỉ số và chiến đấu làm sau.
+                  </p>
+                ) : (
+                  <div className="max-h-56 space-y-2 overflow-y-auto">
+                    {gearOf(selectedSlot.key).map((g) => (
+                      <div key={g.itemId} className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <img src={inventoryImage(g)} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-[#1B1E2A] object-contain" />
+                          <span className={`truncate text-[11px] ${primaryText}`}>{inventoryName(g)}</span>
+                        </div>
+                        {equipButton(g, 'Gỡ Ra', 'Mặc')}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -360,29 +446,90 @@ export function HoSoScreen() {
       {tab === 'inventory' && (
         <div className="space-y-3">
           {inventory.length === 0 ? (
-            <p className={`text-xs ${muted}`}>Túi đồ trống — mua đồ ở Tàng Bảo Các bằng Điểm cống hiến.</p>
+            <p className={`text-xs ${muted}`}>Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>
           ) : (
-            inventory.map((inv) => (
-              <div key={inv.itemId} className={`${card} flex items-center justify-between gap-3 p-3.5`}>
-                <div>
-                  <div className={`text-sm font-semibold ${primaryText}`}>{itemName(inv.itemId)}</div>
-                  <div className={`text-[10px] ${muted}`}>
-                    {shopItems.find((s) => s.id === inv.itemId)?.type === 'frame' ? 'Khung avatar' : 'Vật lưu niệm'}
-                  </div>
-                </div>
-                <button
-                  onClick={() => void toggleEquip(inv.itemId)}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                    inv.equipped
-                      ? 'border border-amber-500/30 bg-amber-500/20 text-amber-300'
-                      : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
-                  }`}
-                >
-                  {inv.equipped ? 'Gỡ Ra' : 'Trang Bị'}
-                </button>
-              </div>
-            ))
+            inventory.map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))
           )}
+        </div>
+      )}
+
+      {tab === 'pets' && (
+        <div className="space-y-3">
+          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+            <PawPrint className="h-4 w-4 text-emerald-400" /> Linh Thú Đồng Hành
+          </h4>
+          {ofType('pet').length === 0 ? (
+            <p className={`text-xs ${muted}`}>Chưa có Linh Thú — mua Trứng Linh Thú ở Tàng Bảo Các.</p>
+          ) : (
+            ofType('pet').map((inv) => itemRow(inv, 'Hiện ở Động phủ khi đồng hành'))
+          )}
+        </div>
+      )}
+
+      {tab === 'backgrounds' && (
+        <div className="space-y-3">
+          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+            <Sparkles className="h-4 w-4 text-amber-400" /> Nền Động Phủ
+          </h4>
+          <div className={`${card} flex items-center justify-between gap-3 p-3`}>
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-20 shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10">
+                <img src={backgroundFor(character.realmKey)} alt="" className="h-full w-full object-cover" />
+              </div>
+              <div>
+                <div className={`text-sm font-semibold ${primaryText}`}>Theo cảnh giới (mặc định)</div>
+                <div className={`text-[10px] ${muted}`}>Tự đổi khi đột phá</div>
+              </div>
+            </div>
+            {character.equippedBackgroundId ? (
+              <button
+                onClick={() => void toggleEquip(character.equippedBackgroundId as string)}
+                className="shrink-0 rounded-xl bg-[#F3EEE3] px-3 py-1.5 text-xs font-semibold text-[#14161F] hover:opacity-90"
+              >
+                Dùng
+              </button>
+            ) : (
+              <span className="shrink-0 rounded-xl border border-amber-500/30 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-300">
+                Đang Dùng ✓
+              </span>
+            )}
+          </div>
+          {ofType('background').map((inv) => itemRow(inv, 'Nền mua ở Tàng Bảo Các', true))}
+          {ofType('background').length === 0 && (
+            <p className={`text-xs ${muted}`}>Mua thêm nền ở Tàng Bảo Các → danh mục Nền Động Phủ.</p>
+          )}
+        </div>
+      )}
+
+      {tab === 'outfits' && (
+        <div className="space-y-3">
+          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+            <Shirt className="h-4 w-4 text-cyan-400" /> Ngoại Trang
+          </h4>
+          <div className={`${card} flex items-center justify-between gap-3 p-3`}>
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10 bg-[#14161F]">
+                <img src={outfitImage(DEFAULT_OUTFIT_ID, DEFAULT_GENDER)} alt="" className="h-full w-full object-contain" />
+              </div>
+              <div>
+                <div className={`text-sm font-semibold ${primaryText}`}>Thanh Sam Nhập Môn</div>
+                <div className={`text-[10px] ${muted}`}>Có sẵn khi nhập môn</div>
+              </div>
+            </div>
+            {character.equippedOutfitId ? (
+              <button
+                onClick={() => void toggleEquip(character.equippedOutfitId as string)}
+                className="shrink-0 rounded-xl bg-[#F3EEE3] px-3 py-1.5 text-xs font-semibold text-[#14161F] hover:opacity-90"
+              >
+                Mặc
+              </button>
+            ) : (
+              <span className="shrink-0 rounded-xl border border-amber-500/30 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-300">
+                Đang Mặc ✓
+              </span>
+            )}
+          </div>
+          {ofType('outfit').map((inv) => itemRow(inv, 'Ngoại trang toàn thân'))}
         </div>
       )}
 
@@ -430,7 +577,7 @@ export function HoSoScreen() {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <AvatarFrame frameId={frameId} element={character.primaryElement} size={56} />
+                    <AvatarFrame frameId={frameId} element={character.primaryElement} size={56} outfitItemId={character.equippedOutfitId} />
                     <div>
                       <div className={`text-xs font-semibold ${primaryText}`}>
                         {frameId ? itemName(frameId) : `Khung bản mệnh ${character.primaryElement}`}

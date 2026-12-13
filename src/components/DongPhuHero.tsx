@@ -3,10 +3,11 @@ import {
   backgroundFor,
   DEFAULT_GENDER,
   DEFAULT_OUTFIT_ID,
-  DEFAULT_SPIRIT_BEAST_ID,
-  outfitImage,
+  meditateImage,
   spiritBeast,
+  type SpiritBeastId,
 } from '../config/ngoaiHinh';
+import {BACKGROUND_IMAGE, OUTFIT_OF_ITEM} from '../config/baoCac';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
 import type {Character} from '../types';
 
@@ -24,8 +25,17 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
   const realmKey = previewRealm ?? character.realmKey;
   const realm = balance.realms.find((r) => r.key === realmKey) ?? balance.realms[0];
   const subRealmName = previewRealm ? balance.subRealms[0].name : character.subRealmName;
-  const outfit = outfitImage(previewOutfit ?? DEFAULT_OUTFIT_ID, gender);
-  const beast = spiritBeast(DEFAULT_SPIRIT_BEAST_ID);
+  // D-23: nhân vật ngồi thiền; ngoại trang, nền và Linh Thú lấy theo đồ đang dùng (đổi ở Hồ sơ).
+  const outfitId =
+    previewOutfit ?? (character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined) ?? DEFAULT_OUTFIT_ID;
+  const outfit = meditateImage(outfitId, gender);
+  const background =
+    !previewRealm && character.equippedBackgroundId && BACKGROUND_IMAGE[character.equippedBackgroundId]
+      ? BACKGROUND_IMAGE[character.equippedBackgroundId]
+      : backgroundFor(realmKey);
+  const beast = character.equippedPetId
+    ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
+    : null;
 
   return (
     <section
@@ -33,7 +43,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
       className="relative h-[320px] overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]"
     >
       <img
-        src={backgroundFor(realmKey)}
+        src={background}
         alt=""
         width={1344}
         height={756}
@@ -64,14 +74,14 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
       <div className="absolute inset-x-0 bottom-1 flex justify-center">
         <img
           src={outfit}
-          alt={`${character.daoName} trong ngoại trang`}
-          width={300}
-          height={400}
-          className="animate-dong-phu-tho h-[228px] w-auto drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]"
+          alt={`${character.daoName} đang ngồi thiền`}
+          width={330}
+          height={450}
+          className="animate-dong-phu-tho h-[200px] w-auto drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]"
         />
       </div>
 
-      {beast.transparent ? (
+      {beast && (beast.transparent ? (
         <img
           src={beast.image}
           alt="Linh Thú đang mang"
@@ -83,7 +93,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
         <div className="absolute right-3 bottom-3 h-[76px] w-[76px] overflow-hidden rounded-2xl border border-[#F3EEE3]/20">
           <img src={beast.image} alt="Linh Thú đang mang" width={76} height={76} className="h-full w-full object-cover" />
         </div>
-      )}
+      ))}
     </section>
   );
 }

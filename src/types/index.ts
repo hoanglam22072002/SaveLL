@@ -5,7 +5,17 @@ export type {SpiritRootKey, QiClass, QiGrade} from '../config/linhCan';
 import type {QiClass, QiGrade, SpiritRootKey} from '../config/linhCan';
 export type ElementName = (typeof balance.elements)[number];
 export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
-export type ShopItemType = 'frame' | 'souvenir';
+export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit';
+/** Loại đồ trong túi (bảng inventory.item_type). Hộp mù khi mua ra luôn 'gear' hoặc 'pet'. */
+export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear';
+export type GearSlot =
+  | 'vu_khi' | 'giap' | 'mu' | 'bao_tay' | 'giay' | 'ho_uyen' | 'day_chuyen' | 'ngoc_boi' | 'that_lung' | 'nhan';
+export interface InventoryMeta {
+  slot?: GearSlot;
+  qiClass?: QiClass;
+  qiGrade?: QiGrade;
+  petId?: string;
+}
 
 export interface Character {
   id: string;
@@ -27,6 +37,10 @@ export interface Character {
   fullDayStreak7Count: number;
   equippedFrameId: string | null;
   equippedSouvenirIds: string[];
+  /** D-23: nền Động phủ, ngoại trang, Linh Thú đang dùng (null = mặc định). */
+  equippedBackgroundId: string | null;
+  equippedOutfitId: string | null;
+  equippedPetId: string | null;
   createdAt: string;
 }
 
@@ -111,6 +125,8 @@ export interface InventoryItem {
   itemId: string;
   purchasedAt: string;
   equipped: boolean;
+  itemType: InventoryType;
+  meta?: InventoryMeta | null;
 }
 
 export interface IdleArrayState {

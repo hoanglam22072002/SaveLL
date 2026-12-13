@@ -61,6 +61,9 @@ export function createInitialMockSnapshot(): AppSnapshot {
       fullDayStreak7Count: 0,
       equippedFrameId: 'khung-truc-lam',
       equippedSouvenirIds: ['binh-linh-tra'],
+      equippedBackgroundId: null,
+      equippedOutfitId: null,
+      equippedPetId: 'pet-huyen-bich-doc-thiem',
       createdAt: '2026-12-01T08:00:00+07:00',
     },
     incomeSources: [
@@ -171,11 +174,27 @@ export function createInitialMockSnapshot(): AppSnapshot {
         itemId: 'khung-truc-lam',
         purchasedAt: '2026-12-02T10:00:00+07:00',
         equipped: true,
+        itemType: 'frame',
       },
       {
         itemId: 'binh-linh-tra',
         purchasedAt: '2026-12-03T18:00:00+07:00',
         equipped: true,
+        itemType: 'souvenir',
+      },
+      {
+        itemId: 'pet-huyen-bich-doc-thiem',
+        purchasedAt: '2026-12-04T18:00:00+07:00',
+        equipped: true,
+        itemType: 'pet',
+        meta: {petId: 'huyen-bich-doc-thiem'},
+      },
+      {
+        itemId: 'gear-giap-huyen-thuong-demo01',
+        purchasedAt: '2026-12-05T18:00:00+07:00',
+        equipped: true,
+        itemType: 'gear',
+        meta: {slot: 'giap', qiClass: 'huyen', qiGrade: 'thuong'},
       },
     ],
     idleArray: {

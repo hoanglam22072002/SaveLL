@@ -1,3 +1,4 @@
+import {equippedFields, planEquipToggle, planPurchase, toOwned} from './shopLogic';
 import {createInitialMockSnapshot} from './mockData';
 import type {AppSnapshot, Repository} from './repository';
 
@@ -67,77 +68,35 @@ export class MockRepository implements Repository {
   }
 
   async toggleEquipItemMock(itemId: string): Promise<AppSnapshot> {
-    const targetItem = this.state.shopItems.find((i) => i.id === itemId);
-    if (!targetItem) return cloneSnapshot(this.state);
-
-    const existing = this.state.inventory.find((inv) => inv.itemId === itemId);
-    if (!existing) return cloneSnapshot(this.state);
-
-    const nextEquipped = !existing.equipped;
-    const nextInventory = this.state.inventory.map((inv) => {
-      const meta = this.state.shopItems.find((s) => s.id === inv.itemId);
-      if (targetItem.type === 'frame' && meta?.type === 'frame') {
-        return inv.itemId === itemId
-          ? {...inv, equipped: nextEquipped}
-          : {...inv, equipped: false};
-      }
-      return inv.itemId === itemId ? {...inv, equipped: nextEquipped} : inv;
-    });
-
-    const equippedFrameId =
-      nextInventory.find((inv) => {
-        const meta = this.state.shopItems.find((s) => s.id === inv.itemId);
-        return meta?.type === 'frame' && inv.equipped;
-      })?.itemId ?? null;
-
-    const equippedSouvenirIds = nextInventory
-      .filter((inv) => {
-        const meta = this.state.shopItems.find((s) => s.id === inv.itemId);
-        return meta?.type === 'souvenir' && inv.equipped;
-      })
-      .map((inv) => inv.itemId);
-
-    this.state = {
-      ...this.state,
-      inventory: nextInventory,
-      character: {
-        ...this.state.character,
-        equippedFrameId,
-        equippedSouvenirIds,
-      },
-    };
-
+    const plan = planEquipToggle(toOwned(this.state.inventory), itemId);
+    if (!plan) return cloneSnapshot(this.state);
+    const inventory = this.state.inventory.map((inv) =>
+      inv.itemId === plan.itemId
+        ? {...inv, equipped: plan.equipped}
+        : plan.unequip.includes(inv.itemId)
+          ? {...inv, equipped: false}
+          : inv,
+    );
+    this.state = {...this.state, inventory, character: {...this.state.character, ...equippedFields(inventory)}};
     return cloneSnapshot(this.state);
   }
 
   async buyItemMock(itemId: string): Promise<AppSnapshot> {
-    const item = this.state.shopItems.find((i) => i.id === itemId);
-    const alreadyOwned = this.state.inventory.some((inv) => inv.itemId === itemId);
-    if (!item || alreadyOwned) return cloneSnapshot(this.state);
-    if (this.state.character.meritPoints < item.price) return cloneSnapshot(this.state);
-
+    const c = this.state.character;
+    const plan = planPurchase(itemId, toOwned(this.state.inventory), c.meritPoints, c.realmKey, c.fullDayStreak7Count);
+    if (!plan.ok) throw new Error(plan.error);
+    const now = new Date().toISOString();
+    const name = this.state.shopItems.find((i) => i.id === itemId)?.name ?? itemId;
     this.state = {
       ...this.state,
-      character: {
-        ...this.state.character,
-        meritPoints: this.state.character.meritPoints - item.price,
-      },
+      character: {...c, meritPoints: c.meritPoints - plan.cost},
       inventory: [
         ...this.state.inventory,
-        {
-          itemId: item.id,
-          purchasedAt: new Date().toISOString(),
-          equipped: false,
-        },
+        {itemId: plan.newItem.item_id, purchasedAt: now, equipped: false, itemType: plan.newItem.item_type, meta: plan.newItem.meta},
       ],
       meritLedger: [
         ...this.state.meritLedger,
-        {
-          id: `merit-${Date.now()}`,
-          delta: -item.price,
-          reason: `Mua ${item.name} (demo)`,
-          createdAt: new Date().toISOString(),
-        },
+        {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mua ${name} (demo)`, createdAt: now},
       ],
     };
     return cloneSnapshot(this.state);
