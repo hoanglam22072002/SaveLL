@@ -1,5 +1,5 @@
 import {Download, LogOut, RotateCcw, Upload} from 'lucide-react';
-import {useRef, useState, type ChangeEvent} from 'react';
+import {useEffect, useRef, useState, type ChangeEvent} from 'react';
 import {PWAInstallButton} from '../components/PWAInstallButton';
 import {balance} from '../config/balance';
 import {formatPercent, formatVnd} from '../lib/format';
@@ -7,6 +7,12 @@ import {useAppStore} from '../store/useAppStore';
 
 export function HoSoScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
+  const session = useAppStore((s) => s.session);
+  const accountDaoName = useAppStore((s) => s.accountDaoName);
+  const accountCharacterLoading = useAppStore((s) => s.accountCharacterLoading);
+  const accountCharacterError = useAppStore((s) => s.accountCharacterError);
+  const refreshAccountCharacter = useAppStore((s) => s.refreshAccountCharacter);
+  const signOutAccount = useAppStore((s) => s.signOutAccount);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const exportJsonMock = useAppStore((s) => s.exportJsonMock);
   const importJsonMock = useAppStore((s) => s.importJsonMock);
@@ -15,7 +21,14 @@ export function HoSoScreen() {
 
   const [jsonPreview, setJsonPreview] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (session) {
+      void refreshAccountCharacter();
+    }
+  }, [session?.userId, refreshAccountCharacter]);
 
   if (!snapshot) return null;
 
@@ -50,6 +63,57 @@ export function HoSoScreen() {
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-6">
+      {/* Tài khoản (chỉ hiện khi đã đăng nhập Supabase Auth) */}
+      {session && (
+        <section
+          aria-label="Tài khoản"
+          className="space-y-3 rounded-2xl border border-[#3FA38A]/30 bg-[#1B1E2A] p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
+              Tài khoản
+            </h2>
+            <span className="text-[11px] font-medium text-[#3FA38A]">Đã đăng nhập</span>
+          </div>
+
+          <dl className="divide-y divide-[#F3EEE3]/8 text-sm">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="shrink-0 text-[#F3EEE3]/70">Email</dt>
+              <dd className="min-w-0 truncate font-medium text-[#F3EEE3]">
+                {session.email}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="shrink-0 text-[#F3EEE3]/70">Đạo hiệu</dt>
+              <dd className="min-w-0 truncate font-semibold text-[#F3EEE3]">
+                {accountCharacterLoading
+                  ? 'Đang tải...'
+                  : accountCharacterError
+                    ? accountCharacterError
+                    : (accountDaoName ?? 'Chưa tạo nhân vật')}
+              </dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              try {
+                await signOutAccount();
+              } finally {
+                setSigningOut(false);
+              }
+            }}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-4 py-2 text-xs font-medium text-[#F3EEE3]/85 hover:border-[#3FA38A]/45 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
+            <span>{signingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
+          </button>
+        </section>
+      )}
+
       {/* Mục tiêu & Quỹ */}
       <section
         aria-label="Mục tiêu tiết kiệm"
@@ -211,18 +275,6 @@ export function HoSoScreen() {
             </div>
           </div>
         )}
-
-        <button
-          type="button"
-          onClick={() => {
-            showToast('Đăng xuất thật sẽ làm ở US-24 — đang mở giao diện Đăng nhập demo');
-            openDemoScreen('login');
-          }}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#14161F] px-4 py-2 text-xs font-medium text-[#F3EEE3]/70 hover:text-[#F3EEE3]"
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-          <span>Đăng xuất (US-24)</span>
-        </button>
       </section>
     </div>
   );
