@@ -1,0 +1,20 @@
+# docs — Tài liệu dự án Tích Tiểu Thành Tiên
+
+Mọi tài liệu thiết kế của dự án nằm trong thư mục này, để mọi AI viết code (Antigravity, Copilot…) đọc được ngay trong repo.
+
+| File | Nội dung | Dùng khi |
+|---|---|---|
+| `BRD.md` | Phạm vi, mục tiêu, KPI, quyết định D-01..D-19, rủi ro, giả định, câu hỏi mở | Cần biết làm gì và vì sao |
+| `GDD.md` | Kinh tế game: mọi con số, công thức, bảng tham số (khớp `src/config/balance.ts`) | Cần một con số hay công thức |
+| `SRS.md` | Use case, FR, BR, NFR, mô hình dữ liệu | Cần biết hệ thống phải làm đúng thế nào |
+| `BACKLOG.md` | 36 user story kèm tiêu chí chấp nhận, sprint, trạng thái | Cần tiêu chí của một US |
+| `QUY_CHE_PM.md` | Quy chế làm việc: vai trò, cổng, DoR/DoD, quy trình nhiều AI (mục 14) | Cần biết quy trình |
+| `NGUYEN_TAC_VA_THAY_DOI.md` | 10 nguyên tắc NT, 10 bất biến INV, nhật ký thay đổi | Kiểm tra có phá logic không |
+| `tasks/` | Thẻ việc từng US cho AI viết code | Bắt đầu làm một US |
+
+Thứ tự ưu tiên khi mâu thuẫn: INV → quyết định D- mới nhất → BRD/GDD/SRS → tiêu chí trong Backlog → code (xem `../PROJECT_RULES.md`).
+
+## Bản gốc và bản xuất
+- Bản gốc (sửa ở đây): bộ tài liệu https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP và Sheet Backlog https://claude.ai/artifact/8V2SwZM1Yz5RKzemf2wwhh (tab Tổng quan là bảng theo dõi hằng ngày).
+- Các file `.md` ở đây là bản xuất, KHÔNG sửa tay. Mỗi khi tài liệu gốc đổi, Claude xuất lại trong bước Đóng phiên và ghi phiên bản vào đầu file.
+- Lần xuất gần nhất: 13/12/2026, phiên bản tài liệu 0.10.

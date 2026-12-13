@@ -55,6 +55,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Slogan "Không có tiền tu cái gì tiên." đặt ở nhịp đầu của Lời dẫn nhập môn (`OnboardingIntroScreen`).
 - "Linh thạch" vẫn là đơn vị tiền tiết kiệm trong game. Repo GitHub `SaveLL` và thư mục `D:\TICH-LINH-THACH` giữ nguyên tên.
 
+## 0e. Tài liệu trong repo (13/12/2026)
+- Bộ tài liệu thiết kế đã xuất vào `docs/`: BRD.md, GDD.md, SRS.md, BACKLOG.md, QUY_CHE_PM.md, NGUYEN_TAC_VA_THAY_DOI.md, kèm `docs/README.md` (mục lục). Phiên bản 0.10.
+- Bản gốc vẫn ở claude.ai (bộ tài liệu + Sheet Backlog). File trong `docs/` là bản xuất, không sửa tay; Claude xuất lại ở bước Đóng phiên mỗi khi tài liệu gốc đổi.
+- Sơ đồ vòng lặp lõi trong GDD là hình vẽ, chỉ xem được ở bản gốc.
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.

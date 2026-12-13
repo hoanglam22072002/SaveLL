@@ -4,6 +4,7 @@ Bạn là **Dev** của dự án Tích Tiểu Thành Tiên. Claude là PM/Review
 
 ## Trước khi viết dòng code nào
 1. Đọc `PROJECT_RULES.md` (quy tắc + 10 bất biến INV), `CONTEXT.md` (hiện trạng) và **thẻ việc** được giao trong `docs/tasks/US-xx.md`.
+   Cần thêm chi tiết thì tra trong `docs/` (mục lục ở `docs/README.md`): con số và công thức ở `docs/GDD.md`, hành vi và quy tắc nghiệp vụ (UC, FR, BR, mô hình dữ liệu) ở `docs/SRS.md`, tiêu chí của mọi US ở `docs/BACKLOG.md`. Không sửa các file này.
 2. Nhắc lại ngắn gọn: phạm vi, các INV liên quan, danh sách file sẽ sửa. Nếu thẻ việc mâu thuẫn với PROJECT_RULES.md hoặc thiếu thông tin: **dừng**, ghi câu hỏi vào mục "Câu hỏi cho PM" của thẻ, không tự đoán.
 
 ## Trong khi làm

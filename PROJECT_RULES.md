@@ -6,7 +6,7 @@
 > Phiên bản: 0.10 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
-1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm.
+1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
 2. Chỉ làm đúng US đó. Không tự thêm tính năng, không tự đổi phạm vi.
 3. Thấy mâu thuẫn hoặc thiếu thông tin thì DỪNG và hỏi, không tự đoán (NT-08).
 4. AI không tạo tài khoản, không đăng nhập và không gõ mật khẩu hộ Sponsor (Supabase, Vercel, GitHub…). Cần bước đó thì dừng lại và nhờ Sponsor tự làm.
