@@ -1,0 +1,315 @@
+{
+  "phienBan": 1,
+  "ghiChu": "Danh mục ảnh ngoại hình (D-21). Đường dẫn tính từ thư mục public. Tên hiển thị và giá do US-38 đưa vào config.",
+  "nen": {
+    "ket-dan": "/assets/ngoai-hinh/nen/ket-dan.webp",
+    "luyen-khi": "/assets/ngoai-hinh/nen/luyen-khi.webp",
+    "nguyen-anh": "/assets/ngoai-hinh/nen/nguyen-anh.webp",
+    "truc-co": "/assets/ngoai-hinh/nen/truc-co.webp"
+  },
+  "ngoaiTrang": {
+    "thanh-sam": {
+      "nam": "/assets/ngoai-hinh/ngoai-trang/thanh-sam-nam.webp",
+      "nu": "/assets/ngoai-hinh/ngoai-trang/thanh-sam-nu.webp"
+    },
+    "kim-lan": {
+      "nam": "/assets/ngoai-hinh/ngoai-trang/kim-lan-nam.webp",
+      "nu": "/assets/ngoai-hinh/ngoai-trang/kim-lan-nu.webp"
+    }
+  },
+  "khung": {
+    "hoa": "/assets/ngoai-hinh/khung/ngu-hanh-hoa.webp",
+    "kim": "/assets/ngoai-hinh/khung/ngu-hanh-kim.webp",
+    "loi": "/assets/ngoai-hinh/khung/ngu-hanh-loi.webp",
+    "moc": "/assets/ngoai-hinh/khung/ngu-hanh-moc.webp",
+    "tho": "/assets/ngoai-hinh/khung/ngu-hanh-tho.webp",
+    "thuy": "/assets/ngoai-hinh/khung/ngu-hanh-thuy.webp"
+  },
+  "linhThu": [
+    {
+      "id": "huyen-bich-doc-thiem",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-bich-doc-thiem.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-huyen-giap-quy",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-huyen-giap-quy.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-kim-duc-buc",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-kim-duc-buc.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-loi-van-bao",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-loi-van-bao.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-thanh-van-hac",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-thanh-van-hac.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-thuong-hai-giao",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-thuong-hai-giao.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-tinh-hon-diep",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-tinh-hon-diep.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "huyen-xich-diem-su",
+      "bac": "huyen",
+      "tenBac": "Huyền",
+      "anh": "/assets/ngoai-hinh/linh-thu/huyen-xich-diem-su.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-bang-tinh-ho",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-bang-tinh-ho.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-huyen-thiet-hung",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-huyen-thiet-hung.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-liet-diem-ung",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-liet-diem-ung.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-nguyet-anh-loc",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-nguyet-anh-loc.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-phong-linh-mieu",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-phong-linh-mieu.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-thanh-lan-xa",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-thanh-lan-xa.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-tu-dien-dieu",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-tu-dien-dieu.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "linh-u-hoa-nha",
+      "bac": "linh",
+      "tenBac": "Linh",
+      "anh": "/assets/ngoai-hinh/linh-thu/linh-u-hoa-nha.webp",
+      "nenTrongSuot": true
+    },
+    {
+      "id": "pham-hac-thuy-mieu",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-hac-thuy-mieu.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-hoang-sa-dieu",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-hoang-sa-dieu.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-luu-quang-diep",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-luu-quang-diep.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-thanh-giac-loc",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-thanh-giac-loc.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-thiet-vi-lang",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-thiet-vi-lang.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-u-minh-chuot",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-u-minh-chuot.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-van-mao-tho",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-van-mao-tho.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "pham-xich-nha-ho",
+      "bac": "pham",
+      "tenBac": "Phàm",
+      "anh": "/assets/ngoai-hinh/linh-thu/pham-xich-nha-ho.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-bach-kiep-than-ho",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-bach-kiep-than-ho.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-bach-kiep-than-ho-sub1",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-bach-kiep-than-ho-sub1.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-chu-tuoc-niet-ban",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-chu-tuoc-niet-ban.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-chu-tuoc-niet-ban-sub1",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-chu-tuoc-niet-ban-sub1.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-hon-don-ky-lan",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-hon-don-ky-lan.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi-sub1",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi-sub1.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi-sub2",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi-sub2.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi-sub3",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi-sub3.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi-sub4",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi-sub4.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-huyen-vu-tran-gioi-sub5",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-huyen-vu-tran-gioi-sub5.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-thai-hu-con-bang",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-thai-hu-con-bang.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-thanh-thien-tu-long",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-thanh-thien-tu-long.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-thanh-thien-tu-long-sub1",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-thanh-thien-tu-long-sub1.webp",
+      "nenTrongSuot": false
+    },
+    {
+      "id": "than-thien-menh-nguyen-thu",
+      "bac": "than",
+      "tenBac": "Thần",
+      "anh": "/assets/ngoai-hinh/linh-thu/than-thien-menh-nguyen-thu.webp",
+      "nenTrongSuot": false
+    }
+  ],
+  "trungLinhThu": {
+    "trung-cao-cap": "/assets/ngoai-hinh/linh-thu/trung/trung-cao-cap.webp",
+    "trung-so-cap": "/assets/ngoai-hinh/linh-thu/trung/trung-so-cap.webp",
+    "trung-than-thoai": "/assets/ngoai-hinh/linh-thu/trung/trung-than-thoai.webp",
+    "trung-trung-cap": "/assets/ngoai-hinh/linh-thu/trung/trung-trung-cap.webp"
+  },
+  "vatPham": {
+    "diem-cong-hien": "/assets/ngoai-hinh/vat-pham/diem-cong-hien.webp",
+    "hop-mu-dong": "/assets/ngoai-hinh/vat-pham/hop-mu-dong.webp",
+    "hop-mu-mo": "/assets/ngoai-hinh/vat-pham/hop-mu-mo.webp",
+    "linh-thach": "/assets/ngoai-hinh/vat-pham/linh-thach.webp"
+  }
+}
