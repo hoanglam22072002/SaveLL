@@ -1,5 +1,7 @@
-import {ArrowDownToLine, ChevronRight, Sparkles, Wallet} from 'lucide-react';
+import {ArrowDownToLine, ChevronRight, Sparkles} from 'lucide-react';
 import {CharacterCard} from '../components/CharacterCard';
+import {DongPhuHero} from '../components/DongPhuHero';
+import {ITEM_ICONS} from '../config/ngoaiHinh';
 import {balance} from '../config/balance';
 import {formatNumber, formatPercent, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -24,7 +26,10 @@ export function DongPhuScreen() {
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-6">
-      {/* Thẻ nhân vật */}
+      {/* Khung cảnh Động phủ (US-37) */}
+      <DongPhuHero character={character} />
+
+      {/* Thẻ đạo hữu */}
       <CharacterCard character={character} shopItems={shopItems} />
 
       {/* Thanh tiến độ nhiệm vụ ngày (bấm để sang tab Nhiệm vụ) */}
@@ -143,7 +148,7 @@ export function DongPhuScreen() {
               {formatVnd(currentBalance)}
             </p>
           </div>
-          <Wallet className="h-5 w-5 shrink-0 text-[#D9A441]" aria-hidden="true" />
+          <img src={ITEM_ICONS.linhThach} alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
         </div>
 
         <button

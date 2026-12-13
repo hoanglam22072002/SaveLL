@@ -1,6 +1,15 @@
 import {create} from 'zustand';
 import {repository} from '../data/mockRepository';
 import type {AppSnapshot} from '../data/repository';
+import {
+  fetchCharacterDaoName,
+  getSession,
+  onAuthChange,
+  signIn,
+  signOut,
+  signUp,
+  type AuthSession,
+} from '../lib/auth';
 
 export type MainTab = 'dong-phu' | 'nhiem-vu' | 'canh-gioi' | 'tang-bao-cac' | 'ho-so';
 
@@ -21,12 +30,24 @@ export interface ToastMessage {
 interface AppStoreState {
   snapshot: AppSnapshot | null;
   loading: boolean;
+  session: AuthSession | null;
+  authReady: boolean;
+  accountDaoName: string | null;
+  accountCharacterLoading: boolean;
+  accountCharacterError: string | null;
   activeTab: MainTab;
   demoScreen: DemoOverlayScreen;
   demoDrawerOpen: boolean;
   balanceSheetOpen: boolean;
   toast: ToastMessage | null;
   init: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<{error: string | null}>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+  ) => Promise<{needsEmailConfirmation: boolean; error: string | null}>;
+  signOutAccount: () => Promise<void>;
+  refreshAccountCharacter: () => Promise<void>;
   setActiveTab: (tab: MainTab) => void;
   openDemoScreen: (screen: DemoOverlayScreen) => void;
   setDemoDrawerOpen: (open: boolean) => void;
@@ -52,10 +73,16 @@ interface AppStoreState {
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+let authUnsubscribe: (() => void) | null = null;
 
 export const useAppStore = create<AppStoreState>((set, get) => ({
   snapshot: null,
   loading: true,
+  session: null,
+  authReady: false,
+  accountDaoName: null,
+  accountCharacterLoading: false,
+  accountCharacterError: null,
   activeTab: 'dong-phu',
   demoScreen: null,
   demoDrawerOpen: false,
@@ -64,8 +91,116 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   init: async () => {
     set({loading: true});
-    const data = await repository.getSnapshot();
-    set({snapshot: data, loading: false});
+    if (authUnsubscribe) {
+      authUnsubscribe();
+      authUnsubscribe = null;
+    }
+    authUnsubscribe = onAuthChange((nextSession) => {
+      const prevUserId = get().session?.userId ?? null;
+      const nextUserId = nextSession?.userId ?? null;
+      const userChanged = prevUserId !== nextUserId;
+      set({
+        session: nextSession,
+        authReady: true,
+        ...(userChanged
+          ? {
+              accountDaoName: null,
+              accountCharacterLoading: false,
+              accountCharacterError: null,
+            }
+          : {}),
+      });
+      if (userChanged && nextSession) {
+        void get().refreshAccountCharacter();
+      }
+    });
+
+    const [data, currentSession] = await Promise.all([repository.getSnapshot(), getSession()]);
+    set({
+      snapshot: data,
+      loading: false,
+      session: currentSession,
+      authReady: true,
+    });
+    if (currentSession) {
+      void get().refreshAccountCharacter();
+    }
+  },
+
+  signInWithEmail: async (email, password) => {
+    const result = await signIn(email, password);
+    if (result.error) {
+      return {error: result.error};
+    }
+    set({
+      session: result.session,
+      authReady: true,
+      demoScreen: null,
+      accountDaoName: null,
+      accountCharacterError: null,
+    });
+    void get().refreshAccountCharacter();
+    return {error: null};
+  },
+
+  signUpWithEmail: async (email, password) => {
+    const result = await signUp(email, password);
+    if (result.error) {
+      return {needsEmailConfirmation: false, error: result.error};
+    }
+    if (result.session) {
+      set({
+        session: result.session,
+        authReady: true,
+        demoScreen: null,
+        accountDaoName: null,
+        accountCharacterError: null,
+      });
+      void get().refreshAccountCharacter();
+    }
+    return {
+      needsEmailConfirmation: result.needsEmailConfirmation,
+      error: null,
+    };
+  },
+
+  signOutAccount: async () => {
+    const {error} = await signOut();
+    if (error) {
+      get().showToast(error);
+      return;
+    }
+    set({
+      session: null,
+      accountDaoName: null,
+      accountCharacterLoading: false,
+      accountCharacterError: null,
+      demoScreen: null,
+      demoDrawerOpen: false,
+      balanceSheetOpen: false,
+      activeTab: 'dong-phu',
+    });
+  },
+
+  refreshAccountCharacter: async () => {
+    const currentSession = get().session;
+    if (!currentSession) {
+      set({
+        accountDaoName: null,
+        accountCharacterLoading: false,
+        accountCharacterError: null,
+      });
+      return;
+    }
+    const targetUserId = currentSession.userId;
+    set({accountCharacterLoading: true, accountCharacterError: null});
+    const {daoName, error} = await fetchCharacterDaoName();
+    if (get().session?.userId !== targetUserId) return;
+    set({
+      accountDaoName: daoName,
+      accountCharacterLoading: false,
+      accountCharacterError: error,
+    });
   },
 
   setActiveTab: (tab) => set({activeTab: tab}),
