@@ -123,6 +123,13 @@ export function OnboardingIntroScreen() {
             <p className="border-t border-[#F3EEE3]/10 pt-4 text-sm leading-relaxed text-[#F3EEE3]/65">
               Không phải vì bạn tiêu hoang. Chỉ là cuộc sống ngoài kia quá ồn ào, còn việc tiết kiệm một mình lại quá dễ nản lòng.
             </p>
+            {/* Slogan của app (D-19) — câu chốt trước khi sang nhịp "Mỗi đồng giữ lại là một viên Linh Thạch" */}
+            <figure className="border-l-2 border-[#3FA38A] pl-4">
+              <blockquote className="font-display text-xl leading-snug font-bold text-[#3FA38A]">
+                Không có tiền tu cái gì tiên.
+              </blockquote>
+              <figcaption className="mt-1 text-xs text-[#F3EEE3]/55">— Tích Tiểu Thành Tiên</figcaption>
+            </figure>
           </div>
         )}
 

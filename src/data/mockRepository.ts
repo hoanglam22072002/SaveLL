@@ -6,6 +6,8 @@ function cloneSnapshot(data: AppSnapshot): AppSnapshot {
 }
 
 export class MockRepository implements Repository {
+  readonly kind = 'mock' as const;
+
   private state: AppSnapshot;
 
   constructor() {
@@ -177,7 +179,7 @@ export class MockRepository implements Repository {
   async importJsonMock(rawJson: string): Promise<AppSnapshot> {
     const parsed = JSON.parse(rawJson) as AppSnapshot;
     if (!parsed || !parsed.character || !parsed.goal) {
-      throw new Error('Dữ liệu JSON không đúng cấu trúc Tích Linh Thạch.');
+      throw new Error('Dữ liệu JSON không đúng cấu trúc Tích Tiểu Thành Tiên.');
     }
     this.state = cloneSnapshot(parsed);
     return cloneSnapshot(this.state);

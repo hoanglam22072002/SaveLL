@@ -28,7 +28,7 @@ export function HoSoScreen() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'tich-linh-thach-backup-demo.json';
+    link.download = 'tich-tieu-thanh-tien-backup-demo.json';
     link.click();
     URL.revokeObjectURL(url);
     showToast('Đã xuất tệp sao lưu JSON mẫu');

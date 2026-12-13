@@ -32,6 +32,8 @@ export interface AppSnapshot {
 }
 
 export interface Repository {
+  /** 'mock' = dữ liệu giả trong bộ nhớ (chưa lưu thật); 'supabase' = dữ liệu thật trên Supabase. */
+  readonly kind: 'mock' | 'supabase';
   getSnapshot(): Promise<AppSnapshot>;
   toggleMissionMock(missionId: string): Promise<AppSnapshot>;
   updateBalanceMock(newAmount: number, note?: string): Promise<AppSnapshot>;

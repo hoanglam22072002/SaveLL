@@ -4,11 +4,14 @@ import {balance} from '../../config/balance';
 import {formatNumber, formatNumericInput, formatVnd} from '../../lib/format';
 import {useAppStore} from '../../store/useAppStore';
 
+// Danh sách lý do theo GDD mục "Rút tiền" và UC-04 (SRS).
 const WITHDRAW_REASONS = [
-  {id: 'fulfilled', label: 'Đạt mục tiêu / Rút viên mãn (không phạt)'},
-  {id: 'medical', label: 'Khẩn cấp y tế / gia đình'},
-  {id: 'essential', label: 'Chi tiêu thiết yếu phát sinh'},
-  {id: 'impulse', label: 'Chi tiêu cá nhân ngoài kế hoạch'},
+  {id: 'goal', label: 'Chi quỹ mục tiêu (Rút viên mãn, BR-07)'},
+  {id: 'health', label: 'Khẩn cấp sức khỏe'},
+  {id: 'family', label: 'Gia đình'},
+  {id: 'work', label: 'Công việc'},
+  {id: 'unplanned', label: 'Tiêu không kế hoạch'},
+  {id: 'other', label: 'Khác (ghi chú làm ở US-07)'},
 ] as const;
 
 export function WithdrawScreen() {
@@ -16,7 +19,7 @@ export function WithdrawScreen() {
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [reason, setReason] = useState<string>(WITHDRAW_REASONS[2].id);
+  const [reason, setReason] = useState<string>(WITHDRAW_REASONS[4].id);
   const [amountDigits, setAmountDigits] = useState('500000');
   const [countdown, setCountdown] = useState<number>(balance.withdraw.meditationSeconds);
   const [meditating, setMeditating] = useState(false);
@@ -31,12 +34,21 @@ export function WithdrawScreen() {
 
   if (!snapshot) return null;
 
-  const isFulfilled = reason === 'fulfilled';
+  // Ước tính theo BR-06: P = min(1, S_rút / S_trước) × penaltyRate × (tu vi − ngưỡng đại cảnh giới hiện tại).
+  // Bản chính thức (kèm thiên phú hệ Thổ, lượt miễn phạt) làm ở US-07 trong src/engine.
+  const goalReached = snapshot.goal.currentAmount >= snapshot.goal.targetAmount;
+  const isFulfilled = reason === 'goal' && goalReached;
   const withdrawAmount = Number(amountDigits || 0);
-  const projectedPenaltyPct = isFulfilled ? 0 : Math.round(balance.withdraw.penaltyRate * 100);
-  const projectedXpLoss = isFulfilled
-    ? 0
-    : Math.round(snapshot.character.cultivationXp * balance.withdraw.penaltyRate * 0.15);
+  const isMinorAdjust = withdrawAmount <= balance.withdraw.minorAdjust;
+  const realm = balance.realms.find((r) => r.key === snapshot.character.realmKey);
+  const xpInRealm = Math.max(0, snapshot.character.cultivationXp - (realm?.threshold ?? 0));
+  const withdrawRatio =
+    snapshot.currentBalance > 0 ? Math.min(1, withdrawAmount / snapshot.currentBalance) : 0;
+  const projectedPenaltyPct = Math.round(balance.withdraw.penaltyRate * 100);
+  const projectedXpLoss =
+    isFulfilled || isMinorAdjust
+      ? 0
+      : Math.floor(withdrawRatio * balance.withdraw.penaltyRate * xpInRealm);
 
   const startMeditation = () => {
     if (meditating || meditationDone) return;
@@ -126,13 +138,20 @@ export function WithdrawScreen() {
           <div className="rounded-2xl border border-[#D9A441]/40 bg-[#1B1E2A] p-4">
             <div className="flex items-center gap-2 text-[#D9A441]">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold">Mức phạt dự kiến (INV-05)</span>
+              <span className="text-xs font-semibold">Mức phạt dự kiến (BR-06, INV-05)</span>
             </div>
             <p className="tabular-nums mt-1.5 text-sm text-[#F3EEE3]">
-              {isFulfilled
-                ? 'Rút viên mãn: 0% phạt tu vi.'
-                : `Giảm khoảng ${projectedPenaltyPct}% phần tu vi tương ứng (~${formatNumber(projectedXpLoss)} tu vi). Phạt không bao giờ làm rớt đại cảnh giới.`}
+              {isMinorAdjust
+                ? `Điều chỉnh nhỏ (≤ ${formatVnd(balance.withdraw.minorAdjust)}): không phạt, không hỏi lý do.`
+                : isFulfilled
+                  ? 'Rút viên mãn: quỹ mục tiêu đã đạt 100%, không phạt.'
+                  : `Nếu không dùng lượt miễn phạt: trừ khoảng ${formatNumber(projectedXpLoss)} tu vi (= ${Math.round(withdrawRatio * 100)}% số dư × ${projectedPenaltyPct}% × ${formatNumber(xpInRealm)} tu vi đã tích trong cảnh giới). Phạt không bao giờ làm rớt đại cảnh giới.`}
             </p>
+            {reason === 'goal' && !goalReached && (
+              <p className="mt-1 text-xs text-[#D9A441]">
+                Quỹ mục tiêu chưa đạt 100% nên đây chưa phải Rút viên mãn, vẫn tính như rút thường.
+              </p>
+            )}
             <p className="tabular-nums mt-1 text-xs text-[#F3EEE3]/60">
               Số tiền rút dự kiến: {formatVnd(withdrawAmount)}
             </p>
@@ -154,7 +173,7 @@ export function WithdrawScreen() {
             <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="tabular-nums">
               {meditationDone
-                ? 'Đã tịnh tâm đủ 30 giây'
+                ? `Đã tịnh tâm đủ ${balance.withdraw.meditationSeconds} giây`
                 : meditating
                   ? `Đang tịnh tâm... (${countdown} giây)`
                   : `Tịnh tâm ${balance.withdraw.meditationSeconds} giây`}

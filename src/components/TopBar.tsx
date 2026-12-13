@@ -1,10 +1,14 @@
 import {Layers} from 'lucide-react';
-import {isDemoMode} from '../lib/supabase';
+import {repository} from '../data/mockRepository';
 import {useAppStore} from '../store/useAppStore';
 
 interface TopBarProps {
   title: string;
 }
+
+// Còn dùng dữ liệu giả thì luôn hiện nhãn, kể cả khi đã điền khóa Supabase,
+// để người dùng không tưởng số liệu đã được lưu thật.
+const isDemoMode = repository.kind === 'mock';
 
 export function TopBar({title}: TopBarProps) {
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);

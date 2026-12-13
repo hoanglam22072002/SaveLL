@@ -8,6 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {balance} from '../../config/balance';
 import {useAppStore} from '../../store/useAppStore';
 
 export function DemoDrawer() {
@@ -67,7 +68,7 @@ export function DemoDrawer() {
     {
       id: 'withdraw',
       title: 'Rút linh thạch',
-      desc: 'Lý do, miễn phạt, Tịnh tâm 30 giây (US-07)',
+      desc: `Lý do, miễn phạt, Tịnh tâm ${balance.withdraw.meditationSeconds} giây (US-07)`,
       icon: Flame,
       action: () => openDemoScreen('withdraw'),
     },

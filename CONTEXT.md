@@ -1,4 +1,59 @@
-# CONTEXT — Tích Linh Thạch
+# CONTEXT — Tích Tiểu Thành Tiên
+
+## 0. Rà soát khung AI Studio theo bộ tài liệu (13/12/2026)
+Khung do Google AI Studio sinh ra đã được đối chiếu với BRD, GDD, SRS, Backlog và PROJECT_RULES v0.7.
+Phần khớp, giữ nguyên: `balance.ts` (đúng từng tham số GDD), 5 tab, chế độ demo khi thiếu env, Repository, format tiền và ngày giờ VN, PWA, `.gitignore`.
+
+Đã sửa:
+- `package.json`: đổi tên `react-example` → `tich-tieu-thanh-tien` (tên theo D-19). Gỡ các gói của môi trường AI Studio mà tài liệu không yêu cầu: `@google/genai`, `express`, `dotenv`, `motion`, `tsx`, `@types/express`, `autoprefixer`, `esbuild` (`esbuild` còn làm npm install lỗi vì xung đột với Vite 8). Thêm `vitest` và lệnh `npm test`.
+- Đổi `bun.lock` → `package-lock.json` (dùng npm cho thống nhất với PROJECT_RULES và Vercel).
+- Thêm `vitest.config.ts` và `src/lib/format.test.ts`. Tiêu chí US-01: 1234567 → "1.234.567đ"; thêm test ngày theo giờ VN.
+- `.env.example`: chỉ còn 2 biến Supabase (bỏ `GEMINI_API_KEY`, `APP_URL`). `metadata.json`: bỏ quyền gọi Gemini phía server.
+- `PROJECT_RULES.md` v0.7 đặt ở gốc repo. Xóa 2 bản trong `public/assets/aistudio` (một bản là v0.5 cũ; thư mục `public` sẽ bị deploy công khai).
+- `WithdrawScreen`:
+  - Mức phạt dự kiến tính đúng BR-06: min(1, rút/số dư) × penaltyRate × (tu vi − ngưỡng đại cảnh giới). Trước đó dùng hệ số 0.15 tự đặt.
+  - Thêm trường hợp điều chỉnh nhỏ ≤ `minorAdjust`.
+  - Rút viên mãn chỉ khi quỹ mục tiêu đạt 100% (BR-07).
+  - Danh sách lý do theo GDD/UC-04.
+  - Số giây Tịnh tâm lấy từ `balance.withdraw.meditationSeconds` (bỏ chữ "30 giây" viết cứng, cả trong `DemoDrawer`).
+- `mockData`: tiểu cảnh giới giả đổi Hậu kỳ → Trung kỳ cho khớp BR-02 (12.340/20.000 = 62%).
+
+Kết quả kiểm tra (13/12/2026, chạy trên bản sao): `npm run lint` pass · `npm test` 4/4 pass · `npm run build` pass (JS 95,5 kB gzip).
+
+- Đã chép nguyên văn `PROJECT_RULES.md` từ tài liệu gốc (bản trước ở gốc repo có vài câu tự thêm, lệch tài liệu).
+
+Đã chốt với Sponsor:
+- D-17 (13/12/2026): GIỮ màn "Lời dẫn nhập môn" (`OnboardingIntroScreen`, 7 nhịp). Đã ghi vào BRD (D-17), SRS (FR-32), Backlog (US-36, Should, 1 SP, S2), changelog 0.8. Phần lưu dữ liệu thật của màn này làm cùng US-03/US-04.
+- S3: Các giá trị dự phòng `?? 10`, `15_000_000`, `3_500_000`, `spiritRoots[3]` trong màn demo (Setup, Onboarding, Trắc linh căn) chỉ là dữ liệu giả, không phải tham số cân bằng. Sẽ bỏ khi làm form thật ở US-03/US-04.
+
+## 0b. US-29 — schema Supabase + RLS (13/12/2026, nhánh feat/US-29)
+Hiện trạng kết nối Supabase trước US-29: 0%. App chỉ tạo client khi có env; mọi dữ liệu vẫn qua `MockRepository`.
+
+Đã làm:
+- `supabase/migrations/20261213000000_init_schema.sql`: 15 bảng theo mô hình dữ liệu SRS, tên snake_case.
+  - Mọi bảng có `user_id` (mặc định `auth.uid()`) và bật RLS `user_id = auth.uid()`; anon không có quyền gì (INV-08).
+  - `balance_records`, `cultivation_events`, `merit_ledger` chỉ đọc + thêm, không sửa/xóa (INV-06). Trigger chặn số dư CH âm (INV-10).
+  - Ràng buộc: 1 nguồn thu chính, 1 quỹ đang hoạt động, 1 khung đang trang bị, mỗi nguồn mỗi tháng 1 khoản thu.
+  - Thêm 4 cột so với SRS cũ (đã cập nhật SRS): `last_seen_at` (BR-14), `undo_of`, `goals.created_at`, `inventory.item_type`.
+- `supabase/tests/rls_check.sql`: kịch bản 2 tài khoản A/B theo tiêu chí US-29, dùng được trên Supabase thật (SQL Editor).
+- `supabase/tests/rls.test.ts`: chạy migration + kịch bản trên PGlite (Postgres trong bộ nhớ) mỗi lần `npm test`, có test đối chứng (tắt RLS 1 bảng thì phải báo lỗi).
+- `supabase/README.md`: các bước Sponsor tự làm trên Supabase.
+- Sửa nhãn "Chế độ demo": nay dựa vào `repository.kind` thay vì có env hay không. Trước đó điền `.env.local` là nhãn biến mất dù app vẫn dùng dữ liệu giả (nguy cơ S1: tưởng số dư đã lưu thật).
+
+Còn dở của US-29 (Sponsor làm, AI không đăng nhập hộ — D-16):
+- Tạo dự án Supabase, chạy migration, chạy `rls_check.sql` phải ra "US-29: RLS đạt". Xem `supabase/README.md`.
+
+Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/7 pass · build pass.
+
+## 0c. Quy trình làm việc nhiều AI (D-18, 13/12/2026)
+- Từ nay mỗi US đi 4 bước: Mở phiên (Claude viết thẻ việc) → Làm (Antigravity) → Review (Claude) → Đóng (Sponsor test, merge; Claude cập nhật). Chi tiết: PROJECT_RULES.md mục 6.
+- AI viết code bắt đầu từ `AGENTS.md`. Thẻ việc nằm trong `docs/tasks/` (mẫu: `_MAU_THE_VIEC.md`; thẻ kế tiếp đã viết sẵn: `US-24.md`, giao khi US-29 đạt trên Supabase thật).
+- Theo dõi tiến độ: Sheet Backlog, tab "Tổng quan" và "Nhật ký phiên".
+
+## 0d. Tên sản phẩm (D-19, 13/12/2026)
+- Tên: **Tích Tiểu Thành Tiên**; tên ngắn trên màn hình điện thoại: "Thành Tiên"; tên kỹ thuật: `tich-tieu-thanh-tien` (không dùng `tieu-tien`).
+- Slogan "Không có tiền tu cái gì tiên." đặt ở nhịp đầu của Lời dẫn nhập môn (`OnboardingIntroScreen`).
+- "Linh thạch" vẫn là đơn vị tiền tiết kiệm trong game. Repo GitHub `SaveLL` và thư mục `D:\TICH-LINH-THACH` giữ nguyên tên.
 
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
@@ -19,6 +74,9 @@
 - Toàn bộ logic tính toán nghiệp vụ và kết nối Supabase thật để ở các US tiếp theo (`US-02`, `US-05`, `US-07`, `US-10`, `US-17`, `US-24`, `US-27`, `US-31`, `US-33`).
 
 ## 4. Bước tiếp theo
+- Sponsor commit US-01, rồi tạo nhánh `feat/US-29` và commit phần Supabase (lệnh trong tin nhắn bàn giao).
+- Sponsor tạo dự án Supabase và chạy kiểm tra RLS (`supabase/README.md`).
+- Thứ tự đề xuất cho Sprint 1 còn lại: US-24 (đăng nhập thật + Repository Supabase đầu tiên) → US-35 (Vercel Cron giữ kết nối) → US-02 (engine) → US-04.
 - Sang **US-02**: cài đặt các hàm thuần tính toán trong `src/engine/` kèm unit test bằng Vitest (bao gồm test cho `INV-02..07` và `INV-10`).
 
 ## 5. Lỗi hoặc nghi vấn mới
@@ -32,4 +90,5 @@
 - Tài liệu phiên: `CONTEXT.md`
 
 ## 7. Đề xuất nội dung commit
-`US-01: dựng khung app, 5 tab điều hướng, màn hình demo, Repository dữ liệu giả và PWA cho Tích Linh Thạch`
+- US-29: `US-29: schema Supabase 15 bảng, RLS theo user_id, kịch bản kiểm tra RLS và test PGlite`
+- US-01: `US-01: rà soát khung AI Studio theo tài liệu - gỡ gói thừa, thêm Vitest, sửa công thức phạt BR-06, đưa PROJECT_RULES ra gốc`

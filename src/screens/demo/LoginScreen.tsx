@@ -30,7 +30,7 @@ export function LoginScreen() {
       </header>
 
       <div className="mt-6 flex-1">
-        <p className="text-xs font-medium text-[#3FA38A]">Tích Linh Thạch</p>
+        <p className="text-xs font-medium text-[#3FA38A]">Tích Tiểu Thành Tiên</p>
         <h1 className="font-display mt-1 text-2xl font-bold text-[#F3EEE3]">
           Nhập môn Động phủ
         </h1>

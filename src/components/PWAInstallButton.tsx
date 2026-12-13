@@ -43,7 +43,7 @@ export function PWAInstallButton() {
           <div className="w-full max-w-sm rounded-2xl border border-[#F3EEE3]/15 bg-[#1B1E2A] p-5">
             <div className="flex items-center justify-between">
               <h3 id="pwa-guide-title" className="font-display text-base font-semibold text-[#F3EEE3]">
-                Cài đặt Tích Linh Thạch
+                Cài đặt Tích Tiểu Thành Tiên
               </h3>
               <button
                 type="button"

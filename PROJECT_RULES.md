@@ -1,14 +1,15 @@
-# PROJECT_RULES — Tích Linh Thạch
+# PROJECT_RULES — Tích Tiểu Thành Tiên
 
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
-> LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Linh_Thach (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
+> LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.5 — 09/12/2026
+> Phiên bản: 0.10 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm.
 2. Chỉ làm đúng US đó. Không tự thêm tính năng, không tự đổi phạm vi.
 3. Thấy mâu thuẫn hoặc thiếu thông tin thì DỪNG và hỏi, không tự đoán (NT-08).
+4. AI không tạo tài khoản, không đăng nhập và không gõ mật khẩu hộ Sponsor (Supabase, Vercel, GitHub…). Cần bước đó thì dừng lại và nhờ Sponsor tự làm.
 
 ## 1. Thứ tự ưu tiên khi xung đột (nguồn trên thắng)
 1. Bất biến INV-01..10 (mục 2)
@@ -30,12 +31,14 @@
 - INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH chỉ mua đồ trang trí (khung, vật lưu niệm); không mua được tu vi, buff, hộp mù hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
-- Stack: Vite + React 18 + TypeScript + Tailwind + Zustand + Supabase (Auth + Postgres). Deploy trên Vercel Hobby.
+- Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
 - Mọi tham số cân bằng nằm trong `src/config/balance.ts`, dùng đúng khóa trong bảng Tham số của GDD. Không viết cứng (NT-07).
 - Engine tính toán là hàm thuần trong `src/engine/`, có unit test, kể cả test cho INV-02..07 và INV-10.
 - Schema chỉ đổi qua `supabase/migrations/*.sql`; không sửa tay trên dashboard. Ở giai đoạn MVP migration chỉ thêm, không xóa hay đổi tên cột.
 - Key chỉ nằm trong biến môi trường (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). File `.env` có trong `.gitignore`. service_role key không bao giờ nằm trong repo.
 - Múi giờ Asia/Ho_Chi_Minh; tiền dạng 1.234.567đ; ngày dd/mm/yyyy.
+- Giữ Supabase không bị tạm dừng: endpoint giữ kết nối + Vercel Cron 08:00 giờ VN mỗi ngày (US-35). Cron chỉ chạy trên production (main).
+- "Linh thạch" ở app này = tiền tiết kiệm thật, ngược nghĩa với SIU Chinese (ở đó Linh Thạch là tiền thưởng). Không chép logic Linh Thạch từ SIU Chinese sang.
 
 ## 4. Git và phát hành
 - main luôn chạy được. Mỗi US một nhánh `feat/US-xx`; WIP = 1 (chỉ một nhánh mở).
@@ -53,18 +56,28 @@
 - S2 (sai công thức, nhắc sai ngày): sửa trong sprint hiện tại.
 - S3 (giao diện): đưa vào Backlog.
 
-## 6. Nghi thức phiên
-Mở phiên — người dùng dán vào đầu phiên:
-```
-Mũ của phiên này: Dev. US: US-__.
-Hãy đọc PROJECT_RULES.md, CONTEXT.md và tiêu chí chấp nhận của US-__ dưới đây.
-Trước khi viết code, nhắc lại: (1) phạm vi phiên, (2) các bất biến INV liên quan, (3) file sẽ sửa.
-Nếu thấy yêu cầu nào mâu thuẫn với PROJECT_RULES.md thì dừng lại và hỏi, không tự xử lý.
-Không làm gì ngoài US-__.
-[dán tiêu chí chấp nhận]
-```
-Đóng phiên — AI phải làm trước khi kết thúc:
-```
-Viết lại CONTEXT.md gồm US đang làm, đã xong tiêu chí nào, còn dở gì,
-bước tiếp theo, lỗi hoặc nghi vấn mới. Liệt kê file đã sửa. Đề xuất nội dung commit có mã US.
-```
+## 6. Quy trình phiên làm việc nhiều AI (D-18)
+Vai:
+- **Sponsor (anh Lâm):** giao việc, test trên điện thoại, commit/merge. Là người duy nhất commit, push, merge.
+- **Claude (PM + BA + Reviewer):** viết thẻ việc, review, và là người duy nhất cập nhật tài liệu, Backlog và CONTEXT.md.
+- **Dev:** Google Antigravity (chính, gói miễn phí). Dự phòng khi hết hạn mức: GitHub Copilot Free trong VS Code. Đọc `AGENTS.md`.
+- **Trợ lý phụ:** ChatGPT / Gemini bản miễn phí, cho câu chữ giao diện, dữ liệu thử, giải thích lỗi. Chỉ dán nội dung, không cho đọc repo, không cho sửa code trực tiếp.
+
+Trạng thái US trong Backlog: Chưa làm → Đang làm → Chờ review → Chờ Sponsor → Xong.
+
+| Bước | Sponsor gõ / làm | Ai xử lý | Ghi kết quả vào |
+|---|---|---|---|
+| 1. Mở phiên | Gõ cho Claude: `Mở phiên` | Claude chọn US, viết `docs/tasks/US-xx.md`, đưa lệnh tạo nhánh + câu giao việc | Backlog: Đang làm |
+| 2. Làm | Dán vào Antigravity: `Đọc AGENTS.md rồi làm thẻ docs/tasks/US-xx.md. Xong thì điền mục Báo cáo của Dev trong thẻ.` | Dev code, chạy lint/test/build | Thẻ việc: Báo cáo của Dev |
+| 3. Review | Gõ cho Claude: `Review US-xx` | Claude đọc diff + báo cáo, chạy lại test, đối chiếu tài liệu và INV | Thẻ việc: Kết quả review; Backlog: Chờ Sponsor (đạt) hoặc Đang làm (chưa đạt) |
+| 3a. Sửa | Dán vào Antigravity: `Làm tiếp mục Yêu cầu sửa trong thẻ docs/tasks/US-xx.md` | Dev | Quay lại bước 3 |
+| 4. Đóng | Test trên điện thoại 360px, commit/merge theo lệnh Claude đưa, rồi gõ `Đóng US-xx` | Claude | Backlog: Xong; sheet Nhật ký phiên; CONTEXT.md; changelog nếu tài liệu đổi |
+
+Hỏi nhanh bất cứ lúc nào: `Tình hình dự án?` (Claude đọc sheet Tổng quan). Mở Sheet Backlog → tab "Tổng quan" để tự xem.
+
+Quy tắc khi dùng nhiều AI:
+- WIP = 1: mỗi lúc chỉ một Dev sửa code, trên đúng một nhánh `feat/US-xx`.
+- Mọi AI nhận cùng một bộ: `AGENTS.md` (riêng Dev), `PROJECT_RULES.md`, `CONTEXT.md`, thẻ việc. Việc dở ghi vào thẻ việc hoặc CONTEXT.md, không để trong chat.
+- AI bản miễn phí có thể dùng dữ liệu để huấn luyện: không bao giờ dán khóa, `.env`, mật khẩu hay số tiền thật của Sponsor.
+- Kết quả từ Trợ lý phụ chỉ là bản nháp: đưa vào thẻ việc để Dev dùng, qua review như mọi code khác.
+- Code của Dev chỉ vào main sau khi Claude review đạt và Sponsor test trên điện thoại.
