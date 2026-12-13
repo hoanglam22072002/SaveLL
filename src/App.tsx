@@ -8,6 +8,7 @@ import {supabase} from './lib/supabase';
 import {CanhGioiScreen} from './screens/CanhGioiScreen';
 import {DongPhuScreen} from './screens/DongPhuScreen';
 import {HoSoScreen} from './screens/HoSoScreen';
+import {KhaiLinhScreen} from './screens/KhaiLinhScreen';
 import {NhiemVuScreen} from './screens/NhiemVuScreen';
 import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
 import {DemoDrawer} from './screens/demo/DemoDrawer';
@@ -34,6 +35,7 @@ export default function App() {
   const session = useAppStore((s) => s.session);
   const activeTab = useAppStore((s) => s.activeTab);
   const demoScreen = useAppStore((s) => s.demoScreen);
+  const setupFlowOpen = useAppStore((s) => s.setupFlowOpen);
 
   useEffect(() => {
     void init();
@@ -55,6 +57,15 @@ export default function App() {
     return (
       <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
         <LoginScreen mode="gate" />
+        <ToastBanner />
+      </div>
+    );
+  }
+
+  if (session && setupFlowOpen) {
+    return (
+      <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
+        <KhaiLinhScreen />
         <ToastBanner />
       </div>
     );

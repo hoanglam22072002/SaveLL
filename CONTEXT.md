@@ -72,6 +72,13 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Dữ liệu thật: US-42 (kho dữ liệu Supabase, Dev Claude) — đặc tả `so-doi/spec/US-42-kho-du-lieu-supabase.md`, thẻ do Quản lý dự án viết.
 - Tài liệu xuất trong `docs/` (BRD, GDD…) vẫn là bản 0.10; các thay đổi 0.11–0.12 (D-20, D-21) đã có ở `PROJECT_RULES.md` mục 6a, 6b và bộ tài liệu gốc trên claude.ai; sẽ xuất lại ở lần Đóng kế tiếp.
 
+## 0h. D-22 + US-42 — linh căn SIU, Hồ sơ kiểu SIU, lưu thật Supabase (13/12/2026, nhánh feat/US-42)
+- Sponsor yêu cầu (23:00): dữ liệu lưu thật trên Supabase cả bản thử lẫn bản chính; linh căn lấy hệ tư chất SIU; màn Hồ sơ làm y màn thông tin cá nhân của SIU.
+- US-02 (engine của Dev Claude, QA đạt 41/41) đã commit vào feat/US-02 (13c13ff) và gộp vào feat/US-42.
+- Code mới: `src/config/linhCan.ts` (+test), `src/data/supabaseLogic.ts` (+test), `src/data/supabaseRepository.ts`, `src/data/index.ts` (chọn kho: đăng nhập → Supabase, chưa → demo), `src/screens/KhaiLinhScreen.tsx`, `src/screens/HoSoScreen.tsx` (mới, kiểu SIU), `src/screens/hoSo/TaiKhoanPanel.tsx` (Hồ sơ cũ chuyển thành tab Tài khoản).
+- Kiểm: lint đạt, 65/65 test, build đạt; ảnh màn Hồ sơ 390px đã xem.
+- Còn treo: (1) bật đồng bộ biến Supabase cho Vercel Preview + Development (Supabase → Integrations → Vercel → Edit), auto mode chặn Claude bấm; (2) đổi Site URL xác nhận email sang tich-tieu-thanh-tien.vercel.app; (3) Nhập JSON / Xóa dữ liệu trên tài khoản thật để US-21/22; (4) ghi nhiều bảng không trong một giao dịch (rủi ro đã biết, spec US-42 mục 5).
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.

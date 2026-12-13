@@ -15,6 +15,8 @@ import type {
 } from '../types';
 
 export interface AppSnapshot {
+  /** true khi đã đăng nhập nhưng chưa có nhân vật — giao diện dẫn sang Khai Linh (US-42). */
+  needsSetup?: boolean;
   character: Character;
   incomeSources: IncomeSource[];
   incomeEvents: IncomeEvent[];

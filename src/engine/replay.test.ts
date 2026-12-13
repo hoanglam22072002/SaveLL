@@ -27,7 +27,7 @@ const events: CultivationEvent[] = [
 describe('replay – E5 (NFR-05, INV-06)', () => {
   it('replay chuỗi ≥ 10 sự kiện = cộng dồn từng bước bằng tay', () => {
     const tam = (balance: number, avgIncome: number | null, buff: number) =>
-      cultivationRate({balance, avgIncome, rootKey: 'tam', buff});
+      cultivationRate({balance, avgIncome, rootKey: 'hoang_trung', buff});
     let tv = 0;
     tv += tam(5_000_000, null, 0) * 1; // h0 → h1
     tv += tam(5_000_000, null, 0) * 2 + tam(5_000_000, null, 0.05) * 2; // h1 → h5
@@ -38,27 +38,27 @@ describe('replay – E5 (NFR-05, INV-06)', () => {
     // h12 → h13 vẫn 9tr, h13 → h84 là 6tr (tổng 72 giờ từ h12)
     tv += tam(9_000_000, 10_050_000, 0.05) * 1 + tam(6_000_000, 10_050_000, 0.05) * 71;
 
-    const final = replay(initialState(T0, 'tam', false), events);
+    const final = replay(initialState(T0, 'hoang_trung', false), events);
     expect(final.tuvi).toBeCloseTo(tv, 6);
     expect(final.lastCollectAt).toBe(h(200));
   });
 
   it('lưu trạng thái giữa chừng rồi áp tiếp cho cùng kết quả với replay một lần', () => {
-    let s: CultivationState = initialState(T0, 'thien', true);
+    let s: CultivationState = initialState(T0, 'than_cuc', true);
     for (const e of events) {
       s = JSON.parse(JSON.stringify(applyEvent(s, e))) as CultivationState;
     }
-    expect(s).toEqual(replay(initialState(T0, 'thien', true), events));
+    expect(s).toEqual(replay(initialState(T0, 'than_cuc', true), events));
   });
 
   it('đồng hồ lùi: thu 0 và tính lại từ nhật ký ra cùng kết quả', () => {
-    const base = replay(initialState(T0, 'tam', false), events.slice(0, 6));
+    const base = replay(initialState(T0, 'hoang_trung', false), events.slice(0, 6));
     const after = applyEvent(base, {type: 'collect', at: h(8)});
     expect(after).toEqual(base);
   });
 
   it('không sửa trạng thái đầu vào', () => {
-    const init = initialState(T0, 'tam', false);
+    const init = initialState(T0, 'hoang_trung', false);
     const snapshot = JSON.stringify(init);
     replay(init, events);
     expect(JSON.stringify(init)).toBe(snapshot);
@@ -75,8 +75,8 @@ describe('INV-03: engine không có ngẫu nhiên', () => {
     vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementation(() => {
       throw new Error('engine không được dùng crypto.getRandomValues');
     });
-    const a = replay(initialState(T0, 'song', false), events);
-    const b = replay(initialState(T0, 'song', false), events);
+    const a = replay(initialState(T0, 'huyen_thuong', false), events);
+    const b = replay(initialState(T0, 'huyen_thuong', false), events);
     expect(a).toEqual(b);
   });
 });

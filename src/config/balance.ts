@@ -13,14 +13,31 @@ export const balance = {
     { key: 'do-kiep',    name: 'Độ Kiếp',    threshold: 30_000_000, minDaysAge: 1460, medalFloor: 'thien', tribulation: { goalsCompleted: 3 } },
   ],
   subRealms: [ { name: 'Sơ kỳ', at: 0 }, { name: 'Trung kỳ', at: 0.33 }, { name: 'Hậu kỳ', at: 0.66 } ],
-  spiritRoots: [
-    { key: 'thien',  name: 'Thiên linh căn',  rate: 0.02, multiplier: 1.6 },
-    { key: 'bien-di', name: 'Biến dị linh căn', rate: 0.06, multiplier: 1.4 },
-    { key: 'song',   name: 'Song linh căn',   rate: 0.17, multiplier: 1.2 },
-    { key: 'tam',    name: 'Tam linh căn',    rate: 0.35, multiplier: 1.0 },
-    { key: 'tu',     name: 'Tứ linh căn',     rate: 0.28, multiplier: 0.9 },
-    { key: 'ngu',    name: 'Ngũ linh căn',    rate: 0.12, multiplier: 0.8 },
-  ],
+  // D-22: hệ tư chất (linh căn) lấy nguyên từ SIU Chinese — 5 Phẩm Cấp × 4 Phẩm Chất = 20 tổ hợp.
+  // rate: xác suất Phẩm Cấp; gradeRates: xác suất Phẩm Chất theo từng Phẩm Cấp (thứ tự ha, trung, thuong, cuc).
+  // multiplier: H_lc = classes.multiplier × grades.multiplier (đã nén cho app tiết kiệm, khác hệ số Linh Khí của SIU).
+  spiritRoot: {
+    classes: [
+      { key: 'hoang', name: 'Hoàng Cấp', chinese: '黄级', rate: 0.679, multiplier: 1.0 },
+      { key: 'huyen', name: 'Huyền Cấp', chinese: '玄级', rate: 0.22,  multiplier: 1.1 },
+      { key: 'dia',   name: 'Địa Cấp',   chinese: '地级', rate: 0.09,  multiplier: 1.25 },
+      { key: 'thien', name: 'Thiên Cấp', chinese: '天级', rate: 0.01,  multiplier: 1.45 },
+      { key: 'than',  name: 'Thần Cấp',  chinese: '神级', rate: 0.001, multiplier: 1.7 },
+    ],
+    grades: [
+      { key: 'ha',     name: 'Hạ Phẩm',     chinese: '下品', multiplier: 0.95 },
+      { key: 'trung',  name: 'Trung Phẩm',  chinese: '中品', multiplier: 1.0 },
+      { key: 'thuong', name: 'Thượng Phẩm', chinese: '上品', multiplier: 1.05 },
+      { key: 'cuc',    name: 'Cực Phẩm',    chinese: '极品', multiplier: 1.1 },
+    ],
+    gradeRates: {
+      hoang: [0.30, 0.35, 0.30, 0.05],
+      huyen: [0.38, 0.32, 0.26, 0.04],
+      dia:   [0.45, 0.28, 0.24, 0.03],
+      thien: [0.52, 0.24, 0.22, 0.02],
+      than:  [0.60, 0.20, 0.19, 0.01],
+    },
+  },
   elements: ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ', 'Lôi', 'Băng', 'Phong'],
   elementPerks: {
     Kim:   { reconcileBonusAdd: 0.05 },

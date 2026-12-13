@@ -1,6 +1,7 @@
 import {ArrowLeft, Hand, Sparkles} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {balance} from '../../config/balance';
+import {rootKeyMultiplier, rootKeyName} from '../../config/linhCan';
 import {useAppStore} from '../../store/useAppStore';
 
 export function SpiritRootTestScreen() {
@@ -36,8 +37,8 @@ export function SpiritRootTestScreen() {
     }, 1000);
   };
 
-  const mockRoot = balance.spiritRoots.find((r) => r.key === (character?.spiritRootKey ?? 'tam')) ??
-    balance.spiritRoots[3];
+  const mockRootKey = character?.spiritRootKey ?? 'hoang_trung';
+  const mockRoot = {name: rootKeyName(mockRootKey), multiplier: rootKeyMultiplier(mockRootKey)};
 
   return (
     <div className="fixed inset-0 z-50 mx-auto flex w-full max-w-[480px] flex-col overflow-y-auto bg-[#14161F] px-4 pt-3 pb-6">
@@ -118,7 +119,7 @@ export function SpiritRootTestScreen() {
                   {mockRoot.name} ({character?.primaryElement ?? 'Mộc'} chủ đạo)
                 </h2>
                 <p className="tabular-nums text-xs text-[#F3EEE3]/75">
-                  Tốc độ tu luyện cơ bản: ×{mockRoot.multiplier.toFixed(1)} · Đạo hiệu: {daoName || 'Lâm Đạo Hữu'}
+                  Tốc độ tu luyện cơ bản: ×{mockRoot.multiplier.toFixed(2)} · Đạo hiệu: {daoName || 'Lâm Đạo Hữu'}
                 </p>
               </div>
             )}

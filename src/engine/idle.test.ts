@@ -3,10 +3,10 @@ import {HOUR_MS, idleGain} from './idle';
 import {cultivationRate} from './rate';
 
 const T0 = Date.UTC(2026, 11, 13, 1, 0, 0);
-const R = cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'tam', buff: 0});
+const R = cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'hoang_trung', buff: 0});
 
 describe('idleGain – E2 (BR-01)', () => {
-  it('tiêu chí US-02: treo 1 giờ với 5.000.000đ Tam linh căn → +70,7', () => {
+  it('tiêu chí US-02: treo 1 giờ với 5.000.000đ Hoàng Cấp Trung Phẩm → +70,7', () => {
     const r = idleGain({segments: [{from: T0, rate: R}], lastCollectAt: T0, lastSeenAt: T0, now: T0 + HOUR_MS});
     expect(r.gain).toBeCloseTo(70.7, 1);
     expect(r.hours).toBe(1);
@@ -64,7 +64,7 @@ describe('idleGain – E3 chống chỉnh giờ (BR-14)', () => {
 
 describe('INV-02: không có khoản tu vi lớn tức thì', () => {
   it('nạp 1 tỷ rồi thu ngay → 0; tu vi treo luôn ≤ R × 72 giờ', () => {
-    const big = cultivationRate({balance: 1_000_000_000, avgIncome: null, rootKey: 'thien', buff: 0.3});
+    const big = cultivationRate({balance: 1_000_000_000, avgIncome: null, rootKey: 'than_cuc', buff: 0.3});
     const instant = idleGain({segments: [{from: T0, rate: big}], lastCollectAt: T0, lastSeenAt: T0, now: T0});
     expect(instant.gain).toBe(0);
     for (const hours of [0.5, 24, 72, 1_000]) {

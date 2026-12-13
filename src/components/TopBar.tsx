@@ -1,17 +1,15 @@
 import {Layers} from 'lucide-react';
-import {repository} from '../data/mockRepository';
 import {useAppStore} from '../store/useAppStore';
 
 interface TopBarProps {
   title: string;
 }
 
-// Còn dùng dữ liệu giả thì luôn hiện nhãn, kể cả khi đã điền khóa Supabase,
-// để người dùng không tưởng số liệu đã được lưu thật.
-const isDemoMode = repository.kind === 'mock';
 
 export function TopBar({title}: TopBarProps) {
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
+  // Còn dùng dữ liệu giả (chưa đăng nhập) thì luôn hiện nhãn, để không tưởng số liệu đã lưu thật (US-42).
+  const isDemoMode = useAppStore((s) => s.repoKind) === 'mock';
 
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">

@@ -1,281 +1,467 @@
-import {Download, LogOut, RotateCcw, Upload} from 'lucide-react';
-import {useEffect, useRef, useState, type ChangeEvent} from 'react';
-import {PWAInstallButton} from '../components/PWAInstallButton';
-import {balance} from '../config/balance';
-import {formatPercent, formatVnd} from '../lib/format';
+import {
+  Award,
+  Circle,
+  Crown,
+  Droplet,
+  Footprints,
+  Gem,
+  Hand,
+  Link,
+  Pencil,
+  Save,
+  Shield,
+  ShieldPlus,
+  Shirt,
+  Sparkles,
+  Sword,
+  Swords,
+  UserCog,
+  Watch,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import {useState, type CSSProperties, type FormEvent, type ReactNode} from 'react';
+import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, DEFAULT_SPIRIT_BEAST_ID, frameFor, outfitImage, spiritBeast} from '../config/ngoaiHinh';
+import {classInfo, flavorText, gradeInfo, rootNameStyle} from '../config/linhCan';
+import {rateFromSnapshot} from '../data/supabaseLogic';
+import {formatNumber, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
+import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
+import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
+
+/**
+ * D-22 — Màn Hồ sơ dựng theo màn "Nhân Vật" (CharacterView) của SIU Chinese:
+ * tab Thông Tin Nhân Vật / Túi Đồ / Danh Hiệu / Khung Avatar (+ tab Tài khoản giữ chức năng cũ).
+ */
+type HoSoTab = 'info' | 'inventory' | 'titles' | 'frames' | 'account';
+
+type Slot = {key: string; name: string; icon: LucideIcon};
+const LEFT_COLUMN: Slot[] = [
+  {key: 'vu_khi', name: 'Vũ Khí', icon: Sword},
+  {key: 'giap', name: 'Giáp', icon: Shirt},
+  {key: 'mu', name: 'Mũ', icon: Crown},
+  {key: 'bao_tay', name: 'Bao Tay', icon: Hand},
+  {key: 'giay', name: 'Giày', icon: Footprints},
+];
+const RIGHT_COLUMN: Slot[] = [
+  {key: 'ho_uyen', name: 'Hộ Uyển', icon: Watch},
+  {key: 'day_chuyen', name: 'Dây Chuyền', icon: Link},
+  {key: 'ngoc_boi', name: 'Ngọc Bội', icon: Gem},
+  {key: 'that_lung', name: 'Thắt Lưng', icon: Award},
+  {key: 'nhan', name: 'Nhẫn', icon: Circle},
+];
+
+const card = 'rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4';
+const primaryText = 'text-[#F3EEE3]';
+const secondary = 'text-[#F3EEE3]/70';
+const muted = 'text-[#F3EEE3]/50';
+
+/** Khung vàng nhạt cho các khung mua ở Tàng Bảo Các (chưa có ảnh riêng). */
+const SHOP_FRAME_RING: Record<string, string> = {
+  'khung-truc-lam': 'ring-[#3FA38A]',
+  'khung-may-chieu': 'ring-[#D9A441]',
+  'khung-truc-co': 'ring-sky-400',
+  'khung-ket-dan': 'ring-amber-400',
+  'khung-loi-van': 'ring-violet-400',
+  'khung-thanh-lien': 'ring-emerald-300',
+};
+
+function AvatarFrame({frameId, element, size}: {frameId: string | null; element: string; size: number}) {
+  const gender = useNgoaiHinhDemo((s) => s.gender) ?? DEFAULT_GENDER;
+  const outfit = useNgoaiHinhDemo((s) => s.outfitId) ?? DEFAULT_OUTFIT_ID;
+  const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
+  return (
+    <div className="relative shrink-0" style={{width: size, height: size}}>
+      <div
+        className={`absolute overflow-hidden rounded-full bg-[#14161F] ${ring ? `inset-[6%] ring-4 ${ring}` : 'inset-[15%]'}`}
+      >
+        <img
+          src={outfitImage(outfit, gender)}
+          alt=""
+          className="absolute left-1/2 max-w-none -translate-x-1/2"
+          style={{width: '120%', top: '2%'}}
+        />
+      </div>
+      {!ring && (
+        <img
+          src={frameFor(element as Parameters<typeof frameFor>[0])}
+          alt={`Khung bản mệnh ${element}`}
+          className="absolute inset-0 h-full w-full"
+        />
+      )}
+    </div>
+  );
+}
 
 export function HoSoScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
-  const session = useAppStore((s) => s.session);
-  const accountDaoName = useAppStore((s) => s.accountDaoName);
-  const accountCharacterLoading = useAppStore((s) => s.accountCharacterLoading);
-  const accountCharacterError = useAppStore((s) => s.accountCharacterError);
-  const refreshAccountCharacter = useAppStore((s) => s.refreshAccountCharacter);
-  const signOutAccount = useAppStore((s) => s.signOutAccount);
-  const openDemoScreen = useAppStore((s) => s.openDemoScreen);
-  const exportJsonMock = useAppStore((s) => s.exportJsonMock);
-  const importJsonMock = useAppStore((s) => s.importJsonMock);
-  const resetDemoData = useAppStore((s) => s.resetDemoData);
-  const showToast = useAppStore((s) => s.showToast);
-
-  const [jsonPreview, setJsonPreview] = useState<string | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    if (session) {
-      void refreshAccountCharacter();
-    }
-  }, [session?.userId, refreshAccountCharacter]);
+  const updateGoalSettings = useAppStore((s) => s.updateGoalSettingsMock);
+  const toggleEquip = useAppStore((s) => s.toggleEquipItemMock);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const [tab, setTab] = useState<HoSoTab>('info');
+  const [editing, setEditing] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
 
   if (!snapshot) return null;
+  const {character, shopItems, inventory, medals, goal, incomeSources, currentBalance} = snapshot;
+  const tcStyle = rootNameStyle(character.qiClass, character.qiGrade);
+  const multiplier = classInfo(character.qiClass).multiplier * gradeInfo(character.qiGrade).multiplier;
+  const rate = rateFromSnapshot(snapshot);
+  const ownedMedals = medals.filter((m) => m.owned);
+  const topMedal = [...ownedMedals].sort((a, b) => b.buffPercent - a.buffPercent)[0];
+  const beast = spiritBeast(DEFAULT_SPIRIT_BEAST_ID);
+  const itemName = (id: string) => shopItems.find((s) => s.id === id)?.name ?? id;
+  const ownedFrames = inventory.filter((i) => shopItems.find((s) => s.id === i.itemId)?.type === 'frame');
 
-  const {goal, incomeSources, currentBalance} = snapshot;
+  const TABS: {id: HoSoTab; label: string; icon?: ReactNode}[] = [
+    {id: 'info', label: 'Thông Tin Nhân Vật', icon: <ShieldPlus className="h-3.5 w-3.5" />},
+    {id: 'inventory', label: 'Túi Đồ'},
+    {id: 'titles', label: 'Danh Hiệu', icon: <Award className="h-3.5 w-3.5" />},
+    {id: 'frames', label: 'Khung Avatar', icon: <Sparkles className="h-3.5 w-3.5" />},
+    {id: 'account', label: 'Tài khoản', icon: <UserCog className="h-3.5 w-3.5" />},
+  ];
 
-  const handleExport = async () => {
-    const raw = await exportJsonMock();
-    setJsonPreview(raw);
-    const blob = new Blob([raw], {type: 'application/json'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'tich-tieu-thanh-tien-backup-demo.json';
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast('Đã xuất tệp sao lưu JSON mẫu');
+  const saveName = async (e: FormEvent) => {
+    e.preventDefault();
+    const ok = await updateGoalSettings({
+      daoName: newName,
+      payDay: incomeSources[0]?.payDay ?? 10,
+      savePercent: goal.savePercent,
+      goalName: goal.name,
+      goalTarget: goal.targetAmount,
+      initialBalance: currentBalance,
+    });
+    if (ok) setEditing(false);
   };
 
-  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      await importJsonMock(text);
-      setJsonPreview(null);
-    } catch {
-      showToast('Tệp JSON không hợp lệ');
-    } finally {
-      event.target.value = '';
-    }
+  const renderRingSlot = (slot: Slot) => {
+    const Icon = slot.icon;
+    const isSelected = selectedSlot?.key === slot.key;
+    return (
+      <button
+        key={slot.key}
+        onClick={() => setSelectedSlot(isSelected ? null : slot)}
+        title={slot.name}
+        className={`relative shrink-0 rounded-2xl transition ${isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#4a7ac8]/40 bg-[#14161F]">
+          <Icon className="h-5 w-5 text-[#F3EEE3]/35" />
+        </div>
+        <span className={`absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] ${muted}`}>Trống</span>
+      </button>
+    );
   };
 
   return (
-    <div className="space-y-4 px-4 pt-4 pb-6">
-      {/* Tài khoản (chỉ hiện khi đã đăng nhập Supabase Auth) */}
-      {session && (
-        <section
-          aria-label="Tài khoản"
-          className="space-y-3 rounded-2xl border border-[#3FA38A]/30 bg-[#1B1E2A] p-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-              Tài khoản
-            </h2>
-            <span className="text-[11px] font-medium text-[#3FA38A]">Đã đăng nhập</span>
+    <div className="space-y-6 p-4 pb-12">
+      {editing && tab === 'info' && (
+        <form onSubmit={saveName} className={`${card} space-y-3`}>
+          <div className="flex items-center justify-between">
+            <h4 className={`text-sm font-bold ${primaryText}`}>Đổi Đạo Hiệu</h4>
+            <button type="button" onClick={() => setEditing(false)} className={muted}>
+              <X className="h-4 w-4" />
+            </button>
           </div>
-
-          <dl className="divide-y divide-[#F3EEE3]/8 text-sm">
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="shrink-0 text-[#F3EEE3]/70">Email</dt>
-              <dd className="min-w-0 truncate font-medium text-[#F3EEE3]">
-                {session.email}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="shrink-0 text-[#F3EEE3]/70">Đạo hiệu</dt>
-              <dd className="min-w-0 truncate font-semibold text-[#F3EEE3]">
-                {accountCharacterLoading
-                  ? 'Đang tải...'
-                  : accountCharacterError
-                    ? accountCharacterError
-                    : (accountDaoName ?? 'Chưa tạo nhân vật')}
-              </dd>
-            </div>
-          </dl>
-
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            minLength={2}
+            maxLength={20}
+            required
+            placeholder={character.daoName}
+            className="w-full rounded-xl border border-[#F3EEE3]/12 bg-[#14161F] px-3 py-2.5 text-sm text-[#F3EEE3] outline-none focus:border-[#3FA38A]"
+          />
           <button
-            type="button"
-            disabled={signingOut}
-            onClick={async () => {
-              setSigningOut(true);
-              try {
-                await signOutAccount();
-              } finally {
-                setSigningOut(false);
-              }
-            }}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-4 py-2 text-xs font-medium text-[#F3EEE3]/85 hover:border-[#3FA38A]/45 disabled:cursor-not-allowed disabled:opacity-60"
+            type="submit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 py-3 text-xs font-bold text-white shadow-lg transition hover:from-blue-500 hover:to-purple-500"
           >
-            <LogOut className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span>{signingOut ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
+            <Save className="h-4 w-4" /> Lưu Thay Đổi Hồ Sơ
           </button>
-        </section>
+        </form>
       )}
 
-      {/* Mục tiêu & Quỹ */}
-      <section
-        aria-label="Mục tiêu tiết kiệm"
-        className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-            Mục tiêu & Quỹ
-          </h2>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-[#F3EEE3]/10 pb-2">
+        {TABS.map((t) => (
           <button
-            type="button"
-            onClick={() => openDemoScreen('setup')}
-            className="min-h-[44px] px-2 text-xs font-medium text-[#3FA38A] hover:underline"
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-xs font-bold transition ${
+              tab === t.id
+                ? 'bg-[#F3EEE3] text-[#14161F] shadow-md'
+                : `border border-[#F3EEE3]/10 bg-[#1B1E2A] ${secondary} hover:text-[#F3EEE3]`
+            }`}
           >
-            Mở Thiết lập
+            {t.icon}
+            {t.label}
           </button>
-        </div>
+        ))}
+      </div>
 
-        <dl className="mt-2 divide-y divide-[#F3EEE3]/8 text-sm">
-          <div className="flex items-center justify-between py-2">
-            <dt className="text-[#F3EEE3]/70">Tỷ lệ để dành mục tiêu</dt>
-            <dd className="tabular-nums font-semibold text-[#3FA38A]">
-              {formatPercent(goal.savePercent)} thu nhập
-            </dd>
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <dt className="text-[#F3EEE3]/70">Quỹ mục tiêu</dt>
-            <dd className="font-semibold text-[#F3EEE3]">{goal.name}</dd>
-          </div>
-          <div className="flex items-center justify-between py-2">
-            <dt className="text-[#F3EEE3]/70">Đích đến</dt>
-            <dd className="tabular-nums font-semibold text-[#F3EEE3]">
-              {formatVnd(currentBalance)} / {formatVnd(goal.targetAmount)}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* Danh sách nguồn thu */}
-      <section
-        aria-label="Danh sách nguồn thu"
-        className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
-      >
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-            Nguồn thu ({incomeSources.length}/{balance.income.maxSources})
-          </h2>
-          <button
-            type="button"
-            onClick={() => openDemoScreen('income-receive')}
-            className="min-h-[44px] px-2 text-xs font-medium text-[#3FA38A] hover:underline"
-          >
-            Nhập lương về
-          </button>
-        </div>
-
-        <ul className="mt-2 divide-y divide-[#F3EEE3]/8">
-          {incomeSources.map((src) => (
-            <li key={src.id} className="flex items-center justify-between py-2.5 text-sm">
-              <span className="font-medium text-[#F3EEE3]">{src.name}</span>
-              <span className="tabular-nums text-xs text-[#F3EEE3]/70">
-                Ngày {src.payDay} hằng tháng
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Cài đặt PWA */}
-      <section
-        aria-label="Cài đặt ứng dụng"
-        className="space-y-2.5 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
-      >
-        <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-          Ứng dụng & Khởi hành
-        </h2>
-        <PWAInstallButton />
-        <button
-          type="button"
-          onClick={() => openDemoScreen('onboarding-intro')}
-          className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-4 py-2.5 text-xs font-medium text-[#F3EEE3]/85 hover:border-[#3FA38A]/45"
-        >
-          Xem lại lời dẫn nhập môn (Intro)
-        </button>
-      </section>
-
-      {/* Sao lưu / Khôi phục JSON & Xóa dữ liệu */}
-      <section
-        aria-label="Dữ liệu và tài khoản"
-        className="space-y-2.5 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
-      >
-        <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-          Sao lưu & Dữ liệu
-        </h2>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-3 py-2 text-xs font-medium text-[#F3EEE3] hover:border-[#3FA38A]/45"
-          >
-            <Download className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span>Sao lưu JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-3 py-2 text-xs font-medium text-[#F3EEE3] hover:border-[#3FA38A]/45"
-          >
-            <Upload className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span>Khôi phục JSON</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            onChange={handleImportFile}
-            className="hidden"
-          />
-        </div>
-
-        {jsonPreview && (
-          <pre className="max-h-36 overflow-auto rounded-xl bg-[#14161F] p-2.5 text-[11px] text-[#F3EEE3]/75">
-            {jsonPreview}
-          </pre>
-        )}
-
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-4 py-2 text-xs font-medium text-[#F3EEE3]/80 hover:text-[#F3EEE3]"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Xóa dữ liệu & đặt lại mẫu</span>
-          </button>
-        ) : (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#D9A441]/50 bg-[#14161F] p-2.5">
-            <span className="text-xs text-[#F3EEE3]/85">Khôi phục lại dữ liệu demo ban đầu?</span>
-            <div className="flex shrink-0 gap-2">
+      {tab === 'info' && (
+        <div className="grid gap-4">
+          {/* Danh tính */}
+          <div className={card}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 space-y-1.5">
+                <h2 className={`flex flex-wrap items-center gap-1.5 text-base font-bold ${primaryText}`}>
+                  <span className="truncate">{character.daoName}</span>
+                  <span className={`shrink-0 rounded-full border border-[#F3EEE3]/10 bg-[#14161F] px-1.5 py-0.5 text-[10px] font-normal ${secondary}`}>
+                    Tuổi đạo {formatNumber(character.daoAgeDays)} ngày
+                  </span>
+                </h2>
+                <p className="text-xs font-medium text-cyan-400">
+                  Cảnh giới: {character.realmName} ({character.subRealmName})
+                </p>
+                <p className="font-mono text-[11px] text-amber-300/80">
+                  Danh hiệu: {topMedal ? topMedal.name : 'Tân Nhập Môn'}
+                </p>
+                <p className={`mt-1.5 border-t border-[#F3EEE3]/10 pt-1.5 text-[11px] italic ${muted}`}>
+                  "Không có tiền tu cái gì tiên."
+                </p>
+              </div>
               <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="min-h-[40px] rounded-lg px-3 text-xs text-[#F3EEE3]/70"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  await resetDemoData();
-                  setConfirmReset(false);
+                onClick={() => {
+                  setNewName(character.daoName);
+                  setEditing((v) => !v);
                 }}
-                className="min-h-[40px] rounded-lg bg-[#D9A441] px-3 text-xs font-semibold text-[#14161F]"
+                title="Đổi đạo hiệu"
+                className={`shrink-0 rounded-full border border-[#F3EEE3]/10 bg-[#14161F] p-1.5 ${secondary} transition hover:text-[#F3EEE3]`}
               >
-                Đồng ý
+                <Pencil className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
-        )}
-      </section>
+
+          {/* Thiên Phú */}
+          <div className={`${card} space-y-3`}>
+            <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+              <Sparkles className="h-4 w-4 text-purple-400" /> Thiên Phú
+            </h4>
+            <div className="rounded-xl border border-[#F3EEE3]/10 bg-[#14161F] p-3">
+              {snapshot.needsSetup ? (
+                <>
+                  <div className={`inline-block rounded border border-[#F3EEE3]/10 px-2 py-1 text-base font-bold ${muted}`}>
+                    Phàm Nhân — Chưa Khai Linh
+                  </div>
+                  <p className={`mt-2 text-[11px] leading-relaxed ${muted}`}>
+                    Tư chất còn ẩn giấu, chỉ hiển thị sau khi đốt hương làm nghi thức Khai Linh.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div
+                    className={`inline-block rounded border border-[#F3EEE3]/10 px-2 py-1 text-base font-bold ${tcStyle.className}`}
+                    style={tcStyle.style as CSSProperties}
+                  >
+                    {character.spiritRootName}
+                  </div>
+                  <p className={`mt-1.5 text-[11px] italic ${muted}`}>{flavorText(character.qiClass, character.qiGrade)}</p>
+                  <p className={`mt-2 text-[11px] leading-relaxed ${muted}`}>
+                    Tư chất càng cao, linh thạch trong túi tụ tu vi càng nhanh (×{multiplier.toFixed(2)}). Bản mệnh hệ{' '}
+                    {character.primaryElement}.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Nhân vật + trang bị quanh người */}
+          <div className="relative flex min-h-[420px] flex-col items-center justify-center gap-10 overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-4">
+            <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]" />
+            <div className="relative flex items-center justify-center gap-2">
+              <div className="flex flex-col gap-3.5">{LEFT_COLUMN.map(renderRingSlot)}</div>
+              <AvatarFrame frameId={character.equippedFrameId} element={character.primaryElement} size={150} />
+              <div className="flex flex-col gap-3.5">{RIGHT_COLUMN.map(renderRingSlot)}</div>
+            </div>
+            <div className="relative flex items-center gap-8">
+              <div className="flex flex-col items-center gap-1.5">
+                <div
+                  title="Sắp ra mắt"
+                  className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-dashed border-purple-400/25 bg-purple-950/20"
+                >
+                  <Gem className="h-7 w-7 text-purple-300/40" />
+                </div>
+                <span className={`text-[10px] ${muted}`}>Pháp Bảo</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('dong-phu')}
+                className="flex flex-col items-center gap-1.5"
+                title="Linh thú đồng hành — xem ở Động phủ"
+              >
+                <div
+                  className={`flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-400/40 ${
+                    beast.transparent ? 'bg-emerald-950/20' : 'bg-[#14161F]'
+                  }`}
+                >
+                  <img src={beast.image} alt="" className="h-full w-full object-contain" />
+                </div>
+                <span className="max-w-[7rem] truncate text-[10px] text-emerald-300">Linh Thú</span>
+              </button>
+            </div>
+
+            {selectedSlot && (
+              <div className="absolute top-4 left-1/2 z-20 w-64 -translate-x-1/2 rounded-2xl border border-amber-500/40 bg-[#14161F] p-4 shadow-2xl">
+                <div className="mb-2 flex items-center justify-between">
+                  <h5 className={`text-sm font-bold ${primaryText}`}>{selectedSlot.name}</h5>
+                  <button onClick={() => setSelectedSlot(null)} className={muted}>
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className={`text-xs italic ${muted}`}>
+                  Trống — hệ trang bị (lấy từ SIU) sẽ mở ở US-41, kèm chỉ số và chiến đấu sau.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Chỉ Số */}
+          <div className={card}>
+            <h4 className={`mb-1 flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+              <Shield className="h-4 w-4 text-cyan-400" /> Chỉ Số
+            </h4>
+            <div className="divide-y divide-[#F3EEE3]/10">
+              {[
+                {icon: <Sparkles className="h-4 w-4 text-cyan-400" />, label: 'Tu Vi', value: formatNumber(character.cultivationXp)},
+                {icon: <Droplet className="h-4 w-4 fill-red-500 text-red-500" />, label: 'Tốc Độ Tu Luyện', value: `${formatNumber(Math.round(rate * 10) / 10)} / giờ`},
+                {icon: <Gem className="h-4 w-4 text-amber-400" />, label: 'Linh Thạch', value: formatVnd(currentBalance)},
+                {icon: <Swords className="h-4 w-4 text-amber-400" />, label: 'Điểm Cống Hiến', value: `${formatNumber(character.meritPoints)} CH`},
+                {icon: <Footprints className="h-4 w-4 text-emerald-400" />, label: 'Chuỗi Ngày', value: `${formatNumber(character.streakDays)} ngày`},
+                {icon: <Sparkles className="h-4 w-4 text-rose-400" />, label: 'Hấp Thu', value: snapshot.needsSetup ? 'Chưa Khai Linh' : `×${multiplier.toFixed(2)}`},
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-2">
+                  <span className={`flex items-center gap-2 text-xs ${secondary}`}>
+                    {row.icon} {row.label}
+                  </span>
+                  <span className={`font-mono text-sm font-bold ${primaryText}`}>{row.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Tổng Chỉ Số Trang Bị */}
+          <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-950/40 to-cyan-950/40 p-4">
+            <h4 className="flex items-center gap-1.5 text-xs font-bold text-white">
+              <ShieldPlus className="h-3.5 w-3.5 text-emerald-400" /> Tổng Chỉ Số Trang Bị
+            </h4>
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
+              <span className="font-bold text-red-300">+0 Khí Huyết</span>
+              <span className="font-bold text-amber-300">+0 Lực Lượng</span>
+              <span className="font-bold text-blue-300">+0 Phòng Thủ</span>
+              <span className="font-bold text-emerald-300">+0 Tốc Độ</span>
+              <span className="font-bold text-rose-300">+0 Chí Mạng</span>
+            </div>
+            <p className={`mt-1.5 text-[10px] ${muted}`}>Chỉ số chiến đấu mở sau (D-21).</p>
+          </div>
+        </div>
+      )}
+
+      {tab === 'inventory' && (
+        <div className="space-y-3">
+          {inventory.length === 0 ? (
+            <p className={`text-xs ${muted}`}>Túi đồ trống — mua đồ ở Tàng Bảo Các bằng Điểm cống hiến.</p>
+          ) : (
+            inventory.map((inv) => (
+              <div key={inv.itemId} className={`${card} flex items-center justify-between gap-3 p-3.5`}>
+                <div>
+                  <div className={`text-sm font-semibold ${primaryText}`}>{itemName(inv.itemId)}</div>
+                  <div className={`text-[10px] ${muted}`}>
+                    {shopItems.find((s) => s.id === inv.itemId)?.type === 'frame' ? 'Khung avatar' : 'Vật lưu niệm'}
+                  </div>
+                </div>
+                <button
+                  onClick={() => void toggleEquip(inv.itemId)}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                    inv.equipped
+                      ? 'border border-amber-500/30 bg-amber-500/20 text-amber-300'
+                      : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
+                  }`}
+                >
+                  {inv.equipped ? 'Gỡ Ra' : 'Trang Bị'}
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === 'titles' && (
+        <div className="space-y-3">
+          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+            <Award className="h-4 w-4 text-cyan-400" /> Danh Hiệu Đã Khai Phá
+          </h4>
+          {ownedMedals.length === 0 ? (
+            <p className={`text-xs ${muted}`}>Chưa có danh hiệu — đột phá cảnh giới để nhận huân chương.</p>
+          ) : (
+            <div className="grid gap-3">
+              {ownedMedals.map((m) => (
+                <div key={m.id} className={`${card} flex items-center justify-between p-3.5`}>
+                  <span className={`text-sm font-semibold ${primaryText}`}>{m.name}</span>
+                  <span className="rounded-xl border border-[#F3EEE3]/10 px-3 py-1 text-xs text-amber-300">
+                    {m.rarityName} · +{m.buffPercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'frames' && (
+        <div className="space-y-3">
+          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+            <Sparkles className="h-4 w-4 text-amber-400" /> Khung Ảnh Đại Diện Tu Tiên Động
+          </h4>
+          <p className={`text-xs ${muted}`}>
+            Đang trang bị:{' '}
+            <span className="font-bold text-amber-300">
+              {character.equippedFrameId ? itemName(character.equippedFrameId) : `Khung bản mệnh ${character.primaryElement}`}
+            </span>
+          </p>
+          <div className="grid gap-3">
+            {[null, ...ownedFrames.map((f) => f.itemId)].map((frameId) => {
+              const isEquipped = character.equippedFrameId === frameId;
+              return (
+                <div
+                  key={frameId ?? 'ban-menh'}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
+                    isEquipped ? 'border-amber-500/50 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-[#F3EEE3]/10 bg-[#1B1E2A]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <AvatarFrame frameId={frameId} element={character.primaryElement} size={56} />
+                    <div>
+                      <div className={`text-xs font-semibold ${primaryText}`}>
+                        {frameId ? itemName(frameId) : `Khung bản mệnh ${character.primaryElement}`}
+                      </div>
+                      <div className={`mt-0.5 text-[10px] ${muted}`}>
+                        {frameId ? 'Đổi ở Tàng Bảo Các bằng Điểm cống hiến.' : 'Khung Ngũ hành theo hệ bản mệnh, luôn có sẵn.'}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (isEquipped) return;
+                      void toggleEquip(frameId ?? (character.equippedFrameId as string));
+                    }}
+                    disabled={isEquipped}
+                    className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                      isEquipped
+                        ? 'border border-amber-500/30 bg-amber-500/20 text-amber-300'
+                        : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
+                    }`}
+                  >
+                    {isEquipped ? 'Đang Đeo ✓' : 'Trang Bị'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'account' && <TaiKhoanPanel />}
     </div>
   );
 }

@@ -78,3 +78,54 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* D-22 — Hiệu ứng chữ tên tư chất (linh căn) theo độ hiếm, chép từ SIU gearTiers.css (.gear-tier-t0..t4). */
+.tc-tier-t0 {
+  color: var(--fc-base);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.tc-tier-t1 {
+  background: linear-gradient(90deg, var(--fc-light), var(--fc-base), var(--fc-dark));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 3px rgba(var(--fc-glow-rgb), 0.6));
+}
+.tc-tier-t2 {
+  background: linear-gradient(90deg, var(--fc-dark), var(--fc-light), var(--fc-base), var(--fc-light), var(--fc-dark));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 4px rgba(var(--fc-glow-rgb), 0.75));
+  animation: tcTierShimmer 2.6s linear infinite;
+}
+.tc-tier-t3 {
+  background: linear-gradient(90deg, var(--fc-light), var(--fc-base), var(--fc-dark), var(--fc-base), var(--fc-light));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tcTierShimmer 2s linear infinite, tcTierPulse 1.8s ease-in-out infinite;
+}
+.tc-tier-t4 {
+  background: linear-gradient(90deg, #fff8dc, var(--fc-light), var(--fc-base), var(--fc-dark), var(--fc-base), var(--fc-light), #fff8dc);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tcTierShimmer 1.4s linear infinite, tcTierFlash 2.4s ease-in-out infinite;
+}
+@keyframes tcTierShimmer {
+  to { background-position: -220% 0; }
+}
+@keyframes tcTierPulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(var(--fc-glow-rgb), 0.85)); }
+  50% { filter: drop-shadow(0 0 9px rgba(var(--fc-glow-rgb), 1)) brightness(1.3); }
+}
+@keyframes tcTierFlash {
+  0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 6px rgba(var(--fc-glow-rgb), 1)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(var(--fc-glow-rgb), 1)) brightness(1.6); }
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.12 — 13/12/2026
+> Phiên bản: 0.13 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -94,3 +94,11 @@ Quy tắc khi dùng nhiều AI:
 - Đồ ngoại hình: ngoại trang (ảnh toàn thân, nam/nữ), khung avatar, thú cưng, trang bị (ảnh lấy từ SIU Chinese, hiện dạng ô). Tất cả chỉ để ngắm, không đổi tu vi hay tốc độ tu luyện. Chỉ số sức mạnh và chiến đấu làm sau với D- riêng.
 - Nhận đồ: mua bằng CH, hộp mù mở bằng CH, mở khóa khi đột phá cảnh giới. Không bán bằng tiền thật hay quảng cáo (INV-10).
 - Ảnh vẽ bằng Gemini miễn phí theo `docs/art/BO_CAU_LENH_VE.md`; ảnh gốc để ở `anh-goc/` (không lên git), Claude tách nền + nén WebP trước khi đưa vào app.
+
+### 6c. Linh căn theo SIU, màn Hồ sơ theo SIU, dữ liệu thật trên Supabase (D-22)
+- Linh căn = tư chất của SIU Chinese: 5 Phẩm Cấp (Hoàng 67,9% / Huyền 22% / Địa 9% / Thiên 1% / Thần 0,1%) × 4 Phẩm Chất (Hạ / Trung / Thượng / Cực, phân bố lệch về thấp theo Phẩm Cấp) = 20 tổ hợp, câu đánh giá và màu chữ chép nguyên SIU. Bỏ bậc cũ Thiên/Biến dị/Song/Tam/Tứ/Ngũ linh căn.
+- Số liệu chỉ ở `balance.spiritRoot`; H_lc = hệ số Phẩm Cấp (1,0 / 1,1 / 1,25 / 1,45 / 1,7) × hệ số Phẩm Chất (0,95 / 1,0 / 1,05 / 1,1), từ 0,95 tới 1,87 — nén lại cho app tiết kiệm, không dùng hệ số Linh Khí của SIU. Khóa lưu ở `characters.root_tier` dạng `hoang_trung` (không cần migration mới).
+- Giữ 1 hệ Ngũ hành bản mệnh (random 1 trong `balance.elements`) cho khung avatar mặc định và ưu đãi hệ; không còn số hệ theo bậc linh căn.
+- Khai Linh lần đầu như nghi thức của SIU: random bằng crypto, lưu nhân vật lên Supabase TRƯỚC khi hiện kết quả (INV-04).
+- Màn Hồ sơ dựng theo màn Nhân Vật của SIU: tab Thông Tin Nhân Vật (Danh tính, Thiên Phú, nhân vật + 10 ô trang bị, Pháp Bảo, Linh Thú, Chỉ Số), Túi Đồ, Danh Hiệu, Khung Avatar, thêm tab Tài khoản giữ chức năng cũ.
+- Đã đăng nhập thì mọi thao tác lưu thật trên Supabase (US-42). Bản máy anh, bản thử (Vercel Preview) và bản chính (Production) dùng chung một dự án Supabase `tich-tieu-thanh-tien`.

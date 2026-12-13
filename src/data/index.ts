@@ -1,0 +1,38 @@
+import {supabase} from '../lib/supabase';
+import {MockRepository} from './mockRepository';
+import type {AppSnapshot, Repository} from './repository';
+import {SupabaseRepository} from './supabaseRepository';
+
+/**
+ * US-42 — Chọn kho dữ liệu: có Supabase + đã đăng nhập → dữ liệu thật (SupabaseRepository),
+ * ngược lại → dữ liệu mẫu trong bộ nhớ (MockRepository, nhãn "Chế độ demo").
+ * Cùng một biến môi trường Supabase cho máy Sponsor (.env.local), Vercel Preview (bản thử) và Production.
+ */
+const mock = new MockRepository();
+const real = supabase ? new SupabaseRepository(supabase) : null;
+let signedIn = false;
+
+function current(): Repository {
+  return signedIn && real ? real : mock;
+}
+
+/** Gọi khi phiên đăng nhập đổi (đăng nhập, đăng xuất, đổi tài khoản). */
+export function setSignedIn(value: boolean): void {
+  signedIn = value;
+}
+
+export const repository: Repository = {
+  get kind() {
+    return current().kind;
+  },
+  getSnapshot: (): Promise<AppSnapshot> => current().getSnapshot(),
+  toggleMissionMock: (id) => current().toggleMissionMock(id),
+  updateBalanceMock: (amount, note) => current().updateBalanceMock(amount, note),
+  collectIdleQiMock: () => current().collectIdleQiMock(),
+  toggleEquipItemMock: (id) => current().toggleEquipItemMock(id),
+  buyItemMock: (id) => current().buyItemMock(id),
+  updateGoalSettingsMock: (payload) => current().updateGoalSettingsMock(payload),
+  exportJsonMock: () => current().exportJsonMock(),
+  importJsonMock: (raw) => current().importJsonMock(raw),
+  resetDemoData: () => current().resetDemoData(),
+};

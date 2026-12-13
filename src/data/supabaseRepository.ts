@@ -1,0 +1,243 @@
+import type {SupabaseClient} from '@supabase/supabase-js';
+import type {DailyMissionKey} from '../types';
+import type {AppSnapshot, Repository} from './repository';
+import {
+  buildSnapshot,
+  planBalanceUpdate,
+  planBuy,
+  planCollect,
+  planEquip,
+  planNewCharacter,
+  planToggleMission,
+  vnDate,
+  normalizeSettings,
+  type DbRows,
+  type SettingsInput,
+} from './supabaseLogic';
+
+const DAY_MS = 86_400_000;
+
+/** Đổi lỗi supabase-js sang câu tiếng Việt (giao diện báo bằng toast). */
+function fail(action: string, error: {message?: string} | null): never {
+  const msg = error?.message ?? '';
+  if (/Failed to fetch|NetworkError|fetch failed/i.test(msg)) {
+    throw new Error(`${action} thất bại: mất kết nối mạng hoặc Supabase đang tạm dừng. Thử lại sau.`);
+  }
+  if (/Điểm cống hiến không đủ/.test(msg)) throw new Error(msg);
+  throw new Error(`${action} thất bại${msg ? `: ${msg}` : ''}.`);
+}
+
+/**
+ * US-42 — Kho dữ liệu thật trên Supabase (cùng interface với MockRepository).
+ * Chỉ dùng publishable key + phiên đăng nhập; RLS bảo đảm mỗi người chỉ đọc/ghi dữ liệu của mình.
+ * Thứ tự ghi: sự kiện trước, bộ nhớ đệm (characters) sau — lệch thì lần sau vẫn dựng lại được từ sự kiện.
+ */
+export class SupabaseRepository implements Repository {
+  readonly kind = 'supabase' as const;
+
+  constructor(private readonly db: SupabaseClient) {}
+
+  private async userId(): Promise<string> {
+    const {data} = await this.db.auth.getSession();
+    const id = data.session?.user.id;
+    if (!id) throw new Error('Phiên đăng nhập đã hết, đạo hữu đăng nhập lại nhé.');
+    return id;
+  }
+
+  private async loadRows(now: number): Promise<DbRows> {
+    await this.userId();
+    const since = vnDate(now - 7 * DAY_MS);
+    const [ch, fin, src, inc, bal, goal, done, mis, mer, med, inv] = await Promise.all([
+      this.db.from('characters').select('*').maybeSingle(),
+      this.db.from('finance_settings').select('target_percent, primary_source_id').maybeSingle(),
+      this.db.from('income_sources').select('id, name, day_of_month, is_primary, active').order('created_at'),
+      this.db.from('income_events').select('id, source_id, period, at, amount, status').order('at'),
+      this.db.from('balance_records').select('id, at, amount, prev_amount, type, reason, penalty').order('at'),
+      this.db.from('goals').select('id, name, amount, status').eq('status', 'active').maybeSingle(),
+      this.db.from('goals').select('id', {count: 'exact', head: true}).eq('status', 'done'),
+      this.db.from('daily_missions').select('date, mission_key, status').gte('date', since),
+      this.db.from('merit_ledger').select('id, at, delta, reason, ref_id').order('at'),
+      this.db.from('medals').select('medal_id, obtained_at'),
+      this.db.from('inventory').select('item_id, item_type, obtained_at, equipped').order('obtained_at'),
+    ]);
+    for (const r of [ch, fin, src, inc, bal, goal, mis, mer, med, inv]) {
+      if (r.error) fail('Tải dữ liệu', r.error);
+    }
+    return {
+      character: ch.data,
+      finance: fin.data,
+      incomeSources: src.data ?? [],
+      incomeEvents: inc.data ?? [],
+      balanceRecords: bal.data ?? [],
+      goal: goal.data,
+      goalsDone: done.count ?? 0,
+      missions: mis.data ?? [],
+      merit: mer.data ?? [],
+      medals: med.data ?? [],
+      inventory: inv.data ?? [],
+    } as DbRows;
+  }
+
+  async getSnapshot(): Promise<AppSnapshot> {
+    const now = Date.now();
+    return buildSnapshot(await this.loadRows(now), now);
+  }
+
+  private async requireCharacter(now: number): Promise<DbRows> {
+    const rows = await this.loadRows(now);
+    if (!rows.character) throw new Error('Đạo hữu chưa Khai Linh tạo nhân vật.');
+    return rows;
+  }
+
+  async toggleMissionMock(missionId: string): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const key = missionId.split(':').pop() as DailyMissionKey;
+    const plan = planToggleMission(rows, key, now);
+    const m = await this.db
+      .from('daily_missions')
+      .upsert({...plan.mission}, {onConflict: 'user_id,date,mission_key'});
+    if (m.error) fail('Lưu nhiệm vụ', m.error);
+    const l = await this.db.from('merit_ledger').insert(plan.merit);
+    if (l.error) fail('Ghi điểm cống hiến', l.error);
+    return this.getSnapshot();
+  }
+
+  private async applyCollect(plan: ReturnType<typeof planCollect>, userId: string) {
+    if (plan.event) {
+      const e = await this.db.from('cultivation_events').insert(plan.event);
+      if (e.error) fail('Ghi tu vi', e.error);
+    }
+    if (plan.patch) {
+      const u = await this.db.from('characters').update(plan.patch).eq('user_id', userId);
+      if (u.error) fail('Cập nhật nhân vật', u.error);
+    }
+  }
+
+  async updateBalanceMock(newAmount: number, note?: string): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planBalanceUpdate(rows, newAmount, now, note);
+    if (plan.collect.event) {
+      const e = await this.db.from('cultivation_events').insert(plan.collect.event);
+      if (e.error) fail('Ghi tu vi', e.error);
+    }
+    const b = await this.db.from('balance_records').insert(plan.record);
+    if (b.error) fail('Lưu số dư', b.error);
+    if (plan.penaltyEvent) {
+      const p = await this.db.from('cultivation_events').insert(plan.penaltyEvent);
+      if (p.error) fail('Ghi phạt tu vi', p.error);
+    }
+    const u = await this.db.from('characters').update(plan.patch).eq('user_id', rows.character!.user_id);
+    if (u.error) fail('Cập nhật nhân vật', u.error);
+    return this.getSnapshot();
+  }
+
+  async collectIdleQiMock(): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planCollect(rows, now);
+    if (plan.clockRewound) throw new Error('Đồng hồ máy đang chạy lùi — chưa thu được linh khí.');
+    await this.applyCollect(plan, rows.character!.user_id);
+    return this.getSnapshot();
+  }
+
+  async toggleEquipItemMock(itemId: string): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planEquip(rows, itemId);
+    if (!plan) throw new Error('Đạo hữu chưa có món này.');
+    if (plan.unequip.length) {
+      const a = await this.db.from('inventory').update({equipped: false}).in('item_id', plan.unequip);
+      if (a.error) fail('Gỡ trang bị', a.error);
+    }
+    const b = await this.db.from('inventory').update({equipped: plan.equipped}).eq('item_id', plan.itemId);
+    if (b.error) fail('Trang bị', b.error);
+    return this.getSnapshot();
+  }
+
+  async buyItemMock(itemId: string): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planBuy(rows, itemId);
+    if (!plan.ok) throw new Error(plan.error);
+    const l = await this.db.from('merit_ledger').insert(plan.merit);
+    if (l.error) fail('Trừ điểm cống hiến', l.error);
+    const i = await this.db.from('inventory').insert(plan.inventory);
+    if (i.error) fail('Cất vào túi đồ', i.error);
+    return this.getSnapshot();
+  }
+
+  async updateGoalSettingsMock(payload: SettingsInput): Promise<AppSnapshot> {
+    const now = Date.now();
+    const userId = await this.userId();
+    const rows = await this.loadRows(now);
+
+    if (!rows.character) {
+      // Khai Linh lần đầu: nhân vật (kèm tư chất) được lưu trước khi giao diện hiện kết quả (INV-04).
+      const plan = planNewCharacter(payload, now);
+      const c = await this.db.from('characters').insert({user_id: userId, ...plan.character});
+      if (c.error) fail('Khai Linh', c.error);
+      const s = await this.db.from('income_sources').insert(plan.incomeSource).select('id').single();
+      if (s.error) fail('Lưu nguồn thu', s.error);
+      const f = await this.db
+        .from('finance_settings')
+        .upsert({user_id: userId, target_percent: plan.settings.savePercent, primary_source_id: s.data.id});
+      if (f.error) fail('Lưu cài đặt tài chính', f.error);
+      const g = await this.db.from('goals').insert(plan.goal);
+      if (g.error) fail('Lưu mục tiêu', g.error);
+      if (plan.balanceRecord) {
+        const b = await this.db.from('balance_records').insert(plan.balanceRecord);
+        if (b.error) fail('Lưu số dư ban đầu', b.error);
+      }
+      return this.getSnapshot();
+    }
+
+    // Đã có nhân vật: chỉ cập nhật cài đặt, KHÔNG random lại tư chất.
+    const s = normalizeSettings(payload);
+    const c = await this.db.from('characters').update({dao_name: s.daoName}).eq('user_id', userId);
+    if (c.error) fail('Đổi đạo hiệu', c.error);
+    const f = await this.db.from('finance_settings').update({target_percent: s.savePercent}).eq('user_id', userId);
+    if (f.error) fail('Lưu % mục tiêu', f.error);
+    const primary = rows.incomeSources.find((x) => x.is_primary);
+    if (primary) {
+      const p = await this.db.from('income_sources').update({day_of_month: s.payDay}).eq('id', primary.id);
+      if (p.error) fail('Lưu ngày lương', p.error);
+    }
+    if (rows.goal) {
+      const g = await this.db.from('goals').update({name: s.goalName, amount: s.goalTarget}).eq('id', rows.goal.id);
+      if (g.error) fail('Lưu mục tiêu', g.error);
+    } else {
+      const g = await this.db.from('goals').insert({name: s.goalName, amount: s.goalTarget, status: 'active'});
+      if (g.error) fail('Lưu mục tiêu', g.error);
+    }
+    const last = rows.balanceRecords[rows.balanceRecords.length - 1];
+    if (!last || Number(last.amount) !== s.initialBalance) {
+      return this.updateBalanceMock(s.initialBalance, 'Cập nhật trong Thiết lập');
+    }
+    return this.getSnapshot();
+  }
+
+  async exportJsonMock(): Promise<string> {
+    const tables = [
+      'characters', 'finance_settings', 'income_sources', 'income_events', 'balance_records', 'goals',
+      'cultivation_events', 'daily_quests', 'expenses', 'medals', 'reconciles', 'surges',
+      'daily_missions', 'merit_ledger', 'inventory',
+    ];
+    const out: Record<string, unknown> = {schemaVersion: 1, exportedAt: new Date().toISOString()};
+    for (const t of tables) {
+      const r = await this.db.from(t).select('*');
+      if (r.error) fail(`Xuất bảng ${t}`, r.error);
+      out[t] = r.data;
+    }
+    return JSON.stringify(out, null, 2);
+  }
+
+  async importJsonMock(): Promise<AppSnapshot> {
+    throw new Error('Nhập dữ liệu JSON vào tài khoản thật sẽ làm ở US-21.');
+  }
+
+  async resetDemoData(): Promise<AppSnapshot> {
+    throw new Error('Xóa dữ liệu tài khoản thật sẽ làm ở US-22 — dữ liệu của đạo hữu vẫn an toàn.');
+  }
+}

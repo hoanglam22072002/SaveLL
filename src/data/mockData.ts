@@ -1,3 +1,4 @@
+import {rootKeyName} from '../config/linhCan';
 import {balance} from '../config/balance';
 import type {AppSnapshot} from './repository';
 import type {Medal, MedalRarityKey, ShopItem} from '../types';
@@ -44,8 +45,10 @@ export function createInitialMockSnapshot(): AppSnapshot {
     character: {
       id: 'demo-lam-dao-huu',
       daoName: 'Lâm Đạo Hữu',
-      spiritRootKey: 'tam',
-      spiritRootName: balance.spiritRoots.find((r) => r.key === 'tam')?.name ?? 'Tam linh căn',
+      spiritRootKey: 'huyen_thuong',
+      spiritRootName: rootKeyName('huyen_thuong'),
+      qiClass: 'huyen',
+      qiGrade: 'thuong',
       primaryElement: 'Mộc',
       elements: ['Mộc', 'Thủy', 'Thổ'],
       realmKey: 'luyen-khi',

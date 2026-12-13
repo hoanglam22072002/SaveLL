@@ -1,5 +1,5 @@
 import {create} from 'zustand';
-import {repository} from '../data/mockRepository';
+import {repository, setSignedIn} from '../data';
 import type {AppSnapshot} from '../data/repository';
 import {
   fetchCharacterDaoName,
@@ -40,6 +40,12 @@ interface AppStoreState {
   demoDrawerOpen: boolean;
   balanceSheetOpen: boolean;
   toast: ToastMessage | null;
+  /** 'supabase' khi đang đọc/ghi dữ liệu thật (đã đăng nhập), 'mock' khi là dữ liệu mẫu. */
+  repoKind: 'mock' | 'supabase';
+  /** Đang hiện màn Khai Linh (tạo nhân vật lần đầu) — giữ mở tới khi bấm "Tiến vào". */
+  setupFlowOpen: boolean;
+  closeSetupFlow: () => void;
+  reloadSnapshot: () => Promise<void>;
   init: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<{error: string | null}>;
   signUpWithEmail: (
@@ -66,13 +72,17 @@ interface AppStoreState {
     goalName: string;
     goalTarget: number;
     initialBalance: number;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   exportJsonMock: () => Promise<string>;
   importJsonMock: (rawJson: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function errText(e: unknown): string {
+  return e instanceof Error ? e.message : 'Có lỗi không mong muốn, thử lại sau.';
+}
 let authUnsubscribe: (() => void) | null = null;
 
 export const useAppStore = create<AppStoreState>((set, get) => ({
@@ -88,6 +98,22 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   demoDrawerOpen: false,
   balanceSheetOpen: false,
   toast: null,
+  repoKind: 'mock',
+  setupFlowOpen: false,
+
+  closeSetupFlow: () => set({setupFlowOpen: false, activeTab: 'dong-phu'}),
+
+  reloadSnapshot: async () => {
+    setSignedIn(Boolean(get().session));
+    set({repoKind: repository.kind, loading: true});
+    try {
+      const data = await repository.getSnapshot();
+      set({snapshot: data, loading: false, setupFlowOpen: get().setupFlowOpen || Boolean(data.needsSetup)});
+    } catch (e) {
+      set({loading: false});
+      get().showToast(errText(e));
+    }
+  },
 
   init: async () => {
     set({loading: true});
@@ -110,18 +136,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
             }
           : {}),
       });
+      if (userChanged) {
+        if (!nextSession) set({setupFlowOpen: false});
+        void get().reloadSnapshot();
+      }
       if (userChanged && nextSession) {
         void get().refreshAccountCharacter();
       }
     });
 
-    const [data, currentSession] = await Promise.all([repository.getSnapshot(), getSession()]);
-    set({
-      snapshot: data,
-      loading: false,
-      session: currentSession,
-      authReady: true,
-    });
+    const currentSession = await getSession();
+    set({session: currentSession, authReady: true});
+    await get().reloadSnapshot();
     if (currentSession) {
       void get().refreshAccountCharacter();
     }
@@ -140,6 +166,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       accountCharacterError: null,
     });
     void get().refreshAccountCharacter();
+    void get().reloadSnapshot();
     return {error: null};
   },
 
@@ -157,6 +184,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         accountCharacterError: null,
       });
       void get().refreshAccountCharacter();
+      void get().reloadSnapshot();
     }
     return {
       needsEmailConfirmation: result.needsEmailConfirmation,
@@ -179,7 +207,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       demoDrawerOpen: false,
       balanceSheetOpen: false,
       activeTab: 'dong-phu',
+      setupFlowOpen: false,
     });
+    void get().reloadSnapshot();
   },
 
   refreshAccountCharacter: async () => {
@@ -228,45 +258,76 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
 
   toggleMissionMock: async (missionId) => {
-    const next = await repository.toggleMissionMock(missionId);
-    set({snapshot: next});
-    get().showToast('Đã cập nhật trạng thái mẫu — logic chấm công thật sẽ làm ở US-31');
+    try {
+      const next = await repository.toggleMissionMock(missionId);
+      set({snapshot: next});
+      if (repository.kind === 'mock') get().showToast('Đã cập nhật trạng thái mẫu (chế độ demo)');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 
   updateBalanceMock: async (newAmount) => {
-    const next = await repository.updateBalanceMock(newAmount);
-    set({snapshot: next, balanceSheetOpen: false});
-    get().showToast('Đã cập nhật số dư giả — logic tính tu vi & ghi nhật ký sẽ làm ở US-05');
+    try {
+      const next = await repository.updateBalanceMock(newAmount);
+      set({snapshot: next, balanceSheetOpen: false});
+      get().showToast(repository.kind === 'supabase' ? 'Đã lưu số dư và tu vi' : 'Đã cập nhật số dư mẫu (chế độ demo)');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 
   collectIdleQiMock: async () => {
-    const next = await repository.collectIdleQiMock();
-    set({snapshot: next});
-    get().showToast('Đã thu linh khí mẫu — tính toán Tụ Linh Trận sẽ làm ở US-10');
+    try {
+      const prev = get().snapshot?.idleArray.pendingCultivationXp ?? 0;
+      const next = await repository.collectIdleQiMock();
+      set({snapshot: next});
+      get().showToast(
+        repository.kind === 'supabase' ? `Đã thu ${prev.toLocaleString('vi-VN')} tu vi` : 'Đã thu linh khí mẫu (chế độ demo)',
+      );
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 
   toggleEquipItemMock: async (itemId) => {
-    const next = await repository.toggleEquipItemMock(itemId);
-    set({snapshot: next});
-    get().showToast('Đã đổi trang bị trong chế độ demo — lưu thật sẽ làm ở US-33');
+    try {
+      const next = await repository.toggleEquipItemMock(itemId);
+      set({snapshot: next});
+      get().showToast(repository.kind === 'supabase' ? 'Đã đổi trang bị' : 'Đã đổi trang bị (chế độ demo)');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 
   buyItemMock: async (itemId) => {
     const prev = get().snapshot;
     const item = prev?.shopItems.find((i) => i.id === itemId);
     if (prev && item && prev.character.meritPoints < item.price) {
-      get().showToast('Chưa đủ Điểm cống hiến (CH) — mua đồ thật sẽ làm ở US-33');
+      get().showToast('Chưa đủ Điểm cống hiến (CH)');
       return;
     }
-    const next = await repository.buyItemMock(itemId);
-    set({snapshot: next});
-    get().showToast('Đã mở khóa món đồ mẫu — giao dịch CH thật sẽ làm ở US-33');
+    try {
+      const next = await repository.buyItemMock(itemId);
+      set({snapshot: next});
+      get().showToast(repository.kind === 'supabase' ? `Đã mua ${item?.name ?? 'món đồ'}` : 'Đã mở khóa món đồ mẫu (chế độ demo)');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 
   updateGoalSettingsMock: async (payload) => {
-    const next = await repository.updateGoalSettingsMock(payload);
-    set({snapshot: next, demoScreen: null});
-    get().showToast('Đã cập nhật thiết lập mẫu trên giao diện demo');
+    try {
+      const next = await repository.updateGoalSettingsMock(payload);
+      set({snapshot: next, demoScreen: null});
+      if (!get().setupFlowOpen) {
+        get().showToast(repository.kind === 'supabase' ? 'Đã lưu thiết lập' : 'Đã cập nhật thiết lập mẫu (chế độ demo)');
+      }
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
   },
 
   exportJsonMock: async () => {
@@ -280,8 +341,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
 
   resetDemoData: async () => {
-    const next = await repository.resetDemoData();
-    set({snapshot: next});
-    get().showToast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu');
+    try {
+      const next = await repository.resetDemoData();
+      set({snapshot: next});
+      get().showToast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
   },
 }));

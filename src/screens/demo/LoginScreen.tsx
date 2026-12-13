@@ -1,6 +1,6 @@
 import {ArrowLeft} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
-import {repository} from '../../data/mockRepository';
+import {repository} from '../../data';
 import {supabase} from '../../lib/supabase';
 import {useAppStore} from '../../store/useAppStore';
 

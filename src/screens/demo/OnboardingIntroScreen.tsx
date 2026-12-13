@@ -1,6 +1,7 @@
 import {ArrowLeft, ArrowRight, Check, Hand, Sparkles} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {balance} from '../../config/balance';
+import {rootKeyMultiplier, rootKeyName} from '../../config/linhCan';
 import {formatNumericInput, formatVnd} from '../../lib/format';
 import {useAppStore} from '../../store/useAppStore';
 
@@ -42,9 +43,8 @@ export function OnboardingIntroScreen() {
     };
   }, []);
 
-  const mockRoot =
-    balance.spiritRoots.find((r) => r.key === (snapshot?.character.spiritRootKey ?? 'tam')) ??
-    balance.spiritRoots[3];
+  const mockRootKey = snapshot?.character?.spiritRootKey ?? 'hoang_trung';
+  const mockRoot = {name: rootKeyName(mockRootKey), multiplier: rootKeyMultiplier(mockRootKey)};
 
   const handleStartRootTest = () => {
     if (rootPhase === 'testing') return;
@@ -226,7 +226,7 @@ export function OnboardingIntroScreen() {
                     {mockRoot.name} · {snapshot?.character.primaryElement ?? 'Mộc'} chủ đạo
                   </h2>
                   <p className="text-xs leading-relaxed text-[#F3EEE3]/75">
-                    Mộc chủ đạo — chậm rãi, bền bỉ, càng giữ lâu gốc rễ càng sâu (hệ số ×{mockRoot.multiplier.toFixed(1)}).
+                    Mộc chủ đạo — chậm rãi, bền bỉ, càng giữ lâu gốc rễ càng sâu (hệ số ×{mockRoot.multiplier.toFixed(2)}).
                   </p>
                 </div>
               )}

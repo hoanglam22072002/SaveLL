@@ -1,7 +1,8 @@
 import {balance} from '../config/balance';
 
 export type RealmKey = (typeof balance.realms)[number]['key'];
-export type SpiritRootKey = (typeof balance.spiritRoots)[number]['key'];
+export type {SpiritRootKey, QiClass, QiGrade} from '../config/linhCan';
+import type {QiClass, QiGrade, SpiritRootKey} from '../config/linhCan';
 export type ElementName = (typeof balance.elements)[number];
 export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
 export type ShopItemType = 'frame' | 'souvenir';
@@ -11,6 +12,9 @@ export interface Character {
   daoName: string;
   spiritRootKey: SpiritRootKey;
   spiritRootName: string;
+  /** D-22: Phẩm Cấp và Phẩm Chất linh căn (hệ tư chất SIU). */
+  qiClass: QiClass;
+  qiGrade: QiGrade;
   primaryElement: ElementName;
   elements: ElementName[];
   realmKey: RealmKey;

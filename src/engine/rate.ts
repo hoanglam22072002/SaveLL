@@ -1,7 +1,8 @@
 import {balance} from '../config/balance';
+import {rootKeyMultiplier, type SpiritRootKey} from '../config/linhCan';
 
-/** Khóa linh căn lấy từ balance.spiritRoots. */
-export type SpiritRootKey = (typeof balance.spiritRoots)[number]['key'];
+/** Khóa linh căn dạng `hoang_trung` (D-22, hệ tư chất SIU). */
+export type {SpiritRootKey};
 
 export interface RateInput {
   /** S: số dư hiện tại (đồng). */
@@ -16,11 +17,9 @@ export interface RateInput {
   surge?: boolean;
 }
 
-/** H_lc theo linh căn (balance.spiritRoots). */
+/** H_lc = hệ số Phẩm Cấp × hệ số Phẩm Chất (balance.spiritRoot, D-22). */
 export function rootMultiplier(rootKey: SpiritRootKey): number {
-  const root = balance.spiritRoots.find((r) => r.key === rootKey);
-  if (!root) throw new Error(`Linh căn không hợp lệ: ${rootKey}`);
-  return root.multiplier;
+  return rootKeyMultiplier(rootKey);
 }
 
 /** Kẹp tổng buff huân chương trong [0, medal.buffCap]. */
