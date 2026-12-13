@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.11 — 13/12/2026
+> Phiên bản: 0.12 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -21,14 +21,14 @@
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn và huân chương. Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn, huân chương và hộp mù đồ ngoại hình (D-21: hộp mù chỉ mở bằng Điểm cống hiến, đồ trong hộp không tăng tu vi hay tốc độ tu luyện). Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt không bao giờ làm rớt đại cảnh giới.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH chỉ mua đồ trang trí (khung, vật lưu niệm); không mua được tu vi, buff, hộp mù hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH chỉ mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng); không mua được tu vi, buff, hộp mù huân chương hay lượt miễn phạt (hộp mù đồ ngoại hình thì được, D-21); không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -89,3 +89,8 @@ Quy tắc khi dùng nhiều AI:
 - Dev Claude được commit trên nhánh của mình, không push, không merge. Push, merge, Supabase thật, Vercel vẫn chỉ Sponsor làm.
 - Kiểm thử QA làm bước 3 (Review) cho cả hai Dev. Claude ở claude.ai vẫn giữ tài liệu, Sheet Backlog, CONTEXT.md và làm bước 4 (Đóng) khi Sponsor gõ `Đóng US-xx`.
 - Nhân viên Claude Code dùng hạn mức Claude của Sponsor: hết việc thì chờ tin, không mở thêm phiên.
+
+### 6b. Ngoại hình và hình ảnh (D-21)
+- Đồ ngoại hình: ngoại trang (ảnh toàn thân, nam/nữ), khung avatar, thú cưng, trang bị (ảnh lấy từ SIU Chinese, hiện dạng ô). Tất cả chỉ để ngắm, không đổi tu vi hay tốc độ tu luyện. Chỉ số sức mạnh và chiến đấu làm sau với D- riêng.
+- Nhận đồ: mua bằng CH, hộp mù mở bằng CH, mở khóa khi đột phá cảnh giới. Không bán bằng tiền thật hay quảng cáo (INV-10).
+- Ảnh vẽ bằng Gemini miễn phí theo `docs/art/BO_CAU_LENH_VE.md`; ảnh gốc để ở `anh-goc/` (không lên git), Claude tách nền + nén WebP trước khi đưa vào app.
