@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.10 — 13/12/2026
+> Phiên bản: 0.11 — 13/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -41,7 +41,7 @@
 - "Linh thạch" ở app này = tiền tiết kiệm thật, ngược nghĩa với SIU Chinese (ở đó Linh Thạch là tiền thưởng). Không chép logic Linh Thạch từ SIU Chinese sang.
 
 ## 4. Git và phát hành
-- main luôn chạy được. Mỗi US một nhánh `feat/US-xx`; WIP = 1 (chỉ một nhánh mở).
+- main luôn chạy được. Mỗi US một nhánh `feat/US-xx`; WIP = 2 từ D-20 (tối đa một nhánh của Antigravity và một nhánh của Dev Claude).
 - Commit bắt đầu bằng mã US: `US-05: cập nhật số dư tăng`.
 - Chỉ gộp vào main khi đạt Definition of Done:
   - đạt hết tiêu chí chấp nhận, đã test trên điện thoại rộng 360px;
@@ -58,7 +58,7 @@
 
 ## 6. Quy trình phiên làm việc nhiều AI (D-18)
 Vai:
-- **Sponsor (anh Lâm):** giao việc, test trên điện thoại, commit/merge. Là người duy nhất commit, push, merge.
+- **Sponsor (anh Lâm):** giao việc, test trên điện thoại, commit/merge. Là người duy nhất push và merge; commit cho Antigravity. Riêng Dev Claude tự commit trên nhánh của mình (D-20, mục 6a).
 - **Claude (PM + BA + Reviewer):** viết thẻ việc, review, và là người duy nhất cập nhật tài liệu, Backlog và CONTEXT.md.
 - **Dev:** Google Antigravity (chính, gói miễn phí). Dự phòng khi hết hạn mức: GitHub Copilot Free trong VS Code. Đọc `AGENTS.md`.
 - **Trợ lý phụ:** ChatGPT / Gemini bản miễn phí, cho câu chữ giao diện, dữ liệu thử, giải thích lỗi. Chỉ dán nội dung, không cho đọc repo, không cho sửa code trực tiếp.
@@ -76,8 +76,16 @@ Trạng thái US trong Backlog: Chưa làm → Đang làm → Chờ review → C
 Hỏi nhanh bất cứ lúc nào: `Tình hình dự án?` (Claude đọc sheet Tổng quan). Mở Sheet Backlog → tab "Tổng quan" để tự xem.
 
 Quy tắc khi dùng nhiều AI:
-- WIP = 1: mỗi lúc chỉ một Dev sửa code, trên đúng một nhánh `feat/US-xx`.
+- WIP = 2 từ D-20 (xem 6a): tối đa một US của Antigravity và một US của Dev Claude cùng lúc, mỗi US một nhánh `feat/US-xx`, không chung file.
 - Mọi AI nhận cùng một bộ: `AGENTS.md` (riêng Dev), `PROJECT_RULES.md`, `CONTEXT.md`, thẻ việc. Việc dở ghi vào thẻ việc hoặc CONTEXT.md, không để trong chat.
 - AI bản miễn phí có thể dùng dữ liệu để huấn luyện: không bao giờ dán khóa, `.env`, mật khẩu hay số tiền thật của Sponsor.
 - Kết quả từ Trợ lý phụ chỉ là bản nháp: đưa vào thẻ việc để Dev dùng, qua review như mọi code khác.
 - Code của Dev chỉ vào main sau khi Claude review đạt và Sponsor test trên điện thoại.
+
+### 6a. Nhân viên Claude Code và làm song song (D-20)
+- Lập "Công ty Tích Tiểu Thành Tiên" trong văn phòng ảo (http://localhost:7790, mở bằng `MO-CONG-TY-TICH-TIEU-THANH-TIEN.bat`), 3 nhân viên Claude Code: **Quản lý dự án** (chọn US, viết thẻ việc, không code), **Dev Claude** (US khó), **Kiểm thử QA** (review mọi US). Sổ của đội ở `so-doi/` (không đưa lên git); hướng dẫn cho nhân viên ở `CLAUDE.md`.
+- Chia việc: **Claude làm US khó** (engine, Supabase, API, bảo mật), **Antigravity làm US dễ** (giao diện, form).
+- WIP = 2 (thay WIP = 1 của D-18): Antigravity trong `D:\TICH-LINH-THACH`, Dev Claude trong `D:\TICH-LINH-THACH-CLAUDE` (git worktree). Mỗi bên một nhánh `feat/US-xx`, hai thẻ đang chạy không có file chung.
+- Dev Claude được commit trên nhánh của mình, không push, không merge. Push, merge, Supabase thật, Vercel vẫn chỉ Sponsor làm.
+- Kiểm thử QA làm bước 3 (Review) cho cả hai Dev. Claude ở claude.ai vẫn giữ tài liệu, Sheet Backlog, CONTEXT.md và làm bước 4 (Đóng) khi Sponsor gõ `Đóng US-xx`.
+- Nhân viên Claude Code dùng hạn mức Claude của Sponsor: hết việc thì chờ tin, không mở thêm phiên.

@@ -60,6 +60,12 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Bản gốc vẫn ở claude.ai (bộ tài liệu + Sheet Backlog). File trong `docs/` là bản xuất, không sửa tay; Claude xuất lại ở bước Đóng phiên mỗi khi tài liệu gốc đổi.
 - Sơ đồ vòng lặp lõi trong GDD là hình vẽ, chỉ xem được ở bản gốc.
 
+## 0f. Công ty Tích Tiểu Thành Tiên — nhân viên Claude Code (D-20, 13/12/2026)
+- Văn phòng ảo: `C:\Users\bc\Documents\van-phong-ao-3d\cong-ty-tich-tieu-thanh-tien`, cổng 7790 (SIU 7788, Linh Kỵ 7789). Mở: `MO-CONG-TY-TICH-TIEU-THANH-TIEN.bat`; tắt: `TAT-VAN-PHONG-TICH-TIEU-THANH-TIEN.bat`.
+- 3 vai Claude Code: Quản lý dự án, Dev Claude, Kiểm thử QA. Sổ đội: `so-doi/` (đã loại khỏi git bằng `.git/info/exclude`). Hướng dẫn: `CLAUDE.md`, `so-doi/KICH-BAN-MO-PHIEN.md`.
+- Claude làm US khó, Antigravity làm US dễ; WIP = 2. Dev Claude làm trong worktree `D:\TICH-LINH-THACH-CLAUDE`.
+- Đang làm song song: US-24 (Antigravity, `feat/US-24`) và US-02 engine (Dev Claude, `feat/US-02`, thẻ `docs/tasks/US-02.md`). Kế tiếp: US-35 (Claude), US-04 (Antigravity).
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.
