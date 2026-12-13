@@ -25,6 +25,8 @@ export interface Character {
   /** D-22: Phẩm Cấp và Phẩm Chất linh căn (hệ tư chất SIU). */
   qiClass: QiClass;
   qiGrade: QiGrade;
+  /** D-23: giới tính nhân vật, chọn lúc Khai Linh (ảnh nam/nữ). */
+  gender: 'nam' | 'nu';
   primaryElement: ElementName;
   elements: ElementName[];
   realmKey: RealmKey;

@@ -83,7 +83,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Site URL xác nhận email đã đổi sang https://tich-tieu-thanh-tien.vercel.app (+ redirect /** và localhost:3000/**).
 - Code: `src/config/baoCac.ts`, `src/data/shopLogic.ts` (+6 test), Tàng Bảo Các và Hồ sơ mới, Động phủ dùng ảnh ngồi thiền + nền/ngoại trang/Linh Thú đang dùng. 71/71 test, build đạt.
 - Treo: Sponsor chạy migration `20261213200000_inventory_cosmetics.sql` (đã dán sẵn trong SQL Editor, auto mode chặn Claude bấm Run). Chưa chạy thì mua bảo hộp/trứng/nền/ngoại trang trên tài khoản thật sẽ báo lỗi; khung và vật lưu niệm vẫn mua được.
-- Giới tính nhân vật chưa lưu trên Supabase (vẫn chọn ở Màn hình demo) — cần cột mới nếu muốn.
+- Đã đăng nhập thì không còn dữ liệu cố định: ẩn "Màn hình demo" (thay bằng nút Nhận lương ghi income_events thật), bỏ xem thử ngoại hình, giới tính chọn lúc Khai Linh (cột characters.gender trong cùng migration; chưa chạy migration thì vẫn tạo được nhân vật, mặc định Nam).
 
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).

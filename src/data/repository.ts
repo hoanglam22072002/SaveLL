@@ -50,6 +50,8 @@ export interface Repository {
     goalTarget: number;
     initialBalance: number;
   }): Promise<AppSnapshot>;
+  /** Báo nhận lương kỳ này (US-27): ghi income_events của nguồn chính. */
+  receiveIncomeMock(amount: number): Promise<AppSnapshot>;
   exportJsonMock(): Promise<string>;
   importJsonMock(rawJson: string): Promise<AppSnapshot>;
   resetDemoData(): Promise<AppSnapshot>;

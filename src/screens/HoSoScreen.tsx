@@ -70,8 +70,12 @@ const SHOP_FRAME_RING: Record<string, string> = {
 };
 
 function AvatarFrame({frameId, element, size, outfitItemId}: {frameId: string | null; element: string; size: number; outfitItemId?: string | null}) {
-  const gender = useNgoaiHinhDemo((s) => s.gender) ?? DEFAULT_GENDER;
-  const outfit = useNgoaiHinhDemo((s) => s.outfitId) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
+  const isDemo = useAppStore((s) => s.repoKind) === 'mock';
+  const realGender = useAppStore((s) => s.snapshot?.character.gender);
+  const demoGender = useNgoaiHinhDemo((s) => s.gender);
+  const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
+  const gender = (isDemo ? demoGender : null) ?? realGender ?? DEFAULT_GENDER;
+  const outfit = (isDemo ? demoOutfit : null) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
   return (
     <div className="relative shrink-0" style={{width: size, height: size}}>
@@ -509,7 +513,7 @@ export function HoSoScreen() {
           <div className={`${card} flex items-center justify-between gap-3 p-3`}>
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10 bg-[#14161F]">
-                <img src={outfitImage(DEFAULT_OUTFIT_ID, DEFAULT_GENDER)} alt="" className="h-full w-full object-contain" />
+                <img src={outfitImage(DEFAULT_OUTFIT_ID, character.gender)} alt="" className="h-full w-full object-contain" />
               </div>
               <div>
                 <div className={`text-sm font-semibold ${primaryText}`}>Thanh Sam Nhập Môn</div>

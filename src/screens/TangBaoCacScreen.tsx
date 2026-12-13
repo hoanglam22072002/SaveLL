@@ -59,7 +59,9 @@ export function TangBaoCacScreen() {
   const buyItem = useAppStore((s) => s.buyItemMock);
   const lastOpened = useAppStore((s) => s.lastOpened);
   const clearLastOpened = useAppStore((s) => s.clearLastOpened);
-  const gender = useNgoaiHinhDemo((s) => s.gender) ?? DEFAULT_GENDER;
+  const isDemo = useAppStore((s) => s.repoKind) === 'mock';
+  const demoGender = useNgoaiHinhDemo((s) => s.gender);
+  const gender = (isDemo ? demoGender : null) ?? snapshot?.character.gender ?? DEFAULT_GENDER;
   const [category, setCategory] = useState<ShopItemType>('gear-box');
   const [rateItem, setRateItem] = useState<ShopItem | null>(null);
   const [buying, setBuying] = useState<string | null>(null);

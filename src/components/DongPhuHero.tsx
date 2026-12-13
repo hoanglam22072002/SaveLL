@@ -8,6 +8,7 @@ import {
   type SpiritBeastId,
 } from '../config/ngoaiHinh';
 import {BACKGROUND_IMAGE, OUTFIT_OF_ITEM} from '../config/baoCac';
+import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
 import type {Character} from '../types';
 
@@ -17,11 +18,16 @@ interface DongPhuHeroProps {
 
 /** Khung cảnh Động phủ (US-37, docs/UI_DONG_PHU.md mục 3.1): nền theo cảnh giới, nhân vật chibi, Linh Thú, cảnh giới và tư chất. */
 export function DongPhuHero({character}: DongPhuHeroProps) {
-  const previewGender = useNgoaiHinhDemo((s) => s.gender);
-  const previewRealm = useNgoaiHinhDemo((s) => s.realmKey);
-  const previewOutfit = useNgoaiHinhDemo((s) => s.outfitId);
+  // Xem thử ngoại hình chỉ có ở chế độ demo; đã đăng nhập thì mọi thứ lấy từ dữ liệu thật.
+  const isDemo = useAppStore((s) => s.repoKind) === 'mock';
+  const demoGender = useNgoaiHinhDemo((s) => s.gender);
+  const demoRealm = useNgoaiHinhDemo((s) => s.realmKey);
+  const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
+  const previewGender = isDemo ? demoGender : null;
+  const previewRealm = isDemo ? demoRealm : null;
+  const previewOutfit = isDemo ? demoOutfit : null;
 
-  const gender = previewGender ?? DEFAULT_GENDER;
+  const gender = previewGender ?? character.gender ?? DEFAULT_GENDER;
   const realmKey = previewRealm ?? character.realmKey;
   const realm = balance.realms.find((r) => r.key === realmKey) ?? balance.realms[0];
   const subRealmName = previewRealm ? balance.subRealms[0].name : character.subRealmName;
@@ -66,7 +72,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
         <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#3FA38A]/50 bg-[#14161F]/70 px-2.5 py-1 text-xs text-[#F3EEE3]">
           <span className="text-[#3FA38A]">Tư chất</span>
           <span className="truncate">
-            {character.spiritRootName} · {character.elements.join(' · ')}
+            {character.spiritRootName} · Hệ {character.primaryElement}
           </span>
         </p>
       </div>

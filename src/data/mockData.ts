@@ -49,6 +49,7 @@ export function createInitialMockSnapshot(): AppSnapshot {
       spiritRootName: rootKeyName('huyen_thuong'),
       qiClass: 'huyen',
       qiGrade: 'thuong',
+      gender: 'nam',
       primaryElement: 'Mộc',
       elements: ['Mộc', 'Thủy', 'Thổ'],
       realmKey: 'luyen-khi',

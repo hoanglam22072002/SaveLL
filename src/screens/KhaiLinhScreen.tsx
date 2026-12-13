@@ -18,6 +18,7 @@ export function KhaiLinhScreen() {
   const [done, setDone] = useState(false);
   const [form, setForm] = useState({
     daoName: '',
+    gender: 'nam' as 'nam' | 'nu',
     payDay: 10,
     savePercent: Math.round(balance.goal.defaultPercent * 100),
     goalName: 'Quỹ dự phòng',
@@ -40,6 +41,7 @@ export function KhaiLinhScreen() {
     setTimeout(async () => {
       const ok = await updateGoalSettings({
         daoName: form.daoName,
+        gender: form.gender,
         payDay: form.payDay,
         savePercent: form.savePercent / 100,
         goalName: form.goalName,
@@ -81,6 +83,25 @@ export function KhaiLinhScreen() {
                     onChange={(e) => setForm({...form, daoName: e.target.value})}
                   />
                 </label>
+                <div className="text-xs text-[#F3EEE3]/70">
+                  Nhân vật
+                  <div className="mt-1 grid grid-cols-2 gap-2">
+                    {(['nam', 'nu'] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setForm({...form, gender: g})}
+                        className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
+                          form.gender === g
+                            ? 'border-[#3FA38A] bg-[#3FA38A]/20 text-[#F3EEE3]'
+                            : 'border-[#F3EEE3]/12 bg-[#14161F] text-[#F3EEE3]/60'
+                        }`}
+                      >
+                        {g === 'nam' ? 'Nam tu sĩ' : 'Nữ tu sĩ'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block text-xs text-[#F3EEE3]/70">
                     Ngày nhận lương

@@ -177,7 +177,13 @@ export class SupabaseRepository implements Repository {
     if (!rows.character) {
       // Khai Linh lần đầu: nhân vật (kèm tư chất) được lưu trước khi giao diện hiện kết quả (INV-04).
       const plan = planNewCharacter(payload, now);
-      const c = await this.db.from('characters').insert({user_id: userId, ...plan.character});
+      let c = await this.db.from('characters').insert({user_id: userId, ...plan.character});
+      if (c.error && /gender/.test(c.error.message ?? '')) {
+        // Migration D-23 chưa chạy: lưu nhân vật không kèm giới tính, vẫn giữ tư chất đã random.
+        const {gender: _g, ...rest} = plan.character;
+        void _g;
+        c = await this.db.from('characters').insert({user_id: userId, ...rest});
+      }
       if (c.error) fail('Khai Linh', c.error);
       const s = await this.db.from('income_sources').insert(plan.incomeSource).select('id').single();
       if (s.error) fail('Lưu nguồn thu', s.error);
@@ -216,6 +222,20 @@ export class SupabaseRepository implements Repository {
     if (!last || Number(last.amount) !== s.initialBalance) {
       return this.updateBalanceMock(s.initialBalance, 'Cập nhật trong Thiết lập');
     }
+    return this.getSnapshot();
+  }
+
+  async receiveIncomeMock(amount: number): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const src = rows.incomeSources.find((x) => x.is_primary) ?? rows.incomeSources[0];
+    if (!src) throw new Error('Chưa có nguồn thu — vào Hồ sơ → Tài khoản để thiết lập.');
+    const period = vnDate(now).slice(0, 7);
+    const r = await this.db.from('income_events').upsert(
+      {source_id: src.id, period, amount: Math.max(0, Math.round(amount)), status: 'received', at: new Date(now).toISOString()},
+      {onConflict: 'source_id,period'},
+    );
+    if (r.error) fail('Ghi nhận lương', r.error);
     return this.getSnapshot();
   }
 

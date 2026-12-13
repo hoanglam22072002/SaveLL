@@ -245,6 +245,7 @@ export function inventoryImage(inv: InventoryItem): string | undefined {
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return spiritBeast(inv.meta.petId as SpiritBeastId).image;
   if (inv.itemType === 'background') return BACKGROUND_IMAGE[inv.itemId];
+  if (inv.itemType === 'outfit' && OUTFIT_OF_ITEM[inv.itemId]) return `${BASE}/ngoai-trang/${OUTFIT_OF_ITEM[inv.itemId]}-nam.webp`;
   return ITEM_META[inv.itemId]?.image;
 }
 

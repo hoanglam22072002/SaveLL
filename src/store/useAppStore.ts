@@ -70,6 +70,7 @@ interface AppStoreState {
   toggleEquipItemMock: (itemId: string) => Promise<void>;
   buyItemMock: (itemId: string) => Promise<void>;
   updateGoalSettingsMock: (payload: {
+    gender?: 'nam' | 'nu';
     daoName?: string;
     payDay: number;
     savePercent: number;
@@ -77,6 +78,7 @@ interface AppStoreState {
     goalTarget: number;
     initialBalance: number;
   }) => Promise<boolean>;
+  receiveIncome: (amount: number) => Promise<boolean>;
   exportJsonMock: () => Promise<string>;
   importJsonMock: (rawJson: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
@@ -336,6 +338,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       if (!get().setupFlowOpen) {
         get().showToast(repository.kind === 'supabase' ? 'Đã lưu thiết lập' : 'Đã cập nhật thiết lập mẫu (chế độ demo)');
       }
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
+  },
+
+  receiveIncome: async (amount) => {
+    try {
+      const next = await repository.receiveIncomeMock(amount);
+      set({snapshot: next, demoScreen: null});
+      get().showToast(repository.kind === 'supabase' ? 'Đã ghi nhận lương kỳ này' : 'Đã ghi nhận lương (chế độ demo)');
       return true;
     } catch (e) {
       get().showToast(errText(e));

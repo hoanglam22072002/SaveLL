@@ -43,6 +43,7 @@ export interface CharacterRow {
   last_seen_at: string;
   streak_days: number;
   free_waivers_left: number;
+  gender?: string | null;
 }
 export interface FinanceRow {
   target_percent: number | string;
@@ -242,6 +243,7 @@ export function emptySnapshot(now: number): AppSnapshot {
       spiritRootName: 'Chưa Khai Linh',
       qiClass: 'hoang',
       qiGrade: 'trung',
+      gender: 'nam',
       primaryElement: balance.elements[0],
       elements: [balance.elements[0]],
       realmKey: balance.realms[0].key,
@@ -371,6 +373,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       spiritRootName: rootKeyName(rootKey),
       qiClass: parsed.qiClass,
       qiGrade: parsed.qiGrade,
+      gender: c.gender === 'nu' ? 'nu' : 'nam',
       primaryElement: elements[0],
       elements,
       realmKey: info.key as AppSnapshot['character']['realmKey'],
@@ -432,6 +435,7 @@ export interface SettingsInput {
   goalName: string;
   goalTarget: number;
   initialBalance: number;
+  gender?: 'nam' | 'nu';
 }
 
 function clamp(x: number, lo: number, hi: number): number {
@@ -460,6 +464,7 @@ export function planNewCharacter(input: SettingsInput, now: number, rand: () => 
     settings: s,
     character: {
       dao_name: s.daoName,
+      gender: input.gender === 'nu' ? 'nu' : 'nam',
       root_tier: makeRootKey(root.qiClass, root.qiGrade),
       root_elements: [element],
       realm: balance.realms[0].key,

@@ -7,7 +7,7 @@ import {useAppStore} from '../../store/useAppStore';
 export function IncomeReceiveModal() {
   const snapshot = useAppStore((s) => s.snapshot);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
-  const showToast = useAppStore((s) => s.showToast);
+  const receiveIncome = useAppStore((s) => s.receiveIncome);
 
   const [step, setStep] = useState<'input' | 'grant'>('input');
   const [digits, setDigits] = useState('15000000');
@@ -105,13 +105,10 @@ export function IncomeReceiveModal() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                showToast('Đã xem Tông môn phát bổng — ghi nhận thu nhập thật sẽ làm ở US-27');
-                openDemoScreen(null);
-              }}
+              onClick={() => void receiveIncome(incomeAmount)}
               className="min-h-[50px] rounded-xl bg-[#D9A441] px-4 py-2.5 text-sm font-semibold text-[#14161F]"
             >
-              Xác nhận (US-27)
+              Xác nhận nhận lương
             </button>
           </div>
         </div>

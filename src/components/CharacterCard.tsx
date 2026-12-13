@@ -1,6 +1,8 @@
 import {balance} from '../config/balance';
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, frameFor, outfitImage} from '../config/ngoaiHinh';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
+import {useAppStore} from '../store/useAppStore';
+import {OUTFIT_OF_ITEM} from '../config/baoCac';
 import {formatNumber} from '../lib/format';
 import type {Character, ShopItem} from '../types';
 
@@ -10,9 +12,14 @@ interface CharacterCardProps {
 }
 
 export function CharacterCard({character, shopItems}: CharacterCardProps) {
+  const isDemo = useAppStore((st) => st.repoKind) === 'mock';
   const previewGender = useNgoaiHinhDemo((st) => st.gender);
   const previewOutfit = useNgoaiHinhDemo((st) => st.outfitId);
-  const avatarImage = outfitImage(previewOutfit ?? DEFAULT_OUTFIT_ID, previewGender ?? DEFAULT_GENDER);
+  const ownOutfit = character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined;
+  const avatarImage = outfitImage(
+    (isDemo ? previewOutfit : null) ?? ownOutfit ?? DEFAULT_OUTFIT_ID,
+    (isDemo ? previewGender : null) ?? character.gender ?? DEFAULT_GENDER,
+  );
   const currentRealmIdx = balance.realms.findIndex((r) => r.key === character.realmKey);
   const nextRealm = balance.realms[currentRealmIdx + 1] ?? balance.realms[currentRealmIdx];
   const nextThreshold = nextRealm.threshold > 0 ? nextRealm.threshold : 1;

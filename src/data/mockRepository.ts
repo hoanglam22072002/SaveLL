@@ -131,6 +131,26 @@ export class MockRepository implements Repository {
     return cloneSnapshot(this.state);
   }
 
+  async receiveIncomeMock(amount: number): Promise<AppSnapshot> {
+    const src = this.state.incomeSources[0];
+    const amt = Math.max(0, Math.round(amount));
+    this.state = {
+      ...this.state,
+      incomeEvents: [
+        ...this.state.incomeEvents,
+        {
+          id: `inc-${Date.now()}`,
+          sourceId: src?.id ?? 'src',
+          sourceName: src?.name ?? 'Lương',
+          amount: amt,
+          suggestedSaveAmount: Math.round(amt * this.state.goal.savePercent),
+          receivedAt: new Date().toISOString(),
+        },
+      ],
+    };
+    return cloneSnapshot(this.state);
+  }
+
   async exportJsonMock(): Promise<string> {
     return JSON.stringify(this.state, null, 2);
   }
