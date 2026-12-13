@@ -52,6 +52,22 @@
   animation: spirit-pulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+/* Nhân vật Động phủ "thở" nhẹ (US-37); tự tắt nhờ khối prefers-reduced-motion bên dưới. */
+@keyframes dong-phu-tho {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+.animate-dong-phu-tho {
+  animation: dong-phu-tho 3s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

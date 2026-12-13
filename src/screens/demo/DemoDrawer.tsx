@@ -9,13 +9,16 @@ import {
   X,
 } from 'lucide-react';
 import {balance} from '../../config/balance';
+import {OUTFITS} from '../../config/ngoaiHinh';
 import {useAppStore} from '../../store/useAppStore';
+import {useNgoaiHinhDemo} from '../../store/useNgoaiHinhDemo';
 
 export function DemoDrawer() {
   const isOpen = useAppStore((s) => s.demoDrawerOpen);
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const setBalanceSheetOpen = useAppStore((s) => s.setBalanceSheetOpen);
+  const preview = useNgoaiHinhDemo();
 
   if (!isOpen) return null;
 
@@ -120,6 +123,67 @@ export function DemoDrawer() {
               </button>
             );
           })}
+        </div>
+
+        {/* Xem thử ngoại hình Động phủ (US-37). Chỉ đổi hiển thị, không lưu. */}
+        <div className="mt-4 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-3">
+          <p className="text-sm font-semibold text-[#F3EEE3]">Xem thử ngoại hình (US-37)</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(['nam', 'nu'] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => preview.setGender(g)}
+                aria-pressed={(preview.gender ?? 'nam') === g}
+                className={`min-h-[44px] rounded-xl border px-3 text-sm ${
+                  (preview.gender ?? 'nam') === g
+                    ? 'border-[#3FA38A] text-[#3FA38A]'
+                    : 'border-[#F3EEE3]/15 text-[#F3EEE3]/75'
+                }`}
+              >
+                {g === 'nam' ? 'Nam' : 'Nữ'}
+              </button>
+            ))}
+            {OUTFITS.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => preview.setOutfitId(o.id)}
+                aria-pressed={(preview.outfitId ?? 'thanh-sam') === o.id}
+                className={`min-h-[44px] rounded-xl border px-3 text-sm ${
+                  (preview.outfitId ?? 'thanh-sam') === o.id
+                    ? 'border-[#D9A441] text-[#D9A441]'
+                    : 'border-[#F3EEE3]/15 text-[#F3EEE3]/75'
+                }`}
+              >
+                {o.name}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {balance.realms.slice(0, 4).map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                onClick={() => preview.setRealmKey(r.key)}
+                aria-pressed={preview.realmKey === r.key}
+                className={`min-h-[44px] rounded-xl border px-3 text-sm ${
+                  preview.realmKey === r.key
+                    ? 'border-[#3FA38A] text-[#3FA38A]'
+                    : 'border-[#F3EEE3]/15 text-[#F3EEE3]/75'
+                }`}
+              >
+                {r.name}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => preview.setRealmKey(null)}
+              className="min-h-[44px] rounded-xl border border-[#F3EEE3]/15 px-3 text-sm text-[#F3EEE3]/75"
+            >
+              Cảnh giới thật
+            </button>
+          </div>
         </div>
       </div>
     </div>

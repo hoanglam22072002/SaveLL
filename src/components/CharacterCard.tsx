@@ -1,4 +1,6 @@
 import {balance} from '../config/balance';
+import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, frameFor, outfitImage} from '../config/ngoaiHinh';
+import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
 import {formatNumber} from '../lib/format';
 import type {Character, ShopItem} from '../types';
 
@@ -8,6 +10,9 @@ interface CharacterCardProps {
 }
 
 export function CharacterCard({character, shopItems}: CharacterCardProps) {
+  const previewGender = useNgoaiHinhDemo((st) => st.gender);
+  const previewOutfit = useNgoaiHinhDemo((st) => st.outfitId);
+  const avatarImage = outfitImage(previewOutfit ?? DEFAULT_OUTFIT_ID, previewGender ?? DEFAULT_GENDER);
   const currentRealmIdx = balance.realms.findIndex((r) => r.key === character.realmKey);
   const nextRealm = balance.realms[currentRealmIdx + 1] ?? balance.realms[currentRealmIdx];
   const nextThreshold = nextRealm.threshold > 0 ? nextRealm.threshold : 1;
@@ -47,7 +52,26 @@ export function CharacterCard({character, shopItems}: CharacterCardProps) {
       />
 
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {/* Avatar: phần đầu ảnh ngoại trang, lồng trong khung Ngũ hành theo hệ chính (US-37) */}
+        <div className="relative h-16 w-16 shrink-0">
+          <div className="absolute inset-[15%] overflow-hidden rounded-full bg-[#14161F]">
+            <img
+              src={avatarImage}
+              alt=""
+              width={96}
+              height={128}
+              className="absolute top-0 left-1/2 w-[190%] max-w-none -translate-x-1/2"
+            />
+          </div>
+          <img
+            src={frameFor(character.primaryElement)}
+            alt={`Khung ${character.primaryElement}`}
+            width={64}
+            height={64}
+            className="absolute inset-0 h-full w-full"
+          />
+        </div>
+        <div className="min-w-0 flex-1">
           <p className="text-xs text-[#F3EEE3]/65">
             {character.spiritRootName} · {character.primaryElement} chủ đạo
           </p>
