@@ -14,5 +14,6 @@ Bạn là **Dev** của dự án Tích Tiểu Thành Tiên. Claude là PM/Review
 
 ## Trước khi báo xong (bắt buộc)
 1. Chạy `npm run lint`, `npm test`, `npm run build`. Cả ba phải đạt.
+   Máy của Sponsor là Windows và PowerShell chặn `npm.ps1`: gõ `npm.cmd` thay cho `npm` (ví dụ `npm.cmd test`). Không đổi Execution Policy của Windows.
 2. Điền mục **"Báo cáo của Dev"** ở cuối thẻ việc: file đã sửa, tiêu chí nào đã đạt và tự kiểm bằng cách nào, kết quả 3 lệnh trên, chỗ còn nghi ngờ.
 3. Không tự sửa CONTEXT.md, Backlog hay tài liệu: Claude cập nhật sau khi review.
