@@ -11,21 +11,21 @@ Cập nhật 13/12/2026 · Người soạn: Claude (PM/BA) · Dùng cho: Gemini 
 
 Không đưa vào câu lệnh: tên người thật, tên game/phim/truyện, logo. Không dán khóa, mật khẩu hay số tiền thật vào Gemini.
 
-## 2. PHONG CÁCH CHUNG (dán đầu mỗi cuộc trò chuyện)
+## 2. PHONG CÁCH CHUNG — CHIBI DỄ THƯƠNG (Sponsor chốt 13/12 16:26, thay bản bán tả thực)
 ```
-You are the art director of a mobile xianxia (Chinese cultivation fantasy) game called "Tich Tieu Thanh Tien".
-Art style for EVERY image in this chat: semi-realistic Chinese xianxia digital painting, elegant and calm, soft cinematic lighting, fine detail, painterly brushwork, no text, no letters, no watermark, no logo, no UI.
-Palette: deep ink night #14161F, jade green #3FA38A as the main colour, warm gold #D9A441 only for treasures and glowing highlights, rice-paper cream #F3EEE3 for light cloth.
-Mood: a quiet, disciplined cultivator who grows stronger by saving spirit stones (glowing jade crystals). Original characters only, do not copy any existing game, film or comic.
-Reply only with the image.
+You are the art director of a cute mobile xianxia (Chinese cultivation fantasy) game called Tich Tieu Thanh Tien. Art style for EVERY image in this chat: adorable chibi style, characters about 2.5 heads tall with big head, big sparkling expressive eyes, small rounded body and short limbs, soft cel shading with gentle gradients, clean smooth outlines, bright cheerful colours, high-quality mobile game sticker look. Palette: jade green #3FA38A main colour, rice-paper cream #F3EEE3, warm gold #D9A441 for treasures and glowing accents. Xianxia details: flowing robes, jade hairpins, glowing jade spirit stones, small floating sparkles. No text, no letters, no watermark, no logo. Original characters only, do not copy any existing game, anime or comic.
 ```
+- Nền Động phủ: cảnh vật vẽ cùng nét chibi (bo tròn, màu tươi, ấm cúng), không có nhân vật.
+- Thú cưng, khung, vật phẩm: cùng nét chibi, kiểu sticker.
+- Câu chung ngoại trang đổi "Full-body character" thành "Full-body chibi character, happy confident pose".
+- Ảnh mẫu đã chốt phong cách: Gemini, cuộc trò chuyện "Xianxia Chibi Male Cultivator" (Thanh Sam nam). Ảnh bán tả thực cũ để ở `anh-goc/_cu-ban-ta-thuc/`, không dùng.
 
 ## 3. Danh sách ảnh lô 1 (~22 ảnh)
 
 ### 3.1 Nền Động phủ — 4 ảnh, khổ ngang 16:9 (thay đổi theo cảnh giới)
 | Tên file | Mở khi | Câu lệnh |
 |---|---|---|
-| `nen-luyen-khi.png` (Claude đã vẽ mẫu 13/12) | Luyện Khí | `Wide 16:9 background, no characters: a humble mountain cave dwelling at night, stone meditation platform in the centre, small pile of glowing jade spirit stones, faint jade mist, paper talismans on the walls, moonlight from the cave mouth. Leave the centre of the image empty for a character to be placed later.` |
+| `nen-luyen-khi.png`  | Luyện Khí | `Wide 16:9 background, no characters: a humble mountain cave dwelling at night, stone meditation platform in the centre, small pile of glowing jade spirit stones, faint jade mist, paper talismans on the walls, moonlight from the cave mouth. Leave the centre of the image empty for a character to be placed later.` |
 | `nen-truc-co.png` | Trúc Cơ | `Wide 16:9 background, no characters: a bamboo-forest pavilion on a cliff at dusk, jade lanterns, a spirit-gathering array of glowing jade stones carved into the stone floor, mist over distant peaks. Centre left empty for a character.` |
 | `nen-ket-dan.png` | Kết Đan | `Wide 16:9 background, no characters: a floating mountain peak above a sea of clouds under a full moon, ancient pine, a large circular golden-jade formation glowing on the ground, drifting spirit-stone crystals. Centre left empty for a character.` |
 | `nen-nguyen-anh.png` | Nguyên Anh trở lên | `Wide 16:9 background, no characters: a celestial cloud palace with jade roofs and golden trims, waterfalls falling into clouds, an enormous glowing spirit-stone vein in the cliff, starry night sky. Centre left empty for a character.` |
@@ -33,12 +33,12 @@ Reply only with the image.
 ### 3.2 Ngoại trang — 2 bộ × Nam/Nữ = 4 ảnh, khổ dọc 3:4, nền xám trơn (để Claude tách nền)
 Câu chung cho mọi ảnh ngoại trang (dán trước câu lệnh từng bộ):
 ```
-Full-body character, standing, front three-quarter view, whole figure from head to feet visible with margin, calm confident pose, hands visible, plain flat light-grey background (#BFBFBF) with no scenery and no shadow on the ground, portrait 3:4. Same face and body proportions for every outfit in this chat.
+Full-body chibi character, standing, front three-quarter view, whole figure visible with margin, happy confident pose, hands visible, plain flat light-grey background (#BFBFBF) with no scenery and no shadow on the ground, portrait 3:4. Same face and body proportions for every outfit in this chat.
 ```
 | Tên file | Bộ | Mở khi | Câu lệnh |
 |---|---|---|---|
-| `ngoai-trang-thanh-sam-nam.png` | Thanh Sam Nhập Môn (Claude đã vẽ mẫu 13/12) | Có sẵn khi tạo nhân vật | `A young male cultivator about 22 years old, black hair tied in a top knot with a simple jade hairpin, wearing plain jade-green and cream layered robes of an outer-sect disciple, cloth belt with a small pouch of glowing spirit stones.` |
-| `ngoai-trang-thanh-sam-nu.png` | Thanh Sam Nhập Môn | Có sẵn | `A young woman cultivator about 22 years old, clearly feminine: soft oval face, delicate features, slender figure, long straight black hair flowing to her waist with a small half-up bun held by a simple jade hairpin. She wears plain jade-green and cream layered robes of an outer-sect disciple (cross-collar inner robe in cream, jade-green outer robe to the ankles, cream wide trousers, dark leather bracers, simple cloth boots), a cream cloth belt with a small pouch of glowing jade spirit stones at her hip.` (Claude đã vẽ mẫu 13/12) |
+| `ngoai-trang-thanh-sam-nam.png` | Thanh Sam Nhập Môn  | Có sẵn khi tạo nhân vật | `A young male cultivator about 22 years old, black hair tied in a top knot with a simple jade hairpin, wearing plain jade-green and cream layered robes of an outer-sect disciple, cloth belt with a small pouch of glowing spirit stones.` |
+| `ngoai-trang-thanh-sam-nu.png` | Thanh Sam Nhập Môn | Có sẵn | `A young woman cultivator about 22 years old, clearly feminine: soft oval face, delicate features, slender figure, long straight black hair flowing to her waist with a small half-up bun held by a simple jade hairpin. She wears plain jade-green and cream layered robes of an outer-sect disciple (cross-collar inner robe in cream, jade-green outer robe to the ankles, cream wide trousers, dark leather bracers, simple cloth boots), a cream cloth belt with a small pouch of glowing jade spirit stones at her hip.`  |
 | `ngoai-trang-kim-lan-nam.png` | Kim Lân Tiên Bào | Đột phá Trúc Cơ, hoặc hộp mù | `The same young male cultivator, now wearing a refined ceremonial robe: deep ink-blue outer robe with gold scale-pattern embroidery, jade-green inner layer, wide sleeves, a gold-and-jade crown hairpiece, faint golden spirit light around the hem.` |
 | `ngoai-trang-kim-lan-nu.png` | Kim Lân Tiên Bào | Đột phá Trúc Cơ, hoặc hộp mù | `A young woman cultivator about 22 years old, clearly feminine: soft oval face, delicate features, slender figure, long straight black hair to her waist with an elegant half-up bun held by a gold-and-jade hair ornament. She wears a refined ceremonial robe: deep ink-blue outer robe with gold scale-pattern embroidery, jade-green inner layer, wide flowing sleeves, cream sash, faint golden spirit light around the hem.` (cuộc trò chuyện riêng) |
 
@@ -54,11 +54,11 @@ Câu chung: `Square 1:1 ornamental circular avatar frame, ornate border only, th
 | `khung-tinh-ha.png` | Thiên | `Frame of a swirling starry galaxy ring with golden runes and jade light, radiant.` |
 
 ### 3.4 Thú cưng — 4 ảnh, vuông 1:1, nền xám trơn
-Câu chung: `Small cute but dignified spirit beast companion, full body, sitting, centred, plain flat light-grey background (#BFBFBF), no shadow, square 1:1.`
+Câu chung: `Small adorable chibi spirit beast companion, sticker style, full body, sitting, centred, plain flat light-grey background (#BFBFBF), no shadow, square 1:1.`
 | Tên file | Thú | Câu lệnh |
 |---|---|---|
 | `thu-ho-ly-ngoc.png` | Hồ Ly Ngọc | `A small white fox with three fluffy tails tipped in jade green, glowing jade eyes.` |
-| `thu-kim-thiem.png` (Claude đã vẽ mẫu 13/12) | Kim Thiềm | `A chubby golden three-legged toad sitting on a pile of glowing jade spirit stones, a coin in its mouth — symbol of wealth.` |
+| `thu-kim-thiem.png`  | Kim Thiềm | `A chubby golden three-legged toad sitting on a pile of glowing jade spirit stones, a coin in its mouth — symbol of wealth.` |
 | `thu-hac-tien.png` | Hạc Tiên | `A small red-crowned crane with white and ink-black feathers, faint jade aura.` |
 | `thu-ky-lan-con.png` | Kỳ Lân Con | `A baby qilin with jade scales, small golden antlers and cloud-shaped mane, playful.` |
 
@@ -74,7 +74,7 @@ Tổng: 4 nền + 4 ngoại trang + 6 khung + 4 thú cưng + 4 vật phẩm = **
 
 ## 4. Lưu ý đã thấy khi vẽ mẫu (13/12/2026)
 - Gemini bản miễn phí đóng dấu ngôi sao mờ ở góc dưới phải ảnh. Với ảnh nền xám (ngoại trang, thú cưng), dấu sẽ mất khi tách nền. Với ảnh nền Động phủ, Claude cắt bỏ góc đó hoặc phủ lớp tối lên.
-- Còn lại 18 ảnh cho anh vẽ (4 ảnh có chú thích "Claude đã vẽ mẫu" thì bỏ qua).
+- Đổi sang chibi nên vẽ lại đủ 22 ảnh; Thanh Sam nam đã có trong cuộc trò chuyện mẫu.
 
 ## 5. Claude xử lý sau khi có ảnh
 - Tách nền (ngoại trang, thú cưng) trên máy ảo bằng công cụ miễn phí, nén WebP, đặt vào `public/assets/` hoặc `src/assets/images/` theo thẻ việc.
