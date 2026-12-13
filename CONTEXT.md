@@ -40,8 +40,8 @@ Hiện trạng kết nối Supabase trước US-29: 0%. App chỉ tạo client k
 - `supabase/README.md`: các bước Sponsor tự làm trên Supabase.
 - Sửa nhãn "Chế độ demo": nay dựa vào `repository.kind` thay vì có env hay không. Trước đó điền `.env.local` là nhãn biến mất dù app vẫn dùng dữ liệu giả (nguy cơ S1: tưởng số dư đã lưu thật).
 
-Còn dở của US-29 (Sponsor làm, AI không đăng nhập hộ — D-16):
-- Tạo dự án Supabase, chạy migration, chạy `rls_check.sql` phải ra "US-29: RLS đạt". Xem `supabase/README.md`.
+US-29 XONG (13/12/2026): dự án Supabase `tich-tieu-thanh-tien` đã tạo (Seoul), migration chạy thành công, `rls_check.sql` ra "US-29: RLS đạt" (15 bảng, 54 policy, anon 0 quyền). `.env.local` đã có URL + publishable key. Nhánh `feat/US-29` đã gộp vào main. Chi tiết: `supabase/README.md`.
+Lưu ý: có `.env.local` thì app tạo được client Supabase nhưng VẪN dùng dữ liệu giả và hiện nhãn "Chế độ demo" cho tới US-24.
 
 Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/7 pass · build pass.
 
@@ -75,7 +75,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 
 ## 4. Bước tiếp theo
 - Sponsor commit US-01, rồi tạo nhánh `feat/US-29` và commit phần Supabase (lệnh trong tin nhắn bàn giao).
-- Sponsor tạo dự án Supabase và chạy kiểm tra RLS (`supabase/README.md`).
+- Mở phiên US-24 (thẻ `docs/tasks/US-24.md`), giao cho Antigravity. Sponsor tạo tài khoản của mình rồi tắt đăng ký công khai.
 - Thứ tự đề xuất cho Sprint 1 còn lại: US-24 (đăng nhập thật + Repository Supabase đầu tiên) → US-35 (Vercel Cron giữ kết nối) → US-02 (engine) → US-04.
 - Sang **US-02**: cài đặt các hàm thuần tính toán trong `src/engine/` kèm unit test bằng Vitest (bao gồm test cho `INV-02..07` và `INV-10`).
 

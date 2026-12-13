@@ -9,6 +9,13 @@ Thư mục này giữ toàn bộ schema cơ sở dữ liệu (US-29). Quy tắc:
 | `tests/rls.test.ts` | Chạy migration + `rls_check.sql` trên Postgres trong bộ nhớ (PGlite) mỗi lần `npm test` |
 | `tests/supabase-auth-stub.sql` | Giả lập phần `auth` của Supabase cho PGlite. **Không** chạy file này trên Supabase thật |
 
+## Hiện trạng (13/12/2026)
+- Dự án Supabase: `tich-tieu-thanh-tien` (ref `keidgpiowoynuzarunrk`), vùng Northeast Asia (Seoul, ap-northeast-2), gói Free.
+- Đã chạy migration `20261213000000_init_schema.sql` và `tests/rls_check.sql` → **"US-29: RLS đạt"**. Kiểm tra thêm: 15 bảng, 15 bảng bật RLS, 54 policy, anon không có quyền nào, không còn tài khoản thử.
+- `.env.local` trên máy Sponsor đã có URL + **publishable key** (`sb_publishable_…`, dùng cho biến `VITE_SUPABASE_ANON_KEY`; Supabase sẽ bỏ anon key kiểu cũ từ đầu 2027). Secret key không bao giờ dùng trong app.
+- Đăng ký công khai đang BẬT để Sponsor tạo tài khoản ở US-24; email phải xác nhận. Tạo xong tài khoản thì TẮT đăng ký (Authentication → Sign In / Providers).
+- Dự án `SIU Chinese` cùng tổ chức đang bị tạm dừng (paused).
+
 ## Các bước Sponsor tự làm (AI không đăng nhập hộ — D-16)
 
 1. **Kiểm tra chỗ trống.** Gói Free cho tối đa 2 dự án đang chạy. Nếu đã đủ 2 (ví dụ có `hanzi-path` của SIU Chinese), tạm dừng (Pause) một dự án không dùng.
