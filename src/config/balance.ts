@@ -102,8 +102,58 @@ export const balance = {
       { id: 'nen-van-hai-phong', type: 'background', name: 'Vân Hải Phong',             price: 600,  unlock: null },
       { id: 'nen-thien-cung',    type: 'background', name: 'Thiên Cung Vân Điện',       price: 900,  unlock: null },
       { id: 'ngoai-trang-kim-lan', type: 'outfit',   name: 'Kim Lân Tiên Bào',          price: 800,  unlock: null },
+      // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
+      { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
+      { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },
+      { id: 'nguyen-anh-dan', type: 'pill', name: 'Nguyên Anh Đan', price: 1000, unlock: { realm: 'ket-dan' } },
+      { id: 'hoa-than-dan',   type: 'pill', name: 'Hóa Thần Đan',   price: 2000, unlock: { realm: 'nguyen-anh' } },
+      { id: 'luyen-hu-dan',   type: 'pill', name: 'Luyện Hư Đan',   price: 3000, unlock: { realm: 'hoa-than' } },
+      { id: 'hop-the-dan',    type: 'pill', name: 'Hợp Thể Đan',    price: 4500, unlock: { realm: 'luyen-hu' } },
+      { id: 'dai-thua-dan',   type: 'pill', name: 'Đại Thừa Đan',   price: 6000, unlock: { realm: 'hop-the' } },
+      { id: 'do-kiep-dan',    type: 'pill', name: 'Độ Kiếp Đan',    price: 8000, unlock: { realm: 'dai-thua' } },
+      { id: 'ho-mach-dan',    type: 'pill', name: 'Hộ Mạch Đan',    price: 400,  unlock: null },
+      { id: 'tien-pham-dan',  type: 'pill', name: 'Tiến Phẩm Đan',  price: 1500, unlock: null },
+      { id: 'tay-tuy-dan',    type: 'pill', name: 'Tẩy Tủy Đan',    price: 3000, unlock: null },
     ],
   },
+  // D-24 — Đột phá đại cảnh giới: cần đủ điều kiện + 1 viên đan đúng cảnh giới, rồi có tỉ lệ thành công.
+  // Thất bại: mất đan và mất failTuviLossRate phần tu vi vượt ngưỡng cảnh giới hiện tại (không rớt cảnh giới, INV-05).
+  breakthrough: {
+    pills: {
+      'truc-co':    { pill: 'truc-co-dan',    successRate: 0.8 },
+      'ket-dan':    { pill: 'ket-kim-dan',    successRate: 0.7 },
+      'nguyen-anh': { pill: 'nguyen-anh-dan', successRate: 0.6 },
+      'hoa-than':   { pill: 'hoa-than-dan',   successRate: 0.5 },
+      'luyen-hu':   { pill: 'luyen-hu-dan',   successRate: 0.45 },
+      'hop-the':    { pill: 'hop-the-dan',    successRate: 0.4 },
+      'dai-thua':   { pill: 'dai-thua-dan',   successRate: 0.35 },
+      'do-kiep':    { pill: 'do-kiep-dan',    successRate: 0.3 },
+    },
+    hoMachBonus: 0.15,
+    maxSuccessRate: 0.95,
+    failTuviLossRate: 0.05,
+  },
+  // D-24 — Đan tư chất: chỉ dùng được dưới Nguyên Anh (như SIU khóa tư chất từ Nguyên Anh).
+  rootPills: {
+    tienPham: { successRate: 0.15 },
+    tayTuy: { successRate: 0.2 },
+    lockFromRealm: 'nguyen-anh',
+  },
+  // D-24 — Chỉ số nhân vật và trang bị chép SIU (chỉ hiển thị, chiến đấu làm sau; không đổi tu vi).
+  stats: {
+    base: 100, growth: 1.14, kMultiplier: 4,
+    classMultiplier: { hoang: 1.0, huyen: 1.25, dia: 1.6, thien: 2.2, than: 3.5 },
+    gradeMultiplier: { ha: 0.9, trung: 1.0, thuong: 1.15, cuc: 1.3 },
+    gear: {
+      unit: 12, growth: 1.39,
+      primaryOffense: { lucLuong: 4.0, tocDo: 1.3, chiMang: 3.5 },
+      primaryDefense: { khiHuyet: 2.5, phongThu: 2.0 },
+      secondaryOffense: 1.5, secondaryDefense: 1.0,
+      rollRange: { ha: [0.85, 1.0], trung: [0.9, 1.05], thuong: [0.95, 1.1], cuc: [1.0, 1.15] },
+    },
+  },
+  // D-24 — Linh Thú khởi đầu: tặng 1 con bậc Phàm khi Khai Linh để Động phủ luôn có thú đồng hành.
+  starterPetTier: 'pham',
   // D-23 — Tỷ lệ hộp mù đồ ngoại hình (chép từ SIU EQUIPMENT_BOXES / EGG_SHOP_CONFIGS; INV-03, chỉ để ngắm).
   // gear: classRates theo thứ tự hoang, huyen, dia, thien, than; gradeRates theo ha, trung, thuong, cuc.
   // egg: tỷ lệ bậc Linh Thú; bậc Địa/Thiên của SIU chưa có ảnh nên dồn vào Huyền.

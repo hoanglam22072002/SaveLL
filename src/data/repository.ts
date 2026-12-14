@@ -14,6 +14,21 @@ import type {
   WithdrawContext,
 } from '../types';
 
+export interface BreakthroughResult {
+  success: boolean;
+  rate: number;
+  realmName: string;
+  tuviLoss: number;
+  medalName: string | null;
+}
+export interface RootPillResult {
+  success: boolean;
+  rate: number;
+  oldKey: string;
+  newKey: string;
+}
+export type RootPillKind = 'tien-pham-dan' | 'tay-tuy-dan';
+
 export interface AppSnapshot {
   /** true khi đã đăng nhập nhưng chưa có nhân vật — giao diện dẫn sang Khai Linh (US-42). */
   needsSetup?: boolean;
@@ -52,6 +67,10 @@ export interface Repository {
   }): Promise<AppSnapshot>;
   /** Báo nhận lương kỳ này (US-27): ghi income_events của nguồn chính. */
   receiveIncomeMock(amount: number): Promise<AppSnapshot>;
+  /** D-24: đột phá đại cảnh giới bằng đan (có tỉ lệ thất bại). */
+  breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}>;
+  /** D-24: dùng đan tư chất (Tiến Phẩm / Tẩy Tủy). */
+  useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}>;
   exportJsonMock(): Promise<string>;
   importJsonMock(rawJson: string): Promise<AppSnapshot>;
   resetDemoData(): Promise<AppSnapshot>;

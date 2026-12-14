@@ -54,6 +54,11 @@ export function planPurchase(
     if (!pet) return {ok: false, error: 'Đạo hữu đã thu phục đủ mọi Linh Thú.'};
     return {ok: true, cost: item.price, catalogId, newItem: pet, blindBox: true};
   }
+  if (item.type === 'pill') {
+    // Đan dược cộng dồn: mỗi viên một dòng riêng trong túi đồ.
+    const id = `pill-${item.id}-${Math.floor(rand() * 0xffffffff).toString(16).padStart(8, '0')}`;
+    return {ok: true, cost: item.price, catalogId, newItem: {item_id: id, item_type: 'pill', meta: {pillId: item.id}}, blindBox: false};
+  }
   if (owned.some((o) => o.item_id === catalogId)) return {ok: false, error: 'Đạo hữu đã có món này.'};
   return {
     ok: true,

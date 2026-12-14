@@ -25,7 +25,10 @@ import {useState, type CSSProperties, type FormEvent, type ReactNode} from 'reac
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, backgroundFor, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
 import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
 import type {GearSlot, InventoryItem} from '../types';
-import {classInfo, flavorText, gradeInfo, rootNameStyle} from '../config/linhCan';
+import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle} from '../config/linhCan';
+import {characterStats, STAT_KEYS, statsOfGear} from '../config/chiSo';
+import {balance} from '../config/balance';
+import type {RootPillResult} from '../data/repository';
 import {rateFromSnapshot} from '../data/supabaseLogic';
 import {formatNumber, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -105,6 +108,9 @@ export function HoSoScreen() {
   const updateGoalSettings = useAppStore((s) => s.updateGoalSettingsMock);
   const toggleEquip = useAppStore((s) => s.toggleEquipItemMock);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const useRootPill = useAppStore((s) => s.useRootPill);
+  const [pillPhase, setPillPhase] = useState<'idle' | 'running' | 'done'>('idle');
+  const [pillResult, setPillResult] = useState<RootPillResult | null>(null);
   const [tab, setTab] = useState<HoSoTab>('info');
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState('');
@@ -121,6 +127,23 @@ export function HoSoScreen() {
     ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
     : null;
   const ofType = (t: InventoryItem['itemType']) => inventory.filter((i) => i.itemType === t);
+  const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
+  const subIdx = Math.max(0, balance.subRealms.findIndex((r) => r.name === character.subRealmName));
+  const combat = characterStats(realmIdx, subIdx, character.qiClass, character.qiGrade, inventory);
+  const pillGroups = Object.values(
+    ofType('pill').reduce<Record<string, {inv: InventoryItem; count: number}>>((acc, inv) => {
+      const id = inv.meta?.pillId ?? inv.itemId;
+      acc[id] = acc[id] ? {...acc[id], count: acc[id].count + 1} : {inv, count: 1};
+      return acc;
+    }, {}),
+  );
+  const onUseRootPill = async (kind: 'tien-pham-dan' | 'tay-tuy-dan') => {
+    setPillPhase('running');
+    const [r] = await Promise.all([useRootPill(kind), new Promise((ok) => setTimeout(ok, 1500))]);
+    if (!r) return setPillPhase('idle');
+    setPillResult(r);
+    setPillPhase('done');
+  };
   const gearOf = (slot: GearSlot) => inventory.filter((i) => i.itemType === 'gear' && i.meta?.slot === slot);
   const equippedGear = (slot: GearSlot) => gearOf(slot).find((g) => g.equipped);
   const itemName = (id: string) => shopItems.find((s) => s.id === id)?.name ?? id;
@@ -221,6 +244,7 @@ export function HoSoScreen() {
     background: 'Nền Động phủ',
     outfit: 'Ngoại trang',
     souvenir: 'Vật lưu niệm',
+    pill: 'Đan dược',
   };
 
   return (
@@ -395,7 +419,14 @@ export function HoSoScreen() {
                       <div key={g.itemId} className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <img src={inventoryImage(g)} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-[#1B1E2A] object-contain" />
-                          <span className={`truncate text-[11px] ${primaryText}`}>{inventoryName(g)}</span>
+                          <span className="min-w-0">
+                            <span className={`block truncate text-[11px] ${primaryText}`}>{inventoryName(g)}</span>
+                            <span className="block font-mono text-[9px] text-[#F3EEE3]/60">
+                              {STAT_KEYS.filter((k) => statsOfGear(g)[k.key] > 0)
+                                .map((k) => `+${statsOfGear(g)[k.key]} ${k.label}`)
+                                .join(' · ')}
+                            </span>
+                          </span>
                         </div>
                         {equipButton(g, 'Gỡ Ra', 'Mặc')}
                       </div>
@@ -430,19 +461,40 @@ export function HoSoScreen() {
             </div>
           </div>
 
+          {/* Chỉ số chiến đấu (SIU) */}
+          <div className={card}>
+            <h4 className={`mb-1 flex items-center gap-2 text-sm font-bold ${primaryText}`}>
+              <Swords className="h-4 w-4 text-amber-400" /> Chỉ Số Chiến Đấu
+            </h4>
+            <div className="divide-y divide-[#F3EEE3]/10">
+              {[
+                {label: 'Khí Huyết', value: formatNumber(combat.total.khiHuyet), cls: 'text-red-300'},
+                {label: 'Lực Lượng', value: `${formatNumber(combat.total.lucLuong)} cân`, cls: 'text-amber-300'},
+                {label: 'Phòng Thủ', value: `${formatNumber(combat.total.phongThu)} (-${Math.round(combat.phongThuReduction * 100)}%)`, cls: 'text-blue-300'},
+                {label: 'Tốc Độ', value: `×${combat.speedMult.toFixed(2)}`, cls: 'text-emerald-300'},
+                {label: 'Chí Mạng', value: `${Math.round(combat.critRate * 100)}%`, cls: 'text-rose-300'},
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-2">
+                  <span className={`text-xs ${secondary}`}>{row.label}</span>
+                  <span className={`font-mono text-sm font-bold ${row.cls}`}>{row.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Tổng Chỉ Số Trang Bị */}
           <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-950/40 to-cyan-950/40 p-4">
             <h4 className="flex items-center gap-1.5 text-xs font-bold text-white">
               <ShieldPlus className="h-3.5 w-3.5 text-emerald-400" /> Tổng Chỉ Số Trang Bị
             </h4>
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
-              <span className="font-bold text-red-300">+0 Khí Huyết</span>
-              <span className="font-bold text-amber-300">+0 Lực Lượng</span>
-              <span className="font-bold text-blue-300">+0 Phòng Thủ</span>
-              <span className="font-bold text-emerald-300">+0 Tốc Độ</span>
-              <span className="font-bold text-rose-300">+0 Chí Mạng</span>
+              {STAT_KEYS.map((k) => (
+                <span key={k.key} className={`font-bold ${k.color}`}>
+                  +{formatNumber(combat.gear[k.key])} {k.label}
+                </span>
+              ))}
             </div>
-            <p className={`mt-1.5 text-[10px] ${muted}`}>Chỉ số chiến đấu mở sau (D-21).</p>
+            <p className={`mt-1.5 text-[10px] ${muted}`}>Chỉ số theo công thức SIU, chiến đấu sẽ dùng sau — không ảnh hưởng tu vi.</p>
           </div>
         </div>
       )}
@@ -452,8 +504,88 @@ export function HoSoScreen() {
           {inventory.length === 0 ? (
             <p className={`text-xs ${muted}`}>Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>
           ) : (
-            inventory.map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))
+            <>
+              {pillGroups.map(({inv, count}) => {
+                const pid = inv.meta?.pillId ?? '';
+                const rootPill = pid === 'tien-pham-dan' || pid === 'tay-tuy-dan';
+                return (
+                  <div key={pid} className={`${card} flex items-center justify-between gap-3 p-3`}>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10 bg-[#14161F]">
+                        <img src={inventoryImage(inv)} alt="" className="h-full w-full object-contain" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className={`truncate text-sm font-semibold ${primaryText}`}>
+                          {inventoryName(inv)} <span className="text-cyan-300">×{count}</span>
+                        </div>
+                        <div className={`text-[10px] ${muted}`}>{rootPill ? 'Đan tư chất — tỉ lệ thấp' : 'Dùng khi đột phá ở tab Cảnh giới'}</div>
+                      </div>
+                    </div>
+                    {rootPill ? (
+                      <button
+                        onClick={() => void onUseRootPill(pid as 'tien-pham-dan' | 'tay-tuy-dan')}
+                        disabled={pillPhase !== 'idle'}
+                        className="shrink-0 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        Dùng
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setActiveTab('canh-gioi')}
+                        className="shrink-0 rounded-xl border border-[#F3EEE3]/15 px-3 py-1.5 text-xs font-semibold text-[#F3EEE3]/80"
+                      >
+                        Đột phá
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              {inventory.filter((i) => i.itemType !== 'pill').map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))}
+            </>
           )}
+        </div>
+      )}
+
+      {pillPhase !== 'idle' && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className="w-full max-w-xs space-y-4 rounded-3xl border border-purple-500/40 bg-[#14161F] p-6 text-center shadow-2xl">
+            {pillPhase === 'running' ? (
+              <div className="space-y-3 py-6">
+                <div className="mx-auto flex h-20 w-20 animate-spin items-center justify-center rounded-full border-4 border-purple-500 border-t-transparent text-2xl">☯️</div>
+                <p className="animate-pulse text-xs font-semibold text-purple-300">Dược lực thẩm thấu kinh mạch...</p>
+              </div>
+            ) : (
+              pillResult && (
+                <>
+                  <div className={`font-mono text-[10px] tracking-widest uppercase ${pillResult.success ? 'text-amber-300' : 'text-rose-300'}`}>
+                    {pillResult.success ? 'Linh Căn Biến Đổi' : 'Dược Lực Tiêu Tán'}
+                  </div>
+                  <p className="text-sm text-[#F3EEE3]/70">{rootKeyName(pillResult.oldKey)}</p>
+                  <p className="text-2xl">{pillResult.success ? '⬇️' : '…'}</p>
+                  {(() => {
+                    const p = parseRootKey(pillResult.newKey);
+                    const st = p ? rootNameStyle(p.qiClass, p.qiGrade) : null;
+                    return (
+                      <p className={`text-lg font-bold ${st?.className ?? ''}`} style={st?.style as CSSProperties | undefined}>
+                        {rootKeyName(pillResult.newKey)}
+                      </p>
+                    );
+                  })()}
+                  <p className="text-xs text-[#F3EEE3]/60">
+                    {pillResult.success
+                      ? 'Tư chất đã thay đổi, tốc độ tu luyện tính theo tư chất mới.'
+                      : `Thất bại (tỉ lệ ${Math.round(pillResult.rate * 100)}%), viên đan đã tiêu hao.`}
+                  </p>
+                  <button
+                    onClick={() => setPillPhase('idle')}
+                    className="w-full rounded-full bg-[#F3EEE3] py-2.5 text-xs font-semibold text-[#14161F]"
+                  >
+                    Đóng
+                  </button>
+                </>
+              )
+            )}
+          </div>
         </div>
       )}
 

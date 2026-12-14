@@ -1,6 +1,10 @@
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
-import type {AppSnapshot, Repository} from './repository';
+import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
+import {planBreakthrough, planRootPill} from './tuLuyen';
+import {starterPet} from '../config/baoCac';
+import {cryptoRandom} from '../config/linhCan';
+import {balance} from '../config/balance';
 import {
   buildSnapshot,
   planBalanceUpdate,
@@ -78,9 +82,19 @@ export class SupabaseRepository implements Repository {
     } as DbRows;
   }
 
+  private starterTried = false;
+
   async getSnapshot(): Promise<AppSnapshot> {
     const now = Date.now();
-    return buildSnapshot(await this.loadRows(now), now);
+    const rows = await this.loadRows(now);
+    // D-24: nhân vật chưa có Linh Thú nào thì tặng 1 con khởi đầu (một lần), để Động phủ luôn có thú đồng hành.
+    if (rows.character && !this.starterTried && !rows.inventory.some((i) => i.item_type === 'pet')) {
+      this.starterTried = true;
+      const pet = starterPet(cryptoRandom);
+      const r = await this.db.from('inventory').insert(pet);
+      if (!r.error) return buildSnapshot(await this.loadRows(now), now);
+    }
+    return buildSnapshot(rows, now);
   }
 
   private async requireCharacter(now: number): Promise<DbRows> {
@@ -94,12 +108,18 @@ export class SupabaseRepository implements Repository {
     const rows = await this.requireCharacter(now);
     const key = missionId.split(':').pop() as DailyMissionKey;
     const plan = planToggleMission(rows, key, now);
-    const m = await this.db
-      .from('daily_missions')
-      .upsert({...plan.mission}, {onConflict: 'user_id,date,mission_key'});
+    const m = await this.db.from('daily_missions').upsert({...plan.mission}, {onConflict: 'user_id,date,mission_key'});
     if (m.error) fail('Lưu nhiệm vụ', m.error);
-    const l = await this.db.from('merit_ledger').insert(plan.merit);
-    if (l.error) fail('Ghi điểm cống hiến', l.error);
+    for (const merit of plan.merits) {
+      const l = await this.db.from('merit_ledger').insert(merit);
+      if (l.error) fail('Ghi điểm cống hiến', l.error);
+    }
+    if (plan.event) {
+      const e = await this.db.from('cultivation_events').insert(plan.event);
+      if (e.error) fail('Ghi tu vi', e.error);
+    }
+    const u = await this.db.from('characters').update(plan.patch).eq('user_id', rows.character!.user_id);
+    if (u.error) fail('Cập nhật nhân vật', u.error);
     return this.getSnapshot();
   }
 
@@ -237,6 +257,65 @@ export class SupabaseRepository implements Repository {
     );
     if (r.error) fail('Ghi nhận lương', r.error);
     return this.getSnapshot();
+  }
+
+  async breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const snap = buildSnapshot(rows, now);
+    const plan = planBreakthrough(snap, useHoMach);
+    if (!plan.ok) throw new Error(plan.error);
+    // Lưu kết quả trước khi giao diện hiện hiệu ứng (INV-04): bỏ đan, rồi ghi cảnh giới/tu vi/huân chương.
+    const d = await this.db.from('inventory').delete().in('item_id', plan.consume);
+    if (d.error) fail('Dùng đan', d.error);
+    const iso = new Date(now).toISOString();
+    const uid = rows.character!.user_id;
+    if (plan.success) {
+      const e = await this.db.from('cultivation_events').insert({kind: 'breakthrough', delta: 0, at: iso});
+      if (e.error) fail('Ghi đột phá', e.error);
+      const u = await this.db.from('characters').update({realm: plan.newRealmKey, sub_realm: plan.subIndex, updated_at: iso}).eq('user_id', uid);
+      if (u.error) fail('Cập nhật cảnh giới', u.error);
+      if (plan.medal) {
+        const m = await this.db.from('medals').insert({medal_id: plan.medal.medalId, rarity: plan.medal.rarity, from_realm: plan.newRealmKey});
+        if (m.error) fail('Nhận huân chương', m.error);
+      }
+    } else if (plan.tuviLoss > 0) {
+      const e = await this.db.from('cultivation_events').insert({kind: 'penalty', delta: -plan.tuviLoss, at: iso});
+      if (e.error) fail('Ghi phản phệ', e.error);
+      const u = await this.db
+        .from('characters')
+        .update({cultivation: Number(rows.character!.cultivation) - plan.tuviLoss, sub_realm: plan.subIndex, updated_at: iso})
+        .eq('user_id', uid);
+      if (u.error) fail('Cập nhật tu vi', u.error);
+    }
+    const snapshot = await this.getSnapshot();
+    const medal = plan.medal ? snapshot.medals.find((m) => m.id === plan.medal!.medalId)?.name ?? null : null;
+    return {
+      snapshot,
+      result: {
+        success: plan.success,
+        rate: plan.rate,
+        realmName: balance.realms[plan.newRealmIdx].name,
+        tuviLoss: plan.tuviLoss,
+        medalName: medal,
+      },
+    };
+  }
+
+  async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planRootPill(buildSnapshot(rows, now), kind);
+    if (!plan.ok) throw new Error(plan.error);
+    // Đổi tư chất làm đổi tốc độ tu luyện: thu tu vi treo theo tốc độ cũ trước.
+    await this.applyCollect(planCollect(rows, now), rows.character!.user_id);
+    const d = await this.db.from('inventory').delete().eq('item_id', plan.consume);
+    if (d.error) fail('Dùng đan', d.error);
+    if (plan.success && plan.newKey !== plan.oldKey) {
+      const u = await this.db.from('characters').update({root_tier: plan.newKey}).eq('user_id', rows.character!.user_id);
+      if (u.error) fail('Đổi tư chất', u.error);
+    }
+    return {snapshot: await this.getSnapshot(), result: {success: plan.success, rate: plan.rate, oldKey: plan.oldKey, newKey: plan.newKey}};
   }
 
   async exportJsonMock(): Promise<string> {

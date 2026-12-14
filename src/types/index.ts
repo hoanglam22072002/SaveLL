@@ -5,9 +5,9 @@ export type {SpiritRootKey, QiClass, QiGrade} from '../config/linhCan';
 import type {QiClass, QiGrade, SpiritRootKey} from '../config/linhCan';
 export type ElementName = (typeof balance.elements)[number];
 export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
-export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit';
+export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit' | 'pill';
 /** Loại đồ trong túi (bảng inventory.item_type). Hộp mù khi mua ra luôn 'gear' hoặc 'pet'. */
-export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear';
+export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear' | 'pill';
 export type GearSlot =
   | 'vu_khi' | 'giap' | 'mu' | 'bao_tay' | 'giay' | 'ho_uyen' | 'day_chuyen' | 'ngoc_boi' | 'that_lung' | 'nhan';
 export interface InventoryMeta {
@@ -15,6 +15,18 @@ export interface InventoryMeta {
   qiClass?: QiClass;
   qiGrade?: QiGrade;
   petId?: string;
+  /** Viên đan: mã đan trong shop.catalog. */
+  pillId?: string;
+  /** Chỉ số trang bị (SIU), tính lúc mở hộp. */
+  stats?: StatBlock;
+  roll?: number;
+}
+export interface StatBlock {
+  khiHuyet: number;
+  lucLuong: number;
+  phongThu: number;
+  tocDo: number;
+  chiMang: number;
 }
 
 export interface Character {

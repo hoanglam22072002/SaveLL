@@ -129,3 +129,55 @@
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* D-24 — Động phủ: luồng linh khí quanh nhân vật, Linh Thú bay lơ lửng lấp lánh */
+.dp-aura {
+  position: absolute; left: 50%; bottom: 0; width: 230px; height: 230px; border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--aura, #3FA38A) 60%, transparent) 0%,
+    color-mix(in srgb, var(--aura, #3FA38A) 22%, transparent) 45%, transparent 70%);
+  filter: blur(6px); transform: translateX(-50%);
+  animation: dpKhiTho 3.2s ease-in-out infinite;
+}
+.dp-aura-ring {
+  position: absolute; left: 50%; bottom: 14px; width: 210px; height: 210px; border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 0 18%, color-mix(in srgb, var(--aura, #3FA38A) 75%, transparent) 30%,
+    transparent 44% 68%, rgba(217, 164, 65, 0.65) 82%, transparent 95%);
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 59%, #000 65%, transparent 68%);
+  mask: radial-gradient(circle, transparent 56%, #000 59%, #000 65%, transparent 68%);
+  transform: translateX(-50%); animation: dpKhiXoay 6s linear infinite;
+}
+.dp-khi {
+  position: absolute; width: 7px; height: 7px; border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0%, var(--aura, #3FA38A) 60%, transparent 100%);
+  box-shadow: 0 0 8px var(--aura, #3FA38A); opacity: 0;
+  animation: dpKhiBay 3.4s ease-in infinite;
+}
+.dp-thu { animation: dpThuBay 2.8s ease-in-out infinite; }
+.dp-sao {
+  position: absolute; font-size: 12px; color: #fff3c4; text-shadow: 0 0 6px #D9A441, 0 0 12px #3FA38A;
+  opacity: 0; animation: dpLapLanh 2.2s ease-in-out infinite; pointer-events: none;
+}
+@keyframes dpKhiTho {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.94); }
+  50% { opacity: 0.95; transform: translateX(-50%) scale(1.06); }
+}
+@keyframes dpKhiXoay {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+@keyframes dpKhiBay {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-140px) scale(0.3); opacity: 0; }
+}
+@keyframes dpThuBay {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes dpLapLanh {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-aura, .dp-aura-ring, .dp-khi, .dp-thu, .dp-sao { animation: none; }
+}

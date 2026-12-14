@@ -1,6 +1,6 @@
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
-import type {AppSnapshot} from '../data/repository';
+import type {AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
 import type {InventoryItem} from '../types';
 import {
   fetchCharacterDaoName,
@@ -79,6 +79,8 @@ interface AppStoreState {
     initialBalance: number;
   }) => Promise<boolean>;
   receiveIncome: (amount: number) => Promise<boolean>;
+  breakthrough: (useHoMach: boolean) => Promise<BreakthroughResult | null>;
+  useRootPill: (kind: RootPillKind) => Promise<RootPillResult | null>;
   exportJsonMock: () => Promise<string>;
   importJsonMock: (rawJson: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
@@ -267,9 +269,13 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   toggleMissionMock: async (missionId) => {
     try {
+      const prev = get().snapshot;
       const next = await repository.toggleMissionMock(missionId);
       set({snapshot: next});
-      if (repository.kind === 'mock') get().showToast('Đã cập nhật trạng thái mẫu (chế độ demo)');
+      const dCH = next.character.meritPoints - (prev?.character.meritPoints ?? 0);
+      const dTV = next.character.cultivationXp - (prev?.character.cultivationXp ?? 0);
+      const parts = [dCH ? `${dCH > 0 ? '+' : ''}${dCH} CH` : '', dTV ? `${dTV > 0 ? '+' : ''}${dTV} tu vi` : ''].filter(Boolean);
+      get().showToast(parts.length ? `Nhiệm vụ: ${parts.join(' · ')}` : 'Đã cập nhật nhiệm vụ');
     } catch (e) {
       get().showToast(errText(e));
     }
@@ -342,6 +348,28 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     } catch (e) {
       get().showToast(errText(e));
       return false;
+    }
+  },
+
+  breakthrough: async (useHoMach) => {
+    try {
+      const {snapshot, result} = await repository.breakthroughMock(useHoMach);
+      set({snapshot});
+      return result;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+
+  useRootPill: async (kind) => {
+    try {
+      const {snapshot, result} = await repository.useRootPillMock(kind);
+      set({snapshot});
+      return result;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
     }
   },
 

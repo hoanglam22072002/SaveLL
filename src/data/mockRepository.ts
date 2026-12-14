@@ -1,4 +1,9 @@
 import {equippedFields, planEquipToggle, planPurchase, toOwned} from './shopLogic';
+import {planBreakthrough, planRootPill} from './tuLuyen';
+import {balance} from '../config/balance';
+import {parseRootKey, rootKeyName} from '../config/linhCan';
+import {realmInfo} from '../engine/realm';
+import type {BreakthroughResult, RootPillKind, RootPillResult} from './repository';
 import {createInitialMockSnapshot} from './mockData';
 import type {AppSnapshot, Repository} from './repository';
 
@@ -149,6 +154,53 @@ export class MockRepository implements Repository {
       ],
     };
     return cloneSnapshot(this.state);
+  }
+
+  async breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}> {
+    const plan = planBreakthrough(this.state, useHoMach);
+    if (!plan.ok) throw new Error(plan.error);
+    const inventory = this.state.inventory.filter((i) => !plan.consume.includes(i.itemId));
+    const c = this.state.character;
+    const realm = balance.realms[plan.newRealmIdx];
+    const tuvi = c.cultivationXp - plan.tuviLoss;
+    const medals = this.state.medals.map((m) =>
+      plan.medal && m.id === plan.medal.medalId ? {...m, owned: true, unlockedAt: new Date().toISOString()} : m,
+    );
+    this.state = {
+      ...this.state,
+      inventory,
+      medals,
+      character: {
+        ...c,
+        realmKey: realm.key,
+        realmName: realm.name,
+        subRealmName: realmInfo(tuvi, plan.newRealmIdx).subName,
+        cultivationXp: tuvi,
+      },
+    };
+    const medalName = plan.medal ? medals.find((m) => m.id === plan.medal!.medalId)?.name ?? null : null;
+    return {
+      snapshot: cloneSnapshot(this.state),
+      result: {success: plan.success, rate: plan.rate, realmName: realm.name, tuviLoss: plan.tuviLoss, medalName},
+    };
+  }
+
+  async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {
+    const plan = planRootPill(this.state, kind);
+    if (!plan.ok) throw new Error(plan.error);
+    const parsed = parseRootKey(plan.newKey)!;
+    this.state = {
+      ...this.state,
+      inventory: this.state.inventory.filter((i) => i.itemId !== plan.consume),
+      character: {
+        ...this.state.character,
+        spiritRootKey: plan.newKey,
+        spiritRootName: rootKeyName(plan.newKey),
+        qiClass: parsed.qiClass,
+        qiGrade: parsed.qiGrade,
+      },
+    };
+    return {snapshot: cloneSnapshot(this.state), result: {success: plan.success, rate: plan.rate, oldKey: plan.oldKey, newKey: plan.newKey}};
   }
 
   async exportJsonMock(): Promise<string> {

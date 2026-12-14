@@ -85,6 +85,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Treo: Sponsor chạy migration `20261213200000_inventory_cosmetics.sql` (đã dán sẵn trong SQL Editor, auto mode chặn Claude bấm Run). Chưa chạy thì mua bảo hộp/trứng/nền/ngoại trang trên tài khoản thật sẽ báo lỗi; khung và vật lưu niệm vẫn mua được.
 - Đã đăng nhập thì không còn dữ liệu cố định: ẩn "Màn hình demo" (thay bằng nút Nhận lương ghi income_events thật), bỏ xem thử ngoại hình, giới tính chọn lúc Khai Linh (cột characters.gender trong cùng migration; chưa chạy migration thì vẫn tạo được nhân vật, mặc định Nam).
 
+## 0j. D-24 — đan dược, đột phá có tỉ lệ, đan tư chất, chỉ số SIU, luồng chơi đầy đủ (14/12/2026)
+- Logic thuần mới: `src/data/tuLuyen.ts` (+8 test), `src/config/chiSo.ts`; nhiệm vụ đủ luồng trong `supabaseLogic.planToggleMission`. 79/79 test, build đạt.
+- INV-03 và INV-10 đã sửa theo quyết định Sponsor (đột phá có tỉ lệ; CH mua đan). Rủi ro: thất bại đột phá có thể làm người dùng nản — tỉ lệ nằm ở `balance.breakthrough`, chỉnh được.
+- Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.

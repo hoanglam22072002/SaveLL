@@ -33,6 +33,7 @@ const secondary = 'text-[#F3EEE3]/70';
 const muted = 'text-[#F3EEE3]/50';
 
 const CATEGORY_BADGE: Record<ShopItemType, string> = {
+  pill: 'ĐAN DƯỢC',
   'gear-box': 'TRANG BỊ',
   egg: 'LINH THÚ',
   frame: 'KHUNG',
@@ -62,7 +63,7 @@ export function TangBaoCacScreen() {
   const isDemo = useAppStore((s) => s.repoKind) === 'mock';
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
   const gender = (isDemo ? demoGender : null) ?? snapshot?.character.gender ?? DEFAULT_GENDER;
-  const [category, setCategory] = useState<ShopItemType>('gear-box');
+  const [category, setCategory] = useState<ShopItemType>('pill');
   const [rateItem, setRateItem] = useState<ShopItem | null>(null);
   const [buying, setBuying] = useState<string | null>(null);
 
@@ -98,7 +99,7 @@ export function TangBaoCacScreen() {
           <img
             src={src}
             alt=""
-            className={`h-full w-full ${item.type === 'outfit' || item.type === 'souvenir' ? 'object-contain p-3' : 'object-cover'}`}
+            className={`h-full w-full ${item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill' ? 'object-contain p-3' : 'object-cover'}`}
           />
         )}
         {blind && (
@@ -161,7 +162,9 @@ export function TangBaoCacScreen() {
           const meta = ITEM_META[item.id];
           const locked = lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);
-          const owned = !blind && inventory.some((i) => i.itemId === item.id);
+          const isPill = item.type === 'pill';
+          const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
+          const owned = !blind && !isPill && inventory.some((i) => i.itemId === item.id);
           const canAfford = character.meritPoints >= item.price;
           return (
             <div
@@ -180,6 +183,7 @@ export function TangBaoCacScreen() {
                   </span>
                 </div>
                 {meta && <p className={`min-h-[40px] text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
+                {isPill && <p className="text-[11px] font-semibold text-cyan-300">Đang có: {pillCount} viên</p>}
                 {locked && (
                   <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-300/90">
                     <Lock className="h-3 w-3" /> {locked}
@@ -213,7 +217,9 @@ export function TangBaoCacScreen() {
                           ? 'Thiếu CH'
                           : blind
                             ? 'Khai Mở Bảo Vật'
-                            : 'Đổi Bảo Vật'}
+                            : isPill
+                              ? 'Mua Đan'
+                              : 'Đổi Bảo Vật'}
                 </button>
               </div>
             </div>
@@ -222,7 +228,7 @@ export function TangBaoCacScreen() {
       </div>
 
       <p className={`text-center text-[11px] ${muted}`}>
-        Đan dược và vật phẩm tăng tu vi không bán ở đây — tu vi chỉ đến từ linh thạch đạo hữu giữ được.
+        Đan dược chỉ để phá cảnh và rèn tư chất, không tự sinh tu vi — tu vi vẫn chỉ đến từ linh thạch đạo hữu giữ được.
       </p>
 
       {/* Cửa sổ mô tả + tỉ lệ hộp mù (như SIU) */}

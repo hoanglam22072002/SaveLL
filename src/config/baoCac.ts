@@ -1,6 +1,7 @@
 import {balance} from './balance';
 import {classInfo, gradeInfo, type QiClass, type QiGrade} from './linhCan';
 import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId} from './ngoaiHinh';
+import {gearStats, rollRatio} from './chiSo';
 import type {GearSlot, InventoryItem, RealmKey, ShopItemType} from '../types';
 
 /**
@@ -12,6 +13,7 @@ const BASE = '/assets/ngoai-hinh';
 export const SHOP_HEADER_IMAGE = `${BASE}/bao-cac/tang-bao-cac.webp`;
 
 export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
+  {id: 'pill', label: '🧪 Đan Dược'},
   {id: 'gear-box', label: '⚔️ Trang Bị'},
   {id: 'egg', label: '🥚 Trứng Linh Thú'},
   {id: 'frame', label: '👑 Khung Ảnh Đại Diện'},
@@ -99,6 +101,17 @@ export const ITEM_META: Record<string, ItemMeta> = {
     description: 'Trứng của thượng cổ thần thú, chắc chắn nở ra một Thần Thú.',
     image: `${BASE}/linh-thu/trung/trung-than-thoai.webp`,
   },
+  'truc-co-dan': {chinese: '筑基丹', description: 'Đan dược trợ lực phá cảnh Luyện Khí lên Trúc Cơ. Bắt buộc khi đột phá, tỉ lệ thành công 80%.', image: `${BASE}/dan-duoc/truc-co-dan.webp`},
+  'ket-kim-dan': {chinese: '结金丹', description: 'Ngưng tụ kim đan, cần để đột phá Kết Đan. Tỉ lệ thành công 70%.', image: `${BASE}/dan-duoc/ket-kim-dan.webp`},
+  'nguyen-anh-dan': {chinese: '元婴丹', description: 'Phá đan xuất anh, cần để đột phá Nguyên Anh. Tỉ lệ thành công 60%.', image: `${BASE}/dan-duoc/nguyen-anh-dan.webp`},
+  'hoa-than-dan': {chinese: '化神丹', description: 'Lĩnh hội quy tắc thiên địa, cần để đột phá Hóa Thần. Tỉ lệ thành công 50%.', image: `${BASE}/dan-duoc/hoa-than-dan.webp`},
+  'luyen-hu-dan': {chinese: '炼虚丹', description: 'Chân thân hóa hư, cần để đột phá Luyện Hư. Tỉ lệ thành công 45%.', image: `${BASE}/dan-duoc/luyen-hu-dan.webp`},
+  'hop-the-dan': {chinese: '合体丹', description: 'Pháp thân hợp nhất, cần để đột phá Hợp Thể. Tỉ lệ thành công 40%.', image: `${BASE}/dan-duoc/hop-the-dan.webp`},
+  'dai-thua-dan': {chinese: '大乘丹', description: 'Tu vi đại thành, cần để đột phá Đại Thừa. Tỉ lệ thành công 35%.', image: `${BASE}/dan-duoc/dai-thua-dan.webp`},
+  'do-kiep-dan': {chinese: '渡劫丹', description: 'Đối mặt Thiên Đạo, cần để đột phá Độ Kiếp. Tỉ lệ thành công 30%.', image: `${BASE}/dan-duoc/do-kiep-dan.webp`},
+  'ho-mach-dan': {chinese: '护脉丹', description: 'Hộ trì kinh mạch khi phá cảnh: dùng kèm đan đột phá, +15% tỉ lệ thành công (tối đa 95%). Mất cùng lúc với đan đột phá.', image: `${BASE}/dan-duoc/ho-mach-dan.webp`},
+  'tien-pham-dan': {chinese: '进品丹', description: 'Rèn luyện linh căn lên 1 bậc Phẩm Chất (Cực Phẩm thì lên Phẩm Cấp kế). Tỉ lệ thành công chỉ 15%, thất bại vẫn mất đan. Từ Nguyên Anh không dùng được.', image: `${BASE}/dan-duoc/tien-pham-dan.webp`},
+  'tay-tuy-dan': {chinese: '洗髓丹', description: 'Tẩy kinh phạt tủy, thành công thì random lại cả Phẩm Cấp lẫn Phẩm Chất (có thể tốt hơn hoặc tệ hơn). Tỉ lệ 20%, rất đắt. Từ Nguyên Anh không dùng được.', image: `${BASE}/dan-duoc/tay-tuy-dan.webp`},
   'nen-truc-lam-dinh': {chinese: '竹林亭', description: 'Đình trúc bên vách núi lúc hoàng hôn, đèn ngọc và trận tụ linh khắc trên nền đá.'},
   'nen-van-hai-phong': {chinese: '云海峰', description: 'Đỉnh núi lơ lửng trên biển mây dưới trăng tròn, trận pháp kim ngọc tỏa sáng.'},
   'nen-thien-cung': {chinese: '天宫云殿', description: 'Thiên cung mái ngọc viền vàng, thác nước đổ vào mây, mạch linh thạch khổng lồ trong vách đá.'},
@@ -149,10 +162,14 @@ export function rollGear(boxId: GearBoxId, rand: () => number) {
   const slot = GEAR_SLOTS[Math.min(GEAR_SLOTS.length - 1, Math.floor(rand() * GEAR_SLOTS.length))].key;
   const qiClass = pick(CLASS_ORDER, cfg.classRates, rand());
   const qiGrade = pick(GRADE_ORDER, cfg.gradeRates, rand());
+  // D-24: chỉ số SIU tính một lần lúc mở hộp và lưu vào meta.
+  const roll = rollRatio(qiGrade, rand());
+  const pickIndex = Math.floor(rand() * 6);
+  const stats = gearStats(slot, qiClass, qiGrade, roll, pickIndex);
   return {
     item_id: `gear-${slot}-${qiClass}-${qiGrade}-${shortId(rand)}`,
     item_type: 'gear' as const,
-    meta: {slot, qiClass, qiGrade},
+    meta: {slot, qiClass, qiGrade, roll, stats},
   };
 }
 
@@ -166,6 +183,13 @@ export function rollPet(eggId: EggId, ownedPetIds: readonly string[], rand: () =
   const pool = sameTier.length ? sameTier : notOwned;
   const petId = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))] as SpiritBeastId;
   return {item_id: `pet-${petId}`, item_type: 'pet' as const, meta: {petId}};
+}
+
+/** Linh Thú khởi đầu (D-24): 1 con ngẫu nhiên bậc balance.starterPetTier. */
+export function starterPet(rand: () => number) {
+  const pool = SPIRIT_BEAST_IDS.filter((id) => spiritBeast(id).tier === balance.starterPetTier && !id.includes('-sub'));
+  const petId = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+  return {item_id: `pet-${petId}`, item_type: 'pet' as const, meta: {petId}, equipped: true};
 }
 
 /** Tỷ lệ hiển thị trong cửa sổ "Xem tỉ lệ" (giống SIU EquipmentBoxDropRateList). */
@@ -235,6 +259,7 @@ export function inventoryName(inv: InventoryItem): string {
     return gearName(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return petDisplayName(inv.meta.petId);
+  if (inv.itemType === 'pill' && inv.meta?.pillId) return balance.shop.catalog.find((c) => c.id === inv.meta?.pillId)?.name ?? inv.meta.pillId;
   return balance.shop.catalog.find((c) => c.id === inv.itemId)?.name ?? inv.itemId;
 }
 
@@ -244,6 +269,7 @@ export function inventoryImage(inv: InventoryItem): string | undefined {
     return gearImage(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return spiritBeast(inv.meta.petId as SpiritBeastId).image;
+  if (inv.itemType === 'pill' && inv.meta?.pillId) return ITEM_META[inv.meta.pillId]?.image;
   if (inv.itemType === 'background') return BACKGROUND_IMAGE[inv.itemId];
   if (inv.itemType === 'outfit' && OUTFIT_OF_ITEM[inv.itemId]) return `${BASE}/ngoai-trang/${OUTFIT_OF_ITEM[inv.itemId]}-nam.webp`;
   return ITEM_META[inv.itemId]?.image;

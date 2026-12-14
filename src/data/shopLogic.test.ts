@@ -22,7 +22,8 @@ describe('D-23 Tàng Bảo Các', () => {
     expect(p.cost).toBe(100);
     expect(p.blindBox).toBe(true);
     expect(p.newItem.item_type).toBe('gear');
-    expect(p.newItem.meta).toEqual({slot: 'mu', qiClass: 'dia', qiGrade: 'trung'});
+    expect(p.newItem.meta).toMatchObject({slot: 'mu', qiClass: 'dia', qiGrade: 'trung'});
+    expect((p.newItem.meta?.stats?.phongThu ?? 0) + (p.newItem.meta?.stats?.khiHuyet ?? 0)).toBeGreaterThan(0);
   });
 
   it('bảo hộp sơ cấp không bao giờ ra Thiên/Thần (tỷ lệ 0)', () => {

@@ -552,16 +552,68 @@ export function planBalanceUpdate(rows: DbRows, newAmount: number, now: number, 
   };
 }
 
-/** Bấm nhiệm vụ ngày: xong → done + cộng CH; bỏ → open + trừ CH (reason undo). */
+/**
+ * Bấm nhiệm vụ ngày (D-24, luồng đầy đủ): xong → done + CH thưởng; Điểm danh nối chuỗi ngày và cộng tu vi,
+ * Nhịn Tâm ma cộng tu vi (balance.dailyCultivation); đủ 5 nhiệm vụ → thưởng Viên mãn ngày; chuỗi chia hết 7 → thưởng chuỗi.
+ * Bấm bỏ → đảo ngược đúng những gì đã cộng (reason 'undo', sự kiện tu vi âm).
+ */
 export function planToggleMission(rows: DbRows, key: DailyMissionKey, now: number) {
+  const c = rows.character!;
   const date = vnDate(now);
-  const done = rows.missions.some((m) => m.date === date && m.mission_key === key && m.status === 'done');
-  const reward = balance.mission.rewards[key];
+  const yesterday = vnDate(now - DAY_MS);
   const iso = new Date(now).toISOString();
+  const doneToday = new Set(rows.missions.filter((m) => m.date === date && m.status === 'done').map((m) => m.mission_key));
+  const wasDone = doneToday.has(key);
+  const nowDone = !wasDone;
+  const sign = nowDone ? 1 : -1;
+  const merits: {delta: number; reason: MeritRow['reason']; ref_id: string; at: string}[] = [];
+  const reward = balance.mission.rewards[key];
+  merits.push({delta: sign * reward, reason: nowDone ? 'mission' : 'undo', ref_id: `${date}:${key}`, at: iso});
+
+  const netMerit = (ref: string) => rows.merit.filter((m) => m.ref_id === ref).reduce((t, m) => t + m.delta, 0);
+  let streak = c.streak_days;
+  let tuviDelta = 0;
+  const dc = balance.dailyCultivation;
+  if (key === 'checkIn') {
+    if (nowDone) {
+      const hadYesterday = rows.missions.some((m) => m.date === yesterday && m.mission_key === 'checkIn' && m.status === 'done');
+      streak = hadYesterday ? c.streak_days + 1 : 1;
+      tuviDelta = Math.min(dc.checkInMax, dc.checkInBase + dc.checkInPerStreakDay * streak);
+      const ref7 = `${date}:streak7`;
+      if (streak % 7 === 0 && netMerit(ref7) <= 0) merits.push({delta: balance.mission.rewards.streak7, reason: 'streak', ref_id: ref7, at: iso});
+    } else {
+      tuviDelta = -Math.min(dc.checkInMax, dc.checkInBase + dc.checkInPerStreakDay * c.streak_days);
+      streak = Math.max(0, c.streak_days - 1);
+      const ref7 = `${date}:streak7`;
+      if (netMerit(ref7) > 0) merits.push({delta: -balance.mission.rewards.streak7, reason: 'undo', ref_id: ref7, at: iso});
+    }
+  }
+  if (key === 'abstain') tuviDelta = sign * dc.abstain;
+
+  const after = new Set(doneToday);
+  if (nowDone) after.add(key);
+  else after.delete(key);
+  const refFull = `${date}:fullDay`;
+  const allDone = MISSION_KEYS.every((k) => after.has(k));
+  if (allDone && netMerit(refFull) <= 0) merits.push({delta: balance.mission.rewards.fullDay, reason: 'fullDay', ref_id: refFull, at: iso});
+  if (!allDone && netMerit(refFull) > 0) merits.push({delta: -balance.mission.rewards.fullDay, reason: 'undo', ref_id: refFull, at: iso});
+
+  const tuviBefore = n(c.cultivation);
+  const tuviAfter = Math.max(0, tuviBefore + tuviDelta);
   return {
-    mission: {date, mission_key: key, status: done ? ('open' as const) : ('done' as const), done_at: done ? null : iso},
-    merit: {delta: done ? -reward : reward, reason: done ? ('undo' as const) : ('mission' as const), ref_id: `${date}:${key}`, at: iso},
-    nowDone: !done,
+    mission: {date, mission_key: key, status: nowDone ? ('done' as const) : ('open' as const), done_at: nowDone ? iso : null},
+    merits,
+    /** Giữ tên cũ cho mã gọi trước đây: phần thưởng của chính nhiệm vụ. */
+    merit: merits[0],
+    event: tuviDelta !== 0 ? {kind: 'daily' as const, delta: tuviAfter - tuviBefore, at: iso} : null,
+    patch: {
+      streak_days: streak,
+      cultivation: tuviAfter,
+      sub_realm: realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex,
+      updated_at: iso,
+    },
+    nowDone,
+    fullDay: allDone && nowDone && netMerit(refFull) <= 0,
   };
 }
 

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.14 — 13/12/2026
+> Phiên bản: 0.15 — 14/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -21,14 +21,14 @@
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn, huân chương và hộp mù đồ ngoại hình (D-21: hộp mù chỉ mở bằng Điểm cống hiến, đồ trong hộp không tăng tu vi hay tốc độ tu luyện). Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21) và tỉ lệ thành công đột phá (D-24). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt không bao giờ làm rớt đại cảnh giới.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH chỉ mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng); không mua được tu vi, buff, hộp mù huân chương hay lượt miễn phạt (hộp mù đồ ngoại hình thì được, D-21); không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -110,3 +110,11 @@ Quy tắc khi dùng nhiều AI:
 - Bảo hộp trang bị (ảnh 200 món của SIU, 5 cấp × 4 phẩm × 10 ô) và trứng Linh Thú là hộp mù đồ ngoại hình: random bằng crypto, lưu trước khi hiện (INV-03/04), tỷ lệ chép SIU trong `balance.blindBox`; trứng không nở trùng con đã có.
 - KHÔNG bán đan dược của SIU (Tẩy Tủy Đan, Đại Đột Phá Đan, Đan Tiến Cấp) vì đổi tư chất/tu vi bằng CH là phạm INV-10.
 - Migration `20261213200000_inventory_cosmetics.sql`: nới `inventory.item_type` (thêm background, outfit, pet, gear), thêm cột `meta jsonb`, chỉ mục 1 món đang dùng mỗi loại / mỗi ô. Sponsor bấm Run trên Supabase.
+
+### 6e. Đan dược, đột phá có tỉ lệ, đan tư chất, chỉ số SIU, luồng chơi hoàn chỉnh (D-24, Sponsor chốt 14/12/2026)
+- Đột phá đại cảnh giới (tab Cảnh giới): đủ tu vi + tuổi đạo + Thiên kiếp + 1 viên đan đúng cảnh giới (Trúc Cơ Đan … Độ Kiếp Đan). Tỉ lệ thành công 80% → 30% (`balance.breakthrough`), Hộ Mạch Đan +15% (tối đa 95%). Thất bại: mất đan và 5% tu vi vượt ngưỡng, không rớt cảnh giới (INV-05). Thành công: lên cảnh giới, nhận 1 huân chương ≥ medalFloor (tăng tốc tu luyện theo GDD).
+- Đan tư chất (Hồ sơ → Túi Đồ → Dùng): Tiến Phẩm Đan 1.500 CH, 15% lên 1 bậc Phẩm Chất; Tẩy Tủy Đan 3.000 CH, 20% random lại cả tư chất. Thất bại vẫn mất đan. Khóa từ Nguyên Anh. Trước khi đổi tư chất tự thu tu vi treo.
+- Chỉ số Khí Huyết/Lực Lượng/Phòng Thủ/Tốc Độ/Chí Mạng và chỉ số trang bị theo công thức SIU (`balance.stats`, `src/config/chiSo.ts`), chỉ hiển thị, chiến đấu làm sau.
+- Nhiệm vụ ngày: CH thưởng; Điểm danh nối chuỗi và cộng tu vi (10 + 2×chuỗi, tối đa 20), Nhịn Tâm ma +20 tu vi; đủ 5 nhiệm vụ +15 CH Viên mãn ngày; chuỗi chia hết 7 +100 CH. Bỏ đánh dấu thì đảo ngược.
+- Linh Thú khởi đầu: nhân vật chưa có Linh Thú được tặng 1 con bậc Phàm (đang đồng hành). Động phủ: luồng linh khí quanh nhân vật (màu theo Phẩm Cấp), Linh Thú bay lơ lửng lấp lánh.
+- Migration `20261214000000_dan_duoc.sql` (thêm loại đồ pill). Sponsor bấm Run cùng migration D-23.
