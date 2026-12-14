@@ -39,13 +39,16 @@ export function breakthroughStatus(s: AppSnapshot) {
       detail: c.cultivationXp >= next.threshold ? 'Đã đủ tu vi' : `Còn thiếu ${(next.threshold - c.cultivationXp).toLocaleString('vi-VN')} tu vi`,
       done: c.cultivationXp >= next.threshold,
     },
-    {
+  ];
+  const strict = balance.breakthrough.requireAgeAndTribulation as boolean;
+  if (strict) {
+    conds.push({
       label: `Tuổi đạo tối thiểu ${next.minDaysAge} ngày`,
       detail: c.daoAgeDays >= next.minDaysAge ? 'Đã đủ tuổi đạo' : `Còn thiếu ${next.minDaysAge - c.daoAgeDays} ngày`,
       done: c.daoAgeDays >= next.minDaysAge,
-    },
-  ];
-  const t = (next.tribulation ?? {}) as Trib;
+    });
+  }
+  const t = (strict ? next.tribulation ?? {} : {}) as Trib;
   const add = (label: string, have: number, need: number, unit: string) =>
     conds.push({label, detail: have >= need ? 'Đã đạt' : `Còn thiếu ${need - have} ${unit}`, done: have >= need});
   if (t.minDeposits !== undefined) add(`Thiên kiếp: nạp tiết kiệm ${t.minDeposits} lần`, s.withdrawContext.depositCount, t.minDeposits, 'lần nạp');

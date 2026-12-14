@@ -118,10 +118,12 @@ export function CanhGioiScreen() {
                 </div>
                 <div className="tabular-nums shrink-0 text-right text-xs">
                   <span>{formatNumber(realm.threshold)} tu vi</span>
-                  <span className="mx-1" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{formatNumber(realm.minDaysAge)} ngày</span>
+                  {balance.breakthrough.requireAgeAndTribulation && (
+                    <>
+                      <span className="mx-1" aria-hidden="true">·</span>
+                      <span>{formatNumber(realm.minDaysAge)} ngày</span>
+                    </>
+                  )}
                 </div>
               </div>
             );

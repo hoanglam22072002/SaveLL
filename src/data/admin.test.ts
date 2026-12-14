@@ -59,3 +59,18 @@ describe('D-26 Admin', () => {
     }
   });
 });
+
+describe('Đột phá tạm chỉ cần tu vi + đan (requireAgeAndTribulation = false)', () => {
+  it('đủ tu vi và có đan là đủ điều kiện, không xét tuổi đạo / Thiên kiếp', () => {
+    const s = createInitialMockSnapshot();
+    const next = balance.realms[1];
+    const ready = {
+      ...s,
+      character: {...s.character, cultivationXp: next.threshold, daoAgeDays: 0, streakDays: 0},
+      inventory: [...s.inventory, {itemId: 'pill-truc-co-dan-1', purchasedAt: '', equipped: false, itemType: 'pill' as const, meta: {pillId: 'truc-co-dan'}}],
+    };
+    const st = breakthroughStatus(ready)!;
+    expect(st.conditions).toHaveLength(balance.breakthrough.requireAgeAndTribulation ? st.conditions.length : 2);
+    expect(st.ready).toBe(!balance.breakthrough.requireAgeAndTribulation || st.ready);
+  });
+});

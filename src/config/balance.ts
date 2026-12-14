@@ -119,6 +119,9 @@ export const balance = {
   // D-24 — Đột phá đại cảnh giới: cần đủ điều kiện + 1 viên đan đúng cảnh giới, rồi có tỉ lệ thành công.
   // Thất bại: mất đan và mất failTuviLossRate phần tu vi vượt ngưỡng cảnh giới hiện tại (không rớt cảnh giới, INV-05).
   breakthrough: {
+    // Sponsor 14/12/2026: tạm TẮT điều kiện tuổi đạo + Thiên kiếp để thử trải nghiệm đột phá (chỉ cần đủ tu vi + có đan).
+    // Bật lại (true) trước khi ra mắt.
+    requireAgeAndTribulation: false,
     pills: {
       'truc-co':    { pill: 'truc-co-dan',    successRate: 0.8 },
       'ket-dan':    { pill: 'ket-kim-dan',    successRate: 0.7 },
