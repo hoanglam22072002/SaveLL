@@ -21,12 +21,13 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import {useState, type CSSProperties, type FormEvent, type ReactNode} from 'react';
+import {useEffect, useState, type CSSProperties, type FormEvent, type ReactNode} from 'react';
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, backgroundFor, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
 import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
 import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
 import {AvatarFrame} from '../components/AvatarFrame';
+import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
 import {characterStats, STAT_KEYS, statsOfGear} from '../config/chiSo';
 import {balance} from '../config/balance';
 import type {RootPillResult} from '../data/repository';
@@ -77,6 +78,15 @@ export function HoSoScreen() {
   const tab = useAppStore((s) => s.hoSoTab) as HoSoTab;
   const setTab = useAppStore((s) => s.setHoSoTab) as (t: HoSoTab) => void;
   const [editing, setEditing] = useState(false);
+  const rawTab = useAppStore((s) => s.hoSoTab);
+  const setRawTab = useAppStore((s) => s.setHoSoTab);
+  // Menu ảnh đại diện mở thẳng khung "Đổi tên & ảnh đại diện".
+  useEffect(() => {
+    if (rawTab === 'edit') {
+      setRawTab('info');
+      setEditing(true);
+    }
+  }, [rawTab, setRawTab]);
   const [newName, setNewName] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
 
@@ -218,31 +228,7 @@ export function HoSoScreen() {
 
   return (
     <div className="space-y-6 p-4 pb-12">
-      {editing && tab === 'info' && (
-        <form onSubmit={saveName} className={`${card} space-y-3`}>
-          <div className="flex items-center justify-between">
-            <h4 className={`text-sm font-bold ${primaryText}`}>Đổi Đạo Hiệu</h4>
-            <button type="button" onClick={() => setEditing(false)} className={muted}>
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            minLength={2}
-            maxLength={20}
-            required
-            placeholder={character.daoName}
-            className="w-full rounded-xl border border-[#F3EEE3]/12 bg-[#14161F] px-3 py-2.5 text-sm text-[#F3EEE3] outline-none focus:border-[#3FA38A]"
-          />
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 py-3 text-xs font-bold text-white shadow-lg transition hover:from-blue-500 hover:to-purple-500"
-          >
-            <Save className="h-4 w-4" /> Lưu Thay Đổi Hồ Sơ
-          </button>
-        </form>
-      )}
+      {editing && tab === 'info' && <DoiHoSoPanel onClose={() => setEditing(false)} />}
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-[#F3EEE3]/10 pb-2">
         {TABS.map((t) => (
@@ -288,7 +274,7 @@ export function HoSoScreen() {
                   setNewName(character.daoName);
                   setEditing((v) => !v);
                 }}
-                title="Đổi đạo hiệu"
+                title="Đổi tên & ảnh đại diện"
                 className={`shrink-0 rounded-full border border-[#F3EEE3]/10 bg-[#14161F] p-1.5 ${secondary} transition hover:text-[#F3EEE3]`}
               >
                 <Pencil className="h-3.5 w-3.5" />

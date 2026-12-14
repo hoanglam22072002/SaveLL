@@ -39,6 +39,8 @@ export interface Character {
   qiGrade: QiGrade;
   /** D-23: giới tính nhân vật, chọn lúc Khai Linh (ảnh nam/nữ). */
   gender: 'nam' | 'nu';
+  /** Ảnh đại diện riêng (null = mặt nhân vật). Ảnh tải lên lưu dạng JPEG 160px. */
+  avatarUrl: string | null;
   primaryElement: ElementName;
   elements: ElementName[];
   realmKey: RealmKey;

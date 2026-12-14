@@ -136,6 +136,15 @@ export class MockRepository implements Repository {
     return cloneSnapshot(this.state);
   }
 
+  async updateProfileMock(p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}): Promise<AppSnapshot> {
+    const name = p.daoName.trim().slice(0, 20);
+    this.state = {
+      ...this.state,
+      character: {...this.state.character, daoName: name.length >= 2 ? name : this.state.character.daoName, gender: p.gender, avatarUrl: p.avatarUrl},
+    };
+    return cloneSnapshot(this.state);
+  }
+
   async receiveIncomeMock(amount: number): Promise<AppSnapshot> {
     const src = this.state.incomeSources[0];
     const amt = Math.max(0, Math.round(amount));

@@ -245,6 +245,19 @@ export class SupabaseRepository implements Repository {
     return this.getSnapshot();
   }
 
+  async updateProfileMock(p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}): Promise<AppSnapshot> {
+    const userId = await this.userId();
+    const name = p.daoName.trim().slice(0, 20);
+    if (name.length < 2) throw new Error('Đạo hiệu cần 2–20 ký tự.');
+    const avatar = p.avatarUrl && p.avatarUrl.length > 150_000 ? null : p.avatarUrl;
+    const u = await this.db.from('characters').update({dao_name: name, gender: p.gender, avatar_url: avatar}).eq('user_id', userId);
+    if (u.error && /avatar_url|gender/.test(u.error.message ?? '')) {
+      throw new Error('Cơ sở dữ liệu chưa có cột ảnh đại diện — cần chạy cập nhật SQL mới (Hồ sơ ảnh đại diện).');
+    }
+    if (u.error) fail('Lưu hồ sơ', u.error);
+    return this.getSnapshot();
+  }
+
   async receiveIncomeMock(amount: number): Promise<AppSnapshot> {
     const now = Date.now();
     const rows = await this.requireCharacter(now);

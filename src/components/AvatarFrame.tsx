@@ -23,17 +23,24 @@ export function AvatarFrame({
   element,
   size,
   outfitItemId,
+  avatarUrl,
+  genderOverride,
 }: {
   frameId: string | null;
   element: string;
   size: number;
   outfitItemId?: string | null;
+  /** Ảnh đại diện riêng; bỏ trống thì lấy ảnh đại diện đã lưu của nhân vật, null = mặt nhân vật. */
+  avatarUrl?: string | null;
+  genderOverride?: 'nam' | 'nu';
 }) {
+  const savedAvatar = useAppStore((s) => s.snapshot?.character.avatarUrl ?? null);
+  const custom = avatarUrl === undefined ? savedAvatar : avatarUrl;
   const isDemo = useAppStore((s) => s.repoKind) === 'mock';
   const realGender = useAppStore((s) => s.snapshot?.character.gender);
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
   const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
-  const gender = (isDemo ? demoGender : null) ?? realGender ?? DEFAULT_GENDER;
+  const gender = genderOverride ?? (isDemo ? demoGender : null) ?? realGender ?? DEFAULT_GENDER;
   const outfit =
     (isDemo ? demoOutfit : null) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
@@ -44,12 +51,16 @@ export function AvatarFrame({
           ring ? `inset-[6%] ${size < 48 ? 'ring-2' : 'ring-4'} ${ring}` : 'inset-[15%]'
         }`}
       >
-        <img
-          src={outfitImage(outfit, gender)}
-          alt=""
-          className="absolute left-1/2 max-w-none -translate-x-1/2"
-          style={{width: '120%', top: '2%'}}
-        />
+        {custom ? (
+          <img src={custom} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <img
+            src={outfitImage(outfit, gender)}
+            alt=""
+            className="absolute left-1/2 max-w-none -translate-x-1/2"
+            style={{width: '120%', top: '2%'}}
+          />
+        )}
       </div>
       {!ring && (
         <img

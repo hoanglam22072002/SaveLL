@@ -44,6 +44,7 @@ export interface CharacterRow {
   streak_days: number;
   free_waivers_left: number;
   gender?: string | null;
+  avatar_url?: string | null;
 }
 export interface FinanceRow {
   target_percent: number | string;
@@ -244,6 +245,7 @@ export function emptySnapshot(now: number): AppSnapshot {
       qiClass: 'hoang',
       qiGrade: 'trung',
       gender: 'nam',
+      avatarUrl: null,
       primaryElement: balance.elements[0],
       elements: [balance.elements[0]],
       realmKey: balance.realms[0].key,
@@ -374,6 +376,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       qiClass: parsed.qiClass,
       qiGrade: parsed.qiGrade,
       gender: c.gender === 'nu' ? 'nu' : 'nam',
+      avatarUrl: c.avatar_url ?? null,
       primaryElement: elements[0],
       elements,
       realmKey: info.key as AppSnapshot['character']['realmKey'],

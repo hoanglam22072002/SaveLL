@@ -83,6 +83,7 @@ interface AppStoreState {
     initialBalance: number;
   }) => Promise<boolean>;
   receiveIncome: (amount: number) => Promise<boolean>;
+  updateProfile: (p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}) => Promise<boolean>;
   breakthrough: (useHoMach: boolean) => Promise<BreakthroughResult | null>;
   useRootPill: (kind: RootPillKind) => Promise<RootPillResult | null>;
   exportJsonMock: () => Promise<string>;
@@ -377,6 +378,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     } catch (e) {
       get().showToast(errText(e));
       return null;
+    }
+  },
+
+  updateProfile: async (p) => {
+    try {
+      const next = await repository.updateProfileMock(p);
+      set({snapshot: next});
+      get().showToast('Đã lưu hồ sơ');
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
     }
   },
 

@@ -67,6 +67,8 @@ export interface Repository {
   }): Promise<AppSnapshot>;
   /** Báo nhận lương kỳ này (US-27): ghi income_events của nguồn chính. */
   receiveIncomeMock(amount: number): Promise<AppSnapshot>;
+  /** Đổi đạo hiệu, giới tính, ảnh đại diện (như SIU). */
+  updateProfileMock(p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}): Promise<AppSnapshot>;
   /** D-24: đột phá đại cảnh giới bằng đan (có tỉ lệ thất bại). */
   breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}>;
   /** D-24: dùng đan tư chất (Tiến Phẩm / Tẩy Tủy). */

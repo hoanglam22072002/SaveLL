@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Flame,
   Gem,
+  Image as ImageIcon,
   Layers,
   LogOut,
   ShoppingBag,
@@ -154,6 +155,9 @@ export function TopBar({title}: TopBarProps) {
                   <div className="space-y-1.5 border-t border-[#F3EEE3]/10 pt-2">
                     <button onClick={go(() => openHoSoTab('info'))} className={item}>
                       <User className="h-3.5 w-3.5 text-cyan-400" /> Hồ Sơ Tu Tiên
+                    </button>
+                    <button onClick={go(() => openHoSoTab('edit'))} className={item}>
+                      <ImageIcon className="h-3.5 w-3.5 text-sky-400" /> Đổi Tên & Ảnh Đại Diện
                     </button>
                     <button onClick={go(() => setActiveTab('nhiem-vu'))} className={item}>
                       <Award className="h-3.5 w-3.5 text-amber-400" /> Nhiệm Vụ

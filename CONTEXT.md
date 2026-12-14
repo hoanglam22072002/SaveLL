@@ -89,6 +89,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Logic thuần mới: `src/data/tuLuyen.ts` (+8 test), `src/config/chiSo.ts`; nhiệm vụ đủ luồng trong `supabaseLogic.planToggleMission`. 79/79 test, build đạt.
 - INV-03 và INV-10 đã sửa theo quyết định Sponsor (đột phá có tỉ lệ; CH mua đan). Rủi ro: thất bại đột phá có thể làm người dùng nản — tỉ lệ nằm ở `balance.breakthrough`, chỉnh được.
 - Hồ sơ: giữa 10 ô trang bị là nhân vật đứng toàn thân; ảnh đại diện dời lên góc trên phải (như Navbar SIU), bấm mở menu tài khoản (tu vi, linh thạch, chuỗi, tuổi đạo, lối tắt Hồ sơ/Nhiệm vụ/Đột phá/Bảo các/Túi đồ/Nhận lương, Cài đặt → Tài khoản, Đăng xuất).
+- Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
 ## 1. US đang làm

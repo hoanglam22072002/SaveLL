@@ -50,6 +50,7 @@ export function createInitialMockSnapshot(): AppSnapshot {
       qiClass: 'huyen',
       qiGrade: 'thuong',
       gender: 'nam',
+      avatarUrl: null,
       primaryElement: 'Mộc',
       elements: ['Mộc', 'Thủy', 'Thổ'],
       realmKey: 'luyen-khi',
