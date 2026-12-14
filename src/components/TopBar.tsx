@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Flame,
   Gem,
-  Image as ImageIcon,
   Layers,
   LogOut,
   ShoppingBag,
@@ -58,10 +57,10 @@ export function TopBar({title}: TopBarProps) {
   const item = 'flex w-full items-center gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-3 py-2 text-xs font-bold text-[#F3EEE3] transition hover:opacity-80';
 
   return (
-    <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
       <div className="flex min-w-0 items-center gap-2">
         <span className="font-display truncate text-base font-semibold tracking-wide text-[#F3EEE3]">{title}</span>
-        {isDemoMode && <span className="shrink-0 text-[11px] font-medium text-[#3FA38A]">· Chế độ demo</span>}
+        {isDemoMode && <span className="shrink-0 text-[11px] font-medium text-[#3FA38A]">· Demo</span>}
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -69,23 +68,39 @@ export function TopBar({title}: TopBarProps) {
           <button
             type="button"
             onClick={() => setDemoDrawerOpen(true)}
+            aria-label="Màn hình demo"
+            title="Màn hình demo"
             className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[#F3EEE3]/80 transition-colors hover:text-[#3FA38A]"
           >
             <Layers className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span className="whitespace-nowrap">Màn hình demo</span>
           </button>
         )}
 
         {c && !snapshot?.needsSetup && (
-          <div className="relative">
+          <div className="relative flex items-center gap-2">
+            {/* Như Navbar SIU: tên + cảnh giới + tư chất cạnh ảnh đại diện */}
+            <button type="button" onClick={() => setOpen((v) => !v)} className="min-w-0 text-right" tabIndex={-1}>
+              <div className="max-w-[120px] truncate text-sm leading-tight font-bold text-[#F3EEE3]">{c.daoName}</div>
+              <div className="max-w-[120px] truncate text-[10px] leading-tight text-cyan-300">
+                {c.realmName} · {c.subRealmName}
+              </div>
+              {tc && (
+                <span
+                  className={`mt-0.5 inline-block rounded-full border border-[#F3EEE3]/10 px-1.5 text-[8px] leading-[14px] font-bold tracking-wide uppercase ${tc.className}`}
+                  style={tc.style as CSSProperties}
+                >
+                  {c.spiritRootName}
+                </span>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="relative block transition hover:opacity-90"
+              className="relative block shrink-0 transition hover:opacity-90"
               title="Tài khoản"
               aria-label="Mở menu tài khoản"
             >
-              <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={38} outfitItemId={c.equippedOutfitId} />
+              <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
               <span className="absolute -right-1 -bottom-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-black bg-amber-500 px-0.5 text-[8px] font-black text-black">
                 {stage}
               </span>
@@ -94,7 +109,7 @@ export function TopBar({title}: TopBarProps) {
             {open && (
               <>
                 <div className="fixed inset-0 z-[90]" onClick={() => setOpen(false)} />
-                <div className="absolute right-0 z-[100] mt-2 max-h-[80vh] w-72 space-y-3 overflow-y-auto rounded-2xl border border-[#F3EEE3]/15 bg-[#14161F] p-4 text-[#F3EEE3] shadow-2xl">
+                <div className="absolute top-full right-0 z-[100] mt-2 max-h-[80vh] w-72 space-y-3 overflow-y-auto rounded-2xl border border-[#F3EEE3]/15 bg-[#14161F] p-4 text-[#F3EEE3] shadow-2xl">
                   <div className="flex items-center gap-3 border-b border-[#F3EEE3]/10 pb-3">
                     <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={56} outfitItemId={c.equippedOutfitId} />
                     <div className="min-w-0 overflow-hidden">
@@ -155,9 +170,6 @@ export function TopBar({title}: TopBarProps) {
                   <div className="space-y-1.5 border-t border-[#F3EEE3]/10 pt-2">
                     <button onClick={go(() => openHoSoTab('info'))} className={item}>
                       <User className="h-3.5 w-3.5 text-cyan-400" /> Hồ Sơ Tu Tiên
-                    </button>
-                    <button onClick={go(() => openHoSoTab('edit'))} className={item}>
-                      <ImageIcon className="h-3.5 w-3.5 text-sky-400" /> Đổi Tên & Ảnh Đại Diện
                     </button>
                     <button onClick={go(() => setActiveTab('nhiem-vu'))} className={item}>
                       <Award className="h-3.5 w-3.5 text-amber-400" /> Nhiệm Vụ
