@@ -25,7 +25,8 @@ import {useState, type CSSProperties, type FormEvent, type ReactNode} from 'reac
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, backgroundFor, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
 import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
 import type {GearSlot, InventoryItem} from '../types';
-import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle} from '../config/linhCan';
+import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
+import {AvatarFrame} from '../components/AvatarFrame';
 import {characterStats, STAT_KEYS, statsOfGear} from '../config/chiSo';
 import {balance} from '../config/balance';
 import type {RootPillResult} from '../data/repository';
@@ -62,56 +63,19 @@ const primaryText = 'text-[#F3EEE3]';
 const secondary = 'text-[#F3EEE3]/70';
 const muted = 'text-[#F3EEE3]/50';
 
-/** Khung vàng nhạt cho các khung mua ở Tàng Bảo Các (chưa có ảnh riêng). */
-const SHOP_FRAME_RING: Record<string, string> = {
-  'khung-truc-lam': 'ring-[#3FA38A]',
-  'khung-may-chieu': 'ring-[#D9A441]',
-  'khung-truc-co': 'ring-sky-400',
-  'khung-ket-dan': 'ring-amber-400',
-  'khung-loi-van': 'ring-violet-400',
-  'khung-thanh-lien': 'ring-emerald-300',
-};
-
-function AvatarFrame({frameId, element, size, outfitItemId}: {frameId: string | null; element: string; size: number; outfitItemId?: string | null}) {
-  const isDemo = useAppStore((s) => s.repoKind) === 'mock';
-  const realGender = useAppStore((s) => s.snapshot?.character.gender);
-  const demoGender = useNgoaiHinhDemo((s) => s.gender);
-  const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
-  const gender = (isDemo ? demoGender : null) ?? realGender ?? DEFAULT_GENDER;
-  const outfit = (isDemo ? demoOutfit : null) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
-  const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
-  return (
-    <div className="relative shrink-0" style={{width: size, height: size}}>
-      <div
-        className={`absolute overflow-hidden rounded-full bg-[#14161F] ${ring ? `inset-[6%] ring-4 ${ring}` : 'inset-[15%]'}`}
-      >
-        <img
-          src={outfitImage(outfit, gender)}
-          alt=""
-          className="absolute left-1/2 max-w-none -translate-x-1/2"
-          style={{width: '120%', top: '2%'}}
-        />
-      </div>
-      {!ring && (
-        <img
-          src={frameFor(element as Parameters<typeof frameFor>[0])}
-          alt={`Khung bản mệnh ${element}`}
-          className="absolute inset-0 h-full w-full"
-        />
-      )}
-    </div>
-  );
-}
-
 export function HoSoScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const updateGoalSettings = useAppStore((s) => s.updateGoalSettingsMock);
   const toggleEquip = useAppStore((s) => s.toggleEquipItemMock);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const useRootPill = useAppStore((s) => s.useRootPill);
+  const repoKind = useAppStore((s) => s.repoKind);
+  const demoGender = useNgoaiHinhDemo((s) => s.gender);
+  const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
   const [pillPhase, setPillPhase] = useState<'idle' | 'running' | 'done'>('idle');
   const [pillResult, setPillResult] = useState<RootPillResult | null>(null);
-  const [tab, setTab] = useState<HoSoTab>('info');
+  const tab = useAppStore((s) => s.hoSoTab) as HoSoTab;
+  const setTab = useAppStore((s) => s.setHoSoTab) as (t: HoSoTab) => void;
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
@@ -126,6 +90,11 @@ export function HoSoScreen() {
   const beast = character.equippedPetId
     ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
     : null;
+  const standingGender = (repoKind === 'mock' ? demoGender : null) ?? character.gender ?? DEFAULT_GENDER;
+  const standingOutfit =
+    (repoKind === 'mock' ? demoOutfit : null) ??
+    (character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined) ??
+    DEFAULT_OUTFIT_ID;
   const ofType = (t: InventoryItem['itemType']) => inventory.filter((i) => i.itemType === t);
   const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
   const subIdx = Math.max(0, balance.subRealms.findIndex((r) => r.name === character.subRealmName));
@@ -363,9 +332,17 @@ export function HoSoScreen() {
           {/* Nhân vật + trang bị quanh người */}
           <div className="relative flex min-h-[420px] flex-col items-center justify-center gap-10 overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-4">
             <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]" />
-            <div className="relative flex items-center justify-center gap-2">
+            <div className="relative flex w-full max-w-[360px] items-center justify-between">
               <div className="flex flex-col gap-3.5">{LEFT_COLUMN.map(renderRingSlot)}</div>
-              <AvatarFrame frameId={character.equippedFrameId} element={character.primaryElement} size={150} outfitItemId={character.equippedOutfitId} />
+              {/* D-24: nhân vật đứng toàn thân ở giữa (như SIU), ảnh đại diện dời lên góc trên phải */}
+              <div className="relative flex h-[300px] flex-1 items-end justify-center">
+                <span aria-hidden="true" className="ho-so-hao-quang" style={{'--aura': tierColor(character.qiClass)} as CSSProperties} />
+                <img
+                  src={outfitImage(standingOutfit, standingGender)}
+                  alt={`${character.daoName} toàn thân`}
+                  className="animate-dong-phu-tho relative h-[290px] w-auto max-w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
+                />
+              </div>
               <div className="flex flex-col gap-3.5">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
             <div className="relative flex items-center gap-8">

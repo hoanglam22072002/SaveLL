@@ -37,6 +37,10 @@ interface AppStoreState {
   accountCharacterLoading: boolean;
   accountCharacterError: string | null;
   activeTab: MainTab;
+  /** Tab đang mở trong màn Hồ sơ (menu ảnh đại diện mở thẳng tới tab). */
+  hoSoTab: string;
+  setHoSoTab: (tab: string) => void;
+  openHoSoTab: (tab: string) => void;
   demoScreen: DemoOverlayScreen;
   demoDrawerOpen: boolean;
   balanceSheetOpen: boolean;
@@ -102,6 +106,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   accountCharacterLoading: false,
   accountCharacterError: null,
   activeTab: 'dong-phu',
+  hoSoTab: 'info',
+  setHoSoTab: (tab) => set({hoSoTab: tab}),
+  openHoSoTab: (tab) => set({hoSoTab: tab, activeTab: 'ho-so'}),
   demoScreen: null,
   demoDrawerOpen: false,
   balanceSheetOpen: false,
