@@ -1,3 +1,4 @@
+import {achievementMedals} from './thanhTuu';
 import {rootKeyName} from '../config/linhCan';
 import {balance} from '../config/balance';
 import type {AppSnapshot} from './repository';
@@ -21,6 +22,11 @@ function buildInitialMedals(): Medal[] {
         unlockedAt: owned ? '2026-12-05T09:00:00+07:00' : null,
       });
     });
+  }
+  // D-25: huân chương thành tựu.
+  for (const m of achievementMedals()) {
+    const r = balance.medal.rarities.find((x) => x.key === m.rarity)!;
+    medals.push({id: m.id, name: m.name, rarityKey: m.rarity, rarityName: r.name, buffPercent: Math.round(r.buff * 100), owned: false, unlockedAt: null});
   }
   return medals;
 }

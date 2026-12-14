@@ -1,6 +1,6 @@
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
-import type {AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
+import type {AchievementClaimResult, AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
 import type {InventoryItem} from '../types';
 import {
   fetchCharacterDaoName,
@@ -12,7 +12,7 @@ import {
   type AuthSession,
 } from '../lib/auth';
 
-export type MainTab = 'dong-phu' | 'nhiem-vu' | 'canh-gioi' | 'tang-bao-cac' | 'ho-so';
+export type MainTab = 'dong-phu' | 'nhiem-vu' | 'canh-gioi' | 'thanh-tuu' | 'tang-bao-cac' | 'ho-so';
 
 export type DemoOverlayScreen =
   | null
@@ -86,6 +86,8 @@ interface AppStoreState {
   updateProfile: (p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}) => Promise<boolean>;
   breakthrough: (useHoMach: boolean) => Promise<BreakthroughResult | null>;
   useRootPill: (kind: RootPillKind) => Promise<RootPillResult | null>;
+  /** D-25: nhận thưởng thành tựu. */
+  claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
   exportJsonMock: () => Promise<string>;
   importJsonMock: (rawJson: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
@@ -373,6 +375,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   useRootPill: async (kind) => {
     try {
       const {snapshot, result} = await repository.useRootPillMock(kind);
+      set({snapshot});
+      return result;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+
+  claimAchievement: async (id) => {
+    try {
+      const {snapshot, result} = await repository.claimAchievementMock(id);
       set({snapshot});
       return result;
     } catch (e) {

@@ -19,6 +19,11 @@ import {
   type DbRows,
   type SettingsInput,
 } from './supabaseLogic';
+import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+import {achievementDef, planClaim} from './thanhTuu';
+import type {AchievementClaimResult} from './repository';
+
+const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
 const DAY_MS = 86_400_000;
 
@@ -364,5 +369,54 @@ export class SupabaseRepository implements Repository {
 
   async resetDemoData(): Promise<AppSnapshot> {
     throw new Error('Xóa dữ liệu tài khoản thật sẽ làm ở US-22 — dữ liệu của đạo hữu vẫn an toàn.');
+  }
+  /**
+   * D-25: nhận thưởng thành tựu. Ghi dòng đánh dấu trước (khóa chính chặn nhận 2 lần), rồi huân chương, đan, CH.
+   * CH ghi reason 'achievement'; nếu CSDL chưa chạy migration 20261214180000 thì ghi reason 'streak' (vẫn nhận ra nhờ ref_id).
+   */
+  async claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const snap = buildSnapshot(rows, now);
+    const plan = planClaim(snap, id, cryptoRandom);
+    if (!plan.ok) throw new Error(plan.error);
+    const mk = await this.db.from('inventory').insert(plan.marker);
+    if (mk.error) {
+      if (mk.error.code === '23505') throw new Error('Thành tựu này đã nhận thưởng rồi.');
+      fail('Nhận thưởng thành tựu', mk.error);
+    }
+    let wrote = false;
+    try {
+      if (plan.medal) {
+        const m = await this.db.from('medals').insert({...plan.medal, from_realm: 'thanh-tuu'});
+        if (m.error && m.error.code !== '23505') fail('Ghi huân chương', m.error);
+        wrote = true;
+      }
+      for (const pill of plan.pills) {
+        const p = await this.db.from('inventory').insert(pill);
+        if (p.error) fail('Ghi đan dược', p.error);
+        wrote = true;
+      }
+      if (plan.merit > 0) {
+        const row = {delta: plan.merit, reason: 'achievement', ref_id: plan.meritRef};
+        let l = await this.db.from('merit_ledger').insert(row);
+        if (l.error?.code === '23514') l = await this.db.from('merit_ledger').insert({...row, reason: 'streak'});
+        if (l.error) fail('Ghi điểm cống hiến', l.error);
+      }
+    } catch (e) {
+      // Chưa ghi phần thưởng nào thì gỡ dấu "đã nhận" để đạo hữu bấm nhận lại được.
+      if (!wrote) await this.db.from('inventory').delete().eq('item_id', plan.marker.item_id);
+      throw e;
+    }
+    const def = achievementDef(id)!;
+    return {
+      snapshot: await this.getSnapshot(),
+      result: {
+        title: ACHIEVEMENT_TEXT[id]?.title ?? id,
+        merit: plan.merit,
+        pills: plan.pills.map((p) => shopName(p.meta.pillId)),
+        medalName: plan.medal ? def.medal?.name ?? null : null,
+      },
+    };
   }
 }

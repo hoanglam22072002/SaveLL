@@ -6,6 +6,11 @@ import {realmInfo} from '../engine/realm';
 import type {BreakthroughResult, RootPillKind, RootPillResult} from './repository';
 import {createInitialMockSnapshot} from './mockData';
 import type {AppSnapshot, Repository} from './repository';
+import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+import {achievementDef, planClaim} from './thanhTuu';
+import type {AchievementClaimResult} from './repository';
+
+const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
 function cloneSnapshot(data: AppSnapshot): AppSnapshot {
   return JSON.parse(JSON.stringify(data)) as AppSnapshot;
@@ -229,6 +234,30 @@ export class MockRepository implements Repository {
     this.state = createInitialMockSnapshot();
     return cloneSnapshot(this.state);
   }
+  async claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}> {
+    const plan = planClaim(this.state, id, Math.random);
+    if (!plan.ok) throw new Error(plan.error);
+    const iso = new Date().toISOString();
+    const def = achievementDef(id)!;
+    this.state = {
+      ...this.state,
+      claimedAchievements: [...(this.state.claimedAchievements ?? []), {id, claimedAt: iso}],
+      inventory: [
+        ...this.state.inventory,
+        ...plan.pills.map((p) => ({itemId: p.item_id, purchasedAt: iso, equipped: false, itemType: 'pill' as const, meta: p.meta})),
+      ],
+      medals: this.state.medals.map((m) => (plan.medal && m.id === plan.medal.medal_id ? {...m, owned: true, unlockedAt: iso} : m)),
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Thưởng thành tựu', createdAt: iso}],
+      character: {...this.state.character, meritPoints: this.state.character.meritPoints + plan.merit},
+    };
+    return {
+      snapshot: cloneSnapshot(this.state),
+      result: {
+        title: ACHIEVEMENT_TEXT[id]?.title ?? id,
+        merit: plan.merit,
+        pills: plan.pills.map((p) => shopName(p.meta.pillId)),
+        medalName: plan.medal ? def.medal?.name ?? null : null,
+      },
+    };
+  }
 }
-
-export const repository: Repository = new MockRepository();

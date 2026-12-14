@@ -1,3 +1,4 @@
+import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {
   Award,
   Circle,
@@ -96,6 +97,9 @@ export function HoSoScreen() {
   const multiplier = classInfo(character.qiClass).multiplier * gradeInfo(character.qiGrade).multiplier;
   const rate = rateFromSnapshot(snapshot);
   const ownedMedals = medals.filter((m) => m.owned);
+  const claimedTitles = (snapshot.claimedAchievements ?? [])
+    .map((c) => ({id: c.id, ...ACHIEVEMENT_TEXT[c.id]}))
+    .filter((t) => t.title);
   const topMedal = [...ownedMedals].sort((a, b) => b.buffPercent - a.buffPercent)[0];
   const beast = character.equippedPetId
     ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
@@ -637,8 +641,28 @@ export function HoSoScreen() {
           <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
             <Award className="h-4 w-4 text-cyan-400" /> Danh Hiệu Đã Khai Phá
           </h4>
+          {claimedTitles.length === 0 ? (
+            <p className={`text-xs ${muted}`}>Chưa có danh hiệu — đạt thành tựu và nhận thưởng để khai phá danh hiệu.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {claimedTitles.map((t) => (
+                <span key={t.id} className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-200">
+                  {t.title} <span className="text-[10px] text-cyan-400/80">{t.chinese}</span>
+                </span>
+              ))}
+            </div>
+          )}
+          <button
+            onClick={() => setActiveTab('thanh-tuu')}
+            className="w-full rounded-xl border border-[#D9A441]/40 bg-[#D9A441]/10 py-2 text-xs font-semibold text-[#E8C46A]"
+          >
+            Mở Bảng Thành Tựu →
+          </button>
+          <h4 className={`flex items-center gap-2 pt-1 text-sm font-bold ${primaryText}`}>
+            <Award className="h-4 w-4 text-amber-400" /> Huân Chương
+          </h4>
           {ownedMedals.length === 0 ? (
-            <p className={`text-xs ${muted}`}>Chưa có danh hiệu — đột phá cảnh giới để nhận huân chương.</p>
+            <p className={`text-xs ${muted}`}>Chưa có huân chương — đột phá cảnh giới hoặc đạt thành tựu để nhận.</p>
           ) : (
             <div className="grid gap-3">
               {ownedMedals.map((m) => (

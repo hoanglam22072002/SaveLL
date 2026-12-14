@@ -11,6 +11,7 @@ import {HoSoScreen} from './screens/HoSoScreen';
 import {KhaiLinhScreen} from './screens/KhaiLinhScreen';
 import {NhiemVuScreen} from './screens/NhiemVuScreen';
 import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
+import {ThanhTuuScreen} from './screens/ThanhTuuScreen';
 import {DemoDrawer} from './screens/demo/DemoDrawer';
 import {IncomeReceiveModal} from './screens/demo/IncomeReceiveModal';
 import {LoginScreen} from './screens/demo/LoginScreen';
@@ -24,6 +25,7 @@ const TAB_TITLES: Record<MainTab, string> = {
   'dong-phu': 'Động phủ',
   'nhiem-vu': 'Nhiệm vụ ngày',
   'canh-gioi': 'Cảnh giới',
+  'thanh-tuu': 'Thành tựu',
   'tang-bao-cac': 'Tàng Bảo Các',
   'ho-so': 'Hồ sơ',
 };
@@ -86,6 +88,7 @@ export default function App() {
               {activeTab === 'dong-phu' && <DongPhuScreen />}
               {activeTab === 'nhiem-vu' && <NhiemVuScreen />}
               {activeTab === 'canh-gioi' && <CanhGioiScreen />}
+              {activeTab === 'thanh-tuu' && <ThanhTuuScreen />}
               {activeTab === 'tang-bao-cac' && <TangBaoCacScreen />}
               {activeTab === 'ho-so' && <HoSoScreen />}
             </>

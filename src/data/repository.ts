@@ -1,3 +1,4 @@
+import type {AchievementHistory} from './thanhTuu';
 import type {
   BalanceRecord,
   Character,
@@ -46,6 +47,17 @@ export interface AppSnapshot {
   idleArray: IdleArrayState;
   streakCalendar: StreakDayStatus[];
   withdrawContext: WithdrawContext;
+  /** D-25: thành tựu đã nhận thưởng. */
+  claimedAchievements?: {id: string; claimedAt: string}[];
+  /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
+  achievementHistory?: AchievementHistory;
+}
+
+export interface AchievementClaimResult {
+  title: string;
+  merit: number;
+  pills: string[];
+  medalName: string | null;
 }
 
 export interface Repository {
@@ -73,6 +85,8 @@ export interface Repository {
   breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}>;
   /** D-24: dùng đan tư chất (Tiến Phẩm / Tẩy Tủy). */
   useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}>;
+  /** D-25: nhận thưởng một thành tựu đã đạt. */
+  claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}>;
   exportJsonMock(): Promise<string>;
   importJsonMock(rawJson: string): Promise<AppSnapshot>;
   resetDemoData(): Promise<AppSnapshot>;

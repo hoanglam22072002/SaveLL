@@ -3,6 +3,7 @@
  * và "kế hoạch ghi" cho từng thao tác. Không gọi mạng ở đây để test được (giống engine).
  */
 import {balance} from '../config/balance';
+import {ACHIEVEMENT_ITEM_PREFIX, ACHIEVEMENT_REF_PREFIX, achievementMedals, historyFromRows} from './thanhTuu';
 import {
   cryptoRandom,
   makeRootKey,
@@ -89,7 +90,7 @@ export interface MeritRow {
   id: string;
   at: string;
   delta: number;
-  reason: 'mission' | 'fullDay' | 'streak' | 'purchase' | 'undo';
+  reason: 'mission' | 'fullDay' | 'streak' | 'purchase' | 'undo' | 'achievement';
   ref_id: string | null;
 }
 export interface MedalRow {
@@ -158,6 +159,11 @@ function medalCatalog(): {id: string; name: string; rarity: MedalRarityKey; buff
       out.push({id: `medal-${r.key}-${i + 1}`, name, rarity: r.key, buff: r.buff, rarityName: r.name}),
     );
   }
+  // D-25: huân chương thành tựu, buff theo độ hiếm.
+  for (const m of achievementMedals()) {
+    const r = balance.medal.rarities.find((x) => x.key === m.rarity)!;
+    out.push({id: m.id, name: m.name, rarity: m.rarity, buff: r.buff, rarityName: r.name});
+  }
   return out;
 }
 
@@ -212,6 +218,7 @@ const MERIT_REASON: Record<MeritRow['reason'], string> = {
   streak: 'Chuỗi 7 ngày',
   purchase: 'Mua ở Tàng Bảo Các',
   undo: 'Bỏ đánh dấu nhiệm vụ',
+  achievement: 'Thưởng thành tựu',
 };
 
 const BALANCE_NOTE: Record<BalanceRow['type'], string> = {
@@ -287,6 +294,7 @@ export function emptySnapshot(now: number): AppSnapshot {
     idleArray: {accumulatedHours: 0, pendingCultivationXp: 0, lastCollectedAt: iso},
     streakCalendar: [],
     withdrawContext: {freeWaiversRemaining: balance.withdraw.freeWaiversPerQuarter, depositCount: 0, reconcileCount: 0},
+    claimedAchievements: [],
   };
 }
 
@@ -304,7 +312,11 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const percent = rows.finance ? n(rows.finance.target_percent) : balance.goal.defaultPercent;
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
-  const inventory: InventoryItem[] = rows.inventory.filter((i) => i.item_id !== AVATAR_ITEM_ID).map((i) => ({
+  const isHidden = (id: string) => id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX);
+  const claimedAchievements = rows.inventory
+    .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
+    .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
+  const inventory: InventoryItem[] = rows.inventory.filter((i) => !isHidden(i.item_id)).map((i) => ({
     itemId: i.item_id,
     purchasedAt: i.obtained_at,
     equipped: i.equipped,
@@ -415,7 +427,12 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       completedCount: rows.goalsDone,
     },
     missions,
-    meritLedger: rows.merit.map((m) => ({id: m.id, delta: m.delta, reason: MERIT_REASON[m.reason], createdAt: m.at})),
+    meritLedger: rows.merit.map((m) => ({
+      id: m.id,
+      delta: m.delta,
+      reason: m.ref_id?.startsWith(ACHIEVEMENT_REF_PREFIX) ? MERIT_REASON.achievement : MERIT_REASON[m.reason],
+      createdAt: m.at,
+    })),
     medals,
     shopItems: shop,
     inventory,
@@ -430,6 +447,8 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       depositCount: rows.balanceRecords.filter((r) => r.type === 'deposit').length,
       reconcileCount: rows.balanceRecords.filter((r) => r.type === 'reconcile').length,
     },
+    claimedAchievements,
+    achievementHistory: historyFromRows(rows),
   };
 }
 

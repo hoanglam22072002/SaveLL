@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.15 — 14/12/2026
+> Phiên bản: 0.16 — 14/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -118,3 +118,9 @@ Quy tắc khi dùng nhiều AI:
 - Nhiệm vụ ngày: CH thưởng; Điểm danh nối chuỗi và cộng tu vi (10 + 2×chuỗi, tối đa 20), Nhịn Tâm ma +20 tu vi; đủ 5 nhiệm vụ +15 CH Viên mãn ngày; chuỗi chia hết 7 +100 CH. Bỏ đánh dấu thì đảo ngược.
 - Linh Thú khởi đầu: nhân vật chưa có Linh Thú được tặng 1 con bậc Phàm (đang đồng hành). Động phủ: luồng linh khí quanh nhân vật (màu theo Phẩm Cấp), Linh Thú bay lơ lửng lấp lánh.
 - Migration `20261214000000_dan_duoc.sql` (thêm loại đồ pill). Sponsor bấm Run cùng migration D-23.
+### 6f. Thành tựu tách riêng, nhận thưởng (D-25, Sponsor yêu cầu 14/12/2026)
+- Tab dưới thứ 6 "Thành tựu" (biểu tượng cúp, chấm đỏ đếm phần thưởng chờ) + lối tắt trong menu ảnh đại diện. Theo AchievementsView của SIU: thành tựu là mốc một lần, tách khỏi Nhiệm vụ ngày.
+- 23 thành tựu, 5 nhóm (Tu Hành, Tích Lũy, Cảnh Giới, Bảo Các, Đạo Tâm). Điều kiện và thưởng nằm ở `balance.achievements`; chữ và biểu tượng ở `src/config/thanhTuu.ts`; logic ở `src/data/thanhTuu.ts`.
+- Thưởng: Điểm cống hiến (30 → 2.000 CH), một số có đan (Hộ Mạch, Tiến Phẩm, Tẩy Tủy), 6 thành tựu có huân chương thành tựu riêng (buff theo độ hiếm, tổng tối đa +14%, cả hệ huân chương vẫn kẹp `medal.buffCap` 30%), mọi thành tựu cho 1 Danh hiệu (Hồ sơ → Danh Hiệu).
+- Lưu thật không cần SQL mới: dấu "đã nhận" là dòng ẩn inventory `thanh-tuu-<id>` (khóa chính chặn nhận 2 lần), CH ghi merit_ledger ref `thanh-tuu:<id>`, huân chương ghi bảng medals (from_realm `thanh-tuu`). Migration tùy chọn `20261214180000_thanh_tuu.sql` thêm lý do 'achievement'.
+- Giới hạn: "Tam Thập Nhật Kiên Trì" xét chuỗi điểm danh đang giữ — đứt chuỗi trước khi bấm nhận thì phải giữ lại đủ 30 ngày.

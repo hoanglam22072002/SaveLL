@@ -36,6 +36,7 @@ export const repository: Repository = {
   updateProfileMock: (p) => current().updateProfileMock(p),
   breakthroughMock: (h) => current().breakthroughMock(h),
   useRootPillMock: (k) => current().useRootPillMock(k),
+  claimAchievementMock: (id) => current().claimAchievementMock(id),
   exportJsonMock: () => current().exportJsonMock(),
   importJsonMock: (raw) => current().importJsonMock(raw),
   resetDemoData: () => current().resetDemoData(),

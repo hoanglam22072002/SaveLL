@@ -16,6 +16,7 @@ import {
   ScrollText,
   Store,
   UserRound,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
@@ -24,6 +25,7 @@ import {classInfo, rootNameStyle} from '../config/linhCan';
 import {formatNumber, formatVnd} from '../lib/format';
 import {useAppStore, type MainTab} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
+import {claimableCount} from '../data/thanhTuu';
 
 interface TopBarProps {
   title: string;
@@ -38,12 +40,14 @@ const TAB_ICON: Record<MainTab, LucideIcon> = {
   'dong-phu': Mountain,
   'nhiem-vu': ScrollText,
   'canh-gioi': Zap,
+  'thanh-tuu': Trophy,
   'tang-bao-cac': Store,
   'ho-so': UserRound,
 };
 
 export function TopBar({title}: TopBarProps) {
   const activeTab = useAppStore((s) => s.activeTab);
+  const claimable = useAppStore((s) => claimableCount(s.snapshot));
   const TabIcon = TAB_ICON[activeTab];
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
@@ -204,6 +208,12 @@ export function TopBar({title}: TopBarProps) {
                     </button>
                     <button onClick={go(() => setActiveTab('canh-gioi'))} className={item}>
                       <Zap className="h-3.5 w-3.5 text-rose-400" /> Đột Phá Cảnh Giới
+                    </button>
+                    <button onClick={go(() => setActiveTab('thanh-tuu'))} className={item}>
+                      <Trophy className="h-3.5 w-3.5 text-[#E8C46A]" /> Thành Tựu
+                      {claimable > 0 && (
+                        <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[10px] leading-4 font-bold text-white">{claimable}</span>
+                      )}
                     </button>
                     <button onClick={go(() => setActiveTab('tang-bao-cac'))} className={item}>
                       <ShoppingBag className="h-3.5 w-3.5 text-emerald-400" /> Tàng Bảo Các

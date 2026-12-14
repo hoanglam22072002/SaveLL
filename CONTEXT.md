@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0k. D-25 — mục Thành tựu riêng, nhận thưởng (14/12/2026)
+- Màn mới `src/screens/ThanhTuuScreen.tsx`, tab dưới thứ 6, menu ảnh đại diện có lối tắt; Hồ sơ → Danh Hiệu hiện danh hiệu từ thành tựu + huân chương.
+- Logic `src/data/thanhTuu.ts` (+5 test), số liệu `balance.achievements`. 85/85 test, build đạt, ảnh 390px đạt.
+- Treo (không bắt buộc): Sponsor chạy `supabase/migrations/20261214180000_thanh_tuu.sql` để CH thành tựu ghi đúng lý do 'achievement'.
+
 ## 1. US đang làm
 - **US-01**: Khung app + điều hướng + giao diện mẫu (dữ liệu giả qua `Repository`).
 - **Môi trường lưu ý**: Vite + React 19 (`^19.0.1`) có sẵn trong AI Studio (đã thống nhất dùng thay React 18), TypeScript, Tailwind CSS v4, Zustand, `@supabase/supabase-js`, `vite-plugin-pwa`.
