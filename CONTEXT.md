@@ -93,6 +93,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
 ## 0m. Làm nốt + ô trang bị (14/12/2026)
+- TRƯỚC KHI RA MẮT: bật lại `balance.breakthrough.requireAgeAndTribulation = true` (14/12 Sponsor tạm tắt điều kiện tuổi đạo + Thiên kiếp để thử đột phá; hiện chỉ cần đủ tu vi + có đan).
 - US-07 rút linh thạch làm thật: `planWithdraw` (lý do, Rút viên mãn không phạt — INV-05, lượt miễn phạt trừ 1, điều chỉnh nhỏ không phạt, chặn rút quá số dư), màn Rút: ô dùng lượt miễn phạt, chỉ bắt tịnh tâm 30s khi bị phạt. +4 test. Chưa có: tự hồi 2 lượt miễn phạt đầu mỗi quý.
 - Viên mãn ngày: bỏ nút mẫu; thưởng +15 CH tự cộng khi đủ 5 nhiệm vụ (đã có từ D-24), ô hiện "Đã nhận". Bản demo cũng cộng CH khi làm nhiệm vụ.
 - Hồ sơ: ô trang bị 60px có tên dưới ô, xếp theo thân người (trái Mũ/Giáp/Thắt Lưng/Bao Tay/Giày, phải Dây Chuyền/Vũ Khí/Ngọc Bội/Hộ Uyển/Nhẫn), nhân vật cao 360px.
