@@ -54,6 +54,14 @@ export interface AppSnapshot {
   achievementHistory?: AchievementHistory;
 }
 
+export interface WithdrawResult {
+  amount: number;
+  penalty: number;
+  fulfilled: boolean;
+  waived: boolean;
+  minor: boolean;
+}
+
 export interface AchievementClaimResult {
   title: string;
   merit: number;
@@ -86,6 +94,8 @@ export interface Repository {
   breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}>;
   /** D-24: dùng đan tư chất (Tiến Phẩm / Tẩy Tủy). */
   useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}>;
+  /** US-07: rút linh thạch (lý do, lượt miễn phạt, Rút viên mãn không phạt). */
+  withdrawMock(amount: number, reasonId: string, useWaiver: boolean): Promise<{snapshot: AppSnapshot; result: WithdrawResult}>;
   /** D-26: tài khoản có quyền admin không (bảng app_admins). */
   isAdmin(): Promise<boolean>;
   /** D-26: thao tác admin để thử mọi trường hợp. */

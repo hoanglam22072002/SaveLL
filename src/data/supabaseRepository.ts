@@ -14,6 +14,7 @@ import {
   planEquip,
   planNewCharacter,
   planToggleMission,
+  planWithdraw,
   vnDate,
   normalizeSettings,
   type DbRows,
@@ -21,7 +22,7 @@ import {
 } from './supabaseLogic';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, planClaim} from './thanhTuu';
-import type {AchievementClaimResult} from './repository';
+import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 import {planPurchase} from './shopLogic';
 import {parseRootKey} from '../config/linhCan';
@@ -512,5 +513,24 @@ export class SupabaseRepository implements Repository {
       }
     }
     return this.getSnapshot();
+  }
+  async withdrawMock(amount: number, reasonId: string, useWaiver: boolean): Promise<{snapshot: AppSnapshot; result: WithdrawResult}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planWithdraw(rows, amount, reasonId, useWaiver, now);
+    if (!plan.ok) throw new Error(plan.error);
+    if (plan.collect.event) {
+      const e = await this.db.from('cultivation_events').insert(plan.collect.event);
+      if (e.error) fail('Ghi tu vi', e.error);
+    }
+    const b = await this.db.from('balance_records').insert(plan.record);
+    if (b.error) fail('Lưu lần rút', b.error);
+    if (plan.penaltyEvent) {
+      const p = await this.db.from('cultivation_events').insert(plan.penaltyEvent);
+      if (p.error) fail('Ghi phạt tu vi', p.error);
+    }
+    const u = await this.db.from('characters').update(plan.patch).eq('user_id', rows.character!.user_id);
+    if (u.error) fail('Cập nhật nhân vật', u.error);
+    return {snapshot: await this.getSnapshot(), result: plan.result};
   }
 }

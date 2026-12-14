@@ -46,18 +46,19 @@ import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
 type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'account' | 'admin';
 
 type Slot = {key: GearSlot; name: string; icon: LucideIcon};
+// Xếp theo vị trí trên thân (đầu → chân): trái Mũ/Giáp/Thắt Lưng/Bao Tay/Giày; phải Dây Chuyền/Vũ Khí/Ngọc Bội/Hộ Uyển/Nhẫn.
 const LEFT_COLUMN: Slot[] = [
-  {key: 'vu_khi', name: 'Vũ Khí', icon: Sword},
-  {key: 'giap', name: 'Giáp', icon: Shirt},
   {key: 'mu', name: 'Mũ', icon: Crown},
+  {key: 'giap', name: 'Giáp', icon: Shirt},
+  {key: 'that_lung', name: 'Thắt Lưng', icon: Award},
   {key: 'bao_tay', name: 'Bao Tay', icon: Hand},
   {key: 'giay', name: 'Giày', icon: Footprints},
 ];
 const RIGHT_COLUMN: Slot[] = [
-  {key: 'ho_uyen', name: 'Hộ Uyển', icon: Watch},
   {key: 'day_chuyen', name: 'Dây Chuyền', icon: Link},
+  {key: 'vu_khi', name: 'Vũ Khí', icon: Sword},
   {key: 'ngoc_boi', name: 'Ngọc Bội', icon: Gem},
-  {key: 'that_lung', name: 'Thắt Lưng', icon: Award},
+  {key: 'ho_uyen', name: 'Hộ Uyển', icon: Watch},
   {key: 'nhan', name: 'Nhẫn', icon: Circle},
 ];
 
@@ -176,20 +177,26 @@ export function HoSoScreen() {
         key={slot.key}
         onClick={() => setSelectedSlot(isSelected ? null : slot)}
         title={slot.name}
-        className={`relative shrink-0 rounded-2xl transition ${isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
+        className="flex w-[64px] shrink-0 flex-col items-center gap-1 transition active:scale-95"
       >
         {g && g.meta?.qiClass && g.meta.qiGrade ? (
-          <div className={`h-12 w-12 overflow-hidden rounded-2xl border-2 bg-[#14161F] ${TIER_BORDER[g.meta.qiClass]}`}>
+          <div
+            className={`h-[60px] w-[60px] overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 shadow-md ${TIER_BORDER[g.meta.qiClass]} ${
+              isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''
+            }`}
+          >
             <img src={gearImage(slot.key, g.meta.qiClass, g.meta.qiGrade)} alt={inventoryName(g)} className="h-full w-full object-contain" />
           </div>
         ) : (
-          <>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#4a7ac8]/40 bg-[#14161F]">
-              <Icon className="h-5 w-5 text-[#F3EEE3]/35" />
-            </div>
-            <span className={`absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] ${muted}`}>Trống</span>
-          </>
+          <div
+            className={`flex h-[60px] w-[60px] items-center justify-center rounded-2xl border-2 border-dashed border-[#4a7ac8]/40 bg-[#14161F]/80 ${
+              isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''
+            }`}
+          >
+            <Icon className="h-6 w-6 text-[#F3EEE3]/30" />
+          </div>
         )}
+        <span className={`max-w-full truncate text-[10px] leading-none ${g ? 'font-semibold text-[#F3EEE3]/85' : muted}`}>{slot.name}</span>
       </button>
     );
   };
@@ -323,20 +330,20 @@ export function HoSoScreen() {
           </div>
 
           {/* Nhân vật + trang bị quanh người */}
-          <div className="relative flex min-h-[420px] flex-col items-center justify-center gap-10 overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-4">
+          <div className="relative flex flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] px-3 py-4">
             <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]" />
-            <div className="relative flex w-full max-w-[360px] items-center justify-between">
-              <div className="flex flex-col gap-3.5">{LEFT_COLUMN.map(renderRingSlot)}</div>
+            <div className="relative flex w-full max-w-[400px] items-stretch justify-between gap-1">
+              <div className="flex flex-col justify-between gap-2">{LEFT_COLUMN.map(renderRingSlot)}</div>
               {/* D-24: nhân vật đứng toàn thân ở giữa (như SIU), ảnh đại diện dời lên góc trên phải */}
-              <div className="relative flex h-[300px] flex-1 items-end justify-center">
+              <div className="relative flex min-w-0 flex-1 items-end justify-center">
                 <span aria-hidden="true" className="ho-so-hao-quang" style={{'--aura': tierColor(character.qiClass)} as CSSProperties} />
                 <img
                   src={outfitImage(standingOutfit, standingGender)}
                   alt={`${character.daoName} toàn thân`}
-                  className="animate-dong-phu-tho relative h-[290px] w-auto max-w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
+                  className="animate-dong-phu-tho relative h-[360px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
                 />
               </div>
-              <div className="flex flex-col gap-3.5">{RIGHT_COLUMN.map(renderRingSlot)}</div>
+              <div className="flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
             <div className="relative flex items-center gap-8">
               <div className="flex flex-col items-center gap-1.5">

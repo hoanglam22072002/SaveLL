@@ -24,12 +24,12 @@ async function freshDatabase() {
 }
 
 describe('Supabase schema (US-29, INV-08)', () => {
-  it('chạy migration trên dự án trống ra đủ 15 bảng, bảng nào cũng bật RLS', async () => {
+  it('chạy migration trên dự án trống ra đủ 16 bảng (15 + app_admins D-26), bảng nào cũng bật RLS', async () => {
     const db = await freshDatabase();
     const {rows} = await db.query<{tablename: string; rowsecurity: boolean}>(
       "select tablename, rowsecurity from pg_tables where schemaname = 'public' order by tablename",
     );
-    expect(rows).toHaveLength(15);
+    expect(rows).toHaveLength(16);
     expect(rows.filter((r) => !r.rowsecurity)).toEqual([]);
     await db.close();
   });

@@ -8,7 +8,8 @@ import {createInitialMockSnapshot} from './mockData';
 import type {AppSnapshot, Repository} from './repository';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, planClaim} from './thanhTuu';
-import type {AchievementClaimResult} from './repository';
+import type {AchievementClaimResult, WithdrawResult} from './repository';
+import {penalty} from '../engine/penalty';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
@@ -31,11 +32,20 @@ export class MockRepository implements Repository {
   }
 
   async toggleMissionMock(missionId: string): Promise<AppSnapshot> {
+    const target = this.state.missions.find((m) => m.id === missionId);
+    if (!target) return cloneSnapshot(this.state);
+    const missions = this.state.missions.map((m) => (m.id === missionId ? {...m, completed: !m.completed} : m));
+    const allBefore = this.state.missions.every((m) => m.completed);
+    const allAfter = missions.every((m) => m.completed);
+    const sign = target.completed ? -1 : 1;
+    // Giống bản thật (D-24): CH nhiệm vụ + thưởng Viên mãn ngày khi đủ 5, bỏ đánh dấu thì trừ lại.
+    const delta = sign * target.meritReward + (allAfter && !allBefore ? balance.mission.rewards.fullDay : 0) - (allBefore && !allAfter ? balance.mission.rewards.fullDay : 0);
+    const iso = new Date().toISOString();
     this.state = {
       ...this.state,
-      missions: this.state.missions.map((m) =>
-        m.id === missionId ? {...m, completed: !m.completed} : m,
-      ),
+      missions,
+      character: {...this.state.character, meritPoints: Math.max(0, this.state.character.meritPoints + delta)},
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta, reason: target.title, createdAt: iso}],
     };
     return cloneSnapshot(this.state);
   }
@@ -329,5 +339,30 @@ export class MockRepository implements Repository {
         break;
     }
     return cloneSnapshot(this.state);
+  }
+  async withdrawMock(amount: number, reasonId: string, useWaiver: boolean): Promise<{snapshot: AppSnapshot; result: WithdrawResult}> {
+    const prev = this.state.currentBalance;
+    const amt = Math.round(amount);
+    if (!(amt > 0)) throw new Error('Nhập số tiền rút lớn hơn 0.');
+    if (amt > prev) throw new Error('Số tiền rút lớn hơn số dư hiện có.');
+    const minor = amt <= balance.withdraw.minorAdjust;
+    const fulfilled = reasonId === 'goal' && this.state.goal.targetAmount > 0 && prev >= this.state.goal.targetAmount;
+    const left = this.state.withdrawContext.freeWaiversRemaining;
+    if (useWaiver && !minor && !fulfilled && left <= 0) throw new Error('Quý này đã hết lượt miễn phạt.');
+    const waived = !minor && !fulfilled && useWaiver;
+    const c = this.state.character;
+    const idx = Math.max(0, balance.realms.findIndex((r) => r.key === c.realmKey));
+    const p =
+      minor || fulfilled || waived
+        ? 0
+        : penalty({tuvi: c.cultivationXp, realmIndex: idx, withdrawn: amt, balanceBefore: prev, hasTho: c.elements.includes('Thổ')}).penalty;
+    await this.updateBalanceMock(prev - amt, 'Rút linh thạch (demo)');
+    const tuvi = c.cultivationXp - p;
+    this.state = {
+      ...this.state,
+      character: {...this.state.character, cultivationXp: tuvi, subRealmName: realmInfo(tuvi, idx).subName},
+      withdrawContext: {...this.state.withdrawContext, freeWaiversRemaining: waived ? left - 1 : left},
+    };
+    return {snapshot: cloneSnapshot(this.state), result: {amount: amt, penalty: p, fulfilled, waived, minor}};
   }
 }

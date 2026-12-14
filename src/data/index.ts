@@ -38,6 +38,7 @@ export const repository: Repository = {
   useRootPillMock: (k) => current().useRootPillMock(k),
   claimAchievementMock: (id) => current().claimAchievementMock(id),
   isAdmin: () => current().isAdmin(),
+  withdrawMock: (a, r, w) => current().withdrawMock(a, r, w),
   adminActionMock: (a) => current().adminActionMock(a),
   exportJsonMock: () => current().exportJsonMock(),
   importJsonMock: (raw) => current().importJsonMock(raw),

@@ -542,7 +542,14 @@ export function planCollect(rows: DbRows, now: number) {
  * tăng → deposit; giảm ≤ withdraw.minorAdjust → adjust (không phạt); giảm lớn hơn → withdraw + phạt engine.
  * Chọn lý do/miễn phạt là US-07: tạm ghi reason 'chua-chon'.
  */
-export function planBalanceUpdate(rows: DbRows, newAmount: number, now: number, note?: string) {
+export function planBalanceUpdate(
+  rows: DbRows,
+  newAmount: number,
+  now: number,
+  note?: string,
+  /** US-07: lý do rút; miễn phạt khi Rút viên mãn (INV-05) hoặc dùng lượt miễn phạt. */
+  opts: {reason?: string; noPenalty?: boolean} = {},
+) {
   const c = rows.character!;
   const amount = Math.max(0, Math.round(newAmount));
   const prev = currentBalanceOf(rows);
@@ -554,7 +561,7 @@ export function planBalanceUpdate(rows: DbRows, newAmount: number, now: number, 
   if (delta < 0 && -delta <= balance.withdraw.minorAdjust) type = 'adjust';
   else if (delta < 0) {
     type = 'withdraw';
-    p = penalty({
+    p = opts.noPenalty ? 0 : penalty({
       tuvi: collect.tuviAfter,
       realmIndex: realmIndexOfKey(c.realm),
       withdrawn: -delta,
@@ -569,7 +576,7 @@ export function planBalanceUpdate(rows: DbRows, newAmount: number, now: number, 
       amount,
       prev_amount: prev,
       type,
-      reason: type === 'withdraw' ? 'chua-chon' : note ?? null,
+      reason: type === 'withdraw' ? opts.reason ?? 'chua-chon' : note ?? null,
       penalty: p,
       at: iso,
     },
@@ -579,6 +586,43 @@ export function planBalanceUpdate(rows: DbRows, newAmount: number, now: number, 
       cultivation: tuviAfter,
       sub_realm: realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex,
     },
+  };
+}
+
+export const WITHDRAW_REASON_LABEL: Record<string, string> = {
+  goal: 'Chi quỹ mục tiêu',
+  health: 'Khẩn cấp sức khỏe',
+  family: 'Gia đình',
+  work: 'Công việc',
+  unplanned: 'Tiêu không kế hoạch',
+  other: 'Khác',
+};
+
+/**
+ * US-07 — Rút linh thạch: kiểm tra số tiền, xét Rút viên mãn (lý do quỹ mục tiêu + quỹ đã đạt 100%, INV-05),
+ * lượt miễn phạt (còn lượt thì không phạt, trừ 1 lượt), điều chỉnh nhỏ ≤ minorAdjust không phạt.
+ */
+export function planWithdraw(rows: DbRows, amount: number, reasonId: string, useWaiver: boolean, now: number) {
+  const c = rows.character!;
+  const prev = currentBalanceOf(rows);
+  const amt = Math.round(amount);
+  if (!(amt > 0)) return {ok: false as const, error: 'Nhập số tiền rút lớn hơn 0.'};
+  if (amt > prev) return {ok: false as const, error: 'Số tiền rút lớn hơn số dư hiện có.'};
+  const minor = amt <= balance.withdraw.minorAdjust;
+  const goalAmount = rows.goal ? n(rows.goal.amount) : 0;
+  const fulfilled = reasonId === 'goal' && goalAmount > 0 && prev >= goalAmount;
+  const waived = !minor && !fulfilled && useWaiver && c.free_waivers_left > 0;
+  if (useWaiver && !minor && !fulfilled && c.free_waivers_left <= 0) return {ok: false as const, error: 'Quý này đã hết lượt miễn phạt.'};
+  const label = WITHDRAW_REASON_LABEL[reasonId] ?? 'Khác';
+  const plan = planBalanceUpdate(rows, prev - amt, now, undefined, {
+    reason: `${label}${fulfilled ? ' (Rút viên mãn)' : waived ? ' (Miễn phạt)' : ''}`,
+    noPenalty: fulfilled || waived,
+  });
+  return {
+    ok: true as const,
+    ...plan,
+    patch: waived ? {...plan.patch, free_waivers_left: c.free_waivers_left - 1} : plan.patch,
+    result: {amount: amt, penalty: Number(plan.record.penalty), fulfilled, waived, minor},
   };
 }
 

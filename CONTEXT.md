@@ -92,6 +92,12 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0m. Làm nốt + ô trang bị (14/12/2026)
+- US-07 rút linh thạch làm thật: `planWithdraw` (lý do, Rút viên mãn không phạt — INV-05, lượt miễn phạt trừ 1, điều chỉnh nhỏ không phạt, chặn rút quá số dư), màn Rút: ô dùng lượt miễn phạt, chỉ bắt tịnh tâm 30s khi bị phạt. +4 test. Chưa có: tự hồi 2 lượt miễn phạt đầu mỗi quý.
+- Viên mãn ngày: bỏ nút mẫu; thưởng +15 CH tự cộng khi đủ 5 nhiệm vụ (đã có từ D-24), ô hiện "Đã nhận". Bản demo cũng cộng CH khi làm nhiệm vụ.
+- Hồ sơ: ô trang bị 60px có tên dưới ô, xếp theo thân người (trái Mũ/Giáp/Thắt Lưng/Bao Tay/Giày, phải Dây Chuyền/Vũ Khí/Ngọc Bội/Hộ Uyển/Nhẫn), nhân vật cao 360px.
+- Tài khoản Lam Hoang: đã là admin, +99.999.999 CH và +99.999.999 tu vi (Claude chạy SQL trên Supabase 14/12). Test RLS cập nhật 16 bảng (thêm app_admins). 94/94 test.
+
 ## 0l. D-26 — chế độ Admin (Thiên Đạo Lệnh) cho tài khoản Sponsor (14/12/2026)
 - `src/data/admin.ts` (+5 test), `src/screens/hoSo/AdminPanel.tsx`; đột phá/đan tư chất nhận cờ bỏ điều kiện và ép kết quả; mua miễn phí khi admin. 90/90 test, build đạt.
 - Treo: Sponsor chạy `supabase/migrations/20261214220000_admin.sql` (thay EMAIL_DANG_NHAP) — chưa chạy thì tài khoản chưa phải admin.

@@ -11,13 +11,17 @@ const WITHDRAW_REASONS = [
   {id: 'family', label: 'Gia đình'},
   {id: 'work', label: 'Công việc'},
   {id: 'unplanned', label: 'Tiêu không kế hoạch'},
-  {id: 'other', label: 'Khác (ghi chú làm ở US-07)'},
+  {id: 'other', label: 'Khác'},
 ] as const;
 
 export function WithdrawScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const showToast = useAppStore((s) => s.showToast);
+  const withdraw = useAppStore((s) => s.withdraw);
+  const repoKind = useAppStore((s) => s.repoKind);
+  const [useWaiver, setUseWaiver] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const [reason, setReason] = useState<string>(WITHDRAW_REASONS[4].id);
   const [amountDigits, setAmountDigits] = useState('500000');
@@ -45,8 +49,14 @@ export function WithdrawScreen() {
   const withdrawRatio =
     snapshot.currentBalance > 0 ? Math.min(1, withdrawAmount / snapshot.currentBalance) : 0;
   const projectedPenaltyPct = Math.round(balance.withdraw.penaltyRate * 100);
+  const waiversLeft = snapshot.withdrawContext.freeWaiversRemaining;
+  const waiving = useWaiver && waiversLeft > 0 && !isFulfilled && !isMinorAdjust;
+  const noPenalty = isFulfilled || isMinorAdjust || waiving;
+  const needMeditation = !noPenalty;
+  const overBalance = withdrawAmount > snapshot.currentBalance;
+  const canSubmit = withdrawAmount > 0 && !overBalance && (!needMeditation || meditationDone) && !busy;
   const projectedXpLoss =
-    isFulfilled || isMinorAdjust
+    noPenalty
       ? 0
       : Math.floor(withdrawRatio * balance.withdraw.penaltyRate * xpInRealm);
 
@@ -79,7 +89,7 @@ export function WithdrawScreen() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Quay lại</span>
         </button>
-        <span className="text-xs font-medium text-[#3FA38A]">Rút linh thạch · Demo</span>
+        <span className="text-xs font-medium text-[#3FA38A]">Rút linh thạch{repoKind === 'mock' ? ' · Demo' : ''}</span>
       </header>
 
       <div className="mt-3 flex flex-1 flex-col justify-between gap-5">
@@ -134,6 +144,25 @@ export function WithdrawScreen() {
             ))}
           </fieldset>
 
+          {!isMinorAdjust && !isFulfilled && (
+            <label
+              className={`flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
+                waiving ? 'border-[#3FA38A] bg-[#1B1E2A] text-[#F3EEE3]' : 'border-[#F3EEE3]/10 bg-[#1B1E2A]/60 text-[#F3EEE3]/75'
+              } ${waiversLeft <= 0 ? 'opacity-50' : ''}`}
+            >
+              <input
+                type="checkbox"
+                disabled={waiversLeft <= 0}
+                checked={waiving}
+                onChange={(e) => setUseWaiver(e.target.checked)}
+                className="h-4 w-4 accent-[#3FA38A]"
+              />
+              <span>
+                Dùng 1 lượt miễn phạt (còn {waiversLeft}/{balance.withdraw.freeWaiversPerQuarter} lượt quý này)
+              </span>
+            </label>
+          )}
+
           {/* Mức phạt dự kiến */}
           <div className="rounded-2xl border border-[#D9A441]/40 bg-[#1B1E2A] p-4">
             <div className="flex items-center gap-2 text-[#D9A441]">
@@ -145,7 +174,9 @@ export function WithdrawScreen() {
                 ? `Điều chỉnh nhỏ (≤ ${formatVnd(balance.withdraw.minorAdjust)}): không phạt, không hỏi lý do.`
                 : isFulfilled
                   ? 'Rút viên mãn: quỹ mục tiêu đã đạt 100%, không phạt.'
-                  : `Nếu không dùng lượt miễn phạt: trừ khoảng ${formatNumber(projectedXpLoss)} tu vi (= ${Math.round(withdrawRatio * 100)}% số dư × ${projectedPenaltyPct}% × ${formatNumber(xpInRealm)} tu vi đã tích trong cảnh giới). Phạt không bao giờ làm rớt đại cảnh giới.`}
+                  : waiving
+                    ? 'Dùng lượt miễn phạt: không trừ tu vi, trừ 1 lượt của quý này.'
+                    : `Nếu không dùng lượt miễn phạt: trừ khoảng ${formatNumber(projectedXpLoss)} tu vi (= ${Math.round(withdrawRatio * 100)}% số dư × ${projectedPenaltyPct}% × ${formatNumber(xpInRealm)} tu vi đã tích trong cảnh giới). Phạt không bao giờ làm rớt đại cảnh giới.`}
             </p>
             {reason === 'goal' && !goalReached && (
               <p className="mt-1 text-xs text-[#D9A441]">
@@ -155,11 +186,13 @@ export function WithdrawScreen() {
             <p className="tabular-nums mt-1 text-xs text-[#F3EEE3]/60">
               Số tiền rút dự kiến: {formatVnd(withdrawAmount)}
             </p>
+            {overBalance && <p className="mt-1 text-xs font-semibold text-rose-300">Số tiền rút lớn hơn số dư hiện có.</p>}
           </div>
         </div>
 
         {/* Nút Tịnh tâm 30s + Chấp nhận tẩu hỏa ở nửa dưới màn hình */}
         <div className="space-y-2.5">
+          {needMeditation && (
           <button
             type="button"
             disabled={meditationDone}
@@ -179,20 +212,34 @@ export function WithdrawScreen() {
                   : `Tịnh tâm ${balance.withdraw.meditationSeconds} giây`}
             </span>
           </button>
+          )}
 
           <button
             type="button"
-            onClick={() => {
-              showToast('Sẽ làm ở US-07: ghi nhận rút linh thạch & áp dụng phạt/miễn phạt');
+            disabled={!canSubmit}
+            onClick={async () => {
+              setBusy(true);
+              const r = await withdraw(withdrawAmount, reason, waiving);
+              setBusy(false);
+              if (!r) return;
+              showToast(
+                r.minor
+                  ? `Đã ghi điều chỉnh ${formatVnd(r.amount)} — không phạt`
+                  : r.fulfilled
+                    ? `Rút viên mãn ${formatVnd(r.amount)} — không phạt`
+                    : r.waived
+                      ? `Đã rút ${formatVnd(r.amount)}, dùng 1 lượt miễn phạt`
+                      : `Đã rút ${formatVnd(r.amount)} — tẩu hỏa mất ${formatNumber(r.penalty)} tu vi`,
+              );
               openDemoScreen(null);
             }}
             className={`min-h-[48px] w-full rounded-xl border px-4 py-2.5 text-sm font-semibold ${
-              meditationDone
+              canSubmit
                 ? 'border-[#D9A441] bg-[#D9A441] text-[#14161F]'
-                : 'border-[#F3EEE3]/15 bg-[#1B1E2A] text-[#F3EEE3]/70'
+                : 'border-[#F3EEE3]/15 bg-[#1B1E2A] text-[#F3EEE3]/50'
             }`}
           >
-            Chấp nhận tẩu hỏa (US-07)
+            {busy ? 'Đang ghi…' : noPenalty ? 'Xác nhận rút' : meditationDone ? 'Chấp nhận tẩu hỏa' : 'Tịnh tâm xong mới rút được'}
           </button>
         </div>
       </div>

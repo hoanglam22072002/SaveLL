@@ -41,10 +41,10 @@ export function TaiKhoanPanel() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'tich-tieu-thanh-tien-backup-demo.json';
+    link.download = 'tich-tieu-thanh-tien-sao-luu.json';
     link.click();
     URL.revokeObjectURL(url);
-    showToast('Đã xuất tệp sao lưu JSON mẫu');
+    showToast('Đã xuất tệp sao lưu JSON');
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {

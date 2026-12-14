@@ -6,7 +6,6 @@ import {useAppStore} from '../store/useAppStore';
 export function NhiemVuScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const toggleMissionMock = useAppStore((s) => s.toggleMissionMock);
-  const showToast = useAppStore((s) => s.showToast);
 
   if (!snapshot) return null;
 
@@ -88,26 +87,22 @@ export function NhiemVuScreen() {
               Viên mãn ngày ({completedCount}/{totalCount})
             </h2>
             <p className="mt-0.5 text-xs text-[#F3EEE3]/70">
-              Hoàn thành đủ {totalCount} nhiệm vụ để nhận thưởng thêm{' '}
+              Làm đủ {totalCount} nhiệm vụ là tự cộng thưởng thêm{' '}
               <span className="tabular-nums font-semibold text-[#D9A441]">
                 +{balance.mission.rewards.fullDay} CH
               </span>
             </p>
           </div>
-          <button
-            type="button"
-            disabled={!allCompleted}
-            onClick={() =>
-              showToast('Đã ghi nhận thưởng Viên mãn ngày mẫu — logic thật sẽ làm ở US-31')
-            }
-            className={`min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold ${
+          {/* D-24: đủ 5 nhiệm vụ thì thưởng Viên mãn tự cộng khi bấm nhiệm vụ cuối (bỏ đánh dấu thì trừ lại). */}
+          <span
+            className={`flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold ${
               allCompleted
-                ? 'bg-[#D9A441] text-[#14161F]'
+                ? 'border border-[#D9A441]/60 bg-[#D9A441]/15 text-[#E8C46A]'
                 : 'border border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/40'
             }`}
           >
-            {allCompleted ? 'Nhận thưởng' : 'Chưa đủ'}
-          </button>
+            {allCompleted ? <><Check className="h-3.5 w-3.5" /> Đã nhận</> : 'Chưa đủ'}
+          </span>
         </div>
       </section>
 

@@ -184,7 +184,7 @@
 
 /* D-24 — Hồ sơ: hào quang sau nhân vật đứng */
 .ho-so-hao-quang {
-  position: absolute; left: 50%; bottom: 10px; width: 170px; height: 280px; border-radius: 50%;
+  position: absolute; left: 50%; bottom: 10px; width: 190px; height: 340px; border-radius: 50%;
   background: radial-gradient(ellipse, color-mix(in srgb, var(--aura, #3FA38A) 45%, transparent) 0%, transparent 70%);
   filter: blur(10px); transform: translateX(-50%); animation: dpKhiTho 3.4s ease-in-out infinite;
 }

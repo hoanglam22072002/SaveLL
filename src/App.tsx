@@ -23,7 +23,7 @@ import {useAppStore, type MainTab} from './store/useAppStore';
 
 const TAB_TITLES: Record<MainTab, string> = {
   'dong-phu': 'Động phủ',
-  'nhiem-vu': 'Nhiệm vụ ngày',
+  'nhiem-vu': 'Nhiệm vụ',
   'canh-gioi': 'Cảnh giới',
   'thanh-tuu': 'Thành tựu',
   'tang-bao-cac': 'Tàng Bảo Các',

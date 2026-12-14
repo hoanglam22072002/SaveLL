@@ -1,7 +1,7 @@
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
 import {loadAdminConfig, saveAdminConfig, setAdminState, type AdminAction, type AdminConfig} from '../data/admin';
-import type {AchievementClaimResult, AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
+import type {AchievementClaimResult, WithdrawResult, AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
 import type {InventoryItem} from '../types';
 import {
   fetchCharacterDaoName,
@@ -92,6 +92,8 @@ interface AppStoreState {
   adminCfg: AdminConfig;
   setAdminCfg: (patch: Partial<AdminConfig>) => void;
   adminAction: (a: AdminAction, okText: string) => Promise<boolean>;
+  /** US-07: rút linh thạch. */
+  withdraw: (amount: number, reasonId: string, useWaiver: boolean) => Promise<WithdrawResult | null>;
   /** D-25: nhận thưởng thành tựu. */
   claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
   exportJsonMock: () => Promise<string>;
@@ -402,6 +404,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   useRootPill: async (kind) => {
     try {
       const {snapshot, result} = await repository.useRootPillMock(kind);
+      set({snapshot});
+      return result;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+
+  withdraw: async (amount, reasonId, useWaiver) => {
+    try {
+      const {snapshot, result} = await repository.withdrawMock(amount, reasonId, useWaiver);
       set({snapshot});
       return result;
     } catch (e) {
