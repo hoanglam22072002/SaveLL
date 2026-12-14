@@ -12,12 +12,17 @@ import {
   UserCog,
   Wallet,
   Zap,
+  Mountain,
+  ScrollText,
+  Store,
+  UserRound,
+  type LucideIcon,
 } from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
 import {formatNumber, formatVnd} from '../lib/format';
-import {useAppStore} from '../store/useAppStore';
+import {useAppStore, type MainTab} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
 
 interface TopBarProps {
@@ -28,7 +33,18 @@ interface TopBarProps {
  * Thanh trên cùng. D-24 (theo Navbar SIU): ảnh đại diện ở góc trên phải, có số tiểu cảnh giới;
  * bấm vào mở menu tài khoản: thông tin nhân vật, thanh tu vi, linh thạch, chuỗi ngày, lối tắt, cài đặt.
  */
+/** Biểu tượng tiêu đề theo tab — cùng bộ với thanh dưới (BottomNav). */
+const TAB_ICON: Record<MainTab, LucideIcon> = {
+  'dong-phu': Mountain,
+  'nhiem-vu': ScrollText,
+  'canh-gioi': Zap,
+  'tang-bao-cac': Store,
+  'ho-so': UserRound,
+};
+
 export function TopBar({title}: TopBarProps) {
+  const activeTab = useAppStore((s) => s.activeTab);
+  const TabIcon = TAB_ICON[activeTab];
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
@@ -58,12 +74,18 @@ export function TopBar({title}: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="font-display truncate text-base font-semibold tracking-wide text-[#F3EEE3]">{title}</span>
-        {isDemoMode && <span className="shrink-0 text-[11px] font-medium text-[#3FA38A]">· Demo</span>}
+      <div className="flex shrink-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D9A441]/30 bg-gradient-to-br from-[#3FA38A]/25 to-[#D9A441]/15 shadow-[0_0_10px_rgba(63,163,138,0.25)]"
+        >
+          <TabIcon className="h-[18px] w-[18px] text-[#E8C46A]" />
+        </span>
+        <span className="font-display text-[17px] leading-none font-semibold tracking-wide whitespace-nowrap text-[#F3EEE3]">{title}</span>
+        
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex min-w-0 items-center gap-1">
         {isDemoMode && (
           <button
             type="button"
@@ -73,20 +95,26 @@ export function TopBar({title}: TopBarProps) {
             className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[#F3EEE3]/80 transition-colors hover:text-[#3FA38A]"
           >
             <Layers className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
+            <span className="text-[10px] font-semibold text-[#3FA38A]">Demo</span>
           </button>
         )}
 
         {c && !snapshot?.needsSetup && (
-          <div className="relative flex items-center gap-2">
+          <div className="relative flex min-w-0 items-center gap-2">
             {/* Như Navbar SIU: tên + cảnh giới + tư chất cạnh ảnh đại diện */}
-            <button type="button" onClick={() => setOpen((v) => !v)} className="min-w-0 text-right" tabIndex={-1}>
-              <div className="max-w-[120px] truncate text-sm leading-tight font-bold text-[#F3EEE3]">{c.daoName}</div>
-              <div className="max-w-[120px] truncate text-[10px] leading-tight text-cyan-300">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="flex min-w-0 flex-col items-end gap-[3px] overflow-hidden text-right"
+              tabIndex={-1}
+            >
+              <span className="max-w-full truncate text-[13px] leading-none font-semibold text-[#F3EEE3]">{c.daoName}</span>
+              <span className="max-w-full truncate text-[10.5px] leading-none text-cyan-300/90">
                 {c.realmName} · {c.subRealmName}
-              </div>
+              </span>
               {tc && (
                 <span
-                  className={`mt-0.5 inline-block rounded-full border border-[#F3EEE3]/10 px-1.5 text-[8px] leading-[14px] font-bold tracking-wide uppercase ${tc.className}`}
+                  className={`max-w-full truncate rounded-full border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[2px] text-[8.5px] leading-none font-bold tracking-wide uppercase ${tc.className}`}
                   style={tc.style as CSSProperties}
                 >
                   {c.spiritRootName}

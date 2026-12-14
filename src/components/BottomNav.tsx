@@ -1,10 +1,10 @@
-import {Compass, ScrollText, Sparkles, Store, UserRound} from 'lucide-react';
+import {Mountain, ScrollText, Store, UserRound, Zap} from 'lucide-react';
 import {useAppStore, type MainTab} from '../store/useAppStore';
 
-const TABS: {id: MainTab; label: string; icon: typeof Compass}[] = [
-  {id: 'dong-phu', label: 'Động phủ', icon: Compass},
+const TABS: {id: MainTab; label: string; icon: typeof Mountain}[] = [
+  {id: 'dong-phu', label: 'Động phủ', icon: Mountain},
   {id: 'nhiem-vu', label: 'Nhiệm vụ', icon: ScrollText},
-  {id: 'canh-gioi', label: 'Cảnh giới', icon: Sparkles},
+  {id: 'canh-gioi', label: 'Cảnh giới', icon: Zap},
   {id: 'tang-bao-cac', label: 'Bảo các', icon: Store},
   {id: 'ho-so', label: 'Hồ sơ', icon: UserRound},
 ];
