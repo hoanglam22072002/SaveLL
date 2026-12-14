@@ -118,6 +118,7 @@ Quy tắc khi dùng nhiều AI:
 - Nhiệm vụ ngày: CH thưởng; Điểm danh nối chuỗi và cộng tu vi (10 + 2×chuỗi, tối đa 20), Nhịn Tâm ma +20 tu vi; đủ 5 nhiệm vụ +15 CH Viên mãn ngày; chuỗi chia hết 7 +100 CH. Bỏ đánh dấu thì đảo ngược.
 - Linh Thú khởi đầu: nhân vật chưa có Linh Thú được tặng 1 con bậc Phàm (đang đồng hành). Động phủ: luồng linh khí quanh nhân vật (màu theo Phẩm Cấp), Linh Thú bay lơ lửng lấp lánh.
 - Migration `20261214000000_dan_duoc.sql` (thêm loại đồ pill). Sponsor bấm Run cùng migration D-23.
+
 ### 6f. Thành tựu tách riêng, nhận thưởng (D-25, Sponsor yêu cầu 14/12/2026)
 - Tab dưới thứ 6 "Thành tựu" (biểu tượng cúp, chấm đỏ đếm phần thưởng chờ) + lối tắt trong menu ảnh đại diện. Theo AchievementsView của SIU: thành tựu là mốc một lần, tách khỏi Nhiệm vụ ngày.
 - 23 thành tựu, 5 nhóm (Tu Hành, Tích Lũy, Cảnh Giới, Bảo Các, Đạo Tâm). Điều kiện và thưởng nằm ở `balance.achievements`; chữ và biểu tượng ở `src/config/thanhTuu.ts`; logic ở `src/data/thanhTuu.ts`.
