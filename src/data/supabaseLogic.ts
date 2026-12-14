@@ -121,6 +121,8 @@ export interface DbRows {
 }
 
 const DAY_MS = 86_400_000;
+/** Dòng ẩn trong túi đồ giữ ảnh đại diện khi bảng characters chưa có cột avatar_url. */
+export const AVATAR_ITEM_ID = 'ho-so-anh-dai-dien';
 const VN_OFFSET_MS = 7 * HOUR_MS;
 
 const n = (x: number | string | null | undefined): number => (x === null || x === undefined ? 0 : Number(x));
@@ -301,7 +303,8 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const currentBalance = currentBalanceOf(rows);
   const percent = rows.finance ? n(rows.finance.target_percent) : balance.goal.defaultPercent;
   const shop = shopItems();
-  const inventory: InventoryItem[] = rows.inventory.map((i) => ({
+  const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
+  const inventory: InventoryItem[] = rows.inventory.filter((i) => i.item_id !== AVATAR_ITEM_ID).map((i) => ({
     itemId: i.item_id,
     purchasedAt: i.obtained_at,
     equipped: i.equipped,
@@ -376,7 +379,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       qiClass: parsed.qiClass,
       qiGrade: parsed.qiGrade,
       gender: c.gender === 'nu' ? 'nu' : 'nam',
-      avatarUrl: c.avatar_url ?? null,
+      avatarUrl: c.avatar_url ?? ((avatarRow?.meta as {avatarUrl?: string} | null)?.avatarUrl ?? null),
       primaryElement: elements[0],
       elements,
       realmKey: info.key as AppSnapshot['character']['realmKey'],

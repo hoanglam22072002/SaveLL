@@ -2,6 +2,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
 import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
 import {planBreakthrough, planRootPill} from './tuLuyen';
+import {AVATAR_ITEM_ID} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
 import {balance} from '../config/balance';
@@ -250,11 +251,22 @@ export class SupabaseRepository implements Repository {
     const name = p.daoName.trim().slice(0, 20);
     if (name.length < 2) throw new Error('Đạo hiệu cần 2–20 ký tự.');
     const avatar = p.avatarUrl && p.avatarUrl.length > 150_000 ? null : p.avatarUrl;
-    const u = await this.db.from('characters').update({dao_name: name, gender: p.gender, avatar_url: avatar}).eq('user_id', userId);
-    if (u.error && /avatar_url|gender/.test(u.error.message ?? '')) {
-      throw new Error('Cơ sở dữ liệu chưa có cột ảnh đại diện — cần chạy cập nhật SQL mới (Hồ sơ ảnh đại diện).');
-    }
+    const u = await this.db.from('characters').update({dao_name: name, gender: p.gender}).eq('user_id', userId);
     if (u.error) fail('Lưu hồ sơ', u.error);
+    // Ảnh đại diện: lưu ở characters.avatar_url nếu đã có cột; chưa có thì lưu trong túi đồ
+    // (dòng ẩn AVATAR_ITEM_ID, meta.avatarUrl) — không cần chạy thêm SQL mà vẫn giữ được qua mọi máy.
+    const col = await this.db.from('characters').update({avatar_url: avatar}).eq('user_id', userId);
+    if (col.error) {
+      if (!/avatar_url/.test(col.error.message ?? '')) fail('Lưu ảnh đại diện', col.error);
+      const del = await this.db.from('inventory').delete().eq('item_id', AVATAR_ITEM_ID);
+      if (del.error) fail('Lưu ảnh đại diện', del.error);
+      if (avatar) {
+        const ins = await this.db
+          .from('inventory')
+          .insert({item_id: AVATAR_ITEM_ID, item_type: 'souvenir', equipped: false, meta: {avatarUrl: avatar}});
+        if (ins.error) fail('Lưu ảnh đại diện', ins.error);
+      }
+    }
     return this.getSnapshot();
   }
 

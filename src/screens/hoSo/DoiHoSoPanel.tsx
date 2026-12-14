@@ -4,13 +4,13 @@ import {spiritBeast, type SpiritBeastId} from '../../config/ngoaiHinh';
 import {AvatarFrame} from '../../components/AvatarFrame';
 import {useAppStore} from '../../store/useAppStore';
 
-/** Thu nhỏ ảnh tải lên thành JPEG vuông 160px (khoảng 10 KB) để lưu gọn trong Supabase. */
+/** Thu nhỏ ảnh tải lên thành JPEG vuông 128px (khoảng 6 KB) để lưu gọn trong Supabase. */
 function resizeToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const size = 160;
+      const size = 128;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
@@ -19,7 +19,7 @@ function resizeToDataUrl(file: File): Promise<string> {
       const side = Math.min(img.width, img.height);
       ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      resolve(canvas.toDataURL('image/jpeg', 0.8));
     };
     img.onerror = () => reject(new Error('Không đọc được ảnh này.'));
     img.src = url;
@@ -148,7 +148,7 @@ export function DoiHoSoPanel({onClose}: {onClose: () => void}) {
           ))}
         </div>
         <p className="text-[10px] text-[#F3EEE3]/45">
-          Mặc định là mặt nhân vật. Có thể chọn Linh Thú đã thu phục, tải ảnh riêng (tự thu nhỏ còn 160px) hoặc dán liên kết.
+          Mặc định là mặt nhân vật. Có thể chọn Linh Thú đã thu phục, tải ảnh riêng (tự thu nhỏ còn 128px) hoặc dán liên kết.
         </p>
       </div>
 

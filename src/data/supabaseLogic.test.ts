@@ -64,6 +64,15 @@ describe('US-42 snapshot từ dòng bảng', () => {
     expect(s.missions).toHaveLength(5);
   });
 
+  it('ảnh đại diện lưu trong túi đồ (chưa có cột avatar_url) được đọc ra và ẩn khỏi túi', () => {
+    const s = buildSnapshot(
+      rows({inventory: [{item_id: 'ho-so-anh-dai-dien', item_type: 'souvenir', obtained_at: '', equipped: false, meta: {avatarUrl: 'data:x'} as never}]}),
+      T0,
+    );
+    expect(s.character.avatarUrl).toBe('data:x');
+    expect(s.inventory).toHaveLength(0);
+  });
+
   it('khóa linh căn cũ (vd "tam") rơi về Hoàng Trung, không vỡ', () => {
     expect(buildSnapshot(rows({}, {root_tier: 'tam'}), T0).character.spiritRootKey).toBe('hoang_trung');
   });
