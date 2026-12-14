@@ -93,6 +93,19 @@ export class SupabaseRepository implements Repository {
     } as DbRows;
   }
 
+  /**
+   * Cất đồ vào túi. CSDL chưa chạy migration D-24 (loại 'pill') thì lưu viên đan dạng 'souvenir' kèm meta.pillId —
+   * app vẫn hiểu là đan, không cần chạy thêm SQL.
+   */
+  private async insertInventory(items: {item_type: string; meta?: unknown}[] | {item_type: string; meta?: unknown}) {
+    const list = Array.isArray(items) ? items : [items];
+    let r = await this.db.from('inventory').insert(list);
+    if (r.error?.code === '23514' && list.some((i) => i.item_type === 'pill')) {
+      r = await this.db.from('inventory').insert(list.map((i) => (i.item_type === 'pill' ? {...i, item_type: 'souvenir'} : i)));
+    }
+    return r;
+  }
+
   private starterTried = false;
 
   async getSnapshot(): Promise<AppSnapshot> {
@@ -199,7 +212,7 @@ export class SupabaseRepository implements Repository {
       const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: plan.catalogId});
       if (l.error) fail('Trừ điểm cống hiến', l.error);
     }
-    const i = await this.db.from('inventory').insert(plan.newItem);
+    const i = await this.insertInventory(plan.newItem);
     if (i.error) fail('Cất vào túi đồ', i.error);
     return this.getSnapshot();
   }
@@ -404,7 +417,7 @@ export class SupabaseRepository implements Repository {
         wrote = true;
       }
       for (const pill of plan.pills) {
-        const p = await this.db.from('inventory').insert(pill);
+        const p = await this.insertInventory(pill);
         if (p.error) fail('Ghi đan dược', p.error);
         wrote = true;
       }
@@ -472,7 +485,7 @@ export class SupabaseRepository implements Repository {
         break;
       }
       case 'grant-pills': {
-        const r = await this.db.from('inventory').insert(pillRows(a.count));
+        const r = await this.insertInventory(pillRows(a.count));
         if (r.error) fail('Cấp đan', r.error);
         break;
       }

@@ -478,7 +478,7 @@ export function HoSoScreen() {
 
       {tab === 'inventory' && (
         <div className="space-y-3">
-          {inventory.length === 0 ? (
+          {inventory.every((i) => i.itemType === 'pet') ? (
             <p className={`text-xs ${muted}`}>Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>
           ) : (
             <>
@@ -517,7 +517,8 @@ export function HoSoScreen() {
                   </div>
                 );
               })}
-              {inventory.filter((i) => i.itemType !== 'pill').map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))}
+              {/* Linh Thú chỉ nằm ở tab Linh Thú, không hiện trong Túi Đồ. */}
+              {inventory.filter((i) => i.itemType !== 'pill' && i.itemType !== 'pet').map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))}
             </>
           )}
         </div>

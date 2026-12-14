@@ -321,7 +321,8 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     itemId: i.item_id,
     purchasedAt: i.obtained_at,
     equipped: i.equipped,
-    itemType: i.item_type,
+    // Đan lưu dự phòng dạng souvenir khi CSDL chưa nhận loại 'pill' (migration D-24) — vẫn là đan.
+    itemType: i.meta?.pillId ? 'pill' : i.item_type,
     meta: i.meta ?? null,
   }));
 

@@ -95,3 +95,11 @@ describe('D-25 Thành tựu', () => {
     expect(createInitialMockSnapshot().claimedAchievements ?? []).toHaveLength(0);
   });
 });
+
+describe('Đan lưu dự phòng (CSDL chưa có loại pill)', () => {
+  it('dòng souvenir có meta.pillId vẫn hiện là đan', () => {
+    const inv = [{item_id: 'pill-truc-co-dan-abc', item_type: 'souvenir', obtained_at: iso, equipped: false, meta: {pillId: 'truc-co-dan'}}];
+    const s = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
+    expect(s.inventory[0]).toMatchObject({itemType: 'pill', meta: {pillId: 'truc-co-dan'}});
+  });
+});
