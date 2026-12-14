@@ -230,3 +230,16 @@
   .do-kiep-set, .do-kiep-chop, .do-kiep-nhan-vat, .do-kiep-may, .do-kiep-thanh { animation: none; }
   .do-kiep-set { opacity: 0.8; }
 }
+
+/* D-24 — Pháp tướng sau lưng nhân vật (hiện từ Trúc Cơ) */
+.phap-tuong {
+  position: absolute; left: 50%; bottom: 8px; width: auto; max-width: none; pointer-events: none;
+  transform: translateX(-50%);
+  filter: blur(1px) grayscale(1) brightness(1.9) sepia(0.8) saturate(2.2) drop-shadow(0 0 22px #D9A441);
+  mix-blend-mode: screen; animation: phapTuongTho 4.5s ease-in-out infinite;
+}
+@keyframes phapTuongTho {
+  0%, 100% { transform: translateX(-50%) scale(0.98); }
+  50% { transform: translateX(-50%) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) { .phap-tuong { animation: none; } }

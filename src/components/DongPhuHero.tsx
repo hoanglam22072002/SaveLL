@@ -49,12 +49,12 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
 
   const gender = previewGender ?? character.gender ?? DEFAULT_GENDER;
   const realmKey = previewRealm ?? character.realmKey;
-  const realm = balance.realms.find((r) => r.key === realmKey) ?? balance.realms[0];
-  const subRealmName = previewRealm ? balance.subRealms[0].name : character.subRealmName;
   // D-23: nhân vật ngồi thiền; ngoại trang, nền và Linh Thú lấy theo đồ đang dùng (đổi ở Hồ sơ).
   const outfitId =
     previewOutfit ?? (character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const outfit = meditateImage(outfitId, gender);
+  /** Bậc pháp tướng = chỉ số đại cảnh giới (Luyện Khí 0 = chưa có). */
+  const phapTuong = Math.max(0, balance.realms.findIndex((r) => r.key === realmKey));
   const background =
     !previewRealm && character.equippedBackgroundId && BACKGROUND_IMAGE[character.equippedBackgroundId]
       ? BACKGROUND_IMAGE[character.equippedBackgroundId]
@@ -84,22 +84,20 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
         }}
       />
 
-      <div className="absolute top-3 right-4 left-4">
-        <h2 className="font-display text-2xl leading-tight font-bold text-[#F3EEE3] drop-shadow">
-          {realm.name}
-          <span className="ml-2 align-middle text-sm font-medium text-[#D9A441]">{subRealmName}</span>
-        </h2>
-        <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#3FA38A]/50 bg-[#14161F]/70 px-2.5 py-1 text-xs text-[#F3EEE3]">
-          <span className="text-[#3FA38A]">Tư chất</span>
-          <span className="truncate">
-            {character.spiritRootName} · Hệ {character.primaryElement}
-          </span>
-        </p>
-      </div>
 
       {/* D-24: luồng linh khí quanh nhân vật (màu theo Phẩm Cấp tư chất) */}
       <div className="absolute inset-x-0 bottom-1 flex justify-center">
         <div className="relative" style={{'--aura': tierColor(character.qiClass)} as CSSProperties}>
+          {/* D-24: Pháp tướng — từ Trúc Cơ trở lên, bóng hư ảnh khổng lồ của chính nhân vật hiện sau lưng, càng lên cao càng rõ */}
+          {phapTuong > 0 && (
+            <img
+              src={outfit}
+              alt=""
+              aria-hidden="true"
+              className="phap-tuong"
+              style={{height: `${Math.min(330, 270 + phapTuong * 10)}px`, opacity: Math.min(0.75, 0.32 + phapTuong * 0.07)}}
+            />
+          )}
           <span aria-hidden="true" className="dp-aura" />
           <span aria-hidden="true" className="dp-aura-ring" />
           {KHI.map((k, i) => (
@@ -133,19 +131,13 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
               ✦
             </span>
           ))}
-          {beast.transparent ? (
-            <img
-              src={beast.image}
-              alt="Linh Thú đồng hành"
-              width={96}
-              height={96}
-              className="relative h-[88px] w-auto drop-shadow-[0_0_10px_rgba(63,163,138,0.7)]"
-            />
-          ) : (
-            <div className="relative h-[76px] w-[76px] overflow-hidden rounded-2xl border border-[#D9A441]/50 shadow-[0_0_14px_rgba(217,164,65,0.55)]">
-              <img src={beast.image} alt="Linh Thú đồng hành" width={76} height={76} className="h-full w-full object-cover" />
-            </div>
-          )}
+          <img
+            src={beast.image}
+            alt="Linh Thú đồng hành"
+            width={96}
+            height={96}
+            className="relative h-[92px] w-auto max-w-[110px] object-contain drop-shadow-[0_0_10px_rgba(63,163,138,0.7)]"
+          />
         </div>
       )}
     </section>

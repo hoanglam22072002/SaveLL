@@ -93,7 +93,7 @@ export const DEFAULT_SPIRIT_BEAST_ID: SpiritBeastId = 'huyen-bich-doc-thiem';
 
 export function spiritBeast(id: SpiritBeastId) {
   const tier = id.split('-')[0] as SpiritBeastTier;
-  return {id, tier, image: `${BASE}/linh-thu/${id}.webp`, transparent: tier === 'linh' || tier === 'huyen'};
+  return {id, tier, image: `${BASE}/linh-thu/${id}.webp`, transparent: true};
 }
 
 export const ITEM_ICONS = {
