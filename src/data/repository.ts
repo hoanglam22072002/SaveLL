@@ -1,3 +1,4 @@
+import type {AdminAction} from './admin';
 import type {AchievementHistory} from './thanhTuu';
 import type {
   BalanceRecord,
@@ -85,6 +86,10 @@ export interface Repository {
   breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}>;
   /** D-24: dùng đan tư chất (Tiến Phẩm / Tẩy Tủy). */
   useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}>;
+  /** D-26: tài khoản có quyền admin không (bảng app_admins). */
+  isAdmin(): Promise<boolean>;
+  /** D-26: thao tác admin để thử mọi trường hợp. */
+  adminActionMock(a: AdminAction): Promise<AppSnapshot>;
   /** D-25: nhận thưởng một thành tựu đã đạt. */
   claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}>;
   exportJsonMock(): Promise<string>;

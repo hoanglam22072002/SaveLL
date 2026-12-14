@@ -1,5 +1,6 @@
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
+import {loadAdminConfig, saveAdminConfig, setAdminState, type AdminAction, type AdminConfig} from '../data/admin';
 import type {AchievementClaimResult, AppSnapshot, BreakthroughResult, RootPillKind, RootPillResult} from '../data/repository';
 import type {InventoryItem} from '../types';
 import {
@@ -86,6 +87,11 @@ interface AppStoreState {
   updateProfile: (p: {daoName: string; gender: 'nam' | 'nu'; avatarUrl: string | null}) => Promise<boolean>;
   breakthrough: (useHoMach: boolean) => Promise<BreakthroughResult | null>;
   useRootPill: (kind: RootPillKind) => Promise<RootPillResult | null>;
+  /** D-26: tài khoản admin (cấp bằng SQL) và công tắc admin trên máy này. */
+  isAdmin: boolean;
+  adminCfg: AdminConfig;
+  setAdminCfg: (patch: Partial<AdminConfig>) => void;
+  adminAction: (a: AdminAction, okText: string) => Promise<boolean>;
   /** D-25: nhận thưởng thành tựu. */
   claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
   exportJsonMock: () => Promise<string>;
@@ -117,6 +123,25 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   balanceSheetOpen: false,
   toast: null,
   repoKind: 'mock',
+  isAdmin: false,
+  adminCfg: loadAdminConfig(),
+  setAdminCfg: (patch) => {
+    const cfg = {...get().adminCfg, ...patch};
+    saveAdminConfig(cfg);
+    setAdminState(get().isAdmin, cfg);
+    set({adminCfg: cfg});
+  },
+  adminAction: async (a, okText) => {
+    try {
+      const next = await repository.adminActionMock(a);
+      set({snapshot: next});
+      get().showToast(okText);
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
+  },
   setupFlowOpen: false,
   lastOpened: null,
   clearLastOpened: () => set({lastOpened: null}),
@@ -128,7 +153,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({repoKind: repository.kind, loading: true});
     try {
       const data = await repository.getSnapshot();
-      set({snapshot: data, loading: false, setupFlowOpen: get().setupFlowOpen || Boolean(data.needsSetup)});
+      const isAdmin = await repository.isAdmin().catch(() => false);
+      setAdminState(isAdmin, get().adminCfg);
+      set({snapshot: data, isAdmin, loading: false, setupFlowOpen: get().setupFlowOpen || Boolean(data.needsSetup)});
     } catch (e) {
       set({loading: false});
       get().showToast(errText(e));
@@ -327,7 +354,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   buyItemMock: async (itemId) => {
     const prev = get().snapshot;
     const item = prev?.shopItems.find((i) => i.id === itemId);
-    if (prev && item && prev.character.meritPoints < item.price) {
+    if (prev && item && !(get().isAdmin && get().adminCfg.freeShop) && prev.character.meritPoints < item.price) {
       get().showToast('Chưa đủ Điểm cống hiến (CH)');
       return;
     }

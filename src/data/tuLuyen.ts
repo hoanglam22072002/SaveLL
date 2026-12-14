@@ -66,6 +66,11 @@ export function breakthroughStatus(s: AppSnapshot) {
   };
 }
 
+/** Đủ điều kiện đột phá; admin bỏ qua điều kiện thì chỉ cần có đan (D-26). */
+export function canBreak(st: NonNullable<ReturnType<typeof breakthroughStatus>>, skipConditions: boolean): boolean {
+  return st.ready || (skipConditions && st.conditions[st.conditions.length - 1].done);
+}
+
 export function successRate(base: number, useHoMach: boolean): number {
   return Math.min(balance.breakthrough.maxSuccessRate, base + (useHoMach ? balance.breakthrough.hoMachBonus : 0));
 }
@@ -110,10 +115,11 @@ export function planBreakthrough(
   s: AppSnapshot,
   useHoMach: boolean,
   rand: () => number = cryptoRandom,
+  opts: {skipConditions?: boolean} = {},
 ): BreakthroughPlan {
   const st = breakthroughStatus(s);
   if (!st) return {ok: false, error: 'Đạo hữu đã ở cảnh giới cao nhất.'};
-  if (!st.ready) return {ok: false, error: 'Chưa đủ điều kiện đột phá.'};
+  if (!canBreak(st, Boolean(opts.skipConditions))) return {ok: false, error: 'Chưa đủ điều kiện đột phá.'};
   const hoMach = useHoMach && st.hoMachCount > 0;
   const rate = successRate(st.baseRate, hoMach);
   const consume = [pillsOf(s.inventory, st.pillId)[0].itemId];
@@ -163,8 +169,13 @@ export function rootPillLocked(s: AppSnapshot): boolean {
  * Tiến Phẩm Đan: thành công thì lên 1 bậc Phẩm Chất (Cực → Hạ của Phẩm Cấp kế). Thần Cực là đỉnh.
  * Tẩy Tủy Đan: thành công thì random lại cả tư chất theo đúng tỉ lệ Khai Linh (có thể tốt hơn hoặc tệ hơn).
  */
-export function planRootPill(s: AppSnapshot, kind: RootPillKind, rand: () => number = cryptoRandom) {
-  if (rootPillLocked(s)) return {ok: false as const, error: 'Từ Nguyên Anh trở lên tư chất đã định, không dùng được đan tư chất.'};
+export function planRootPill(
+  s: AppSnapshot,
+  kind: RootPillKind,
+  rand: () => number = cryptoRandom,
+  opts: {skipConditions?: boolean} = {},
+) {
+  if (rootPillLocked(s) && !opts.skipConditions) return {ok: false as const, error: 'Từ Nguyên Anh trở lên tư chất đã định, không dùng được đan tư chất.'};
   const pill = pillsOf(s.inventory, kind)[0];
   if (!pill) return {ok: false as const, error: 'Chưa có viên đan này.'};
   const cur = parseRootKey(s.character.spiritRootKey);

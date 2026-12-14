@@ -2,7 +2,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
 import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
 import {planBreakthrough, planRootPill} from './tuLuyen';
-import {AVATAR_ITEM_ID} from './supabaseLogic';
+import {AVATAR_ITEM_ID, realmIndexOfKey} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
 import {balance} from '../config/balance';
@@ -22,6 +22,10 @@ import {
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, planClaim} from './thanhTuu';
 import type {AchievementClaimResult} from './repository';
+import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
+import {planPurchase} from './shopLogic';
+import {parseRootKey} from '../config/linhCan';
+import {realmInfo} from '../engine/realm';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
@@ -186,10 +190,14 @@ export class SupabaseRepository implements Repository {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
     // Hộp mù: kết quả random (crypto) được tính và LƯU trước khi giao diện hiện (INV-04).
-    const plan = planBuy(rows, itemId);
+    // D-26: admin mua miễn phí, bỏ qua khóa mở bán (không ghi sổ CH).
+    const free = adminFlags().freeShop;
+    const plan = free ? planPurchase(itemId, rows.inventory, Number.MAX_SAFE_INTEGER, 'do-kiep', 999) : planBuy(rows, itemId);
     if (!plan.ok) throw new Error(plan.error);
-    const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: plan.catalogId});
-    if (l.error) fail('Trừ điểm cống hiến', l.error);
+    if (!free) {
+      const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: plan.catalogId});
+      if (l.error) fail('Trừ điểm cống hiến', l.error);
+    }
     const i = await this.db.from('inventory').insert(plan.newItem);
     if (i.error) fail('Cất vào túi đồ', i.error);
     return this.getSnapshot();
@@ -293,7 +301,8 @@ export class SupabaseRepository implements Repository {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
     const snap = buildSnapshot(rows, now);
-    const plan = planBreakthrough(snap, useHoMach);
+    const a = adminFlags();
+    const plan = planBreakthrough(snap, useHoMach, outcomeRand(a.breakOutcome), {skipConditions: a.skipConditions});
     if (!plan.ok) throw new Error(plan.error);
     // Lưu kết quả trước khi giao diện hiện hiệu ứng (INV-04): bỏ đan, rồi ghi cảnh giới/tu vi/huân chương.
     const d = await this.db.from('inventory').delete().in('item_id', plan.consume);
@@ -335,7 +344,8 @@ export class SupabaseRepository implements Repository {
   async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
-    const plan = planRootPill(buildSnapshot(rows, now), kind);
+    const a = adminFlags();
+    const plan = planRootPill(buildSnapshot(rows, now), kind, outcomeRand(a.rootOutcome), {skipConditions: a.skipConditions});
     if (!plan.ok) throw new Error(plan.error);
     // Đổi tư chất làm đổi tốc độ tu luyện: thu tu vi treo theo tốc độ cũ trước.
     await this.applyCollect(planCollect(rows, now), rows.character!.user_id);
@@ -418,5 +428,89 @@ export class SupabaseRepository implements Repository {
         medalName: plan.medal ? def.medal?.name ?? null : null,
       },
     };
+  }
+  async isAdmin(): Promise<boolean> {
+    const {data} = await this.db.auth.getSession();
+    const uid = data.session?.user.id;
+    if (!uid) return false;
+    // Bảng app_admins chưa tạo (chưa chạy migration D-26) thì coi như không phải admin.
+    const r = await this.db.from('app_admins').select('user_id').eq('user_id', uid).maybeSingle();
+    return !r.error && Boolean(r.data);
+  }
+
+  /** Ghi tu vi admin (kind 'admin'; CSDL chưa có thì ghi 'quest') rồi cập nhật bộ nhớ đệm. */
+  private async adminTuvi(uid: string, from: number, to: number, realmIdx: number, iso: string) {
+    if (to !== from) {
+      const ev = {kind: 'admin', delta: to - from, at: iso};
+      let e = await this.db.from('cultivation_events').insert(ev);
+      if (e.error?.code === '23514') e = await this.db.from('cultivation_events').insert({...ev, kind: 'quest'});
+      if (e.error) fail('Ghi tu vi', e.error);
+    }
+    const u = await this.db
+      .from('characters')
+      .update({cultivation: to, sub_realm: realmInfo(to, realmIdx).subIndex, updated_at: iso})
+      .eq('user_id', uid);
+    if (u.error) fail('Cập nhật tu vi', u.error);
+  }
+
+  async adminActionMock(a: AdminAction): Promise<AppSnapshot> {
+    if (!(await this.isAdmin())) throw new Error('Tài khoản này không có quyền admin.');
+    const now = Date.now();
+    const iso = new Date(now).toISOString();
+    const rows = await this.requireCharacter(now);
+    const c = rows.character!;
+    const uid = c.user_id;
+    const idx = realmIndexOfKey(c.realm);
+    const tuvi = Number(c.cultivation);
+    switch (a.kind) {
+      case 'grant-merit': {
+        const row = {delta: a.amount, reason: 'admin', ref_id: 'admin:merit'};
+        let l = await this.db.from('merit_ledger').insert(row);
+        if (l.error?.code === '23514') l = await this.db.from('merit_ledger').insert({...row, reason: 'streak'});
+        if (l.error) fail('Cấp CH', l.error);
+        break;
+      }
+      case 'grant-pills': {
+        const r = await this.db.from('inventory').insert(pillRows(a.count));
+        if (r.error) fail('Cấp đan', r.error);
+        break;
+      }
+      case 'tuvi-next':
+        await this.applyCollect(planCollect(rows, now), uid);
+        await this.adminTuvi(uid, tuvi, Math.max(tuvi, tuviTarget(idx)), idx, iso);
+        break;
+      case 'set-realm': {
+        const ni = realmIndexOfKey(a.realmKey);
+        const need = balance.realms[ni].threshold;
+        const u = await this.db.from('characters').update({realm: balance.realms[ni].key}).eq('user_id', uid);
+        if (u.error) fail('Đổi cảnh giới', u.error);
+        await this.adminTuvi(uid, tuvi, Math.max(tuvi, need), ni, iso);
+        break;
+      }
+      case 'set-root': {
+        if (!parseRootKey(a.rootKey)) throw new Error('Tư chất không hợp lệ.');
+        await this.applyCollect(planCollect(rows, now), uid);
+        const u = await this.db.from('characters').update({root_tier: a.rootKey, updated_at: iso}).eq('user_id', uid);
+        if (u.error) fail('Đổi tư chất', u.error);
+        break;
+      }
+      case 'add-days': {
+        const created = new Date(Date.parse(c.created_at) - a.days * DAY_MS).toISOString();
+        const u = await this.db.from('characters').update({created_at: created}).eq('user_id', uid);
+        if (u.error) fail('Đổi tuổi đạo', u.error);
+        break;
+      }
+      case 'set-streak': {
+        const u = await this.db.from('characters').update({streak_days: Math.max(0, Math.floor(a.days))}).eq('user_id', uid);
+        if (u.error) fail('Đổi chuỗi điểm danh', u.error);
+        break;
+      }
+      case 'reset-achievements': {
+        const d = await this.db.from('inventory').delete().like('item_id', 'thanh-tuu-%');
+        if (d.error) fail('Đặt lại thành tựu', d.error);
+        break;
+      }
+    }
+    return this.getSnapshot();
   }
 }

@@ -92,6 +92,10 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0l. D-26 — chế độ Admin (Thiên Đạo Lệnh) cho tài khoản Sponsor (14/12/2026)
+- `src/data/admin.ts` (+5 test), `src/screens/hoSo/AdminPanel.tsx`; đột phá/đan tư chất nhận cờ bỏ điều kiện và ép kết quả; mua miễn phí khi admin. 90/90 test, build đạt.
+- Treo: Sponsor chạy `supabase/migrations/20261214220000_admin.sql` (thay EMAIL_DANG_NHAP) — chưa chạy thì tài khoản chưa phải admin.
+
 ## 0k. D-25 — mục Thành tựu riêng, nhận thưởng (14/12/2026)
 - Màn mới `src/screens/ThanhTuuScreen.tsx`, tab dưới thứ 6, menu ảnh đại diện có lối tắt; Hồ sơ → Danh Hiệu hiện danh hiệu từ thành tựu + huân chương.
 - Logic `src/data/thanhTuu.ts` (+5 test), số liệu `balance.achievements`. 85/85 test, build đạt, ảnh 390px đạt.

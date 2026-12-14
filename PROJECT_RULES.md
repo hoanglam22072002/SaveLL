@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.16 — 14/12/2026
+> Phiên bản: 0.17 — 14/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -125,3 +125,9 @@ Quy tắc khi dùng nhiều AI:
 - Thưởng: Điểm cống hiến (30 → 2.000 CH), một số có đan (Hộ Mạch, Tiến Phẩm, Tẩy Tủy), 6 thành tựu có huân chương thành tựu riêng (buff theo độ hiếm, tổng tối đa +14%, cả hệ huân chương vẫn kẹp `medal.buffCap` 30%), mọi thành tựu cho 1 Danh hiệu (Hồ sơ → Danh Hiệu).
 - Lưu thật không cần SQL mới: dấu "đã nhận" là dòng ẩn inventory `thanh-tuu-<id>` (khóa chính chặn nhận 2 lần), CH ghi merit_ledger ref `thanh-tuu:<id>`, huân chương ghi bảng medals (from_realm `thanh-tuu`). Migration tùy chọn `20261214180000_thanh_tuu.sql` thêm lý do 'achievement'.
 - Giới hạn: "Tam Thập Nhật Kiên Trì" xét chuỗi điểm danh đang giữ — đứt chuỗi trước khi bấm nhận thì phải giữ lại đủ 30 ngày.
+
+### 6g. Chế độ Admin — Thiên Đạo Lệnh (D-26, Sponsor yêu cầu 14/12/2026)
+- Tài khoản của Sponsor là admin để thử mọi trường hợp. Quyền admin chỉ cấp bằng SQL (bảng `app_admins`, migration `20261214220000_admin.sql`); RLS chỉ cho người dùng đọc dòng của mình, không tự cấp được.
+- Admin thấy tab Hồ sơ → Admin và mục "Thiên Đạo Lệnh (Admin)" trong menu ảnh đại diện: Tàng Bảo Các miễn phí (bỏ khóa mở bán), bỏ qua điều kiện đột phá (vẫn cần đan) và khóa đan tư chất, ép kết quả đột phá / đan tư chất (thật / luôn thành / luôn bại), cấp CH, cấp mỗi loại đan ×5, nạp tu vi đủ ngưỡng kế, đặt cảnh giới, đặt tư chất, tăng tuổi đạo, đặt chuỗi điểm danh, đặt lại thành tựu.
+- Đây là công cụ thử nghiệm, chỉ có tác dụng với tài khoản trong `app_admins`; người dùng thường vẫn theo đủ INV-02, INV-03, INV-10. Thao tác admin ghi thật vào dữ liệu của tài khoản admin (tu vi ghi nhật ký kind 'admin', CH ghi reason 'admin' — INV-06).
+- Công tắc admin lưu trên từng máy (localStorage). Bản demo bật thử bằng localStorage `tlt-demo-admin` = 1.

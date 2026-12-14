@@ -1,3 +1,4 @@
+import {AdminPanel} from './hoSo/AdminPanel';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {
   Award,
@@ -42,7 +43,7 @@ import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
  * D-22 — Màn Hồ sơ dựng theo màn "Nhân Vật" (CharacterView) của SIU Chinese:
  * tab Thông Tin Nhân Vật / Túi Đồ / Danh Hiệu / Khung Avatar (+ tab Tài khoản giữ chức năng cũ).
  */
-type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'account';
+type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'account' | 'admin';
 
 type Slot = {key: GearSlot; name: string; icon: LucideIcon};
 const LEFT_COLUMN: Slot[] = [
@@ -72,6 +73,7 @@ export function HoSoScreen() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const useRootPill = useAppStore((s) => s.useRootPill);
   const repoKind = useAppStore((s) => s.repoKind);
+  const isAdmin = useAppStore((s) => s.isAdmin);
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
   const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
   const [pillPhase, setPillPhase] = useState<'idle' | 'running' | 'done'>('idle');
@@ -141,6 +143,7 @@ export function HoSoScreen() {
     {id: 'titles', label: 'Danh Hiệu', icon: <Award className="h-3.5 w-3.5" />},
     {id: 'frames', label: 'Khung Avatar', icon: <Sparkles className="h-3.5 w-3.5" />},
     {id: 'account', label: 'Tài khoản', icon: <UserCog className="h-3.5 w-3.5" />},
+    ...(isAdmin ? [{id: 'admin' as HoSoTab, label: 'Admin', icon: <Crown className="h-3.5 w-3.5 text-rose-400" />}] : []),
   ];
 
   const saveName = async (e: FormEvent) => {
@@ -732,6 +735,7 @@ export function HoSoScreen() {
       )}
 
       {tab === 'account' && <TaiKhoanPanel />}
+      {tab === 'admin' && isAdmin && <AdminPanel />}
     </div>
   );
 }

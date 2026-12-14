@@ -17,6 +17,7 @@ import {
   Store,
   UserRound,
   Trophy,
+  Crown,
   type LucideIcon,
 } from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
@@ -48,6 +49,7 @@ const TAB_ICON: Record<MainTab, LucideIcon> = {
 export function TopBar({title}: TopBarProps) {
   const activeTab = useAppStore((s) => s.activeTab);
   const claimable = useAppStore((s) => claimableCount(s.snapshot));
+  const isAdmin = useAppStore((s) => s.isAdmin);
   const TabIcon = TAB_ICON[activeTab];
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
@@ -218,6 +220,11 @@ export function TopBar({title}: TopBarProps) {
                     <button onClick={go(() => setActiveTab('tang-bao-cac'))} className={item}>
                       <ShoppingBag className="h-3.5 w-3.5 text-emerald-400" /> Tàng Bảo Các
                     </button>
+                    {isAdmin && (
+                      <button onClick={go(() => openHoSoTab('admin'))} className={`${item} border-rose-500/40`}>
+                        <Crown className="h-3.5 w-3.5 text-rose-400" /> Thiên Đạo Lệnh (Admin)
+                      </button>
+                    )}
                     <button onClick={go(() => openHoSoTab('inventory'))} className={item}>
                       <Sparkles className="h-3.5 w-3.5 text-purple-400" /> Túi Đồ
                     </button>

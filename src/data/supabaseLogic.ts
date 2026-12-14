@@ -90,7 +90,7 @@ export interface MeritRow {
   id: string;
   at: string;
   delta: number;
-  reason: 'mission' | 'fullDay' | 'streak' | 'purchase' | 'undo' | 'achievement';
+  reason: 'mission' | 'fullDay' | 'streak' | 'purchase' | 'undo' | 'achievement' | 'admin';
   ref_id: string | null;
 }
 export interface MedalRow {
@@ -219,6 +219,7 @@ const MERIT_REASON: Record<MeritRow['reason'], string> = {
   purchase: 'Mua ở Tàng Bảo Các',
   undo: 'Bỏ đánh dấu nhiệm vụ',
   achievement: 'Thưởng thành tựu',
+  admin: 'Admin cấp',
 };
 
 const BALANCE_NOTE: Record<BalanceRow['type'], string> = {
@@ -430,7 +431,11 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     meritLedger: rows.merit.map((m) => ({
       id: m.id,
       delta: m.delta,
-      reason: m.ref_id?.startsWith(ACHIEVEMENT_REF_PREFIX) ? MERIT_REASON.achievement : MERIT_REASON[m.reason],
+      reason: m.ref_id?.startsWith(ACHIEVEMENT_REF_PREFIX)
+        ? MERIT_REASON.achievement
+        : m.ref_id?.startsWith('admin:')
+          ? MERIT_REASON.admin
+          : MERIT_REASON[m.reason],
       createdAt: m.at,
     })),
     medals,

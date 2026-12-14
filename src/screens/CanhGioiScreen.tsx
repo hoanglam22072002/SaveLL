@@ -1,6 +1,6 @@
 import {Award, CheckCircle2, Circle, Lock, Zap} from 'lucide-react';
 import {useState} from 'react';
-import {breakthroughStatus} from '../data/tuLuyen';
+import {breakthroughStatus, canBreak} from '../data/tuLuyen';
 import {DoKiepOverlay} from './canhGioi/DoKiepOverlay';
 import {balance} from '../config/balance';
 import {formatNumber} from '../lib/format';
@@ -10,10 +10,12 @@ export function CanhGioiScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const [doKiepOpen, setDoKiepOpen] = useState(false);
+  const adminSkip = useAppStore((s) => s.isAdmin && s.adminCfg.skipConditions);
 
   if (!snapshot) return null;
   const status = breakthroughStatus(snapshot);
   const rate = status ? status.baseRate : 0;
+  const canGo = status ? canBreak(status, adminSkip) : false;
 
 
   const {character, medals} = snapshot;
@@ -53,16 +55,16 @@ export function CanhGioiScreen() {
           </p>
           <button
             type="button"
-            disabled={!status.ready}
+            disabled={!canGo}
             onClick={() => setDoKiepOpen(true)}
             className={`mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${
-              status.ready
+              canGo
                 ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white shadow-lg'
                 : 'border border-[#F3EEE3]/15 bg-[#14161F] text-[#F3EEE3]/50'
             }`}
           >
-            {status.ready ? <Zap className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
-            <span>{status.ready ? 'Độ Kiếp Đột Phá' : 'Chưa đủ điều kiện'}</span>
+            {canGo ? <Zap className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
+            <span>{canGo ? 'Độ Kiếp Đột Phá' : 'Chưa đủ điều kiện'}</span>
           </button>
           {!status.conditions[status.conditions.length - 1].done && (
             <button

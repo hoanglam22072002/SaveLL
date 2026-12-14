@@ -9,6 +9,7 @@ import type {AppSnapshot, Repository} from './repository';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, planClaim} from './thanhTuu';
 import type {AchievementClaimResult} from './repository';
+import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
@@ -93,20 +94,24 @@ export class MockRepository implements Repository {
 
   async buyItemMock(itemId: string): Promise<AppSnapshot> {
     const c = this.state.character;
-    const plan = planPurchase(itemId, toOwned(this.state.inventory), c.meritPoints, c.realmKey, c.fullDayStreak7Count);
+    const free = adminFlags().freeShop;
+    const plan = free
+      ? planPurchase(itemId, toOwned(this.state.inventory), Number.MAX_SAFE_INTEGER, 'do-kiep', 999)
+      : planPurchase(itemId, toOwned(this.state.inventory), c.meritPoints, c.realmKey, c.fullDayStreak7Count);
     if (!plan.ok) throw new Error(plan.error);
+    const cost = free ? 0 : plan.cost;
     const now = new Date().toISOString();
     const name = this.state.shopItems.find((i) => i.id === itemId)?.name ?? itemId;
     this.state = {
       ...this.state,
-      character: {...c, meritPoints: c.meritPoints - plan.cost},
+      character: {...c, meritPoints: c.meritPoints - cost},
       inventory: [
         ...this.state.inventory,
         {itemId: plan.newItem.item_id, purchasedAt: now, equipped: false, itemType: plan.newItem.item_type, meta: plan.newItem.meta},
       ],
       meritLedger: [
         ...this.state.meritLedger,
-        {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mua ${name} (demo)`, createdAt: now},
+        {id: `merit-${Date.now()}`, delta: -cost, reason: `Mua ${name} (demo)`, createdAt: now},
       ],
     };
     return cloneSnapshot(this.state);
@@ -171,7 +176,8 @@ export class MockRepository implements Repository {
   }
 
   async breakthroughMock(useHoMach: boolean): Promise<{snapshot: AppSnapshot; result: BreakthroughResult}> {
-    const plan = planBreakthrough(this.state, useHoMach);
+    const a = adminFlags();
+    const plan = planBreakthrough(this.state, useHoMach, outcomeRand(a.breakOutcome), {skipConditions: a.skipConditions});
     if (!plan.ok) throw new Error(plan.error);
     const inventory = this.state.inventory.filter((i) => !plan.consume.includes(i.itemId));
     const c = this.state.character;
@@ -200,7 +206,8 @@ export class MockRepository implements Repository {
   }
 
   async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {
-    const plan = planRootPill(this.state, kind);
+    const a = adminFlags();
+    const plan = planRootPill(this.state, kind, outcomeRand(a.rootOutcome), {skipConditions: a.skipConditions});
     if (!plan.ok) throw new Error(plan.error);
     const parsed = parseRootKey(plan.newKey)!;
     this.state = {
@@ -259,5 +266,68 @@ export class MockRepository implements Repository {
         medalName: plan.medal ? def.medal?.name ?? null : null,
       },
     };
+  }
+  /** Bản demo: bật admin bằng localStorage `tlt-demo-admin` = '1' (chỉ để thử giao diện). */
+  async isAdmin(): Promise<boolean> {
+    try {
+      return localStorage.getItem('tlt-demo-admin') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  async adminActionMock(a: AdminAction): Promise<AppSnapshot> {
+    const iso = new Date().toISOString();
+    const c = this.state.character;
+    const idx = balance.realms.findIndex((r) => r.key === c.realmKey);
+    const withTuvi = (tuvi: number, ri: number) => {
+      const realm = balance.realms[ri];
+      return {...c, realmKey: realm.key, realmName: realm.name, cultivationXp: tuvi, subRealmName: realmInfo(tuvi, ri).subName};
+    };
+    switch (a.kind) {
+      case 'grant-merit':
+        this.state = {
+          ...this.state,
+          character: {...c, meritPoints: c.meritPoints + a.amount},
+          meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: a.amount, reason: 'Admin cấp', createdAt: iso}],
+        };
+        break;
+      case 'grant-pills':
+        this.state = {
+          ...this.state,
+          inventory: [
+            ...this.state.inventory,
+            ...pillRows(a.count, Math.random).map((p) => ({itemId: p.item_id, purchasedAt: iso, equipped: false, itemType: 'pill' as const, meta: p.meta})),
+          ],
+        };
+        break;
+      case 'tuvi-next':
+        this.state = {...this.state, character: withTuvi(Math.max(c.cultivationXp, tuviTarget(idx)), idx)};
+        break;
+      case 'set-realm': {
+        const ni = Math.max(0, balance.realms.findIndex((r) => r.key === a.realmKey));
+        this.state = {...this.state, character: withTuvi(Math.max(c.cultivationXp, balance.realms[ni].threshold), ni)};
+        break;
+      }
+      case 'set-root': {
+        const parsed = parseRootKey(a.rootKey);
+        if (!parsed) throw new Error('Tư chất không hợp lệ.');
+        this.state = {
+          ...this.state,
+          character: {...c, spiritRootKey: a.rootKey as typeof c.spiritRootKey, spiritRootName: rootKeyName(a.rootKey), ...parsed},
+        };
+        break;
+      }
+      case 'add-days':
+        this.state = {...this.state, character: {...c, daoAgeDays: c.daoAgeDays + a.days}};
+        break;
+      case 'set-streak':
+        this.state = {...this.state, character: {...c, streakDays: Math.max(0, Math.floor(a.days))}};
+        break;
+      case 'reset-achievements':
+        this.state = {...this.state, claimedAchievements: []};
+        break;
+    }
+    return cloneSnapshot(this.state);
   }
 }

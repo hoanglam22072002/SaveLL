@@ -56,6 +56,7 @@ function lockReason(item: ShopItem, realmKey: string, fullDay7: number): string 
 }
 
 export function TangBaoCacScreen() {
+  const adminFree = useAppStore((s) => s.isAdmin && s.adminCfg.freeShop);
   const snapshot = useAppStore((s) => s.snapshot);
   const buyItem = useAppStore((s) => s.buyItemMock);
   const lastOpened = useAppStore((s) => s.lastOpened);
@@ -138,6 +139,7 @@ export function TangBaoCacScreen() {
         <div className={`rounded-2xl border ${line} ${surface} px-5 py-2.5 text-center`}>
           <div className={`text-[10px] font-bold tracking-widest uppercase ${muted}`}>Tài Sản Hiện Có</div>
           <div className="mt-0.5 font-mono text-xl font-bold text-amber-300">🪙 {formatNumber(character.meritPoints)} CH</div>
+          {adminFree && <div className="mt-0.5 text-[10px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
         </div>
       </div>
 
@@ -160,12 +162,12 @@ export function TangBaoCacScreen() {
       <div className="grid gap-4">
         {items.map((item) => {
           const meta = ITEM_META[item.id];
-          const locked = lockReason(item, character.realmKey, character.fullDayStreak7Count);
+          const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);
           const isPill = item.type === 'pill';
           const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
           const owned = !blind && !isPill && inventory.some((i) => i.itemId === item.id);
-          const canAfford = character.meritPoints >= item.price;
+          const canAfford = adminFree || character.meritPoints >= item.price;
           return (
             <div
               key={item.id}
