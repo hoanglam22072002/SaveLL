@@ -118,25 +118,40 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
         </div>
       </div>
 
-      {/* D-24: Linh Thú bay lơ lửng, lấp lánh */}
+      {/* Linh Thú: hiệu ứng tăng theo bậc — Phàm đứng yên, không hiệu ứng; Linh bay nhẹ + quầng lục;
+          Huyền thêm sao lấp lánh + quầng lam; Thần thêm vòng hào quang thất sắc xoay + hạt sáng bay lên. */}
       {beast && (
-        <div className="dp-thu absolute right-3 bottom-3">
-          {SAO.map((p, i) => (
-            <span
-              key={i}
-              aria-hidden="true"
-              className="dp-sao"
-              style={{left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.d}s`}}
-            >
-              ✦
-            </span>
-          ))}
+        <div className={`absolute right-3 bottom-3 thu-bac-${beast.tier}`}>
+          {beast.tier === 'than' && (
+            <>
+              <span aria-hidden="true" className="thu-than-vong" />
+              {KHI.slice(0, 5).map((k, i) => (
+                <span
+                  key={`k${i}`}
+                  aria-hidden="true"
+                  className="thu-than-hat"
+                  style={{left: `${k.x}%`, bottom: `${k.y / 2}px`, animationDelay: `${k.d}s`}}
+                />
+              ))}
+            </>
+          )}
+          {(beast.tier === 'huyen' || beast.tier === 'than') &&
+            SAO.map((p, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className="dp-sao"
+                style={{left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.d}s`}}
+              >
+                ✦
+              </span>
+            ))}
           <img
             src={beast.image}
             alt="Linh Thú đồng hành"
             width={96}
             height={96}
-            className="relative h-[92px] w-auto max-w-[110px] object-contain drop-shadow-[0_0_10px_rgba(63,163,138,0.7)]"
+            className="thu-anh relative h-[92px] w-auto max-w-[110px] object-contain"
           />
         </div>
       )}
