@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.19 — 15/12/2026
+> Phiên bản: 0.20 — 15/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -147,3 +147,8 @@ Quy tắc khi dùng nhiều AI:
 ### 6i. Thêm 3 bộ ngoại trang (D-28, Sponsor yêu cầu 15/12/2026)
 - 3 bộ ngoại trang mới, vẽ bằng Gemini từ chính nhân vật chibi hiện có (đủ nam/nữ, đứng và ngồi thiền), bán ở Tàng Bảo Các, giá tăng theo độ đẹp: Tử Vân Tiên Y 2.000 CH (đẹp), Bạch Hạc Ngân Sương 5.000 CH (rất đẹp), Cửu Thiên Long Hoàng 12.000 CH (cực đẹp; bản nữ là Phượng Long Hoàng hậu). Chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Chưa đặt điều kiện cảnh giới.
 - Ảnh: `public/assets/ngoai-hinh/ngoai-trang/<id>-<nam|nu>.webp` (cao 900px) và `thien-<id>-<nam|nu>.webp` (cao 720px); ảnh gốc ở `anh-goc/d27/`. Mã bộ đồ thêm vào `ngoaiHinh.OUTFITS`, `baoCac.OUTFIT_OF_ITEM`, `ITEM_META`, `balance.shop.catalog`.
+
+### 6j. Ngoại trang Kiếm/Phật cho nam, mỗi bộ một dáng đứng (D-29, Sponsor yêu cầu 15/12/2026)
+- Thêm 2 bộ CHỈ DÀNH CHO NAM: Thanh Minh Kiếm Tiên 3.500 CH (cầm kiếm ngọc lam, tay kết kiếm chỉ; ngồi thiền có kiếm lơ lửng sau lưng) và Bồ Đề Phật Tử 8.000 CH (chắp tay niệm Phật, vầng Phật quang; ngồi thiền trên đài sen vàng). Chỉ để ngắm (INV-02, INV-10).
+- Bộ chỉ một giới khai báo `onlyGender` trong `ngoaiHinh.OUTFITS`; Tàng Bảo Các ẩn bộ đó với nhân vật giới kia; nếu lỡ mang thì `outfitImage`/`meditateImage` hiện bộ mặc định (`outfitAvailable`).
+- Mỗi bộ ngoại trang có dáng đứng riêng: Tử Vân cầm quạt giấy (nam) / ôm cành tử đằng (nữ); Bạch Hạc dang tay như cánh hạc, cầm lông hạc (nam) / thổi sáo ngọc (nữ); Long Hoàng chắp tay sau lưng, áo choàng tung bay (nam); Kiếm Tiên cầm kiếm; Phật Tử chắp tay. Dáng ngồi thiền giữ nguyên.

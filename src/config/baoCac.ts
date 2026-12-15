@@ -59,6 +59,8 @@ export const OUTFIT_OF_ITEM: Record<string, OutfitId> = {
   'ngoai-trang-tu-van': 'tu-van',
   'ngoai-trang-bach-hac': 'bach-hac',
   'ngoai-trang-long-hoang': 'long-hoang',
+  'ngoai-trang-kiem-tien': 'kiem-tien',
+  'ngoai-trang-phat-tu': 'phat-tu',
 };
 
 interface ItemMeta {
@@ -154,6 +156,8 @@ export const ITEM_META: Record<string, ItemMeta> = {
   'ngoai-trang-kim-lan': {chinese: '金鳞仙袍', description: 'Tiên bào lam mực thêu vảy vàng, lớp trong màu ngọc bích, mão kim ngọc — lễ phục của bậc tu sĩ có danh phận.'},
   'ngoai-trang-tu-van': {chinese: '紫云仙衣', description: 'Tiên y tím oải hương thêu mây bạc, áo sa mỏng tay rộng, trâm ngọc tím — nhẹ như mây tía buổi sớm.'},
   'ngoai-trang-bach-hac': {chinese: '白鹤银霜', description: 'Bạch y thêu hạc bay chỉ bạc, áo choàng sa băng lam, mão cánh hạc đính lam ngọc — sương giá lấp lánh quanh thân.'},
+  'ngoai-trang-kiem-tien': {chinese: '青冥剑仙', description: 'Kiếm bào trắng lam thêu mây kiếm chỉ bạc, áo choàng ngắn tung bay, kiếm ngọc lam bên mình — kiếm ý ngút trời. Chỉ dành cho nam tu.'},
+  'ngoai-trang-phat-tu': {chinese: '菩提佛子', description: 'Cà sa vàng đỏ viền kim tuyến, chuỗi bồ đề ngọc, vầng Phật quang sau đầu, hoa sen nở dưới chân — tâm tịnh như nước. Chỉ dành cho nam tu.'},
   'ngoai-trang-long-hoang': {chinese: '九天龙皇', description: 'Hoàng bào đỏ thắm thêu kim long, giáp vai đầu rồng, vương miện hồng ngọc, áo choàng lửa vàng — khí thế đế vương cửu thiên.'},
   'khung-truc-lam': {chinese: '竹林框', description: 'Khung trúc xanh mộc mạc.'},
   'khung-may-chieu': {chinese: '晚霞框', description: 'Khung mây chiều ánh vàng.'},

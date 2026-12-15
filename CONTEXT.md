@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0p. D-29 — 2 bộ nam Kiếm Tiên / Phật Tử, dáng đứng riêng từng bộ (15/12/2026)
+- Thêm `kiem-tien` 3.500 CH, `phat-tu` 8.000 CH (onlyGender 'nam'); vẽ lại dáng đứng Tử Vân nam/nữ, Bạch Hạc nam/nữ, Long Hoàng nam. Test 102/102.
+- Còn dở: dáng đứng Long Hoàng NỮ và Kim Lân (nam/nữ) chưa đổi — Gemini hết hạn mức ảnh, đặt lại 15:54.
+- Tách nền: script `outfit.py` (rembg isnet + lấp lỗ + cờ --key giữ kiếm phát sáng/vầng hào quang + bỏ bóng đổ dưới chân).
+
 ## 0o. D-28 — thêm 3 bộ ngoại trang (15/12/2026)
 - Tử Vân Tiên Y 2.000 CH, Bạch Hạc Ngân Sương 5.000 CH, Cửu Thiên Long Hoàng 12.000 CH; đủ nam/nữ, đứng + ngồi thiền (Gemini, tách nền rembg isnet + lấp lỗ áo sa mỏng, xóa dấu sao Gemini bằng inpaint).
 - Code: `ngoaiHinh.OUTFITS`, `baoCac.OUTFIT_OF_ITEM` (kiểu OutfitId) + `ITEM_META`, `balance.shop.catalog`. Test 100/100, build OK.

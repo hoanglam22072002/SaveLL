@@ -21,12 +21,24 @@ export const OUTFITS = [
   {id: 'tu-van', name: 'Tử Vân Tiên Y'},
   {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương'},
   {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng'},
+  // D-29 — 2 bộ chỉ dành cho nam, mỗi bộ có dáng đứng riêng
+  {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam'},
+  {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam'},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
 
+/** Bộ đồ chỉ có ảnh cho một giới (D-29) thì giới kia không mua/không mặc được. */
+export function outfitAvailable(id: OutfitId, gender: Gender): boolean {
+  const o = OUTFITS.find((x) => x.id === id);
+  return !o || !('onlyGender' in o) || o.onlyGender === gender;
+}
+function outfitFor(id: OutfitId, gender: Gender): OutfitId {
+  return outfitAvailable(id, gender) ? id : DEFAULT_OUTFIT_ID;
+}
+
 export function outfitImage(id: OutfitId, gender: Gender): string {
-  return `${BASE}/ngoai-trang/${id}-${gender}.webp`;
+  return `${BASE}/ngoai-trang/${outfitFor(id, gender)}-${gender}.webp`;
 }
 
 /** Khung avatar Ngũ hành (ảnh SIU) theo hệ chính; Băng dùng khung Thủy, Phong dùng khung Mộc. */
@@ -42,7 +54,7 @@ const FRAME_BY_ELEMENT: Record<ElementName, string> = {
 };
 /** Nhân vật ngồi thiền ở Động phủ (D-23). */
 export function meditateImage(id: OutfitId, gender: Gender): string {
-  return `${BASE}/ngoai-trang/thien-${id}-${gender}.webp`;
+  return `${BASE}/ngoai-trang/thien-${outfitFor(id, gender)}-${gender}.webp`;
 }
 
 export function frameFor(element: ElementName): string {

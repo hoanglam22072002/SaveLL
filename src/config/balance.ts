@@ -106,6 +106,9 @@ export const balance = {
       { id: 'ngoai-trang-tu-van',     type: 'outfit', name: 'Tử Vân Tiên Y',        price: 2000,  unlock: null },
       { id: 'ngoai-trang-bach-hac',   type: 'outfit', name: 'Bạch Hạc Ngân Sương',  price: 5000,  unlock: null },
       { id: 'ngoai-trang-long-hoang', type: 'outfit', name: 'Cửu Thiên Long Hoàng', price: 12000, unlock: null },
+      // D-29 — chỉ dành cho nam
+      { id: 'ngoai-trang-kiem-tien',  type: 'outfit', name: 'Thanh Minh Kiếm Tiên', price: 3500,  unlock: null },
+      { id: 'ngoai-trang-phat-tu',    type: 'outfit', name: 'Bồ Đề Phật Tử',        price: 8000,  unlock: null },
       // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
       { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
       { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },

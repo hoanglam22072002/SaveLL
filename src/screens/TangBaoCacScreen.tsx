@@ -15,7 +15,7 @@ import {
   SHOP_HEADER_IMAGE,
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
-import {DEFAULT_GENDER, frameFor, outfitImage} from '../config/ngoaiHinh';
+import {DEFAULT_GENDER, frameFor, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
@@ -75,7 +75,9 @@ export function TangBaoCacScreen() {
 
   if (!snapshot) return null;
   const {character, shopItems, inventory} = snapshot;
-  const items = shopItems.filter((i) => i.type === category);
+  const items = shopItems.filter(
+    (i) => i.type === category && !(i.type === 'outfit' && OUTFIT_OF_ITEM[i.id] && !outfitAvailable(OUTFIT_OF_ITEM[i.id], gender)),
+  );
 
   const renderImage = (item: ShopItem) => {
     if (item.type === 'frame') {
