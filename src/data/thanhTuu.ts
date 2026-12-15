@@ -15,7 +15,7 @@ export const ACHIEVEMENT_REF_PREFIX = 'thanh-tuu:';
 
 export type AchievementStat =
   | 'missionsDone' | 'fullDays' | 'streak7' | 'streakDays' | 'deposits' | 'incomes' | 'goalsDone'
-  | 'realm' | 'purchases' | 'pets' | 'thanPets' | 'gearWorn' | 'medals' | 'daoAge';
+  | 'realm' | 'purchases' | 'pets' | 'thanPets' | 'gearWorn' | 'medals' | 'daoAge' | 'claimed';
 
 /** Chỉ số cần đọc từ lịch sử (bảng) — phần còn lại lấy thẳng từ snapshot. */
 export interface AchievementHistory {
@@ -36,6 +36,8 @@ export interface AchievementDef {
   merit: number;
   pill?: string;
   medal?: {id: string; name: string; rarity: MedalRarityKey};
+  /** D-27: pháp tướng thưởng (không bán ở Tàng Bảo Các). */
+  phapTuong?: string;
 }
 
 export const ACHIEVEMENTS = balance.achievements as unknown as readonly AchievementDef[];
@@ -104,6 +106,9 @@ export function statValue(s: AppSnapshot, stat: AchievementStat): number {
       return s.medals.filter((m) => m.owned).length;
     case 'daoAge':
       return s.character.daoAgeDays;
+    case 'claimed':
+      // Thành tựu đặc biệt: đếm các thành tựu khác đã nhận.
+      return (s.claimedAchievements ?? []).filter((c) => c.id !== 'vien-man-dao-qua').length;
     default:
       return h[stat];
   }
@@ -137,6 +142,7 @@ export interface ClaimPlan {
   meritRef: string;
   pills: {item_id: string; item_type: 'pill'; meta: {pillId: string}}[];
   medal: {medal_id: string; rarity: MedalRarityKey} | null;
+  phapTuong: {item_id: string; item_type: 'phap-tuong'; equipped: false; meta: {phapTuongId: string}} | null;
 }
 
 export function planClaim(
@@ -158,5 +164,9 @@ export function planClaim(
     meritRef: `${ACHIEVEMENT_REF_PREFIX}${def.id}`,
     pills: def.pill ? [{item_id: `pill-${def.pill}-${hex()}`, item_type: 'pill', meta: {pillId: def.pill}}] : [],
     medal: def.medal && !ownsMedal ? {medal_id: def.medal.id, rarity: def.medal.rarity} : null,
+    phapTuong:
+      def.phapTuong && !s.inventory.some((i) => i.itemId === def.phapTuong)
+        ? {item_id: def.phapTuong, item_type: 'phap-tuong', equipped: false, meta: {phapTuongId: def.phapTuong}}
+        : null,
   };
 }

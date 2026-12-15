@@ -1,3 +1,4 @@
+import {phapTuongDef, phapTuongImage} from '../config/phapTuong';
 import {TuLuyenAura} from './TuLuyenAura';
 import {balance} from '../config/balance';
 import {
@@ -56,6 +57,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
   const outfit = meditateImage(outfitId, gender);
   /** Bậc pháp tướng = chỉ số đại cảnh giới (Luyện Khí 0 = chưa có). */
   const phapTuong = Math.max(0, balance.realms.findIndex((r) => r.key === realmKey));
+  const ptRieng = phapTuongDef(character.equippedPhapTuongId);
   const background =
     !previewRealm && character.equippedBackgroundId && BACKGROUND_IMAGE[character.equippedBackgroundId]
       ? BACKGROUND_IMAGE[character.equippedBackgroundId]
@@ -90,7 +92,20 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
       <div className="absolute inset-x-0 bottom-1 flex justify-center">
         <div className="relative" style={{'--aura': tierColor(character.qiClass)} as CSSProperties}>
           {/* D-24: Pháp tướng — từ Trúc Cơ trở lên, bóng hư ảnh khổng lồ của chính nhân vật hiện sau lưng, càng lên cao càng rõ */}
-          {phapTuong > 0 && (
+          {/* D-27: pháp tướng mua / nhận từ thành tựu thay cho pháp tướng mặc định theo cảnh giới */}
+          {ptRieng && (
+            <>
+              <span aria-hidden="true" className="phap-tuong-quang" style={{['--pt-glow' as string]: ptRieng.glow}} />
+              <img
+                src={phapTuongImage(ptRieng.id)}
+                alt=""
+                aria-hidden="true"
+                className="phap-tuong-rieng"
+                style={{['--pt-glow' as string]: ptRieng.glow}}
+              />
+            </>
+          )}
+          {!ptRieng && phapTuong > 0 && (
             <img
               src={outfit}
               alt=""

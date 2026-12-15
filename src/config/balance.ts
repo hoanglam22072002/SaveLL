@@ -111,6 +111,10 @@ export const balance = {
       { id: 'hop-the-dan',    type: 'pill', name: 'Hợp Thể Đan',    price: 4500, unlock: { realm: 'luyen-hu' } },
       { id: 'dai-thua-dan',   type: 'pill', name: 'Đại Thừa Đan',   price: 6000, unlock: { realm: 'hop-the' } },
       { id: 'do-kiep-dan',    type: 'pill', name: 'Độ Kiếp Đan',    price: 8000, unlock: { realm: 'dai-thua' } },
+      // D-27: Pháp tướng (chỉ để ngắm, hiện sau lưng nhân vật ở Động phủ). 3 món nhận từ thành tựu đặc biệt không bán.
+      { id: 'pt-thanh-lien-kiem-tien', type: 'phap-tuong', name: 'Thanh Liên Kiếm Tiên', price: 3000,  unlock: null },
+      { id: 'pt-kim-o-liet-nhat',      type: 'phap-tuong', name: 'Kim Ô Liệt Nhật',      price: 6000,  unlock: null },
+      { id: 'pt-bang-phuong-han-nguyet', type: 'phap-tuong', name: 'Băng Phượng Hàn Nguyệt', price: 10000, unlock: null },
       { id: 'ho-mach-dan',    type: 'pill', name: 'Hộ Mạch Đan',    price: 400,  unlock: null },
       { id: 'tien-pham-dan',  type: 'pill', name: 'Tiến Phẩm Đan',  price: 1500, unlock: null },
       { id: 'tay-tuy-dan',    type: 'pill', name: 'Tẩy Tủy Đan',    price: 3000, unlock: null },
@@ -201,7 +205,7 @@ export const balance = {
     { id: 'truc-co-ky-thanh',     cat: 'canh-gioi', stat: 'realm',        need: 1,   merit: 250,  pill: 'ho-mach-dan' },
     { id: 'kim-dan-so-hien',      cat: 'canh-gioi', stat: 'realm',        need: 2,   merit: 500,  medal: { id: 'medal-tt-kim-dan', name: 'Kim Đan Lệnh', rarity: 'linh' } },
     { id: 'nguyen-anh-xuat-khieu',cat: 'canh-gioi', stat: 'realm',        need: 3,   merit: 1000, pill: 'tien-pham-dan' },
-    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'tay-tuy-dan' },
+    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'tay-tuy-dan', phapTuong: 'pt-thanh-long-ngu-thien' },
     { id: 'so-nhap-bao-cac',      cat: 'bao-cac',   stat: 'purchases',    need: 1,   merit: 30 },
     { id: 'ngu-thu-chi-su',       cat: 'bao-cac',   stat: 'pets',         need: 5,   merit: 200 },
     { id: 'than-thu-nhan-chu',    cat: 'bao-cac',   stat: 'thanPets',     need: 1,   merit: 500 },
@@ -209,6 +213,17 @@ export const balance = {
     { id: 'huan-cong-hien-hach',  cat: 'bao-cac',   stat: 'medals',       need: 5,   merit: 300 },
     { id: 'nhat-nguyet-dao-linh', cat: 'dao-tam',   stat: 'daoAge',       need: 30,  merit: 100 },
     { id: 'bach-nhat-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 100, merit: 300,  medal: { id: 'medal-tt-bach-nhat', name: 'Bách Nhật Bài', rarity: 'pham' } },
-    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' } },
+    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' }, phapTuong: 'pt-cuu-vi-huyen-ho' },
+    // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu khác → pháp tướng Hỗn Độn Thiên Đế.
+    { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, phapTuong: 'pt-hon-don-thien-de' },
+  ],
+  /** D-27: toàn bộ pháp tướng. source 'shop' = mua ở Tàng Bảo Các; 'achievement' = thưởng thành tựu đặc biệt. */
+  phapTuong: [
+    { id: 'pt-thanh-lien-kiem-tien',   name: 'Thanh Liên Kiếm Tiên',   chinese: '青莲剑仙', source: 'shop',        glow: '#7cc8ff' },
+    { id: 'pt-kim-o-liet-nhat',        name: 'Kim Ô Liệt Nhật',        chinese: '金乌烈日', source: 'shop',        glow: '#ffb347' },
+    { id: 'pt-bang-phuong-han-nguyet', name: 'Băng Phượng Hàn Nguyệt', chinese: '冰凤寒月', source: 'shop',        glow: '#a8f0ff' },
+    { id: 'pt-thanh-long-ngu-thien',   name: 'Thanh Long Ngự Thiên',   chinese: '青龙御天', source: 'achievement', glow: '#5fe0a8' },
+    { id: 'pt-cuu-vi-huyen-ho',        name: 'Cửu Vĩ Huyễn Hồ',        chinese: '九尾幻狐', source: 'achievement', glow: '#e08cff' },
+    { id: 'pt-hon-don-thien-de',       name: 'Hỗn Độn Thiên Đế',       chinese: '混沌天帝', source: 'achievement', glow: '#ffe28a' },
   ],
 } as const;

@@ -140,4 +140,6 @@ Quy tắc khi dùng nhiều AI:
 - Linh Thú ở Hồ sơ dùng ảnh gốc có nền + hiệu ứng theo bậc như LinhThuIcon SIU; Động phủ giữ ảnh tách nền.
 - Hiệu ứng tu luyện ở Động phủ theo Phẩm Cấp: Hoàng quầng khí; Huyền + vòng linh quang; Địa + trận pháp dưới đất + vòng xoay ngược; Thiên + vòng phù văn bát quái + cột sáng; Thần + hào quang thất sắc, tia sáng, sao, hạt bảy màu. Phẩm Chất làm đậm dần.
 - Migration tùy chọn `20261215140000_tui_do.sql` (lý do 'decompose' cho sổ CH). Chưa chạy thì ghi 'undo' kèm ref 'phan-ra:'.
-- Còn làm tiếp: ảnh biểu tượng tab (vẽ AI) và pháp tướng mua/nhận từ thành tựu đặc biệt.
+- Biểu tượng tiêu đề 6 tab là ảnh chibi vẽ bằng Gemini (`public/assets/ngoai-hinh/tab/`), thay biểu tượng nét.
+- Pháp tướng (chỉ để ngắm, không tăng tu vi — INV-10): 3 món bán ở Tàng Bảo Các (Thanh Liên Kiếm Tiên 3.000 CH, Kim Ô Liệt Nhật 6.000 CH, Băng Phượng Hàn Nguyệt 10.000 CH) và 3 món thưởng thành tựu, không bán (Thanh Long Ngự Thiên — "Hóa Thần Vấn Đạo"; Cửu Vĩ Huyễn Hồ — "Nhất Niên Tu Hành"; Hỗn Độn Thiên Đế — thành tựu đặc biệt mới "Viên Mãn Đạo Quả": nhận đủ 23 thành tựu khác). Đổi pháp tướng ở Túi Đồ; ô Pháp Tướng ở Hồ sơ thay ô Pháp Bảo. Chưa có pháp tướng nào thì vẫn hiện pháp tướng mặc định theo cảnh giới (D-24). Ảnh vẽ bằng Gemini trên nền đen, hiển thị hòa trộn "screen".
+- Migration tùy chọn `20261215140000_tui_do.sql` cũng thêm loại đồ 'phap-tuong'; chưa chạy thì lưu dạng 'souvenir' kèm meta.phapTuongId.

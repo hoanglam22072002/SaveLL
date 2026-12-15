@@ -94,7 +94,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 
 ## 0n. D-27 đợt 1 (15/12/2026)
 - Túi Đồ kiểu SIU (`src/screens/hoSo/TuiDoPanel.tsx`), mua nhiều (`planPurchaseMany`), phân rã/khóa (`planDecompose`, meta.locked), huân chương sang Thành tựu (`screens/thanhTuu/MedalCollection.tsx`), ảnh đại diện Động phủ đồng bộ + khung phát sáng, Linh Thú Hồ sơ kiểu SIU (`components/LinhThuIcon.tsx`, ảnh `linh-thu-nen/`), hiệu ứng tu luyện theo tư chất (`components/TuLuyenAura.tsx`). 98/98 test.
-- Còn: đợt 2 ảnh biểu tượng 6 tab (vẽ Gemini), đợt 3 pháp tướng.
+- Đợt 2–3 xong: 6 ảnh biểu tượng tab + 6 pháp tướng (ảnh gốc ở `anh-goc/d27/`), `config/phapTuong.ts`, thành tựu đặc biệt "Viên Mãn Đạo Quả". 100/100 test.
 
 ## 0m. Làm nốt + ô trang bị (14/12/2026)
 - TRƯỚC KHI RA MẮT: bật lại `balance.breakthrough.requireAgeAndTribulation = true` (14/12 Sponsor tạm tắt điều kiện tuổi đạo + Thiên kiếp để thử đột phá; hiện chỉ cần đủ tu vi + có đan).

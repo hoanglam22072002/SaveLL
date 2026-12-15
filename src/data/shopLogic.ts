@@ -60,6 +60,9 @@ export function planPurchase(
     return {ok: true, cost: item.price, catalogId, newItem: {item_id: id, item_type: 'pill', meta: {pillId: item.id}}, blindBox: false};
   }
   if (owned.some((o) => o.item_id === catalogId)) return {ok: false, error: 'Đạo hữu đã có món này.'};
+  if (item.type === 'phap-tuong') {
+    return {ok: true, cost: item.price, catalogId, newItem: {item_id: item.id, item_type: 'phap-tuong', meta: {phapTuongId: item.id}}, blindBox: false};
+  }
   return {
     ok: true,
     cost: item.price,
@@ -70,7 +73,7 @@ export function planPurchase(
 }
 
 /** Loại chỉ mang 1 món cùng lúc. Trang bị: 1 món mỗi ô. Vật lưu niệm: bày nhiều món. */
-const EXCLUSIVE: InventoryType[] = ['frame', 'background', 'outfit', 'pet'];
+const EXCLUSIVE: InventoryType[] = ['frame', 'background', 'outfit', 'pet', 'phap-tuong'];
 
 /** Bấm Trang Bị/Gỡ Ra: trả danh sách món phải gỡ và trạng thái mới của món được bấm. */
 export function planEquipToggle(owned: readonly OwnedItem[], itemId: string) {
@@ -92,7 +95,7 @@ export function planEquipToggle(owned: readonly OwnedItem[], itemId: string) {
 /** Các trường "đang dùng" của nhân vật suy từ túi đồ. */
 export function equippedFields(
   inventory: readonly InventoryItem[],
-): Pick<Character, 'equippedFrameId' | 'equippedSouvenirIds' | 'equippedBackgroundId' | 'equippedOutfitId' | 'equippedPetId'> {
+): Pick<Character, 'equippedFrameId' | 'equippedSouvenirIds' | 'equippedBackgroundId' | 'equippedOutfitId' | 'equippedPetId' | 'equippedPhapTuongId'> {
   const first = (t: InventoryType) => inventory.find((i) => i.itemType === t && i.equipped)?.itemId ?? null;
   return {
     equippedFrameId: first('frame'),
@@ -100,6 +103,7 @@ export function equippedFields(
     equippedBackgroundId: first('background'),
     equippedOutfitId: first('outfit'),
     equippedPetId: first('pet'),
+    equippedPhapTuongId: first('phap-tuong'),
   };
 }
 

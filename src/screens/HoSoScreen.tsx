@@ -1,3 +1,4 @@
+import {phapTuongDef, phapTuongImage} from '../config/phapTuong';
 import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
 import {TuiDoPanel} from './hoSo/TuiDoPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
@@ -106,6 +107,7 @@ export function HoSoScreen() {
     .map((c) => ({id: c.id, ...ACHIEVEMENT_TEXT[c.id]}))
     .filter((t) => t.title);
   const topMedal = [...ownedMedals].sort((a, b) => b.buffPercent - a.buffPercent)[0];
+  const ptDung = phapTuongDef(character.equippedPhapTuongId);
   const beast = character.equippedPetId
     ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
     : null;
@@ -233,6 +235,7 @@ export function HoSoScreen() {
   };
 
   const TYPE_LABEL: Record<InventoryItem['itemType'], string> = {
+    'phap-tuong': 'Pháp tướng',
     gear: 'Trang bị',
     pet: 'Linh Thú',
     frame: 'Khung avatar',
@@ -348,15 +351,25 @@ export function HoSoScreen() {
               <div className="flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
             <div className="relative flex items-center gap-8">
-              <div className="flex flex-col items-center gap-1.5">
+              {/* D-27: ô Pháp Tướng (thay chỗ Pháp Bảo "sắp ra mắt"): pháp tướng đang dùng, bấm để đổi ở Túi Đồ */}
+              <button
+                type="button"
+                onClick={() => (ofType('phap-tuong').length ? setTab('inventory') : setActiveTab('tang-bao-cac'))}
+                className="flex flex-col items-center gap-1.5"
+                title={ofType('phap-tuong').length ? 'Đổi pháp tướng ở Túi Đồ' : 'Tới Tàng Bảo Các mua pháp tướng'}
+              >
                 <div
-                  title="Sắp ra mắt"
-                  className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-dashed border-purple-400/25 bg-purple-950/20"
+                  className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-purple-400/40 bg-black"
+                  style={ptDung ? {boxShadow: `0 0 14px ${ptDung.glow}`} : undefined}
                 >
-                  <Gem className="h-7 w-7 text-purple-300/40" />
+                  {ptDung ? (
+                    <img src={phapTuongImage(ptDung.id)} alt="" className="phap-tuong-xem h-full w-full object-cover" />
+                  ) : (
+                    <Gem className="h-7 w-7 text-purple-300/50" />
+                  )}
                 </div>
-                <span className={`text-[10px] ${muted}`}>Pháp Bảo</span>
-              </div>
+                <span className="max-w-[7rem] truncate text-[10px] text-purple-300">{ptDung ? ptDung.name : 'Pháp Tướng'}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => (ofType('pet').length ? setTab('pets') : setActiveTab('tang-bao-cac'))}

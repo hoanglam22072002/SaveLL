@@ -50,7 +50,6 @@ export function TopBar({title}: TopBarProps) {
   const activeTab = useAppStore((s) => s.activeTab);
   const claimable = useAppStore((s) => claimableCount(s.snapshot));
   const isAdmin = useAppStore((s) => s.isAdmin);
-  const TabIcon = TAB_ICON[activeTab];
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openDemoScreen = useAppStore((s) => s.openDemoScreen);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
@@ -81,11 +80,10 @@ export function TopBar({title}: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
       <div className="flex shrink-0 items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D9A441]/30 bg-gradient-to-br from-[#3FA38A]/25 to-[#D9A441]/15 shadow-[0_0_10px_rgba(63,163,138,0.25)]"
-        >
-          <TabIcon className="h-[18px] w-[18px] text-[#E8C46A]" />
+        <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center">
+          {/* D-27: ảnh biểu tượng vẽ bằng AI theo từng tab (thay biểu tượng nét) */}
+          <span className="absolute inset-1 rounded-full bg-[#D9A441]/15 blur-md" />
+          <img src={`/assets/ngoai-hinh/tab/${activeTab}.webp`} alt="" width={40} height={40} className="relative h-10 w-10 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
         </span>
         <span className="font-display text-[17px] leading-none font-semibold tracking-wide whitespace-nowrap text-[#F3EEE3]">{title}</span>
         

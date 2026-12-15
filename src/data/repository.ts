@@ -67,6 +67,8 @@ export interface AchievementClaimResult {
   merit: number;
   pills: string[];
   medalName: string | null;
+  /** D-27: tên pháp tướng nhận được (nếu có). */
+  phapTuongName?: string | null;
 }
 
 export interface Repository {

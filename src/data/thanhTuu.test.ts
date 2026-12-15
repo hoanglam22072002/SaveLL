@@ -103,3 +103,27 @@ describe('Đan lưu dự phòng (CSDL chưa có loại pill)', () => {
     expect(s.inventory[0]).toMatchObject({itemType: 'pill', meta: {pillId: 'truc-co-dan'}});
   });
 });
+
+describe('D-27 pháp tướng', () => {
+  it('mua pháp tướng ra dòng loại phap-tuong; thành tựu Hóa Thần tặng Thanh Long; Viên Mãn Đạo Quả đếm thành tựu đã nhận', async () => {
+    const {planPurchase} = await import('./shopLogic');
+    expect(planPurchase('pt-kim-o-liet-nhat', [], 10_000, 'luyen-khi', 0)).toMatchObject({
+      ok: true,
+      cost: 6000,
+      newItem: {item_type: 'phap-tuong', meta: {phapTuongId: 'pt-kim-o-liet-nhat'}},
+    });
+    const s = buildSnapshot(rows({character: {...rows().character!, realm: 'hoa-than'}}), T0);
+    expect(planClaim(s, 'hoa-than-van-dao', () => 0)).toMatchObject({ok: true, phapTuong: {item_id: 'pt-thanh-long-ngu-thien'}});
+    const inv = ACHIEVEMENTS.filter((a) => a.id !== 'vien-man-dao-qua').map((a) => ({
+      item_id: `thanh-tuu-${a.id}`, item_type: 'souvenir', obtained_at: iso, equipped: false, meta: {achievementId: a.id},
+    }));
+    const all = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
+    expect(planClaim(all, 'vien-man-dao-qua', () => 0)).toMatchObject({ok: true, phapTuong: {item_id: 'pt-hon-don-thien-de'}});
+  });
+  it('dòng souvenir có meta.phapTuongId đọc lại là pháp tướng', () => {
+    const inv = [{item_id: 'pt-kim-o-liet-nhat', item_type: 'souvenir', obtained_at: iso, equipped: true, meta: {phapTuongId: 'pt-kim-o-liet-nhat'}}];
+    const s = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
+    expect(s.inventory[0].itemType).toBe('phap-tuong');
+    expect(s.character.equippedPhapTuongId).toBe('pt-kim-o-liet-nhat');
+  });
+});

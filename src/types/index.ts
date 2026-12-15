@@ -5,9 +5,9 @@ export type {SpiritRootKey, QiClass, QiGrade} from '../config/linhCan';
 import type {QiClass, QiGrade, SpiritRootKey} from '../config/linhCan';
 export type ElementName = (typeof balance.elements)[number];
 export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
-export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit' | 'pill';
+export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit' | 'pill' | 'phap-tuong';
 /** Loại đồ trong túi (bảng inventory.item_type). Hộp mù khi mua ra luôn 'gear' hoặc 'pet'. */
-export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear' | 'pill';
+export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear' | 'pill' | 'phap-tuong';
 export type GearSlot =
   | 'vu_khi' | 'giap' | 'mu' | 'bao_tay' | 'giay' | 'ho_uyen' | 'day_chuyen' | 'ngoc_boi' | 'that_lung' | 'nhan';
 export interface InventoryMeta {
@@ -20,6 +20,8 @@ export interface InventoryMeta {
   /** Chỉ số trang bị (SIU), tính lúc mở hộp. */
   stats?: StatBlock;
   roll?: number;
+  /** D-27: mã pháp tướng (dòng lưu dự phòng dạng souvenir khi CSDL chưa nhận loại 'phap-tuong'). */
+  phapTuongId?: string;
   /** D-27: trang bị đã khóa (chống phân rã nhầm). */
   locked?: boolean;
   /** D-25: dòng ẩn đánh dấu thành tựu đã nhận. */
@@ -61,6 +63,8 @@ export interface Character {
   equippedBackgroundId: string | null;
   equippedOutfitId: string | null;
   equippedPetId: string | null;
+  /** D-27: pháp tướng đang dùng (null = pháp tướng mặc định theo cảnh giới). */
+  equippedPhapTuongId?: string | null;
   createdAt: string;
 }
 

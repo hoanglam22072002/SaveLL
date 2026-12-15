@@ -41,6 +41,7 @@ const CATEGORY_BADGE: Record<ShopItemType, string> = {
   background: 'NỀN',
   outfit: 'NGOẠI TRANG',
   souvenir: 'LƯU NIỆM',
+  'phap-tuong': 'PHÁP TƯỚNG',
 };
 
 function lockReason(item: ShopItem, realmKey: string, fullDay7: number): string | null {
@@ -90,6 +91,13 @@ export function TangBaoCacScreen() {
     }
     let src: string | undefined = ITEM_META[item.id]?.image;
     if (item.type === 'background') src = BACKGROUND_IMAGE[item.id];
+    if (item.type === 'phap-tuong') {
+      return (
+        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
+          <img src={ITEM_META[item.id]?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
+        </div>
+      );
+    }
     if (item.type === 'outfit' && OUTFIT_OF_ITEM[item.id]) src = outfitImage(OUTFIT_OF_ITEM[item.id], gender);
     const blind = isGearBox(item.id) || isEgg(item.id);
     return (

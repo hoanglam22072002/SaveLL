@@ -13,11 +13,12 @@ import {useAppStore} from '../../store/useAppStore';
  * Trang bị chưa mặc: lọc theo ô và Phẩm Cấp, so với món đang mặc (mũi tên mạnh/yếu), khóa, phân rã (hàng loạt) ra CH.
  * Linh Thú không nằm ở đây — xem tab Linh Thú.
  */
-type Section = 'all' | 'pill' | 'gear' | 'background' | 'outfit' | 'frame' | 'souvenir';
+type Section = 'all' | 'pill' | 'gear' | 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir';
 const SECTIONS: {id: Section; label: string}[] = [
   {id: 'all', label: 'Tất Cả'},
   {id: 'pill', label: 'Đan Dược'},
   {id: 'gear', label: 'Trang Bị'},
+  {id: 'phap-tuong', label: 'Pháp Tướng'},
   {id: 'background', label: 'Nền Động Phủ'},
   {id: 'outfit', label: 'Ngoại Trang'},
   {id: 'frame', label: 'Khung'},
@@ -26,6 +27,7 @@ const SECTIONS: {id: Section; label: string}[] = [
 const TITLE: Record<Exclude<Section, 'all'>, string> = {
   pill: 'Đan Dược',
   gear: 'Trang Bị Chưa Mặc',
+  'phap-tuong': 'Pháp Tướng',
   background: 'Nền Động Phủ',
   outfit: 'Ngoại Trang',
   frame: 'Khung Ảnh Đại Diện',
@@ -117,7 +119,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const grid = 'grid grid-cols-4 gap-3';
   const show = (s: Exclude<Section, 'all'>) => section === 'all' || section === s;
 
-  const simpleSection = (t: 'background' | 'outfit' | 'frame' | 'souvenir') => {
+  const simpleSection = (t: 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir') => {
     const list = ofType(t);
     if (!list.length || !show(t)) return null;
     return (
@@ -136,7 +138,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 }`}
               >
                 {img ? (
-                  <img src={img} alt="" className={`h-full w-full ${t === 'background' ? 'object-cover' : 'object-contain p-1.5'}`} />
+                  <img src={img} alt="" className={`h-full w-full ${t === 'background' ? 'object-cover' : t === 'phap-tuong' ? 'bg-black object-cover' : 'object-contain p-1.5'}`} />
                 ) : (
                   <span className="p-1 text-[10px] text-[#F3EEE3]/70">{inventoryName(inv)}</span>
                 )}
@@ -357,7 +359,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         </div>
       )}
 
-      {(['background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
+      {(['phap-tuong', 'background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
 
       {/* Chi tiết món đang chọn */}
       {(selPill || sel) && (

@@ -124,6 +124,12 @@ export interface DbRows {
 const DAY_MS = 86_400_000;
 /** Dòng ẩn trong túi đồ giữ ảnh đại diện khi bảng characters chưa có cột avatar_url. */
 export const AVATAR_ITEM_ID = 'ho-so-anh-dai-dien';
+/** Đồ lưu dự phòng dạng 'souvenir' khi CSDL chưa nhận loại mới (pill — D-24, phap-tuong — D-27): đọc lại đúng loại. */
+export function normalizedType(i: {item_type: InventoryType; meta?: InventoryMeta | null}): InventoryType {
+  if (i.meta?.pillId) return 'pill';
+  if (i.meta?.phapTuongId) return 'phap-tuong';
+  return i.item_type;
+}
 const VN_OFFSET_MS = 7 * HOUR_MS;
 
 const n = (x: number | string | null | undefined): number => (x === null || x === undefined ? 0 : Number(x));
@@ -323,7 +329,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     purchasedAt: i.obtained_at,
     equipped: i.equipped,
     // Đan lưu dự phòng dạng souvenir khi CSDL chưa nhận loại 'pill' (migration D-24) — vẫn là đan.
-    itemType: i.meta?.pillId ? 'pill' : i.item_type,
+    itemType: normalizedType(i),
     meta: i.meta ?? null,
   }));
 

@@ -1,3 +1,4 @@
+import {phapTuongDef, phapTuongImage} from './phapTuong';
 import {balance} from './balance';
 import {classInfo, gradeInfo, type QiClass, type QiGrade} from './linhCan';
 import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId} from './ngoaiHinh';
@@ -20,6 +21,7 @@ export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
   {id: 'background', label: '🏞️ Nền Động Phủ'},
   {id: 'outfit', label: '👘 Ngoại Trang'},
   {id: 'souvenir', label: '🏺 Vật Lưu Niệm'},
+  {id: 'phap-tuong', label: '🌌 Pháp Tướng'},
 ];
 
 export const GEAR_SLOTS: {key: GearSlot; name: string; chinese: string}[] = [
@@ -63,6 +65,37 @@ interface ItemMeta {
 }
 
 export const ITEM_META: Record<string, ItemMeta> = {
+  // D-27: Pháp tướng
+  'pt-thanh-lien-kiem-tien': {
+    chinese: '青莲剑仙',
+    description: 'Kiếm tiên tọa trên đài sen xanh, vạn thanh phi kiếm xếp thành vầng hào quang sau lưng. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-thanh-lien-kiem-tien.webp',
+  },
+  'pt-kim-o-liet-nhat': {
+    chinese: '金乌烈日',
+    description: 'Kim Ô ba chân dang cánh trước vầng thái dương rực cháy, chiếu sáng cả động phủ. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-kim-o-liet-nhat.webp',
+  },
+  'pt-bang-phuong-han-nguyet': {
+    chinese: '冰凤寒月',
+    description: 'Băng phượng kết từ pha lê hàn khí, đuôi dài như dải ngân hà dưới vầng trăng khuyết. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-bang-phuong-han-nguyet.webp',
+  },
+  'pt-thanh-long-ngu-thien': {
+    chinese: '青龙御天',
+    description: 'Thanh Long cuộn mình giữa mây lành, ngậm minh châu. Phần thưởng thành tựu "Hóa Thần Vấn Đạo", không bán.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-thanh-long-ngu-thien.webp',
+  },
+  'pt-cuu-vi-huyen-ho': {
+    chinese: '九尾幻狐',
+    description: 'Cửu vĩ hồ xòe chín đuôi như quạt lông, hồ hỏa lơ lửng. Phần thưởng thành tựu "Nhất Niên Tu Hành", không bán.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-cuu-vi-huyen-ho.webp',
+  },
+  'pt-hon-don-thien-de': {
+    chinese: '混沌天帝',
+    description: 'Thiên Đế khoác giáp tinh hà, vương miện ánh sáng, phù văn vàng xoay quanh. Phần thưởng thành tựu "Viên Mãn Đạo Quả", không bán.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-hon-don-thien-de.webp',
+  },
   'bao-hop-so-cap': {
     chinese: '初级装备宝盒',
     description:
@@ -260,6 +293,7 @@ export function inventoryName(inv: InventoryItem): string {
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return petDisplayName(inv.meta.petId);
   if (inv.itemType === 'pill' && inv.meta?.pillId) return balance.shop.catalog.find((c) => c.id === inv.meta?.pillId)?.name ?? inv.meta.pillId;
+  if (inv.itemType === 'phap-tuong') return phapTuongDef(inv.meta?.phapTuongId ?? inv.itemId)?.name ?? inv.itemId;
   return balance.shop.catalog.find((c) => c.id === inv.itemId)?.name ?? inv.itemId;
 }
 
@@ -271,6 +305,7 @@ export function inventoryImage(inv: InventoryItem): string | undefined {
   if (inv.itemType === 'pet' && inv.meta?.petId) return spiritBeast(inv.meta.petId as SpiritBeastId).image;
   if (inv.itemType === 'pill' && inv.meta?.pillId) return ITEM_META[inv.meta.pillId]?.image;
   if (inv.itemType === 'background') return BACKGROUND_IMAGE[inv.itemId];
+  if (inv.itemType === 'phap-tuong') return phapTuongImage(inv.meta?.phapTuongId ?? inv.itemId);
   if (inv.itemType === 'outfit' && OUTFIT_OF_ITEM[inv.itemId]) return `${BASE}/ngoai-trang/${OUTFIT_OF_ITEM[inv.itemId]}-nam.webp`;
   return ITEM_META[inv.itemId]?.image;
 }

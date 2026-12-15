@@ -1,3 +1,4 @@
+import {phapTuongDef} from '../config/phapTuong';
 import {equippedFields, planDecompose, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
 import {planBreakthrough, planRootPill} from './tuLuyen';
 import {balance} from '../config/balance';
@@ -262,6 +263,7 @@ export class MockRepository implements Repository {
       inventory: [
         ...this.state.inventory,
         ...plan.pills.map((p) => ({itemId: p.item_id, purchasedAt: iso, equipped: false, itemType: 'pill' as const, meta: p.meta})),
+        ...(plan.phapTuong ? [{itemId: plan.phapTuong.item_id, purchasedAt: iso, equipped: false, itemType: 'phap-tuong' as const, meta: plan.phapTuong.meta}] : []),
       ],
       medals: this.state.medals.map((m) => (plan.medal && m.id === plan.medal.medal_id ? {...m, owned: true, unlockedAt: iso} : m)),
       meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Thưởng thành tựu', createdAt: iso}],
@@ -274,6 +276,7 @@ export class MockRepository implements Repository {
         merit: plan.merit,
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
+        phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
       },
     };
   }

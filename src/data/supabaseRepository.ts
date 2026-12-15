@@ -1,8 +1,9 @@
+import {phapTuongDef} from '../config/phapTuong';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
 import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
 import {planBreakthrough, planRootPill} from './tuLuyen';
-import {AVATAR_ITEM_ID, realmIndexOfKey} from './supabaseLogic';
+import {AVATAR_ITEM_ID, normalizedType, realmIndexOfKey} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
 import {balance} from '../config/balance';
@@ -90,7 +91,7 @@ export class SupabaseRepository implements Repository {
       missions: mis.data ?? [],
       merit: mer.data ?? [],
       medals: med.data ?? [],
-      inventory: inv.data ?? [],
+      inventory: (inv.data ?? []).map((r) => ({...r, item_type: normalizedType(r)})),
     } as DbRows;
   }
 
@@ -101,8 +102,9 @@ export class SupabaseRepository implements Repository {
   private async insertInventory(items: {item_type: string; meta?: unknown}[] | {item_type: string; meta?: unknown}) {
     const list = Array.isArray(items) ? items : [items];
     let r = await this.db.from('inventory').insert(list);
-    if (r.error?.code === '23514' && list.some((i) => i.item_type === 'pill')) {
-      r = await this.db.from('inventory').insert(list.map((i) => (i.item_type === 'pill' ? {...i, item_type: 'souvenir'} : i)));
+    const fallback = ['pill', 'phap-tuong'];
+    if (r.error?.code === '23514' && list.some((i) => fallback.includes(i.item_type))) {
+      r = await this.db.from('inventory').insert(list.map((i) => (fallback.includes(i.item_type) ? {...i, item_type: 'souvenir'} : i)));
     }
     return r;
   }
@@ -443,6 +445,11 @@ export class SupabaseRepository implements Repository {
         if (m.error && m.error.code !== '23505') fail('Ghi huân chương', m.error);
         wrote = true;
       }
+      if (plan.phapTuong) {
+        const pt = await this.insertInventory(plan.phapTuong);
+        if (pt.error && pt.error.code !== '23505') fail('Ghi pháp tướng', pt.error);
+        wrote = true;
+      }
       for (const pill of plan.pills) {
         const p = await this.insertInventory(pill);
         if (p.error) fail('Ghi đan dược', p.error);
@@ -467,6 +474,7 @@ export class SupabaseRepository implements Repository {
         merit: plan.merit,
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
+        phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
       },
     };
   }

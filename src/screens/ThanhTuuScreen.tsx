@@ -1,5 +1,6 @@
+import {phapTuongDef} from '../config/phapTuong';
 import {MedalCollection} from './thanhTuu/MedalCollection';
-import {Award, Check, Gift, Lock, Medal as MedalIcon, Trophy} from 'lucide-react';
+import {Award, Check, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
 import {ITEM_META} from '../config/baoCac';
@@ -198,6 +199,11 @@ export function ThanhTuuScreen() {
                       {v.def.medal.name} +{Math.round(medalRarity.buff * 100)}%
                     </span>
                   )}
+                  {v.def.phapTuong && (
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-purple-400/40 bg-purple-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-purple-200">
+                      <Sparkles className="h-3 w-3" /> Pháp tướng {phapTuongDef(v.def.phapTuong)?.name}
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 text-[10.5px] text-cyan-300/90">
                     <Award className="h-3 w-3" /> Danh hiệu
                   </span>
@@ -252,6 +258,11 @@ export function ThanhTuuScreen() {
                   <Gift className="h-4 w-4" /> {p} ×1 (đã vào Túi Đồ)
                 </div>
               ))}
+              {result.phapTuongName && (
+                <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-purple-200">
+                  <Sparkles className="h-4 w-4" /> Pháp tướng: {result.phapTuongName} (đổi ở Túi Đồ)
+                </div>
+              )}
               {result.medalName && (
                 <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-sky-300">
                   <MedalIcon className="h-4 w-4" /> Huân chương: {result.medalName}
