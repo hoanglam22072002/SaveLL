@@ -5,6 +5,26 @@ import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
 
 /** Khung vàng/ngọc cho các khung mua ở Tàng Bảo Các (chưa có ảnh riêng). */
+/** D-27: màu vầng sáng quanh khung (như khung Ngũ hành SIU phát sáng). */
+const ELEMENT_GLOW: Record<string, string> = {
+  Kim: 'rgba(232,210,138,0.75)',
+  Mộc: 'rgba(111,191,115,0.75)',
+  Thủy: 'rgba(79,179,217,0.75)',
+  Hỏa: 'rgba(232,93,42,0.75)',
+  Thổ: 'rgba(201,154,75,0.75)',
+  Lôi: 'rgba(150,120,255,0.8)',
+  Băng: 'rgba(170,225,255,0.8)',
+  Phong: 'rgba(120,230,200,0.75)',
+};
+const SHOP_FRAME_GLOW: Record<string, string> = {
+  'khung-truc-lam': 'rgba(63,163,138,0.8)',
+  'khung-may-chieu': 'rgba(217,164,65,0.8)',
+  'khung-truc-co': 'rgba(56,189,248,0.8)',
+  'khung-ket-dan': 'rgba(251,191,36,0.85)',
+  'khung-loi-van': 'rgba(167,139,250,0.85)',
+  'khung-thanh-lien': 'rgba(110,231,183,0.8)',
+};
+
 const SHOP_FRAME_RING: Record<string, string> = {
   'khung-truc-lam': 'ring-[#3FA38A]',
   'khung-may-chieu': 'ring-[#D9A441]',
@@ -44,8 +64,10 @@ export function AvatarFrame({
   const outfit =
     (isDemo ? demoOutfit : null) ?? (outfitItemId ? OUTFIT_OF_ITEM[outfitItemId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const ring = frameId ? SHOP_FRAME_RING[frameId] : null;
+  const glow = (frameId && SHOP_FRAME_GLOW[frameId]) || ELEMENT_GLOW[element] || 'rgba(63,163,138,0.7)';
   return (
-    <div className="relative shrink-0" style={{width: size, height: size}}>
+    <div className="relative shrink-0" style={{width: size, height: size, ['--avt-glow' as string]: glow}}>
+      <span aria-hidden="true" className="avt-aura" />
       <div
         className={`absolute overflow-hidden rounded-full bg-[#14161F] ${
           ring ? `inset-[6%] ${size < 48 ? 'ring-2' : 'ring-4'} ${ring}` : 'inset-[15%]'

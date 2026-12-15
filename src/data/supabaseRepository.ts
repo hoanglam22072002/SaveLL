@@ -15,6 +15,7 @@ import {
   planNewCharacter,
   planToggleMission,
   planWithdraw,
+  meritTotal,
   vnDate,
   normalizeSettings,
   type DbRows,
@@ -24,7 +25,7 @@ import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
-import {planPurchase} from './shopLogic';
+import {planDecompose, planPurchaseMany} from './shopLogic';
 import {parseRootKey} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
 
@@ -200,20 +201,46 @@ export class SupabaseRepository implements Repository {
     return this.getSnapshot();
   }
 
-  async buyItemMock(itemId: string): Promise<AppSnapshot> {
+  async buyItemMock(itemId: string, qty = 1): Promise<AppSnapshot> {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
     // Hộp mù: kết quả random (crypto) được tính và LƯU trước khi giao diện hiện (INV-04).
-    // D-26: admin mua miễn phí, bỏ qua khóa mở bán (không ghi sổ CH).
+    // D-26: admin mua miễn phí, bỏ qua khóa mở bán (không ghi sổ CH). D-27: mua nhiều cái một lần.
     const free = adminFlags().freeShop;
-    const plan = free ? planPurchase(itemId, rows.inventory, Number.MAX_SAFE_INTEGER, 'do-kiep', 999) : planBuy(rows, itemId);
+    const plan = free
+      ? planPurchaseMany(itemId, rows.inventory, Number.MAX_SAFE_INTEGER, 'do-kiep', 999, qty)
+      : planPurchaseMany(itemId, rows.inventory, meritTotal(rows), rows.character!.realm, 0, qty);
     if (!plan.ok) throw new Error(plan.error);
     if (!free) {
       const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: plan.catalogId});
       if (l.error) fail('Trừ điểm cống hiến', l.error);
     }
-    const i = await this.insertInventory(plan.newItem);
+    const i = await this.insertInventory(plan.items);
     if (i.error) fail('Cất vào túi đồ', i.error);
+    return this.getSnapshot();
+  }
+
+  async decomposeGearMock(ids: string[]): Promise<{snapshot: AppSnapshot; merit: number; count: number}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planDecompose(rows.inventory, ids);
+    if (!plan.ok) throw new Error(plan.error);
+    const d = await this.db.from('inventory').delete().in('item_id', plan.ids);
+    if (d.error) fail('Phân rã', d.error);
+    const row = {delta: plan.merit, reason: 'decompose', ref_id: `phan-ra:${plan.ids.length}:${now}`};
+    let l = await this.db.from('merit_ledger').insert(row);
+    // CSDL chưa có lý do 'decompose' (migration D-27): ghi 'undo', vẫn nhận ra nhờ ref_id 'phan-ra:'.
+    if (l.error?.code === '23514') l = await this.db.from('merit_ledger').insert({...row, reason: 'undo'});
+    if (l.error) fail('Cộng điểm cống hiến', l.error);
+    return {snapshot: await this.getSnapshot(), merit: plan.merit, count: plan.ids.length};
+  }
+
+  async toggleGearLockMock(itemId: string): Promise<AppSnapshot> {
+    const rows = await this.requireCharacter(Date.now());
+    const row = rows.inventory.find((i) => i.item_id === itemId);
+    if (!row) throw new Error('Không tìm thấy món này.');
+    const u = await this.db.from('inventory').update({meta: {...(row.meta ?? {}), locked: !row.meta?.locked}}).eq('item_id', itemId);
+    if (u.error) fail('Khóa trang bị', u.error);
     return this.getSnapshot();
   }
 

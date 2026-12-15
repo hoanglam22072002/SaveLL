@@ -173,6 +173,16 @@ export const balance = {
       'trung-than-thoai': { pham: 0,   linh: 0,    huyen: 0,    than: 1 },
     },
   },
+  // D-27: phân rã trang bị chưa mặc ra CH (số của SIU, đổi Linh Thạch SIU → CH), random trong [min, max].
+  gearDecompose: {
+    hoang: { min: 10, max: 20 },
+    huyen: { min: 20, max: 30 },
+    dia:   { min: 30, max: 40 },
+    thien: { min: 40, max: 50 },
+    than:  { min: 50, max: 60 },
+  },
+  /** D-27: số lượng tối đa mỗi lần mua ở Tàng Bảo Các (đan, hộp mù, trứng). */
+  shopMaxQty: 99,
   // D-25: Thành tựu — mốc một lần, đạt thì bấm nhận thưởng (CH, đan dược, huân chương thành tựu, danh hiệu).
   // stat: chỉ số được đếm (xem data/thanhTuu.ts). Huân chương thành tựu có buff theo độ hiếm như medal.rarities,
   // tổng buff huân chương vẫn bị kẹp ở medal.buffCap.

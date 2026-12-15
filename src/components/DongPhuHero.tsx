@@ -1,3 +1,4 @@
+import {TuLuyenAura} from './TuLuyenAura';
 import {balance} from '../config/balance';
 import {
   backgroundFor,
@@ -98,16 +99,8 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
               style={{height: `${Math.min(330, 270 + phapTuong * 10)}px`, opacity: Math.min(0.75, 0.32 + phapTuong * 0.07)}}
             />
           )}
-          <span aria-hidden="true" className="dp-aura" />
-          <span aria-hidden="true" className="dp-aura-ring" />
-          {KHI.map((k, i) => (
-            <span
-              key={i}
-              aria-hidden="true"
-              className="dp-khi"
-              style={{left: `${k.x}%`, bottom: `${k.y}px`, animationDelay: `${k.d}s`, animationDuration: `${k.t}s`}}
-            />
-          ))}
+          {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
+          <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} />
           <img
             src={outfit}
             alt={`${character.daoName} đang ngồi thiền`}

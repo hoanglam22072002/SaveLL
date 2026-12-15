@@ -1,3 +1,4 @@
+import {isStackable} from '../data/shopLogic';
 import {Lock, Search, X} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
@@ -67,6 +68,9 @@ export function TangBaoCacScreen() {
   const [category, setCategory] = useState<ShopItemType>('pill');
   const [rateItem, setRateItem] = useState<ShopItem | null>(null);
   const [buying, setBuying] = useState<string | null>(null);
+  // D-27: số lượng muốn mua của từng món (đan, hộp mù, trứng).
+  const [qtyOf, setQtyOf] = useState<Record<string, number>>({});
+  const lastOpenedList = useAppStore((s) => s.lastOpenedList);
 
   if (!snapshot) return null;
   const {character, shopItems, inventory} = snapshot;
@@ -167,7 +171,10 @@ export function TangBaoCacScreen() {
           const isPill = item.type === 'pill';
           const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
           const owned = !blind && !isPill && inventory.some((i) => i.itemId === item.id);
-          const canAfford = adminFree || character.meritPoints >= item.price;
+          const stack = isStackable(item.id);
+          const qty = stack ? qtyOf[item.id] ?? 1 : 1;
+          const setQty = (n: number) => setQtyOf((m) => ({...m, [item.id]: Math.max(1, Math.min(balance.shopMaxQty, Math.floor(n) || 1))}));
+          const canAfford = adminFree || character.meritPoints >= item.price * qty;
           return (
             <div
               key={item.id}
@@ -192,14 +199,55 @@ export function TangBaoCacScreen() {
                   </p>
                 )}
               </div>
+              {stack && !locked && (
+                <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
+                  <span className={`text-xs ${secondary}`}>Số lượng</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setQty(qty - 1)}
+                      className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
+                      aria-label="Giảm số lượng"
+                    >
+                      −
+                    </button>
+                    <input
+                      inputMode="numeric"
+                      value={qty}
+                      onChange={(e) => setQty(Number(e.target.value.replace(/\D/g, '')))}
+                      className={`h-8 w-12 rounded-lg border ${line} bg-[#14161F] text-center font-mono text-sm font-bold ${primary}`}
+                      aria-label="Số lượng muốn mua"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setQty(qty + 1)}
+                      className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
+                      aria-label="Tăng số lượng"
+                    >
+                      +
+                    </button>
+                    {[5, 10].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setQty(n)}
+                        className={`h-8 rounded-lg border ${line} ${surfaceAlt} px-2 font-mono text-[11px] ${secondary}`}
+                      >
+                        ×{n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className={`flex items-center justify-between border-t ${line} pt-3`}>
-                <div className="flex items-center gap-1 font-mono text-sm font-bold text-amber-300">
-                  🪙 {formatNumber(item.price)} CH
+                <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
+                  <span>🪙 {formatNumber(item.price * qty)} CH</span>
+                  {qty > 1 && <span className={`text-[10px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
                 </div>
                 <button
                   onClick={async () => {
                     setBuying(item.id);
-                    await buyItem(item.id);
+                    await buyItem(item.id, qty);
                     setBuying(null);
                   }}
                   disabled={owned || !!locked || !canAfford || buying !== null}
@@ -272,18 +320,31 @@ export function TangBaoCacScreen() {
             <div className="font-mono text-[10px] tracking-widest text-amber-300 uppercase">
               {lastOpened?.itemType === 'pet' ? 'Linh Thú Phá Xác' : 'Khai Mở Thành Công'}
             </div>
-            {opened.image && (
+            {lastOpenedList.length <= 1 && opened.image && (
               <div className={`mx-auto h-32 w-32 overflow-hidden rounded-2xl border ${line} ${surfaceAlt}`}>
                 <img src={opened.image} alt="" className="h-full w-full object-contain" />
               </div>
             )}
+            {lastOpenedList.length <= 1 && (
             <div
               className={`text-lg font-bold ${openedStyle ? openedStyle.className : primary}`}
               style={openedStyle?.style as CSSProperties | undefined}
             >
               {opened.name}
             </div>
-            <p className={`text-xs ${muted}`}>Đã cất vào Túi Đồ — vào Hồ sơ để trang bị.</p>
+            )}
+            {lastOpenedList.length > 1 && (
+              <div className="grid max-h-56 grid-cols-4 gap-2 overflow-y-auto">
+                {lastOpenedList.map((it) => (
+                  <div key={it.itemId} title={inventoryName(it)} className={`aspect-square overflow-hidden rounded-xl border ${line} ${surfaceAlt} p-1`}>
+                    <img src={inventoryImage(it)} alt={inventoryName(it)} className="h-full w-full object-contain" />
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className={`text-xs ${muted}`}>
+              {lastOpenedList.length > 1 ? `Khai mở ${lastOpenedList.length} món, đã cất vào Túi Đồ.` : 'Đã cất vào Túi Đồ — vào Hồ sơ để trang bị.'}
+            </p>
             <button
               onClick={clearLastOpened}
               className="w-full rounded-full bg-[#F3EEE3] py-2.5 text-xs font-semibold text-[#14161F] hover:opacity-90"

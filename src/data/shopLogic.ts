@@ -106,3 +106,45 @@ export function equippedFields(
 export function toOwned(inventory: readonly InventoryItem[]): OwnedItem[] {
   return inventory.map((i) => ({item_id: i.itemId, item_type: i.itemType, equipped: i.equipped, meta: i.meta ?? null}));
 }
+
+/** Đồ mua được nhiều cái một lần (D-27): đan dược, bảo hộp trang bị, trứng Linh Thú. Đồ khác chỉ 1. */
+export function isStackable(catalogId: string): boolean {
+  const item = balance.shop.catalog.find((c) => c.id === catalogId);
+  return Boolean(item && (item.type === 'pill' || isGearBox(catalogId) || isEgg(catalogId)));
+}
+
+/** D-27: mua `qty` món một lần — tổng giá, mỗi hộp mù random riêng (trứng không nở trùng con đã có). */
+export function planPurchaseMany(
+  catalogId: string,
+  owned: readonly OwnedItem[],
+  merit: number,
+  realmKey: string,
+  fullDayStreak7Count: number,
+  qty: number,
+  rand: () => number = cryptoRandom,
+): {ok: true; cost: number; catalogId: string; items: {item_id: string; item_type: InventoryType; meta: InventoryMeta | null}[]} | {ok: false; error: string} {
+  const n = Math.max(1, Math.min(balance.shopMaxQty, Math.floor(qty) || 1));
+  if (n > 1 && !isStackable(catalogId)) return {ok: false, error: 'Món này chỉ mua được 1 cái.'};
+  const items: {item_id: string; item_type: InventoryType; meta: InventoryMeta | null}[] = [];
+  const cur: OwnedItem[] = [...owned];
+  let cost = 0;
+  for (let i = 0; i < n; i++) {
+    const p = planPurchase(catalogId, cur, merit - cost, realmKey, fullDayStreak7Count, rand);
+    if (!p.ok) return {ok: false, error: i === 0 ? p.error : `Chỉ mua được ${i}/${n} món: ${p.error}`};
+    cost += p.cost;
+    items.push(p.newItem);
+    cur.push({...p.newItem, equipped: false});
+  }
+  return {ok: true, cost, catalogId, items};
+}
+
+/** D-27 (theo SIU): phân rã trang bị chưa mặc, chưa khóa → CH random theo Phẩm Cấp. */
+export function planDecompose(owned: readonly OwnedItem[], ids: readonly string[], rand: () => number = cryptoRandom) {
+  const pick = owned.filter((o) => ids.includes(o.item_id) && o.item_type === 'gear' && !o.equipped && !o.meta?.locked);
+  if (!pick.length) return {ok: false as const, error: 'Không có trang bị nào phân rã được (đang mặc hoặc đã khóa).'};
+  const merit = pick.reduce((sum, o) => {
+    const r = balance.gearDecompose[(o.meta?.qiClass ?? 'hoang') as keyof typeof balance.gearDecompose];
+    return sum + r.min + Math.floor(rand() * (r.max - r.min + 1));
+  }, 0);
+  return {ok: true as const, ids: pick.map((o) => o.item_id), merit};
+}

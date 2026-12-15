@@ -1,3 +1,5 @@
+import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
+import {TuiDoPanel} from './hoSo/TuiDoPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {
@@ -361,17 +363,7 @@ export function HoSoScreen() {
                 className="flex flex-col items-center gap-1.5"
                 title={beast ? 'Đổi Linh Thú đồng hành' : 'Tới Tàng Bảo Các mua trứng Linh Thú'}
               >
-                <div
-                  className={`flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-400/40 ${
-                    beast?.transparent ? 'bg-emerald-950/20' : 'bg-[#14161F]'
-                  }`}
-                >
-                  {beast ? (
-                    <img src={beast.image} alt="" className="h-full w-full object-contain" />
-                  ) : (
-                    <PawPrint className="h-7 w-7 text-emerald-300/70" />
-                  )}
-                </div>
+                <LinhThuIcon petId={beast ? beast.id : null} size={96} />
                 <span className="max-w-[7rem] truncate text-[10px] text-emerald-300">
                   {character.equippedPetId ? inventoryName(inventory.find((i) => i.itemId === character.equippedPetId)!) : 'Linh Thú'}
                 </span>
@@ -476,53 +468,7 @@ export function HoSoScreen() {
         </div>
       )}
 
-      {tab === 'inventory' && (
-        <div className="space-y-3">
-          {inventory.every((i) => i.itemType === 'pet') ? (
-            <p className={`text-xs ${muted}`}>Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>
-          ) : (
-            <>
-              {pillGroups.map(({inv, count}) => {
-                const pid = inv.meta?.pillId ?? '';
-                const rootPill = pid === 'tien-pham-dan' || pid === 'tay-tuy-dan';
-                return (
-                  <div key={pid} className={`${card} flex items-center justify-between gap-3 p-3`}>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#F3EEE3]/10 bg-[#14161F]">
-                        <img src={inventoryImage(inv)} alt="" className="h-full w-full object-contain" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className={`truncate text-sm font-semibold ${primaryText}`}>
-                          {inventoryName(inv)} <span className="text-cyan-300">×{count}</span>
-                        </div>
-                        <div className={`text-[10px] ${muted}`}>{rootPill ? 'Đan tư chất — tỉ lệ thấp' : 'Dùng khi đột phá ở tab Cảnh giới'}</div>
-                      </div>
-                    </div>
-                    {rootPill ? (
-                      <button
-                        onClick={() => void onUseRootPill(pid as 'tien-pham-dan' | 'tay-tuy-dan')}
-                        disabled={pillPhase !== 'idle'}
-                        className="shrink-0 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
-                      >
-                        Dùng
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => setActiveTab('canh-gioi')}
-                        className="shrink-0 rounded-xl border border-[#F3EEE3]/15 px-3 py-1.5 text-xs font-semibold text-[#F3EEE3]/80"
-                      >
-                        Đột phá
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-              {/* Linh Thú chỉ nằm ở tab Linh Thú, không hiện trong Túi Đồ. */}
-              {inventory.filter((i) => i.itemType !== 'pill' && i.itemType !== 'pet').map((inv) => itemRow(inv, TYPE_LABEL[inv.itemType], inv.itemType === 'background'))}
-            </>
-          )}
-        </div>
-      )}
+      {tab === 'inventory' && <TuiDoPanel onUseRootPill={(k) => void onUseRootPill(k)} />}
 
       {pillPhase !== 'idle' && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
@@ -575,7 +521,30 @@ export function HoSoScreen() {
           {ofType('pet').length === 0 ? (
             <p className={`text-xs ${muted}`}>Chưa có Linh Thú — mua Trứng Linh Thú ở Tàng Bảo Các.</p>
           ) : (
-            ofType('pet').map((inv) => itemRow(inv, 'Hiện ở Động phủ khi đồng hành'))
+            <div className="grid grid-cols-3 gap-3">
+              {ofType('pet').map((inv) => {
+                const pid = inv.meta?.petId ?? inv.itemId.replace(/^pet-/, '');
+                return (
+                  <button
+                    key={inv.itemId}
+                    onClick={() => void toggleEquip(inv.itemId)}
+                    title={inv.equipped ? 'Đang đồng hành' : 'Bấm để chọn đồng hành'}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <div className="relative">
+                      <LinhThuIcon petId={pid} size={92} />
+                      {inv.equipped && (
+                        <span className="absolute -top-1.5 -right-1.5 z-30 rounded-full bg-[#3FA38A] px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">
+                          Đồng hành
+                        </span>
+                      )}
+                    </div>
+                    <span className="max-w-full truncate text-[11px] font-semibold text-[#F3EEE3]">{inventoryName(inv)}</span>
+                    <span className={`text-[9.5px] ${muted}`}>{LINH_THU_TIER_NAME[pid.split('-')[0]]}</span>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
       )}

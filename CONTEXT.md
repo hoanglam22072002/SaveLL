@@ -92,6 +92,10 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0n. D-27 đợt 1 (15/12/2026)
+- Túi Đồ kiểu SIU (`src/screens/hoSo/TuiDoPanel.tsx`), mua nhiều (`planPurchaseMany`), phân rã/khóa (`planDecompose`, meta.locked), huân chương sang Thành tựu (`screens/thanhTuu/MedalCollection.tsx`), ảnh đại diện Động phủ đồng bộ + khung phát sáng, Linh Thú Hồ sơ kiểu SIU (`components/LinhThuIcon.tsx`, ảnh `linh-thu-nen/`), hiệu ứng tu luyện theo tư chất (`components/TuLuyenAura.tsx`). 98/98 test.
+- Còn: đợt 2 ảnh biểu tượng 6 tab (vẽ Gemini), đợt 3 pháp tướng.
+
 ## 0m. Làm nốt + ô trang bị (14/12/2026)
 - TRƯỚC KHI RA MẮT: bật lại `balance.breakthrough.requireAgeAndTribulation = true` (14/12 Sponsor tạm tắt điều kiện tuổi đạo + Thiên kiếp để thử đột phá; hiện chỉ cần đủ tu vi + có đan).
 - US-07 rút linh thạch làm thật: `planWithdraw` (lý do, Rút viên mãn không phạt — INV-05, lượt miễn phạt trừ 1, điều chỉnh nhỏ không phạt, chặn rút quá số dư), màn Rút: ô dùng lượt miễn phạt, chỉ bắt tịnh tâm 30s khi bị phạt. +4 test. Chưa có: tự hồi 2 lượt miễn phạt đầu mỗi quý.

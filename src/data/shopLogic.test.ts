@@ -62,3 +62,28 @@ describe('D-23 Tàng Bảo Các', () => {
     expect(planEquipToggle(owned, 'g3')).toEqual({itemId: 'g3', equipped: false, unequip: []});
   });
 });
+
+describe('D-27 mua nhiều + phân rã', () => {
+  it('mua 5 viên đan một lần: tổng giá, 5 dòng khác mã', async () => {
+    const {planPurchaseMany} = await import('./shopLogic');
+    let i = 0;
+    const p = planPurchaseMany('truc-co-dan', [], 10_000, 'luyen-khi', 0, 5, () => (i++ % 97) / 97);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.cost).toBe(1000);
+    expect(new Set(p.items.map((x) => x.item_id)).size).toBe(5);
+    expect(planPurchaseMany('truc-co-dan', [], 500, 'luyen-khi', 0, 5)).toMatchObject({ok: false});
+    expect(planPurchaseMany('khung-truc-lam', [], 10_000, 'luyen-khi', 0, 2)).toMatchObject({ok: false});
+  });
+  it('phân rã bỏ qua món đang mặc và đã khóa', async () => {
+    const {planDecompose} = await import('./shopLogic');
+    const owned = [
+      {item_id: 'g1', item_type: 'gear' as const, equipped: false, meta: {qiClass: 'than' as const}},
+      {item_id: 'g2', item_type: 'gear' as const, equipped: true, meta: {qiClass: 'than' as const}},
+      {item_id: 'g3', item_type: 'gear' as const, equipped: false, meta: {qiClass: 'hoang' as const, locked: true}},
+    ];
+    const p = planDecompose(owned, ['g1', 'g2', 'g3'], () => 0);
+    expect(p).toMatchObject({ok: true, ids: ['g1'], merit: 50});
+    expect(planDecompose(owned, ['g2', 'g3'])).toMatchObject({ok: false});
+  });
+});

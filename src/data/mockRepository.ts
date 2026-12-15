@@ -1,4 +1,4 @@
-import {equippedFields, planEquipToggle, planPurchase, toOwned} from './shopLogic';
+import {equippedFields, planDecompose, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
 import {planBreakthrough, planRootPill} from './tuLuyen';
 import {balance} from '../config/balance';
 import {parseRootKey, rootKeyName} from '../config/linhCan';
@@ -102,12 +102,12 @@ export class MockRepository implements Repository {
     return cloneSnapshot(this.state);
   }
 
-  async buyItemMock(itemId: string): Promise<AppSnapshot> {
+  async buyItemMock(itemId: string, qty = 1): Promise<AppSnapshot> {
     const c = this.state.character;
     const free = adminFlags().freeShop;
     const plan = free
-      ? planPurchase(itemId, toOwned(this.state.inventory), Number.MAX_SAFE_INTEGER, 'do-kiep', 999)
-      : planPurchase(itemId, toOwned(this.state.inventory), c.meritPoints, c.realmKey, c.fullDayStreak7Count);
+      ? planPurchaseMany(itemId, toOwned(this.state.inventory), Number.MAX_SAFE_INTEGER, 'do-kiep', 999, qty)
+      : planPurchaseMany(itemId, toOwned(this.state.inventory), c.meritPoints, c.realmKey, c.fullDayStreak7Count, qty);
     if (!plan.ok) throw new Error(plan.error);
     const cost = free ? 0 : plan.cost;
     const now = new Date().toISOString();
@@ -117,7 +117,7 @@ export class MockRepository implements Repository {
       character: {...c, meritPoints: c.meritPoints - cost},
       inventory: [
         ...this.state.inventory,
-        {itemId: plan.newItem.item_id, purchasedAt: now, equipped: false, itemType: plan.newItem.item_type, meta: plan.newItem.meta},
+        ...plan.items.map((n) => ({itemId: n.item_id, purchasedAt: now, equipped: false, itemType: n.item_type, meta: n.meta})),
       ],
       meritLedger: [
         ...this.state.meritLedger,
@@ -364,5 +364,25 @@ export class MockRepository implements Repository {
       withdrawContext: {...this.state.withdrawContext, freeWaiversRemaining: waived ? left - 1 : left},
     };
     return {snapshot: cloneSnapshot(this.state), result: {amount: amt, penalty: p, fulfilled, waived, minor}};
+  }
+  async decomposeGearMock(ids: string[]): Promise<{snapshot: AppSnapshot; merit: number; count: number}> {
+    const plan = planDecompose(toOwned(this.state.inventory), ids, Math.random);
+    if (!plan.ok) throw new Error(plan.error);
+    const c = this.state.character;
+    this.state = {
+      ...this.state,
+      inventory: this.state.inventory.filter((i) => !plan.ids.includes(i.itemId)),
+      character: {...c, meritPoints: c.meritPoints + plan.merit},
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Phân rã trang bị', createdAt: new Date().toISOString()}],
+    };
+    return {snapshot: cloneSnapshot(this.state), merit: plan.merit, count: plan.ids.length};
+  }
+
+  async toggleGearLockMock(itemId: string): Promise<AppSnapshot> {
+    this.state = {
+      ...this.state,
+      inventory: this.state.inventory.map((i) => (i.itemId === itemId ? {...i, meta: {...(i.meta ?? {}), locked: !i.meta?.locked}} : i)),
+    };
+    return cloneSnapshot(this.state);
   }
 }

@@ -77,7 +77,12 @@ export interface Repository {
   updateBalanceMock(newAmount: number, note?: string): Promise<AppSnapshot>;
   collectIdleQiMock(): Promise<AppSnapshot>;
   toggleEquipItemMock(itemId: string): Promise<AppSnapshot>;
-  buyItemMock(itemId: string): Promise<AppSnapshot>;
+  /** D-27: mua nhiều cái một lần (đan, hộp mù, trứng). */
+  buyItemMock(itemId: string, qty?: number): Promise<AppSnapshot>;
+  /** D-27 (theo SIU): phân rã trang bị chưa mặc ra CH. */
+  decomposeGearMock(ids: string[]): Promise<{snapshot: AppSnapshot; merit: number; count: number}>;
+  /** D-27: khóa / mở khóa trang bị (chống phân rã nhầm). */
+  toggleGearLockMock(itemId: string): Promise<AppSnapshot>;
   updateGoalSettingsMock(payload: {
     daoName?: string;
     payDay: number;

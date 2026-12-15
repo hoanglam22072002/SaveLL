@@ -20,6 +20,8 @@ export interface InventoryMeta {
   /** Chỉ số trang bị (SIU), tính lúc mở hộp. */
   stats?: StatBlock;
   roll?: number;
+  /** D-27: trang bị đã khóa (chống phân rã nhầm). */
+  locked?: boolean;
   /** D-25: dòng ẩn đánh dấu thành tựu đã nhận. */
   achievementId?: string;
 }

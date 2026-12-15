@@ -1,3 +1,4 @@
+import {MedalCollection} from './thanhTuu/MedalCollection';
 import {Award, Check, Gift, Lock, Medal as MedalIcon, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
@@ -36,6 +37,7 @@ export function ThanhTuuScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<AchievementClaimResult | null>(null);
+  const [view, setView] = useState<'thanh-tuu' | 'huan-chuong'>('thanh-tuu');
 
   const views = useMemo(() => (snapshot ? achievementViews(snapshot) : []), [snapshot]);
   if (!snapshot) return null;
@@ -84,6 +86,30 @@ export function ThanhTuuScreen() {
         </div>
       </div>
 
+      {/* D-27: bộ sưu tập huân chương chuyển từ tab Cảnh giới sang đây */}
+      <div className="grid grid-cols-2 gap-1 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-1">
+        {(
+          [
+            ['thanh-tuu', `Thành Tựu (${claimed.length}/${views.length})`],
+            ['huan-chuong', `Huân Chương (${snapshot.medals.filter((m) => m.owned).length}/${snapshot.medals.length})`],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setView(id)}
+            className={`rounded-xl py-2 text-xs font-bold transition ${
+              view === id ? 'bg-[#D9A441]/20 text-[#E8C46A]' : 'text-[#F3EEE3]/55'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'huan-chuong' && <MedalCollection medals={snapshot.medals} />}
+
+      {view === 'thanh-tuu' && (
+      <>
       {/* Lọc */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
         {chips.map((c) => (
@@ -200,6 +226,9 @@ export function ThanhTuuScreen() {
           );
         })}
       </div>
+
+      </>
+      )}
 
       {result && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={() => setResult(null)}>

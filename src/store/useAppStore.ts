@@ -73,7 +73,12 @@ interface AppStoreState {
   updateBalanceMock: (newAmount: number) => Promise<void>;
   collectIdleQiMock: () => Promise<void>;
   toggleEquipItemMock: (itemId: string) => Promise<void>;
-  buyItemMock: (itemId: string) => Promise<void>;
+  buyItemMock: (itemId: string, qty?: number) => Promise<void>;
+  /** D-27: phân rã / khóa trang bị trong Túi Đồ. */
+  decomposeGear: (ids: string[]) => Promise<boolean>;
+  toggleGearLock: (itemId: string) => Promise<void>;
+  /** D-27: các món vừa khai mở khi mua nhiều hộp mù / trứng một lần. */
+  lastOpenedList: InventoryItem[];
   updateGoalSettingsMock: (payload: {
     gender?: 'nam' | 'nu';
     daoName?: string;
@@ -146,7 +151,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
   setupFlowOpen: false,
   lastOpened: null,
-  clearLastOpened: () => set({lastOpened: null}),
+  lastOpenedList: [],
+  clearLastOpened: () => set({lastOpened: null, lastOpenedList: []}),
 
   closeSetupFlow: () => set({setupFlowOpen: false, activeTab: 'dong-phu'}),
 
@@ -353,23 +359,22 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
-  buyItemMock: async (itemId) => {
+  buyItemMock: async (itemId, qty = 1) => {
     const prev = get().snapshot;
     const item = prev?.shopItems.find((i) => i.id === itemId);
-    if (prev && item && !(get().isAdmin && get().adminCfg.freeShop) && prev.character.meritPoints < item.price) {
+    if (prev && item && !(get().isAdmin && get().adminCfg.freeShop) && prev.character.meritPoints < item.price * qty) {
       get().showToast('Chưa đủ Điểm cống hiến (CH)');
       return;
     }
     try {
       const before = new Set(prev?.inventory.map((i) => i.itemId) ?? []);
-      const next = await repository.buyItemMock(itemId);
-      const got = next.inventory.find((i) => !before.has(i.itemId)) ?? null;
-      const blind = got && (got.itemType === 'gear' || got.itemType === 'pet');
-      set({snapshot: next, lastOpened: blind ? got : null});
-      if (!blind) {
-        get().showToast(
-          repository.kind === 'supabase' ? `Đã đổi ${item?.name ?? 'bảo vật'} — vào Hồ sơ để dùng` : `Đã đổi ${item?.name ?? 'bảo vật'} (chế độ demo)`,
-        );
+      const next = await repository.buyItemMock(itemId, qty);
+      const gotAll = next.inventory.filter((i) => !before.has(i.itemId));
+      const blindList = gotAll.filter((g) => g.itemType === 'gear' || g.itemType === 'pet');
+      set({snapshot: next, lastOpened: blindList[0] ?? null, lastOpenedList: blindList});
+      if (!blindList.length) {
+        const label = `${item?.name ?? 'bảo vật'}${qty > 1 ? ` ×${qty}` : ''}`;
+        get().showToast(repository.kind === 'supabase' ? `Đã đổi ${label} — vào Túi Đồ để dùng` : `Đã đổi ${label} (chế độ demo)`);
       }
     } catch (e) {
       get().showToast(errText(e));
@@ -420,6 +425,26 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     } catch (e) {
       get().showToast(errText(e));
       return null;
+    }
+  },
+
+  decomposeGear: async (ids) => {
+    try {
+      const {snapshot, merit, count} = await repository.decomposeGearMock(ids);
+      set({snapshot});
+      get().showToast(`Đã phân rã ${count} trang bị, nhận ${merit} CH`);
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
+  },
+
+  toggleGearLock: async (itemId) => {
+    try {
+      set({snapshot: await repository.toggleGearLockMock(itemId)});
+    } catch (e) {
+      get().showToast(errText(e));
     }
   },
 

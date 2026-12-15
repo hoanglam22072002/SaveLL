@@ -1,8 +1,5 @@
+import {AvatarFrame} from './AvatarFrame';
 import {balance} from '../config/balance';
-import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, frameFor, outfitImage} from '../config/ngoaiHinh';
-import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
-import {useAppStore} from '../store/useAppStore';
-import {OUTFIT_OF_ITEM} from '../config/baoCac';
 import {formatNumber} from '../lib/format';
 import type {Character, ShopItem} from '../types';
 
@@ -12,14 +9,6 @@ interface CharacterCardProps {
 }
 
 export function CharacterCard({character, shopItems}: CharacterCardProps) {
-  const isDemo = useAppStore((st) => st.repoKind) === 'mock';
-  const previewGender = useNgoaiHinhDemo((st) => st.gender);
-  const previewOutfit = useNgoaiHinhDemo((st) => st.outfitId);
-  const ownOutfit = character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined;
-  const avatarImage = outfitImage(
-    (isDemo ? previewOutfit : null) ?? ownOutfit ?? DEFAULT_OUTFIT_ID,
-    (isDemo ? previewGender : null) ?? character.gender ?? DEFAULT_GENDER,
-  );
   const currentRealmIdx = balance.realms.findIndex((r) => r.key === character.realmKey);
   const nextRealm = balance.realms[currentRealmIdx + 1] ?? balance.realms[currentRealmIdx];
   const nextThreshold = nextRealm.threshold > 0 ? nextRealm.threshold : 1;
@@ -60,24 +49,8 @@ export function CharacterCard({character, shopItems}: CharacterCardProps) {
 
       <div className="flex items-start justify-between gap-3">
         {/* Avatar: phần đầu ảnh ngoại trang, lồng trong khung Ngũ hành theo hệ chính (US-37) */}
-        <div className="relative h-16 w-16 shrink-0">
-          <div className="absolute inset-[15%] overflow-hidden rounded-full bg-[#14161F]">
-            <img
-              src={avatarImage}
-              alt=""
-              width={96}
-              height={128}
-              className="absolute top-0 left-1/2 w-[190%] max-w-none -translate-x-1/2"
-            />
-          </div>
-          <img
-            src={frameFor(character.primaryElement)}
-            alt={`Khung ${character.primaryElement}`}
-            width={64}
-            height={64}
-            className="absolute inset-0 h-full w-full"
-          />
-        </div>
+        {/* D-27: dùng chung ảnh đại diện + khung (phát sáng) với góc trên phải — đổi ảnh đại diện là đồng bộ ở đây */}
+        <AvatarFrame frameId={character.equippedFrameId} element={character.primaryElement} size={64} outfitItemId={character.equippedOutfitId} />
         <div className="min-w-0 flex-1">
           <p className="text-xs text-[#F3EEE3]/65">
             {character.spiritRootName} · {character.primaryElement} chủ đạo

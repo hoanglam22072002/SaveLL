@@ -277,3 +277,94 @@
 @media (prefers-reduced-motion: reduce) {
   .thu-bac-linh, .thu-bac-huyen, .thu-bac-than, .thu-bac-huyen .thu-anh, .thu-bac-than .thu-anh, .thu-than-vong, .thu-than-hat { animation: none; }
 }
+
+/* D-27 — Linh Thú ở Hồ sơ theo LinhThuIcon của SIU (khung Thần Thú nhấp nháy, chữ X sáng xoay, vòng xoay, dải sáng quét) */
+@keyframes ltDivineFrame {
+  0%, 100% { box-shadow: 0 0 12px 2px rgba(250,204,21,0.5), inset 0 0 8px rgba(250,204,21,0.25); filter: brightness(1); }
+  50% { box-shadow: 0 0 34px 9px rgba(250,204,21,0.95), inset 0 0 18px rgba(255,241,153,0.6); filter: brightness(1.35); }
+}
+@keyframes ltXSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes ltSpin { to { transform: rotate(360deg); } }
+@keyframes ltShine { 0% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+.lt-divine-frame { animation: ltDivineFrame 1.7s ease-in-out infinite; }
+.lt-x-spin {
+  animation: ltXSpin 5s linear infinite;
+  background:
+    linear-gradient(45deg, transparent 47%, rgba(255,248,225,0.4) 50%, transparent 53%),
+    linear-gradient(135deg, transparent 47%, rgba(255,248,225,0.4) 50%, transparent 53%);
+}
+.lt-spin-slow { animation: ltSpin 12s linear infinite; }
+.lt-shine {
+  background-image: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.45) 50%, transparent 60%);
+  background-size: 250% 100%;
+  animation: ltShine 2.6s ease-in-out infinite;
+}
+
+/* D-27 — Khung ảnh đại diện phát sáng như SIU (vầng sáng theo hệ bản mệnh / màu khung, nhịp thở) */
+@keyframes avtAura {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.06); }
+}
+.avt-aura {
+  position: absolute; inset: -6%; border-radius: 9999px; pointer-events: none; filter: blur(3px);
+  background: radial-gradient(circle, transparent 58%, var(--avt-glow, rgba(63,163,138,0.7)) 78%, transparent 96%);
+  animation: avtAura 2.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-divine-frame, .lt-x-spin, .lt-spin-slow, .lt-shine, .avt-aura { animation: none; }
+}
+
+/* D-27 — Hiệu ứng tu luyện theo Phẩm Cấp tư chất (TuLuyenAura.tsx). --tc-i = độ đậm theo Phẩm Chất. */
+.tc-fx { position: absolute; inset: 0; pointer-events: none; }
+.tc-fx .dp-aura { opacity: calc(var(--tc-i, 1) * 0.9); }
+.tc-fx-0 .dp-aura { width: 190px; height: 190px; filter: blur(9px); }
+.tc-fx-3 .dp-aura, .tc-fx-4 .dp-aura { width: 260px; height: 260px; }
+.tc-fx .dp-aura-ring { opacity: var(--tc-i, 1); }
+.tc-vong-nguoc {
+  position: absolute; left: 50%; bottom: 4px; width: 236px; height: 236px; border-radius: 9999px;
+  background: conic-gradient(from 90deg, transparent 0 25%, color-mix(in srgb, var(--aura) 70%, white 10%) 35%, transparent 48% 75%,
+    color-mix(in srgb, var(--aura) 55%, transparent) 88%, transparent 98%);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%, #000 65%, transparent 67%);
+  mask: radial-gradient(circle, transparent 60%, #000 62%, #000 65%, transparent 67%);
+  transform: translateX(-50%); animation: tcXoayNguoc 9s linear infinite; opacity: calc(var(--tc-i, 1) * 0.85);
+}
+/* Trận pháp dưới đất (nhìn nghiêng) */
+.tc-tran { position: absolute; left: 50%; bottom: -34px; width: 250px; height: 250px; transform: translateX(-50%) scaleY(0.3); transform-origin: 50% 100%; }
+.tc-tran-xoay {
+  position: absolute; inset: 0; border-radius: 9999px;
+  background:
+    radial-gradient(circle, transparent 46%, color-mix(in srgb, var(--aura) 80%, transparent) 48%, transparent 51%),
+    radial-gradient(circle, transparent 66%, color-mix(in srgb, var(--aura) 70%, transparent) 68%, transparent 71%),
+    repeating-conic-gradient(color-mix(in srgb, var(--aura) 45%, transparent) 0 4deg, transparent 4deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 70%, transparent 72%); mask: radial-gradient(circle, #000 70%, transparent 72%);
+  filter: drop-shadow(0 0 6px var(--aura)); animation: dpKhiXoay2 14s linear infinite; opacity: calc(var(--tc-i, 1) * 0.9);
+}
+/* Vòng phù văn bát quái dưới chân (Thiên, Thần) */
+.tc-bat-quai { position: absolute; left: 50%; bottom: -42px; width: 300px; height: 300px; transform: translateX(-50%) scaleY(0.3); transform-origin: 50% 100%; color: color-mix(in srgb, var(--aura) 70%, #fff3c4); }
+.tc-bat-quai-xoay { width: 100%; height: 100%; animation: dpKhiXoay2 22s linear infinite reverse; filter: drop-shadow(0 0 5px currentColor); opacity: var(--tc-i, 1); }
+/* Cột sáng sau lưng */
+.tc-cot-sang {
+  position: absolute; left: 50%; bottom: 20px; width: 90px; height: 300px; transform: translateX(-50%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--aura) 55%, transparent), color-mix(in srgb, var(--aura) 18%, transparent) 60%, transparent);
+  filter: blur(10px); animation: tcCot 3s ease-in-out infinite; opacity: calc(var(--tc-i, 1) * 0.8);
+}
+/* Thần: hào quang thất sắc sau đầu + tia sáng toả tròn */
+.tc-hao-quang {
+  position: absolute; left: 50%; top: -18px; width: 150px; height: 150px; border-radius: 9999px; transform: translateX(-50%);
+  background: conic-gradient(#ff6b6b, #ffb84d, #ffe66b, #7dff8a, #6bd5ff, #8a7dff, #f07dff, #ff6b6b);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 56%, #000 62%, transparent 66%);
+  mask: radial-gradient(circle, transparent 52%, #000 56%, #000 62%, transparent 66%);
+  filter: blur(1px) drop-shadow(0 0 10px rgba(255,240,200,0.9)); animation: dpKhiXoay 8s linear infinite; opacity: var(--tc-i, 1);
+}
+.tc-tia {
+  position: absolute; left: 50%; top: -60px; width: 300px; height: 300px; border-radius: 9999px; transform: translateX(-50%);
+  background: repeating-conic-gradient(rgba(255,240,200,0.28) 0 5deg, transparent 5deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: dpKhiXoay 30s linear infinite; opacity: calc(var(--tc-i, 1) * 0.8);
+}
+@keyframes tcXoayNguoc { from { transform: translateX(-50%) rotate(360deg); } to { transform: translateX(-50%) rotate(0deg); } }
+@keyframes dpKhiXoay2 { to { transform: rotate(360deg); } }
+@keyframes tcCot { 0%, 100% { opacity: calc(var(--tc-i, 1) * 0.55); } 50% { opacity: calc(var(--tc-i, 1) * 0.95); } }
+@media (prefers-reduced-motion: reduce) {
+  .tc-vong-nguoc, .tc-tran-xoay, .tc-bat-quai-xoay, .tc-cot-sang, .tc-hao-quang, .tc-tia { animation: none; }
+}

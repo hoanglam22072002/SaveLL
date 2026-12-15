@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.17 — 14/12/2026
+> Phiên bản: 0.18 — 15/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -131,3 +131,13 @@ Quy tắc khi dùng nhiều AI:
 - Admin thấy tab Hồ sơ → Admin và mục "Thiên Đạo Lệnh (Admin)" trong menu ảnh đại diện: Tàng Bảo Các miễn phí (bỏ khóa mở bán), bỏ qua điều kiện đột phá (vẫn cần đan) và khóa đan tư chất, ép kết quả đột phá / đan tư chất (thật / luôn thành / luôn bại), cấp CH, cấp mỗi loại đan ×5, nạp tu vi đủ ngưỡng kế, đặt cảnh giới, đặt tư chất, tăng tuổi đạo, đặt chuỗi điểm danh, đặt lại thành tựu.
 - Đây là công cụ thử nghiệm, chỉ có tác dụng với tài khoản trong `app_admins`; người dùng thường vẫn theo đủ INV-02, INV-03, INV-10. Thao tác admin ghi thật vào dữ liệu của tài khoản admin (tu vi ghi nhật ký kind 'admin', CH ghi reason 'admin' — INV-06).
 - Công tắc admin lưu trên từng máy (localStorage). Bản demo bật thử bằng localStorage `tlt-demo-admin` = 1.
+
+### 6h. Túi Đồ kiểu SIU, mua nhiều, hiệu ứng theo tư chất (D-27, Sponsor yêu cầu 15/12/2026)
+- Túi Đồ (Hồ sơ) làm theo CharacterView SIU: chia mục Đan Dược / Trang Bị / Nền / Ngoại Trang / Khung / Vật Phẩm, lưới ô ảnh có số lượng; bấm 1 lần xem chi tiết, bấm đúp dùng ngay. Trang bị chưa mặc: lọc theo ô và Phẩm Cấp, mũi tên mạnh/yếu so với món đang mặc, so sánh chỉ số, khóa, phân rã (cả hàng loạt) ra CH theo bảng SIU (`balance.gearDecompose`, 10–60 CH/món). Linh Thú chỉ ở tab Linh Thú.
+- Tàng Bảo Các: đan, bảo hộp trang bị, trứng mua được nhiều cái một lần (tối đa `balance.shopMaxQty` = 99), hiện tổng giá; mở nhiều hộp mù hiện một cửa sổ liệt kê.
+- Bộ sưu tập huân chương chuyển từ tab Cảnh giới sang tab Thành tựu (nút Huân Chương).
+- Ảnh đại diện ở thẻ nhân vật Động phủ dùng chung ảnh đại diện/khung với góc trên phải; khung ảnh đại diện có vầng sáng nhịp thở theo hệ bản mệnh (như SIU).
+- Linh Thú ở Hồ sơ dùng ảnh gốc có nền + hiệu ứng theo bậc như LinhThuIcon SIU; Động phủ giữ ảnh tách nền.
+- Hiệu ứng tu luyện ở Động phủ theo Phẩm Cấp: Hoàng quầng khí; Huyền + vòng linh quang; Địa + trận pháp dưới đất + vòng xoay ngược; Thiên + vòng phù văn bát quái + cột sáng; Thần + hào quang thất sắc, tia sáng, sao, hạt bảy màu. Phẩm Chất làm đậm dần.
+- Migration tùy chọn `20261215140000_tui_do.sql` (lý do 'decompose' cho sổ CH). Chưa chạy thì ghi 'undo' kèm ref 'phan-ra:'.
+- Còn làm tiếp: ảnh biểu tượng tab (vẽ AI) và pháp tướng mua/nhận từ thành tựu đặc biệt.
