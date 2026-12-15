@@ -102,6 +102,10 @@ export const balance = {
       { id: 'nen-van-hai-phong', type: 'background', name: 'Vân Hải Phong',             price: 600,  unlock: null },
       { id: 'nen-thien-cung',    type: 'background', name: 'Thiên Cung Vân Điện',       price: 900,  unlock: null },
       { id: 'ngoai-trang-kim-lan', type: 'outfit',   name: 'Kim Lân Tiên Bào',          price: 800,  unlock: null },
+      // D-28 — ngoại trang mới: đẹp → rất đẹp → cực đẹp
+      { id: 'ngoai-trang-tu-van',     type: 'outfit', name: 'Tử Vân Tiên Y',        price: 2000,  unlock: null },
+      { id: 'ngoai-trang-bach-hac',   type: 'outfit', name: 'Bạch Hạc Ngân Sương',  price: 5000,  unlock: null },
+      { id: 'ngoai-trang-long-hoang', type: 'outfit', name: 'Cửu Thiên Long Hoàng', price: 12000, unlock: null },
       // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
       { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
       { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },

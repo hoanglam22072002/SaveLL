@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0o. D-28 — thêm 3 bộ ngoại trang (15/12/2026)
+- Tử Vân Tiên Y 2.000 CH, Bạch Hạc Ngân Sương 5.000 CH, Cửu Thiên Long Hoàng 12.000 CH; đủ nam/nữ, đứng + ngồi thiền (Gemini, tách nền rembg isnet + lấp lỗ áo sa mỏng, xóa dấu sao Gemini bằng inpaint).
+- Code: `ngoaiHinh.OUTFITS`, `baoCac.OUTFIT_OF_ITEM` (kiểu OutfitId) + `ITEM_META`, `balance.shop.catalog`. Test 100/100, build OK.
+- Nhắc lại: trước khi ra mắt bật lại `balance.breakthrough.requireAgeAndTribulation = true`.
+
 ## 0n. D-27 đợt 1 (15/12/2026)
 - Túi Đồ kiểu SIU (`src/screens/hoSo/TuiDoPanel.tsx`), mua nhiều (`planPurchaseMany`), phân rã/khóa (`planDecompose`, meta.locked), huân chương sang Thành tựu (`screens/thanhTuu/MedalCollection.tsx`), ảnh đại diện Động phủ đồng bộ + khung phát sáng, Linh Thú Hồ sơ kiểu SIU (`components/LinhThuIcon.tsx`, ảnh `linh-thu-nen/`), hiệu ứng tu luyện theo tư chất (`components/TuLuyenAura.tsx`). 98/98 test.
 - Đợt 2–3 xong: 6 ảnh biểu tượng tab + 6 pháp tướng (ảnh gốc ở `anh-goc/d27/`), `config/phapTuong.ts`, thành tựu đặc biệt "Viên Mãn Đạo Quả". 100/100 test.

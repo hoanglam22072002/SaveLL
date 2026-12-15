@@ -1,7 +1,7 @@
 import {phapTuongDef, phapTuongImage} from './phapTuong';
 import {balance} from './balance';
 import {classInfo, gradeInfo, type QiClass, type QiGrade} from './linhCan';
-import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId} from './ngoaiHinh';
+import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId, type OutfitId} from './ngoaiHinh';
 import {gearStats, rollRatio} from './chiSo';
 import type {GearSlot, InventoryItem, RealmKey, ShopItemType} from '../types';
 
@@ -54,8 +54,11 @@ export const BACKGROUND_IMAGE: Record<string, string> = {
 };
 
 /** Ngoại trang mua được → mã bộ đồ trong ngoaiHinh.OUTFITS. */
-export const OUTFIT_OF_ITEM: Record<string, 'thanh-sam' | 'kim-lan'> = {
+export const OUTFIT_OF_ITEM: Record<string, OutfitId> = {
   'ngoai-trang-kim-lan': 'kim-lan',
+  'ngoai-trang-tu-van': 'tu-van',
+  'ngoai-trang-bach-hac': 'bach-hac',
+  'ngoai-trang-long-hoang': 'long-hoang',
 };
 
 interface ItemMeta {
@@ -149,6 +152,9 @@ export const ITEM_META: Record<string, ItemMeta> = {
   'nen-van-hai-phong': {chinese: '云海峰', description: 'Đỉnh núi lơ lửng trên biển mây dưới trăng tròn, trận pháp kim ngọc tỏa sáng.'},
   'nen-thien-cung': {chinese: '天宫云殿', description: 'Thiên cung mái ngọc viền vàng, thác nước đổ vào mây, mạch linh thạch khổng lồ trong vách đá.'},
   'ngoai-trang-kim-lan': {chinese: '金鳞仙袍', description: 'Tiên bào lam mực thêu vảy vàng, lớp trong màu ngọc bích, mão kim ngọc — lễ phục của bậc tu sĩ có danh phận.'},
+  'ngoai-trang-tu-van': {chinese: '紫云仙衣', description: 'Tiên y tím oải hương thêu mây bạc, áo sa mỏng tay rộng, trâm ngọc tím — nhẹ như mây tía buổi sớm.'},
+  'ngoai-trang-bach-hac': {chinese: '白鹤银霜', description: 'Bạch y thêu hạc bay chỉ bạc, áo choàng sa băng lam, mão cánh hạc đính lam ngọc — sương giá lấp lánh quanh thân.'},
+  'ngoai-trang-long-hoang': {chinese: '九天龙皇', description: 'Hoàng bào đỏ thắm thêu kim long, giáp vai đầu rồng, vương miện hồng ngọc, áo choàng lửa vàng — khí thế đế vương cửu thiên.'},
   'khung-truc-lam': {chinese: '竹林框', description: 'Khung trúc xanh mộc mạc.'},
   'khung-may-chieu': {chinese: '晚霞框', description: 'Khung mây chiều ánh vàng.'},
   'khung-truc-co': {chinese: '筑基框', description: 'Khung kỷ niệm đột phá Trúc Cơ.'},

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.18 — 15/12/2026
+> Phiên bản: 0.19 — 15/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -143,3 +143,7 @@ Quy tắc khi dùng nhiều AI:
 - Biểu tượng tiêu đề 6 tab là ảnh chibi vẽ bằng Gemini (`public/assets/ngoai-hinh/tab/`), thay biểu tượng nét.
 - Pháp tướng (chỉ để ngắm, không tăng tu vi — INV-10): 3 món bán ở Tàng Bảo Các (Thanh Liên Kiếm Tiên 3.000 CH, Kim Ô Liệt Nhật 6.000 CH, Băng Phượng Hàn Nguyệt 10.000 CH) và 3 món thưởng thành tựu, không bán (Thanh Long Ngự Thiên — "Hóa Thần Vấn Đạo"; Cửu Vĩ Huyễn Hồ — "Nhất Niên Tu Hành"; Hỗn Độn Thiên Đế — thành tựu đặc biệt mới "Viên Mãn Đạo Quả": nhận đủ 23 thành tựu khác). Đổi pháp tướng ở Túi Đồ; ô Pháp Tướng ở Hồ sơ thay ô Pháp Bảo. Chưa có pháp tướng nào thì vẫn hiện pháp tướng mặc định theo cảnh giới (D-24). Ảnh vẽ bằng Gemini trên nền đen, hiển thị hòa trộn "screen".
 - Migration tùy chọn `20261215140000_tui_do.sql` cũng thêm loại đồ 'phap-tuong'; chưa chạy thì lưu dạng 'souvenir' kèm meta.phapTuongId.
+
+### 6i. Thêm 3 bộ ngoại trang (D-28, Sponsor yêu cầu 15/12/2026)
+- 3 bộ ngoại trang mới, vẽ bằng Gemini từ chính nhân vật chibi hiện có (đủ nam/nữ, đứng và ngồi thiền), bán ở Tàng Bảo Các, giá tăng theo độ đẹp: Tử Vân Tiên Y 2.000 CH (đẹp), Bạch Hạc Ngân Sương 5.000 CH (rất đẹp), Cửu Thiên Long Hoàng 12.000 CH (cực đẹp; bản nữ là Phượng Long Hoàng hậu). Chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Chưa đặt điều kiện cảnh giới.
+- Ảnh: `public/assets/ngoai-hinh/ngoai-trang/<id>-<nam|nu>.webp` (cao 900px) và `thien-<id>-<nam|nu>.webp` (cao 720px); ảnh gốc ở `anh-goc/d27/`. Mã bộ đồ thêm vào `ngoaiHinh.OUTFITS`, `baoCac.OUTFIT_OF_ITEM`, `ITEM_META`, `balance.shop.catalog`.

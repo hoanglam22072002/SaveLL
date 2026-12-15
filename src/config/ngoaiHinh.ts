@@ -17,6 +17,10 @@ export function backgroundFor(realm: RealmKey): string {
 export const OUTFITS = [
   {id: 'thanh-sam', name: 'Thanh Sam Nhập Môn'},
   {id: 'kim-lan', name: 'Kim Lân Tiên Bào'},
+  // D-28 — 3 bộ ngoại trang mới (vẽ bằng Gemini 15/12/2026), đẹp dần theo giá
+  {id: 'tu-van', name: 'Tử Vân Tiên Y'},
+  {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương'},
+  {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng'},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
