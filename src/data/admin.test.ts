@@ -74,3 +74,10 @@ describe('Đột phá tạm chỉ cần tu vi + đan (requireAgeAndTribulation =
     expect(st.ready).toBe(!balance.breakthrough.requireAgeAndTribulation || st.ready);
   });
 });
+
+describe('D-30 admin ép bại nặng', () => {
+  it("'drop' ép thất bại và ép mức nặng nhất, sau đó random thật", () => {
+    const r = outcomeRand('drop', () => 0.3);
+    expect([r(), r(), r()]).toEqual([0.999999, 0.999999, 0.3]);
+  });
+});

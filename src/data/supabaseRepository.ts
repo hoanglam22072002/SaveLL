@@ -366,7 +366,13 @@ export class SupabaseRepository implements Repository {
       if (e.error) fail('Ghi phản phệ', e.error);
       const u = await this.db
         .from('characters')
-        .update({cultivation: Number(rows.character!.cultivation) - plan.tuviLoss, sub_realm: plan.subIndex, updated_at: iso})
+        .update({
+          cultivation: Number(rows.character!.cultivation) - plan.tuviLoss,
+          sub_realm: plan.subIndex,
+          // D-30: Đạo cơ tổn hại có thể rớt 1 đại cảnh giới.
+          ...(plan.dropped ? {realm: plan.newRealmKey} : {}),
+          updated_at: iso,
+        })
         .eq('user_id', uid);
       if (u.error) fail('Cập nhật tu vi', u.error);
     }
@@ -380,6 +386,8 @@ export class SupabaseRepository implements Repository {
         realmName: balance.realms[plan.newRealmIdx].name,
         tuviLoss: plan.tuviLoss,
         medalName: medal,
+        failName: plan.failName,
+        dropped: plan.dropped,
       },
     };
   }

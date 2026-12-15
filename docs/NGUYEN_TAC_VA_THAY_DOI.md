@@ -1,5 +1,4 @@
-> Bản xuất từ tab "Nguyên tắc & thay đổi" của bộ tài liệu gốc LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#f59df0dd-67ad), ngày 13/12/2026, phiên bản 0.10.
-> Không sửa tay file này: sửa ở bản gốc rồi Claude xuất lại khi đóng phiên (NT-06). Khi lệch nhau, bản gốc thắng.
+> Bản xuất tab "Nguyên tắc & thay đổi" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 15/12/2026, bộ tài liệu phiên bản 0.13. Không sửa tay — sửa ở bản gốc rồi xuất lại.
 
 # Nguyên tắc nhất quán và nhật ký thay đổi
 
@@ -42,14 +41,14 @@ Bất biến là những điều luôn phải đúng, ở mọi phiên bản, m�
 | --- | --- | --- |
 | INV-01 | Tiền thật không bao giờ đi qua app. App không nhận số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư không rời khỏi máy. | C-02, D-02 |
 | INV-02 | Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức. | D-02 |
-| INV-03 | Ngẫu nhiên chỉ có ở linh căn và huân chương. Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo. | D-04, D-05, C-03 |
+| INV-03 | Ngẫu nhiên chỉ có ở linh căn, huân chương và hộp mù đồ ngoại hình (D-21; hộp mù chỉ mở bằng Điểm cống hiến, đồ trong hộp không tăng tu vi hay tốc độ tu luyện). Đột phá luôn xác định. Không mua may mắn bằng tiền hay quảng cáo. | D-04, D-05, C-03, D-21 |
 | INV-04 | Kết quả ngẫu nhiên được lưu trước khi hiển thị; tải lại trang không random lại được. | FR-01, FR-17 |
-| INV-05 | Tiêu đúng kế hoạch (Rút viên mãn) không bao giờ bị phạt. Phạt không bao giờ làm rớt đại cảnh giới. | BR-06, BR-07 |
+| INV-05 | Tiêu đúng kế hoạch (Rút viên mãn) không bao giờ bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp. | BR-06, BR-07 |
 | INV-06 | Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả. | NFR-05 |
 | INV-07 | Mục tiêu % tính trên thu nhập thực nhận trong kỳ, không tính trên con số khai báo trước. | D-11, BR-13 |
 | INV-08 | Mỗi người chỉ đọc và ghi được dữ liệu của chính mình (RLS trên mọi bảng). | D-12, NFR-04 |
 | INV-09 | Chi phí vận hành 0đ cho tới khi Sponsor duyệt khác. | C-01, D-12 |
-| INV-10 | Điểm cống hiến tách hẳn khỏi linh thạch (tiền tiết kiệm) và tu vi, không đổi qua lại được. Chỉ mua đồ trang trí; không mua được tu vi, buff, hộp mù hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game. | D-14, BR-17 |
+| INV-10 | Điểm cống hiến tách hẳn khỏi linh thạch (tiền tiết kiệm) và tu vi, không đổi qua lại được. Chỉ mua đồ trang trí; không mua được tu vi, buff, hộp mù huân chương hay lượt miễn phạt (hộp mù đồ ngoại hình thì được, D-21); không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game. | D-14, BR-17 |
 
 ## Quy trình thay đổi
 
@@ -85,3 +84,6 @@ Mọi yêu cầu mới hoặc góp ý đều đi qua 7 bước này (BABOK 5.4 �
 | 0.8 | 13/12/2026 | D-17: giữ màn Lời dẫn nhập môn 7 nhịp do AI Studio sinh (FR-32, US-36). Rà bộ khung AI Studio: bỏ thư viện Gemini/Express không có trong tài liệu, sửa công thức phạt dự kiến cho đúng BR-06, thêm Vitest. US-29: schema 15 bảng + RLS, bổ sung 4 cột vào mô hình dữ liệu (lastSeenAt cho BR-14, undoOf, createdAt của Goal, itemType để chặn 2 khung cùng trang bị); nhật ký số dư, tu vi, CH chỉ thêm, không sửa/xóa. | BRD, SRS, Backlog, tab này, PROJECT\_RULES.md, CONTEXT.md |
 | 0.9 | 13/12/2026 | D-18: quy trình làm việc nhiều AI. Claude giữ vai PM, BA, Reviewer; Antigravity làm Dev; ChatGPT, Gemini làm Trợ lý phụ. Mỗi US qua 4 bước Mở phiên → Làm → Review → Đóng; trạng thái mới Chờ review, Chờ Sponsor; theo dõi ở tab Tổng quan và Nhật ký phiên của Sheet Backlog. | BRD, Quy chế, tab này, Backlog, PROJECT\_RULES.md, AGENTS.md, docs/tasks/, CONTEXT.md |
 | 0.10 | 13/12/2026 | D-19: tên sản phẩm Tích Tiểu Thành Tiên (đóng Q-06), slogan “Không có tiền tu cái gì tiên.” ở nhịp đầu Lời dẫn nhập môn. Linh thạch vẫn là đơn vị tiền tiết kiệm trong game. | BRD, SRS, GDD, tab này, tên bộ tài liệu, Sheet Backlog, PROJECT\_RULES.md, repo |
+| 0.11 | 13/12/2026 | D-20: Công ty Tích Tiểu Thành Tiên trong văn phòng ảo, 3 nhân viên Claude Code (Quản lý dự án, Dev Claude, Kiểm thử QA). Claude làm US khó, Antigravity làm US dễ, WIP = 2. | BRD, Quy chế, tab này, Sheet Backlog, PROJECT\_RULES.md, repo (CLAUDE.md, AGENTS.md, CONTEXT.md) |
+| 0.12 | 13/12/2026 | D-21: hệ ngoại hình và sưu tập (ngoại trang, trang bị lấy từ SIU, khung avatar, thú cưng), Động phủ kiểu SIU có avatar, tư chất, cảnh giới; nhận đồ bằng CH, hộp mù CH, mở khóa khi đột phá. Sửa INV-03 cho phép hộp mù đồ ngoại hình. Chỉ số và chiến đấu để sau. | BRD, GDD, tab này, Sheet Backlog, PROJECT\_RULES.md |
+| 0.13 | 15/12/2026 | D-30 (Sponsor chốt 15/12/2026, ý tưởng YT-03): sửa INV-05 — độ kiếp thất bại chia 3 mức: Kinh mạch chấn động 70% (mất 5% tu vi vượt ngưỡng), Lôi kiếp phản phệ 25% (mất 30%), Đạo cơ tổn hại 5% (mất 70% tổng tu vi, có thể rớt tối đa 1 đại cảnh giới). Phạt rút tiền vẫn không bao giờ rớt cảnh giới. Các quyết định D-22 đến D-29 ghi chi tiết ở PROJECT\_RULES.md mục 6c–6j. | tab này, GDD, PROJECT\_RULES.md, CONTEXT.md, docs/Y\_TUONG\_PHAT\_SINH.md, repo |

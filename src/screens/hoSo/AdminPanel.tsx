@@ -40,16 +40,17 @@ function Toggle({label, hint, on, onChange}: {label: string; hint: string; on: b
   );
 }
 
-function OutcomePick({label, value, onChange}: {label: string; value: Outcome; onChange: (v: Outcome) => void}) {
+function OutcomePick({label, value, onChange, withDrop}: {label: string; value: Outcome; onChange: (v: Outcome) => void; withDrop?: boolean}) {
   const opts: {v: Outcome; t: string}[] = [
     {v: 'real', t: 'Tỉ lệ thật'},
     {v: 'win', t: 'Luôn thành công'},
     {v: 'lose', t: 'Luôn thất bại'},
+    ...(withDrop ? [{v: 'drop' as Outcome, t: 'Bại nặng (rớt cảnh)'}] : []),
   ];
   return (
     <div>
       <div className="mb-1.5 text-xs font-semibold text-[#F3EEE3]">{label}</div>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className={`grid gap-1.5 ${withDrop ? 'grid-cols-2' : 'grid-cols-3'}`}>
         {opts.map((o) => (
           <button
             key={o.v}
@@ -110,7 +111,7 @@ export function AdminPanel() {
           on={cfg.skipConditions}
           onChange={(v) => setCfg({skipConditions: v})}
         />
-        <OutcomePick label="Kết quả đột phá" value={cfg.breakOutcome} onChange={(v) => setCfg({breakOutcome: v})} />
+        <OutcomePick label="Kết quả đột phá" value={cfg.breakOutcome} onChange={(v) => setCfg({breakOutcome: v})} withDrop />
         <OutcomePick label="Kết quả đan tư chất (Tiến Phẩm / Tẩy Tủy)" value={cfg.rootOutcome} onChange={(v) => setCfg({rootOutcome: v})} />
       </Section>
 

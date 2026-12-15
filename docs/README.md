@@ -17,4 +17,4 @@ Thứ tự ưu tiên khi mâu thuẫn: INV → quyết định D- mới nhất �
 ## Bản gốc và bản xuất
 - Bản gốc (sửa ở đây): bộ tài liệu https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP và Sheet Backlog https://claude.ai/artifact/8V2SwZM1Yz5RKzemf2wwhh (tab Tổng quan là bảng theo dõi hằng ngày).
 - Các file `.md` ở đây là bản xuất, KHÔNG sửa tay. Mỗi khi tài liệu gốc đổi, Claude xuất lại trong bước Đóng phiên và ghi phiên bản vào đầu file.
-- Lần xuất gần nhất: 13/12/2026, phiên bản tài liệu 0.10.
+- Lần xuất gần nhất: 15/12/2026, phiên bản tài liệu 0.13 (xuất lại GDD.md và NGUYEN_TAC_VA_THAY_DOI.md cho D-30; các file khác vẫn bản 0.10). Ý tưởng phát sinh: Y_TUONG_PHAT_SINH.md.

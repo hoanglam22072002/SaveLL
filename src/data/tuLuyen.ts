@@ -112,7 +112,22 @@ export type BreakthroughPlan =
       tuviLoss: number;
       medal: {medalId: string; rarity: string} | null;
       fromRealm: string;
+      /** D-30: mức thất bại (null khi thành công) và có rớt đại cảnh giới không. */
+      failName: string | null;
+      dropped: boolean;
     };
+
+/** D-30: chọn mức thất bại theo tỉ lệ trong balance.breakthrough.failOutcomes. */
+export function pickFailOutcome(x: number) {
+  const list = balance.breakthrough.failOutcomes;
+  const total = list.reduce((a, o) => a + o.rate, 0);
+  let r = x * total;
+  for (const o of list) {
+    r -= o.rate;
+    if (r < 0) return o;
+  }
+  return list[list.length - 1];
+}
 
 export function planBreakthrough(
   s: AppSnapshot,
@@ -143,21 +158,32 @@ export function planBreakthrough(
       tuviLoss: 0,
       medal: rollMedal(st.next.medalFloor, owned, rand),
       fromRealm: s.character.realmKey,
+      failName: null,
+      dropped: false,
     };
   }
+  // D-30: thất bại có 3 mức; chỉ mức nặng nhất có thể rớt và rớt tối đa 1 đại cảnh giới.
+  const o = pickFailOutcome(rand());
   const floor = balance.realms[idx].threshold;
-  const loss = Math.floor(Math.max(0, tuvi - floor) * balance.breakthrough.failTuviLossRate);
+  const canDrop = o.canDrop && idx > 0;
+  const minTuvi = canDrop ? balance.realms[idx - 1].threshold : floor;
+  const raw = Math.floor(Math.max(0, tuvi - floor) * o.lossOfExcess + tuvi * o.lossOfTotal);
+  const loss = Math.min(raw, Math.max(0, tuvi - minTuvi));
+  const dropped = canDrop && tuvi - loss < floor;
+  const newIdx = dropped ? idx - 1 : idx;
   return {
     ok: true,
     success,
     rate,
     consume,
-    newRealmKey: s.character.realmKey,
-    newRealmIdx: idx,
-    subIndex: realmInfo(tuvi - loss, idx).subIndex,
+    newRealmKey: balance.realms[newIdx].key,
+    newRealmIdx: newIdx,
+    subIndex: realmInfo(tuvi - loss, newIdx).subIndex,
     tuviLoss: loss,
     medal: null,
     fromRealm: s.character.realmKey,
+    failName: o.name,
+    dropped,
   };
 }
 

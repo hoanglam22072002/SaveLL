@@ -1,5 +1,4 @@
-> Bản xuất từ tab "GDD – Kinh tế game" của bộ tài liệu gốc LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#47fc97b0-0be9), ngày 13/12/2026, phiên bản 0.10.
-> Không sửa tay file này: sửa ở bản gốc rồi Claude xuất lại khi đóng phiên (NT-06). Khi lệch nhau, bản gốc thắng.
+> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 15/12/2026, bộ tài liệu phiên bản 0.13. Không sửa tay — sửa ở bản gốc rồi xuất lại.
 
 # GDD — Kinh tế game Tích Tiểu Thành Tiên
 
@@ -7,7 +6,7 @@ Mọi con số dưới đây là tham số cấu hình, mô phỏng sơ bộ, s�
 
 ## Vòng lặp lõi
 
-> [Sơ đồ vòng lặp lõi 7 bước, lặp mỗi kỳ lương — là hình vẽ, chỉ xem được ở bản gốc: https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#47fc97b0-0be9]
+*Diagram: Tiền giữ càng lâu, tu vi càng nhiều, mỗi tháng lặp lại một vòng (vòng lặp lõi · 7 bước, lặp mỗi kỳ lương)*
 
 Nguồn tu vi chính là số dư được giữ trong Túi Càn Khôn. Việc hằng ngày chỉ góp phần nhỏ và giữ thói quen mở app. Khi số dư giảm, app chuyển sang luồng rút tiền (mục Rút tiền).
 
@@ -74,7 +73,15 @@ Mỗi đại cảnh giới chia 3 tiểu cảnh giới (Sơ kỳ / Trung kỳ / 
 | Đại Thừa | 15.000.000 | 1.000 ngày | Chuỗi ≥ 180 ngày + đối soát ≥ 12 lần | 1 huân chương, tối thiểu Địa phẩm |
 | Độ Kiếp | 30.000.000 | 1.460 ngày | Quỹ mục tiêu đạt ≥ 3 lần | Danh hiệu Phi Thăng + 1 huân chương Thiên phẩm |
 
-Đột phá luôn thành công khi đủ điều kiện. Tiến độ tu luyện là phần thưởng cho kỷ luật thật, nên không để may rủi quyết định. Yếu tố ngẫu nhiên chỉ nằm ở huân chương.
+Đột phá cần thêm 1 viên đan đúng cảnh giới và có tỉ lệ thành công, từ 80% (Trúc Cơ) giảm dần tới 30% (Độ Kiếp); Hộ Mạch Đan cộng 15%, tối đa 95% (D-24, tham số `breakthrough.*`). Thất bại luôn mất đan và rơi vào 1 trong 3 mức (D-30, sửa INV-05):
+
+| Mức thất bại | Tỉ lệ | Mất tu vi | Rớt cảnh giới |
+| --- | --- | --- | --- |
+| Kinh mạch chấn động | 70% | 5% phần tu vi vượt ngưỡng cảnh giới hiện tại | Không |
+| Lôi kiếp phản phệ | 25% | 30% phần tu vi vượt ngưỡng | Không |
+| Đạo cơ tổn hại | 5% | 70% tổng tu vi | Có, nếu tu vi rơi dưới ngưỡng cảnh giới hiện tại; tối đa 1 đại cảnh giới, tu vi không xuống dưới ngưỡng cảnh giới liền dưới |
+
+Luyện Khí không có cảnh giới để rớt. Tỉ lệ các mức phải hiện cho người chơi trước khi độ kiếp. Đột phá lại một cảnh giới đã từng đạt vẫn nhận huân chương mới như lần đầu.
 
 ## Linh căn (tư chất) ngẫu nhiên
 
@@ -188,7 +195,7 @@ Tàng Bảo Các chỉ bán đồ trang trí. Không món nào làm tăng tu vi,
 - Mua là có vĩnh viễn, không bán lại, không hoàn CH. Chỉ trang bị được 1 khung tại một thời điểm.
 - Danh mục đồ nằm trong file config (shop.catalog), thêm đồ mới không phải sửa code.
 - Giá đặt sao cho khung thường mất khoảng 5 ngày, còn khung hiếm mất khoảng 2 tuần làm viên mãn. Không bán đồ có thời hạn, để không tạo áp lực sợ lỡ.
-- **Hệ trang bị chưa làm.** Khi làm sẽ cần một quyết định D- riêng. Trang bị không được phá INV-02, INV-03 và INV-10. Nếu trang bị có chỉ số thì phần buff phải nằm chung trong trần 30% của medal.buffCap.
+- **Hệ trang bị (D-21).** Theo D-21: trang bị hiện dạng ô như SIU, không đổi hình nhân vật; ngoại trang (ảnh toàn thân), khung avatar, thú cưng là đồ ngắm, nhận bằng CH, hộp mù CH hoặc mở khóa khi đột phá. Chỉ số sức mạnh và chiến đấu làm sau với D- riêng. Trang bị không được phá INV-02 và INV-10. Nếu trang bị có chỉ số thì phần buff phải nằm chung trong trần 30% của medal.buffCap.
 
 ## Rút tiền, miễn phạt và tẩu hỏa nhập ma
 

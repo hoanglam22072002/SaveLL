@@ -22,6 +22,9 @@ export interface BreakthroughResult {
   realmName: string;
   tuviLoss: number;
   medalName: string | null;
+  /** D-30: tên mức thất bại và có rớt đại cảnh giới không. */
+  failName?: string | null;
+  dropped?: boolean;
 }
 export interface RootPillResult {
   success: boolean;

@@ -92,6 +92,10 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0q. D-30 — sửa INV-05: độ kiếp thất bại có thể rớt cảnh giới (15/12/2026)
+- 3 mức thất bại trong `balance.breakthrough.failOutcomes` (70/25/5%); mức Đạo cơ tổn hại mất 70% tổng tu vi, rớt tối đa 1 đại cảnh giới. Hàm `pickFailOutcome` + `planBreakthrough` (tuLuyen.ts), cả 2 kho lưu realm khi rớt. Admin: "Bại nặng (rớt cảnh)". Test 107/107.
+- Đã sửa INV-05 ở tab Nguyên tắc (changelog 0.13) và đoạn đột phá trong GDD.
+
 ## 0p. D-29 — 2 bộ nam Kiếm Tiên / Phật Tử, dáng đứng riêng từng bộ (15/12/2026)
 - Thêm `kiem-tien` 3.500 CH, `phat-tu` 8.000 CH (onlyGender 'nam'); vẽ lại dáng đứng Tử Vân nam/nữ, Bạch Hạc nam/nữ, Long Hoàng nam. Test 102/102.
 - Đã xong cả dáng đứng Long Hoàng nữ và Kim Lân nam/nữ (22:30). Mọi bộ có dáng riêng, Thanh Sam giữ dáng gốc.

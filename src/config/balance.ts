@@ -128,7 +128,8 @@ export const balance = {
     ],
   },
   // D-24 — Đột phá đại cảnh giới: cần đủ điều kiện + 1 viên đan đúng cảnh giới, rồi có tỉ lệ thành công.
-  // Thất bại: mất đan và mất failTuviLossRate phần tu vi vượt ngưỡng cảnh giới hiện tại (không rớt cảnh giới, INV-05).
+  // Thất bại (D-30, Sponsor 15/12/2026 sửa INV-05): mất đan và random 1 trong failOutcomes.
+  // Mức nặng nhất (Đạo cơ tổn hại) mất lossOfTotal tổng tu vi; nếu tu vi rơi dưới ngưỡng cảnh giới hiện tại thì rớt đúng 1 đại cảnh giới.
   breakthrough: {
     // Sponsor 14/12/2026: tạm TẮT điều kiện tuổi đạo + Thiên kiếp để thử trải nghiệm đột phá (chỉ cần đủ tu vi + có đan).
     // Bật lại (true) trước khi ra mắt.
@@ -145,7 +146,11 @@ export const balance = {
     },
     hoMachBonus: 0.15,
     maxSuccessRate: 0.95,
-    failTuviLossRate: 0.05,
+    failOutcomes: [
+      { key: 'chan-dong', name: 'Kinh mạch chấn động', rate: 0.7,  lossOfExcess: 0.05, lossOfTotal: 0,   canDrop: false },
+      { key: 'phan-phe',  name: 'Lôi kiếp phản phệ',   rate: 0.25, lossOfExcess: 0.3,  lossOfTotal: 0,   canDrop: false },
+      { key: 'dao-co',    name: 'Đạo cơ tổn hại',      rate: 0.05, lossOfExcess: 0,    lossOfTotal: 0.7, canDrop: true },
+    ],
   },
   // D-24 — Đan tư chất: chỉ dùng được dưới Nguyên Anh (như SIU khóa tư chất từ Nguyên Anh).
   rootPills: {

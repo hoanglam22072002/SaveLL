@@ -1,4 +1,5 @@
 import {useState, type CSSProperties} from 'react';
+import {balance} from '../../config/balance';
 import {ITEM_META, OUTFIT_OF_ITEM} from '../../config/baoCac';
 import {tierColor} from '../../config/linhCan';
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, meditateImage} from '../../config/ngoaiHinh';
@@ -73,7 +74,16 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
           <div className="rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3">
             <div className="text-[10px] tracking-wider text-[#F3EEE3]/50 uppercase">Tỉ lệ vượt kiếp</div>
             <div className="font-mono text-2xl font-bold text-amber-300">{Math.round(rate * 100)}%</div>
-            <div className="text-[10px] text-[#F3EEE3]/50">Thất bại: mất đan và 5% tu vi vượt ngưỡng, không rớt cảnh giới.</div>
+            <div className="mt-1 space-y-0.5 text-left text-[10px] text-[#F3EEE3]/55">
+              <div className="text-center text-[#F3EEE3]/50">Nếu thất bại (luôn mất đan):</div>
+              {balance.breakthrough.failOutcomes.map((o) => (
+                <div key={o.key} className={o.canDrop ? 'font-semibold text-rose-300' : ''}>
+                  • {Math.round(o.rate * 100)}% {o.name}: mất{' '}
+                  {o.lossOfTotal ? `${Math.round(o.lossOfTotal * 100)}% tổng tu vi` : `${Math.round(o.lossOfExcess * 100)}% tu vi vượt ngưỡng`}
+                  {o.canDrop ? ' — có thể rớt 1 đại cảnh giới' : ''}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button onClick={onClose} className="rounded-xl border border-[#F3EEE3]/15 py-2.5 text-xs font-semibold text-[#F3EEE3]/70">
@@ -129,13 +139,17 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
             {result.success ? 'Độ Kiếp Thành Công' : 'Độ Kiếp Thất Bại'}
           </div>
           <img src={figure} alt="" className={`mx-auto h-36 w-auto ${result.success ? 'do-kiep-thanh' : 'opacity-70 grayscale-[40%]'}`} />
-          <p className="text-lg font-bold text-[#F3EEE3]">{result.success ? `Bước vào ${result.realmName}!` : 'Kinh mạch phản phệ'}</p>
+          <p className={`text-lg font-bold ${result.dropped ? 'text-rose-300' : 'text-[#F3EEE3]'}`}>
+            {result.success ? `Bước vào ${result.realmName}!` : result.failName ?? 'Kinh mạch phản phệ'}
+          </p>
           <p className="text-xs text-[#F3EEE3]/70">
             {result.success
               ? result.medalName
                 ? `Nhận huân chương ${result.medalName} — tốc độ tu luyện tăng.`
                 : 'Tâm cảnh viên mãn.'
-              : `Mất đan và ${result.tuviLoss.toLocaleString('vi-VN')} tu vi. Tích lũy thêm rồi thử lại.`}
+              : result.dropped
+                ? `Mất đan và ${result.tuviLoss.toLocaleString('vi-VN')} tu vi — cảnh giới rớt về ${result.realmName}. Tu lại từ đây, đạo tâm chưa mất.`
+                : `Mất đan và ${result.tuviLoss.toLocaleString('vi-VN')} tu vi. Tích lũy thêm rồi thử lại.`}
           </p>
           <button onClick={onClose} className="w-full rounded-full bg-[#F3EEE3] py-2.5 text-xs font-semibold text-[#14161F]">
             Tiếp tục tu luyện

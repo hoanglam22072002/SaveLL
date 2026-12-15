@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.20 — 15/12/2026
+> Phiên bản: 0.21 — 15/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -23,7 +23,7 @@
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
 - INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21) và tỉ lệ thành công đột phá (D-24). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
-- INV-05 Rút viên mãn không bị phạt. Phạt không bao giờ làm rớt đại cảnh giới.
+- INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
@@ -112,7 +112,7 @@ Quy tắc khi dùng nhiều AI:
 - Migration `20261213200000_inventory_cosmetics.sql`: nới `inventory.item_type` (thêm background, outfit, pet, gear), thêm cột `meta jsonb`, chỉ mục 1 món đang dùng mỗi loại / mỗi ô. Sponsor bấm Run trên Supabase.
 
 ### 6e. Đan dược, đột phá có tỉ lệ, đan tư chất, chỉ số SIU, luồng chơi hoàn chỉnh (D-24, Sponsor chốt 14/12/2026)
-- Đột phá đại cảnh giới (tab Cảnh giới): đủ tu vi + tuổi đạo + Thiên kiếp + 1 viên đan đúng cảnh giới (Trúc Cơ Đan … Độ Kiếp Đan). Tỉ lệ thành công 80% → 30% (`balance.breakthrough`), Hộ Mạch Đan +15% (tối đa 95%). Thất bại: mất đan và 5% tu vi vượt ngưỡng, không rớt cảnh giới (INV-05). Thành công: lên cảnh giới, nhận 1 huân chương ≥ medalFloor (tăng tốc tu luyện theo GDD).
+- Đột phá đại cảnh giới (tab Cảnh giới): đủ tu vi + tuổi đạo + Thiên kiếp + 1 viên đan đúng cảnh giới (Trúc Cơ Đan … Độ Kiếp Đan). Tỉ lệ thành công 80% → 30% (`balance.breakthrough`), Hộ Mạch Đan +15% (tối đa 95%). Thất bại: mất đan và mất tu vi theo 3 mức của D-30 (mục 6k). Thành công: lên cảnh giới, nhận 1 huân chương ≥ medalFloor (tăng tốc tu luyện theo GDD).
 - Đan tư chất (Hồ sơ → Túi Đồ → Dùng): Tiến Phẩm Đan 1.500 CH, 15% lên 1 bậc Phẩm Chất; Tẩy Tủy Đan 3.000 CH, 20% random lại cả tư chất. Thất bại vẫn mất đan. Khóa từ Nguyên Anh. Trước khi đổi tư chất tự thu tu vi treo.
 - Chỉ số Khí Huyết/Lực Lượng/Phòng Thủ/Tốc Độ/Chí Mạng và chỉ số trang bị theo công thức SIU (`balance.stats`, `src/config/chiSo.ts`), chỉ hiển thị, chiến đấu làm sau.
 - Nhiệm vụ ngày: CH thưởng; Điểm danh nối chuỗi và cộng tu vi (10 + 2×chuỗi, tối đa 20), Nhịn Tâm ma +20 tu vi; đủ 5 nhiệm vụ +15 CH Viên mãn ngày; chuỗi chia hết 7 +100 CH. Bỏ đánh dấu thì đảo ngược.
@@ -153,3 +153,11 @@ Quy tắc khi dùng nhiều AI:
 - Bộ chỉ một giới khai báo `onlyGender` trong `ngoaiHinh.OUTFITS`; Tàng Bảo Các ẩn bộ đó với nhân vật giới kia; nếu lỡ mang thì `outfitImage`/`meditateImage` hiện bộ mặc định (`outfitAvailable`).
 - Mỗi bộ ngoại trang có dáng đứng riêng: Tử Vân cầm quạt giấy (nam) / ôm cành tử đằng (nữ); Bạch Hạc dang tay như cánh hạc, cầm lông hạc (nam) / thổi sáo ngọc (nữ); Long Hoàng chắp tay sau lưng, áo choàng tung bay (nam) / cầm quạt vàng (nữ); Kim Lân khoanh tay (nam) / che ô giấy dầu (nữ); Kiếm Tiên cầm kiếm; Phật Tử chắp tay; Thanh Sam giữ dáng vẫy tay gốc. Dáng ngồi thiền giữ nguyên.
 - Ý tưởng phát sinh của Sponsor ghi chung ở `docs/Y_TUONG_PHAT_SINH.md` (và Project doc cùng tên): mã YT-xx, trạng thái, ghi chú vướng bất biến. Làm ý nào thì thành D- mới.
+
+### 6k. Độ kiếp thất bại có thể rớt cảnh giới — sửa INV-05 (D-30, Sponsor chốt 15/12/2026, ý tưởng YT-03)
+- Thất bại luôn mất đan và random 1 trong 3 mức (`balance.breakthrough.failOutcomes`): Kinh mạch chấn động 70% (mất 5% tu vi vượt ngưỡng), Lôi kiếp phản phệ 25% (mất 30% tu vi vượt ngưỡng), Đạo cơ tổn hại 5% (mất 70% tổng tu vi).
+- Chỉ Đạo cơ tổn hại có thể rớt, và chỉ khi tu vi còn lại thấp hơn ngưỡng cảnh giới hiện tại; rớt tối đa 1 đại cảnh giới (tu vi không xuống dưới ngưỡng cảnh giới liền dưới). Luyện Khí không rớt. Với ngưỡng hiện tại, thực tế chỉ rớt được từ Nguyên Anh trở lên.
+- Màn Chuẩn bị độ kiếp liệt kê đủ 3 mức và tỉ lệ; màn kết quả ghi tên mức thất bại và cảnh giới bị rớt về. Mất tu vi ghi nhật ký `penalty` (INV-06).
+- Phạt rút tiền (US-07) giữ nguyên: không bao giờ rớt đại cảnh giới.
+- Admin có thêm lựa chọn "Bại nặng (rớt cảnh)" để thử.
+- Đã biết: đột phá lại cảnh giới đã từng đạt vẫn nhận huân chương mới (chưa lưu cảnh giới cao nhất từng đạt).

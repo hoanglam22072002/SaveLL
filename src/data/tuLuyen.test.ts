@@ -75,3 +75,47 @@ describe('D-24 đan tư chất', () => {
     expect(planRootPill(s, 'tay-tuy-dan').ok).toBe(false);
   });
 });
+
+describe('D-30 độ kiếp thất bại có thể rớt cảnh giới (sửa INV-05)', () => {
+  const at = (realmKey: string, tuvi: number, pillId: string) => {
+    const s = ready();
+    s.character.realmKey = realmKey as AppSnapshot['character']['realmKey'];
+    s.character.cultivationXp = tuvi;
+    s.inventory.push({itemId: `pill-${pillId}-1`, purchasedAt: '', equipped: false, itemType: 'pill', meta: {pillId}});
+    return s;
+  };
+
+  it('Đạo cơ tổn hại ở Nguyên Anh: mất 70% tổng tu vi, rớt về Kết Đan', () => {
+    const p = planBreakthrough(at('nguyen-anh', 1_300_000, 'hoa-than-dan'), false, seq(0.99, 0.99), {skipConditions: true});
+    expect(p.ok && !p.success).toBe(true);
+    if (!p.ok) return;
+    expect(p.failName).toBe('Đạo cơ tổn hại');
+    expect(p.tuviLoss).toBe(910_000);
+    expect(p.dropped).toBe(true);
+    expect(p.newRealmKey).toBe('ket-dan');
+  });
+
+  it('Kinh mạch chấn động: chỉ mất 5% tu vi vượt ngưỡng, không rớt', () => {
+    const p = planBreakthrough(at('nguyen-anh', 1_300_000, 'hoa-than-dan'), false, seq(0.99, 0.1), {skipConditions: true});
+    if (!p.ok) throw new Error(p.error);
+    expect(p.failName).toBe('Kinh mạch chấn động');
+    expect(p.tuviLoss).toBe(45_000);
+    expect(p.dropped).toBe(false);
+    expect(p.newRealmKey).toBe('nguyen-anh');
+  });
+
+  it('rớt tối đa 1 đại cảnh giới: tu vi không xuống dưới ngưỡng cảnh giới liền dưới', () => {
+    const p = planBreakthrough(at('hoa-than', 1_250_000, 'luyen-hu-dan'), false, seq(0.99, 0.99), {skipConditions: true});
+    if (!p.ok) throw new Error(p.error);
+    expect(p.tuviLoss).toBe(850_000);
+    expect(p.newRealmKey).toBe('nguyen-anh');
+  });
+
+  it('Luyện Khí không có cảnh giới để rớt', () => {
+    const p = planBreakthrough(ready(), false, seq(0.99, 0.99));
+    if (!p.ok) throw new Error(p.error);
+    expect(p.dropped).toBe(false);
+    expect(p.newRealmKey).toBe('luyen-khi');
+    expect(p.tuviLoss).toBe(17_500);
+  });
+});

@@ -6,7 +6,7 @@
 import {balance} from '../config/balance';
 import {cryptoRandom} from '../config/linhCan';
 
-export type Outcome = 'real' | 'win' | 'lose';
+export type Outcome = 'real' | 'win' | 'lose' | 'drop';
 
 export interface AdminConfig {
   /** Mua đồ không tốn CH, bỏ qua khóa mở bán. */
@@ -30,15 +30,17 @@ export function adminFlags(): AdminConfig & {enabled: boolean} {
   return state.enabled ? {enabled: true, ...state.cfg} : {enabled: false, freeShop: false, skipConditions: false, breakOutcome: 'real', rootOutcome: 'real'};
 }
 
-/** Lần rút đầu (quyết định thành/bại) theo công tắc; các lần sau vẫn random thật (huân chương, tư chất mới). */
+/**
+ * Lần rút đầu (quyết định thành/bại) theo công tắc; các lần sau vẫn random thật (huân chương, tư chất mới).
+ * D-30: 'drop' = thất bại VÀ ép mức nặng nhất (Đạo cơ tổn hại) để thử rớt cảnh giới.
+ */
 export function outcomeRand(outcome: Outcome, base: () => number = cryptoRandom): () => number {
-  let first = true;
+  let n = 0;
   return () => {
-    if (first && outcome !== 'real') {
-      first = false;
-      return outcome === 'win' ? 0 : 0.999999;
-    }
-    first = false;
+    n += 1;
+    if (outcome === 'win' && n === 1) return 0;
+    if (outcome === 'lose' && n === 1) return 0.999999;
+    if (outcome === 'drop' && n <= 2) return 0.999999;
     return base();
   };
 }

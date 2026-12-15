@@ -212,7 +212,7 @@ export class MockRepository implements Repository {
     const medalName = plan.medal ? medals.find((m) => m.id === plan.medal!.medalId)?.name ?? null : null;
     return {
       snapshot: cloneSnapshot(this.state),
-      result: {success: plan.success, rate: plan.rate, realmName: realm.name, tuviLoss: plan.tuviLoss, medalName},
+      result: {success: plan.success, rate: plan.rate, realmName: realm.name, tuviLoss: plan.tuviLoss, medalName, failName: plan.failName, dropped: plan.dropped},
     };
   }
 
