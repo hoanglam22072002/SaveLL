@@ -94,7 +94,8 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 
 ## 0p. D-29 — 2 bộ nam Kiếm Tiên / Phật Tử, dáng đứng riêng từng bộ (15/12/2026)
 - Thêm `kiem-tien` 3.500 CH, `phat-tu` 8.000 CH (onlyGender 'nam'); vẽ lại dáng đứng Tử Vân nam/nữ, Bạch Hạc nam/nữ, Long Hoàng nam. Test 102/102.
-- Còn dở: dáng đứng Long Hoàng NỮ và Kim Lân (nam/nữ) chưa đổi — Gemini hết hạn mức ảnh, đặt lại 15:54.
+- Đã xong cả dáng đứng Long Hoàng nữ và Kim Lân nam/nữ (22:30). Mọi bộ có dáng riêng, Thanh Sam giữ dáng gốc.
+- Sổ ý tưởng: `docs/Y_TUONG_PHAT_SINH.md` (YT-01..06 ngày 15/12; YT-03 vướng INV-05).
 - Tách nền: script `outfit.py` (rembg isnet + lấp lỗ + cờ --key giữ kiếm phát sáng/vầng hào quang + bỏ bóng đổ dưới chân).
 
 ## 0o. D-28 — thêm 3 bộ ngoại trang (15/12/2026)
