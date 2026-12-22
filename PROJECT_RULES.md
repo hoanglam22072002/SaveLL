@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.28 — 23/12/2026
+> Phiên bản: 0.29 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -217,3 +217,7 @@ Quy tắc khi dùng nhiều AI:
 - Lỗi: thành tựu nhận TRƯỚC khi D-27 thêm thưởng pháp tướng (Hóa Thần Vấn Đạo → Thanh Long, Nhất Niên Tu Hành → Cửu Vĩ, Viên Mãn Đạo Quả → Hỗn Độn) thì không có pháp tướng, vì nút "Nhận" không bấm lại được.
 - Sửa: `missingPhapTuongRewards` (src/data/thanhTuu.ts) tìm pháp tướng của thành tựu đã nhận mà túi chưa có; bản thật tự cấp bù khi tải dữ liệu (một lần mỗi phiên, trùng thì bỏ qua). Không cấp thêm CH, đan hay huân chương. Không cần SQL.
 - Menu ảnh đại diện có "Cài app vào điện thoại": Android/Chrome mở hộp cài đặt của trình duyệt; iPhone hoặc trình duyệt chưa hỗ trợ thì hiện hướng dẫn (Safari: Chia sẻ → Thêm vào MH chính). Đã cài thì hiện "App đã cài trên màn hình chính".
+
+### 6s. Pháp tướng không bị cắt ở Động phủ (D-38, Sponsor báo 23/12/2026)
+- Lỗi: D-35 hạ khung Động phủ xuống 300px trong khi pháp tướng cao dần theo cảnh giới (tới ~265px, đáy 92px) → cảnh giới cao (vd Hợp Thể Hậu kỳ) bị cắt mất đầu.
+- Sửa: khung Động phủ 340px; pháp tướng đáy 70px, cao `min(246, 200 + 5 × bậc cảnh giới + 3 × kỳ)` px, quầng sáng đáy 112px; pháp tướng mặc định theo cảnh giới tối đa 300px. Luôn nằm trong khung, vẫn tăng dần theo cảnh giới và Sơ/Trung/Hậu kỳ.

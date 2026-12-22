@@ -64,7 +64,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
   const subIdx = Math.max(0, balance.subRealms.findIndex((s) => s.name === character.subRealmName));
   const ptStyle = {
     ['--pt-glow' as string]: ptRieng?.glow,
-    height: `${215 + phapTuong * 6 + subIdx * 4}px`,
+    // D-38: luôn nằm gọn trong khung 340px (đáy 70px + cao tối đa 246px + 8px bay lên), vẫn tăng dần theo cảnh giới và kỳ.
+    height: `${Math.min(246, 200 + phapTuong * 5 + subIdx * 3)}px`,
     ['--pt-b' as string]: String(0.85 + phapTuong * 0.03 + subIdx * 0.03),
   } as CSSProperties;
   const background =
@@ -78,7 +79,7 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
   return (
     <section
       aria-label="Động phủ"
-      className={`relative ${children ? 'h-[364px]' : 'h-[300px]'} overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]`}
+      className={`relative ${children ? 'h-[364px]' : 'h-[340px]'} overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]`}
     >
       <img
         src={background}
@@ -114,7 +115,7 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
               alt=""
               aria-hidden="true"
               className="phap-tuong"
-              style={{height: `${Math.min(330, 270 + phapTuong * 10)}px`, opacity: Math.min(0.75, 0.32 + phapTuong * 0.07)}}
+              style={{height: `${Math.min(300, 250 + phapTuong * 6)}px`, opacity: Math.min(0.75, 0.32 + phapTuong * 0.07)}}
             />
           )}
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}

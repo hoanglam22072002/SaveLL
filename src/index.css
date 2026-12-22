@@ -372,14 +372,14 @@
 /* D-27 — Pháp tướng mua / nhận: ảnh nền đen hòa trộn "screen" sau lưng nhân vật, lơ lửng + nhịp sáng + quầng màu riêng */
 .phap-tuong-rieng {
   /* D-32 (chỉnh 22/12): pháp tướng lùi lên cao làm nền sau đầu nhân vật, phần dưới mờ dần để không đè khí tràng và nhân vật */
-  position: absolute; left: 50%; bottom: 92px; height: 250px; width: auto; max-width: none; pointer-events: none;
+  position: absolute; left: 50%; bottom: 70px; height: 240px; width: auto; max-width: none; pointer-events: none;
   mix-blend-mode: screen; opacity: 0.82; filter: saturate(1.1) contrast(1.05) brightness(var(--pt-b, 1));
   -webkit-mask-image: linear-gradient(to bottom, #000 38%, rgba(0, 0, 0, 0.35) 70%, transparent 92%);
   mask-image: linear-gradient(to bottom, #000 38%, rgba(0, 0, 0, 0.35) 70%, transparent 92%);
   animation: ptBay 5s ease-in-out infinite, ptSang 3.2s ease-in-out infinite;
 }
 .phap-tuong-quang {
-  position: absolute; left: 50%; bottom: 140px; width: 260px; height: 260px; border-radius: 9999px; pointer-events: none;
+  position: absolute; left: 50%; bottom: 112px; width: 240px; height: 240px; border-radius: 9999px; pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--pt-glow, #ffe28a) 45%, transparent) 0%, transparent 65%);
   filter: blur(14px); transform: translateX(-50%); animation: ptSang 3.2s ease-in-out infinite;
 }
