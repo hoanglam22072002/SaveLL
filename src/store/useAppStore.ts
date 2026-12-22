@@ -290,7 +290,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     });
   },
 
-  setActiveTab: (tab) => set({activeTab: tab}),
+  // D-34: Thành tựu nằm trong Hồ sơ (tab con); Cảnh giới mở từ Động phủ (màn phụ, thanh dưới vẫn sáng Động phủ).
+  setActiveTab: (tab) => set(tab === 'thanh-tuu' ? {activeTab: 'ho-so', hoSoTab: 'thanh-tuu'} : {activeTab: tab}),
 
   openDemoScreen: (screen) => set({demoScreen: screen, demoDrawerOpen: false}),
 

@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0u. D-34 — gọn giao diện (22/12/2026, 23:55)
+- Sponsor chốt: gộp Cảnh giới vào Động phủ và Thành tựu vào Hồ sơ (còn 4 tab), rút gọn menu avatar, Động phủ đưa số dư lên đầu + bỏ thẻ nhân vật trùng, Bảo Các lưới 2 cột + bảng chi tiết, Thành tựu dạng dòng, Hồ sơ 5 tab con, Nhiệm vụ 1 khối tóm tắt. Chi tiết PROJECT_RULES 6o.
+- File đổi: App.tsx, BottomNav, TopBar, DongPhuHero (prop children), DongPhuScreen, CanhGioiScreen, NhiemVuScreen, TangBaoCacScreen, ThanhTuuScreen (prop embedded), HoSoScreen, useAppStore (setActiveTab 'thanh-tuu' → Hồ sơ). `CharacterCard.tsx` không còn dùng.
+- 124/124 test, build OK, đã chụp đủ màn 360px. Trang Pháp Tướng ở Bảo Các dài ~2.300px (trước ~9.500px), Thành tựu ~1.900px (trước ~5.400px).
+
 ## 0t. D-33 — thêm 8 pháp tướng, shop pháp tướng đủ, icon app mới (22/12/2026, 23:30)
 - Ảnh `public/assets/ngoai-hinh/phap-tuong/pt-{bach-ho-khieu-nguyet,ky-lan-tuong-thuy,huyen-vu-tran-hai,than-thu-kien-moc,con-bang-cuu-thien,loi-de-chan-thien,tu-la-huyet-ma,thai-cuc-dao-to}.webp`; khai báo ở `balance.shop.catalog`, `balance.phapTuong`, `ITEM_META`.
 - `TangBaoCacScreen`: mục Pháp Tướng có thêm phần "Pháp tướng thành tựu · không bán". Icon PWA + favicon mới, `short_name` = "Tích Tiểu Thành Tiên".

@@ -11,7 +11,7 @@ import {
 } from '../config/ngoaiHinh';
 import {BACKGROUND_IMAGE, OUTFIT_OF_ITEM} from '../config/baoCac';
 import {tierColor} from '../config/linhCan';
-import type {CSSProperties} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 
 /** Hạt linh khí bay lên quanh nhân vật (vị trí cố định để không nhấp nháy khi vẽ lại). */
 const KHI = [
@@ -36,10 +36,12 @@ import type {Character} from '../types';
 
 interface DongPhuHeroProps {
   character: Character;
+  /** D-34: dải thông tin đè lên đáy cảnh (cảnh giới, tu vi, nút Đột phá). */
+  children?: ReactNode;
 }
 
 /** Khung cảnh Động phủ (US-37, docs/UI_DONG_PHU.md mục 3.1): nền theo cảnh giới, nhân vật chibi, Linh Thú, cảnh giới và tư chất. */
-export function DongPhuHero({character}: DongPhuHeroProps) {
+export function DongPhuHero({character, children}: DongPhuHeroProps) {
   // Xem thử ngoại hình chỉ có ở chế độ demo; đã đăng nhập thì mọi thứ lấy từ dữ liệu thật.
   const isDemo = useAppStore((s) => s.repoKind) === 'mock';
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
@@ -76,7 +78,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
   return (
     <section
       aria-label="Động phủ"
-      className="relative h-[320px] overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]"
+      className="relative h-[364px] overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]"
     >
       <img
         src={background}
@@ -96,7 +98,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
 
 
       {/* D-24: luồng linh khí quanh nhân vật (màu theo Phẩm Cấp tư chất) */}
-      <div className="absolute inset-x-0 bottom-1 flex justify-center">
+      <div className={`absolute inset-x-0 flex justify-center ${children ? 'bottom-[58px]' : 'bottom-1'}`}>
         <div className="relative" style={{'--aura': tierColor(character.qiClass)} as CSSProperties}>
           {/* D-24: Pháp tướng — từ Trúc Cơ trở lên, bóng hư ảnh khổng lồ của chính nhân vật hiện sau lưng, càng lên cao càng rõ */}
           {/* D-27: pháp tướng mua / nhận từ thành tựu thay cho pháp tướng mặc định theo cảnh giới */}
@@ -131,7 +133,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
       {/* Linh Thú: hiệu ứng tăng theo bậc — Phàm đứng yên, không hiệu ứng; Linh bay nhẹ + quầng lục;
           Huyền thêm sao lấp lánh + quầng lam; Thần thêm vòng hào quang thất sắc xoay + hạt sáng bay lên. */}
       {beast && (
-        <div className={`absolute right-6 bottom-4 thu-bac-${beast.tier}`}>
+        <div className={`absolute right-6 ${children ? 'bottom-[62px]' : 'bottom-4'} thu-bac-${beast.tier}`}>
           {/* D-32 (chỉnh 22/12): hào quang Linh Thú vẽ bằng Gemini theo bậc (Linh lục, Huyền lam tím, Thần vàng thất sắc) */}
           {beast.tier !== 'pham' && (
             <img src={`/assets/ngoai-hinh/linh-thu-fx/hao-quang-${beast.tier}.webp`} alt="" aria-hidden="true" className="thu-hao-quang" />
@@ -168,6 +170,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
           />
         </div>
       )}
+      {children}
     </section>
   );
 }

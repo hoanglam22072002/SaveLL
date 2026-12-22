@@ -1,15 +1,16 @@
-import {Mountain, ScrollText, Store, Trophy, UserRound, Zap} from 'lucide-react';
+import {Mountain, ScrollText, Store, UserRound} from 'lucide-react';
 import {claimableCount} from '../data/thanhTuu';
 import {useAppStore, type MainTab} from '../store/useAppStore';
 
 const TABS: {id: MainTab; label: string; icon: typeof Mountain}[] = [
   {id: 'dong-phu', label: 'Động phủ', icon: Mountain},
   {id: 'nhiem-vu', label: 'Nhiệm vụ', icon: ScrollText},
-  {id: 'canh-gioi', label: 'Cảnh giới', icon: Zap},
-  {id: 'thanh-tuu', label: 'Thành tựu', icon: Trophy},
   {id: 'tang-bao-cac', label: 'Bảo các', icon: Store},
   {id: 'ho-so', label: 'Hồ sơ', icon: UserRound},
 ];
+
+/** D-34: còn 4 tab. Cảnh giới mở từ Động phủ, Thành tựu nằm trong Hồ sơ (chấm đỏ phần thưởng chuyển sang Hồ sơ). */
+const OWNER: Partial<Record<MainTab, MainTab>> = {'canh-gioi': 'dong-phu', 'thanh-tuu': 'ho-so'};
 
 export function BottomNav() {
   const activeTab = useAppStore((s) => s.activeTab);
@@ -21,11 +22,11 @@ export function BottomNav() {
       aria-label="Điều hướng chính"
       className="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-[#F3EEE3]/10 bg-[#14161F]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid h-16 grid-cols-6 items-center">
+      <div className="grid h-16 grid-cols-4 items-center">
         {TABS.map((tab) => {
           const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          const badge = tab.id === 'thanh-tuu' && claimable > 0 ? claimable : 0;
+          const active = (OWNER[activeTab] ?? activeTab) === tab.id;
+          const badge = tab.id === 'ho-so' && claimable > 0 ? claimable : 0;
           return (
             <button
               key={tab.id}
@@ -51,7 +52,7 @@ export function BottomNav() {
                   </span>
                 )}
               </span>
-              <span className="whitespace-nowrap text-[10.5px] font-medium tracking-tight">
+              <span className="whitespace-nowrap text-[11px] font-medium tracking-tight">
                 {tab.label}
               </span>
             </button>

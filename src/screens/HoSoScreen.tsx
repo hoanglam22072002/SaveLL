@@ -3,6 +3,8 @@ import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
 import {TuiDoPanel} from './hoSo/TuiDoPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+import {ThanhTuuScreen} from './ThanhTuuScreen';
+import {claimableCount} from '../data/thanhTuu';
 import {
   Award,
   Circle,
@@ -16,12 +18,10 @@ import {
   Pencil,
   Save,
   Shield,
-  ShieldPlus,
   Shirt,
   Sparkles,
   Sword,
   Swords,
-  UserCog,
   Watch,
   X,
   type LucideIcon,
@@ -33,8 +33,7 @@ import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
-import {characterStats, STAT_KEYS, statsOfGear} from '../config/chiSo';
-import {balance} from '../config/balance';
+import {STAT_KEYS, statsOfGear} from '../config/chiSo';
 import type {RootPillResult} from '../data/repository';
 import {rateFromSnapshot} from '../data/supabaseLogic';
 import {formatNumber, formatVnd} from '../lib/format';
@@ -46,7 +45,12 @@ import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
  * D-22 — Màn Hồ sơ dựng theo màn "Nhân Vật" (CharacterView) của SIU Chinese:
  * tab Thông Tin Nhân Vật / Túi Đồ / Danh Hiệu / Khung Avatar (+ tab Tài khoản giữ chức năng cũ).
  */
-type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'account' | 'admin';
+type HoSoTab = 'info' | 'inventory' | 'pets' | 'backgrounds' | 'outfits' | 'titles' | 'frames' | 'thanh-tuu' | 'account' | 'admin';
+/** D-34: 5 tab con. Ngoại hình gom ngoại trang, khung, nền, Linh Thú, danh hiệu; Tài khoản gom cả Admin. */
+type HoSoGroup = 'info' | 'inventory' | 'ngoai-hinh' | 'thanh-tuu' | 'account';
+const NGOAI_HINH: HoSoTab[] = ['outfits', 'frames', 'backgrounds', 'pets', 'titles'];
+const groupOf = (t: HoSoTab): HoSoGroup =>
+  NGOAI_HINH.includes(t) ? 'ngoai-hinh' : t === 'admin' ? 'account' : (t as HoSoGroup);
 
 type Slot = {key: GearSlot; name: string; icon: LucideIcon};
 // Xếp theo vị trí trên thân (đầu → chân): trái Mũ/Giáp/Thắt Lưng/Bao Tay/Giày; phải Dây Chuyền/Vũ Khí/Ngọc Bội/Hộ Uyển/Nhẫn.
@@ -78,6 +82,7 @@ export function HoSoScreen() {
   const useRootPill = useAppStore((s) => s.useRootPill);
   const repoKind = useAppStore((s) => s.repoKind);
   const isAdmin = useAppStore((s) => s.isAdmin);
+  const claimable = useAppStore((s) => claimableCount(s.snapshot));
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
   const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
   const [pillPhase, setPillPhase] = useState<'idle' | 'running' | 'done'>('idle');
@@ -117,9 +122,6 @@ export function HoSoScreen() {
     (character.equippedOutfitId ? OUTFIT_OF_ITEM[character.equippedOutfitId] : undefined) ??
     DEFAULT_OUTFIT_ID;
   const ofType = (t: InventoryItem['itemType']) => inventory.filter((i) => i.itemType === t);
-  const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
-  const subIdx = Math.max(0, balance.subRealms.findIndex((r) => r.name === character.subRealmName));
-  const combat = characterStats(realmIdx, subIdx, character.qiClass, character.qiGrade, inventory);
   const pillGroups = Object.values(
     ofType('pill').reduce<Record<string, {inv: InventoryItem; count: number}>>((acc, inv) => {
       const id = inv.meta?.pillId ?? inv.itemId;
@@ -139,17 +141,32 @@ export function HoSoScreen() {
   const itemName = (id: string) => shopItems.find((s) => s.id === id)?.name ?? id;
   const ownedFrames = inventory.filter((i) => i.itemType === 'frame');
 
-  const TABS: {id: HoSoTab; label: string; icon?: ReactNode}[] = [
-    {id: 'info', label: 'Thông Tin Nhân Vật', icon: <ShieldPlus className="h-3.5 w-3.5" />},
-    {id: 'inventory', label: 'Túi Đồ'},
-    {id: 'pets', label: 'Linh Thú'},
-    {id: 'backgrounds', label: 'Nền Động Phủ'},
-    {id: 'outfits', label: 'Ngoại Trang'},
-    {id: 'titles', label: 'Danh Hiệu', icon: <Award className="h-3.5 w-3.5" />},
-    {id: 'frames', label: 'Khung Avatar', icon: <Sparkles className="h-3.5 w-3.5" />},
-    {id: 'account', label: 'Tài khoản', icon: <UserCog className="h-3.5 w-3.5" />},
-    ...(isAdmin ? [{id: 'admin' as HoSoTab, label: 'Admin', icon: <Crown className="h-3.5 w-3.5 text-rose-400" />}] : []),
+  const GROUPS: {id: HoSoGroup; label: string; first: HoSoTab}[] = [
+    {id: 'info', label: 'Nhân vật', first: 'info'},
+    {id: 'inventory', label: 'Túi đồ', first: 'inventory'},
+    {id: 'ngoai-hinh', label: 'Ngoại hình', first: 'outfits'},
+    {id: 'thanh-tuu', label: 'Thành tựu', first: 'thanh-tuu'},
+    {id: 'account', label: 'Tài khoản', first: 'account'},
   ];
+  const SUB_NGOAI: {id: HoSoTab; label: string}[] = [
+    {id: 'outfits', label: 'Ngoại trang'},
+    {id: 'frames', label: 'Khung'},
+    {id: 'backgrounds', label: 'Nền'},
+    {id: 'pets', label: 'Linh Thú'},
+    {id: 'titles', label: 'Danh hiệu'},
+  ];
+  const group = groupOf(tab);
+  const subChip = (id: HoSoTab, label: ReactNode) => (
+    <button
+      key={id}
+      onClick={() => setTab(id)}
+      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition ${
+        tab === id ? 'bg-[#3FA38A]/20 text-[#7fd6bf] ring-1 ring-[#3FA38A]/50' : `bg-[#1B1E2A] ${secondary}`
+      }`}
+    >
+      {label}
+    </button>
+  );
 
   const saveName = async (e: FormEvent) => {
     e.preventDefault();
@@ -246,25 +263,35 @@ export function HoSoScreen() {
   };
 
   return (
-    <div className="space-y-6 p-4 pb-12">
+    <div className="space-y-4 p-4 pb-12">
       {editing && tab === 'info' && <DoiHoSoPanel onClose={() => setEditing(false)} />}
 
-      <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-[#F3EEE3]/10 pb-2">
-        {TABS.map((t) => (
+      {/* D-34: 5 tab con cố định, không phải vuốt ngang */}
+      <div className="grid grid-cols-5 gap-1 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-1">
+        {GROUPS.map((g) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-xs font-bold transition ${
-              tab === t.id
-                ? 'bg-[#F3EEE3] text-[#14161F] shadow-md'
-                : `border border-[#F3EEE3]/10 bg-[#1B1E2A] ${secondary} hover:text-[#F3EEE3]`
+            key={g.id}
+            onClick={() => setTab(g.first)}
+            className={`relative rounded-xl px-0.5 py-2 text-[11px] font-bold whitespace-nowrap transition ${
+              group === g.id ? 'bg-[#F3EEE3] text-[#14161F] shadow' : 'text-[#F3EEE3]/60'
             }`}
           >
-            {t.icon}
-            {t.label}
+            {g.label}
+            {g.id === 'thanh-tuu' && claimable > 0 && (
+              <span className="absolute -top-1 right-0 min-w-[15px] rounded-full bg-rose-500 px-1 text-[9px] leading-[15px] font-bold text-white">{claimable}</span>
+            )}
           </button>
         ))}
       </div>
+      {group === 'ngoai-hinh' && (
+        <div className="no-scrollbar -mx-4 -mt-3 flex gap-1 overflow-x-auto px-4">{SUB_NGOAI.map((t) => subChip(t.id, t.label))}</div>
+      )}
+      {group === 'account' && isAdmin && (
+        <div className="-mt-3 flex gap-1.5">
+          {subChip('account', 'Tài khoản')}
+          {subChip('admin', <span className="inline-flex items-center gap-1"><Crown className="h-3 w-3 text-rose-400" /> Admin</span>)}
+        </div>
+      )}
 
       {tab === 'info' && (
         <div className="grid gap-4">
@@ -442,42 +469,6 @@ export function HoSoScreen() {
               ))}
             </div>
           </div>
-
-          {/* Chỉ số chiến đấu (SIU) */}
-          <div className={card}>
-            <h4 className={`mb-1 flex items-center gap-2 text-sm font-bold ${primaryText}`}>
-              <Swords className="h-4 w-4 text-amber-400" /> Chỉ Số Chiến Đấu
-            </h4>
-            <div className="divide-y divide-[#F3EEE3]/10">
-              {[
-                {label: 'Khí Huyết', value: formatNumber(combat.total.khiHuyet), cls: 'text-red-300'},
-                {label: 'Lực Lượng', value: `${formatNumber(combat.total.lucLuong)} cân`, cls: 'text-amber-300'},
-                {label: 'Phòng Thủ', value: `${formatNumber(combat.total.phongThu)} (-${Math.round(combat.phongThuReduction * 100)}%)`, cls: 'text-blue-300'},
-                {label: 'Tốc Độ', value: `×${combat.speedMult.toFixed(2)}`, cls: 'text-emerald-300'},
-                {label: 'Chí Mạng', value: `${Math.round(combat.critRate * 100)}%`, cls: 'text-rose-300'},
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between py-2">
-                  <span className={`text-xs ${secondary}`}>{row.label}</span>
-                  <span className={`font-mono text-sm font-bold ${row.cls}`}>{row.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Tổng Chỉ Số Trang Bị */}
-          <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-950/40 to-cyan-950/40 p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold text-white">
-              <ShieldPlus className="h-3.5 w-3.5 text-emerald-400" /> Tổng Chỉ Số Trang Bị
-            </h4>
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
-              {STAT_KEYS.map((k) => (
-                <span key={k.key} className={`font-bold ${k.color}`}>
-                  +{formatNumber(combat.gear[k.key])} {k.label}
-                </span>
-              ))}
-            </div>
-            <p className={`mt-1.5 text-[10px] ${muted}`}>Chỉ số theo công thức SIU, chiến đấu sẽ dùng sau — không ảnh hưởng tu vi.</p>
-          </div>
         </div>
       )}
 
@@ -646,7 +637,7 @@ export function HoSoScreen() {
             </div>
           )}
           <button
-            onClick={() => setActiveTab('thanh-tuu')}
+            onClick={() => setTab('thanh-tuu')}
             className="w-full rounded-xl border border-[#D9A441]/40 bg-[#D9A441]/10 py-2 text-xs font-semibold text-[#E8C46A]"
           >
             Mở Bảng Thành Tựu →
@@ -724,6 +715,7 @@ export function HoSoScreen() {
         </div>
       )}
 
+      {tab === 'thanh-tuu' && <ThanhTuuScreen embedded />}
       {tab === 'account' && <TaiKhoanPanel />}
       {tab === 'admin' && isAdmin && <AdminPanel />}
     </div>

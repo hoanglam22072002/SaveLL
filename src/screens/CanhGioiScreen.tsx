@@ -23,7 +23,7 @@ export function CanhGioiScreen() {
 
 
   return (
-    <div className="space-y-4 px-4 pt-4 pb-6">
+    <div className="space-y-4 px-4 pt-1 pb-6">
       {/* D-24: Đột phá bằng đan dược, có tỉ lệ thất bại; kết quả lưu trước khi hiện hiệu ứng */}
       {status && (
         <section aria-label="Đột phá" className="rounded-2xl border border-[#D9A441]/40 bg-[#1B1E2A] p-4">

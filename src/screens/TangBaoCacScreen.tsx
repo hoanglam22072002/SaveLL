@@ -71,6 +71,7 @@ export function TangBaoCacScreen() {
   const gender = (isDemo ? demoGender : null) ?? snapshot?.character.gender ?? DEFAULT_GENDER;
   const [category, setCategory] = useState<ShopItemType>('pill');
   const [rateItem, setRateItem] = useState<ShopItem | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [buying, setBuying] = useState<string | null>(null);
   // D-27: số lượng muốn mua của từng món (đan, hộp mù, trứng).
   const [qtyOf, setQtyOf] = useState<Record<string, number>>({});
@@ -95,7 +96,7 @@ export function TangBaoCacScreen() {
     if (item.type === 'background') src = BACKGROUND_IMAGE[item.id];
     if (item.type === 'phap-tuong') {
       return (
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
+        <div className="relative mx-auto aspect-[3/4] w-full max-w-[240px] overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
           <img src={ITEM_META[item.id]?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
         </div>
       );
@@ -106,8 +107,8 @@ export function TangBaoCacScreen() {
       <button
         type="button"
         onClick={blind ? () => setRateItem(item) : undefined}
-        className={`group relative w-full overflow-hidden rounded-2xl border ${line} ${
-          item.type === 'background' ? 'aspect-video' : 'aspect-square'
+        className={`group relative mx-auto w-full overflow-hidden rounded-2xl border ${line} ${
+          item.type === 'background' ? 'aspect-video' : 'aspect-square max-w-[220px]'
         } ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}
       >
         {src && (
@@ -118,10 +119,8 @@ export function TangBaoCacScreen() {
           />
         )}
         {blind && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/50">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-white opacity-0 transition group-hover:opacity-100">
-              <Search className="h-3.5 w-3.5" /> Bấm Xem Mô Tả & Tỉ Lệ
-            </span>
+          <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/60 py-1.5 text-[11px] font-bold text-white">
+            <Search className="h-3.5 w-3.5" /> Xem tỉ lệ nhận được
           </span>
         )}
       </button>
@@ -134,36 +133,191 @@ export function TangBaoCacScreen() {
       ? rootNameStyle(lastOpened.meta.qiClass, lastOpened.meta.qiGrade)
       : null;
 
-  return (
-    <div className="space-y-5 px-4 pt-4 pb-8">
-      {/* Đầu trang như SIU: ảnh + tên + lời dẫn, tài sản hiện có */}
-      <div className={`flex flex-col gap-4 rounded-3xl border ${line} ${surfaceAlt} p-4`}>
-        <div className="flex items-center gap-4">
-          <div className={`h-20 w-20 shrink-0 overflow-hidden rounded-2xl border ${line}`}>
-            <img src={SHOP_HEADER_IMAGE} alt="Tàng Bảo Các" className="h-full w-full object-cover" />
+  const detailBody = (item: ShopItem) => {
+    const meta = ITEM_META[item.id];
+    const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
+    const blind = isGearBox(item.id) || isEgg(item.id);
+    const isPill = item.type === 'pill';
+    const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
+    const owned = !blind && !isPill && inventory.some((i) => i.itemId === item.id);
+    const stack = isStackable(item.id);
+    const qty = stack ? qtyOf[item.id] ?? 1 : 1;
+    const setQty = (n: number) => setQtyOf((m) => ({...m, [item.id]: Math.max(1, Math.min(balance.shopMaxQty, Math.floor(n) || 1))}));
+    const canAfford = adminFree || character.meritPoints >= item.price * qty;
+    return (
+      <div className="space-y-4">
+          <div className="space-y-3">
+            {renderImage(item)}
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className={`text-base font-bold ${primary}`}>{item.name}</h3>
+                {meta && <div className="text-xs font-bold text-cyan-400">{meta.chinese}</div>}
+              </div>
+              <span className={`rounded-full border ${line} ${surfaceAlt} px-2 py-0.5 font-mono text-[10px] ${secondary}`}>
+                {CATEGORY_BADGE[item.type]}
+              </span>
+            </div>
+            {meta && <p className={`min-h-[40px] text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
+            {isPill && <p className="text-[11px] font-semibold text-cyan-300">Đang có: {pillCount} viên</p>}
+            {locked && (
+              <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-300/90">
+                <Lock className="h-3 w-3" /> {locked}
+              </p>
+            )}
           </div>
-          <div>
-            <h2 className={`text-2xl font-bold ${primary}`}>Tàng Bảo Các</h2>
-            <p className={`mt-1 text-[11px] italic ${muted}`}>
-              Nơi cất giữ bảo vật của tông môn. Mỗi món đều có linh tính riêng, chỉ trao cho tu sĩ chăm chỉ tích cống
-              hiến — vật ngoài thân, chỉ để làm đẹp động phủ, không thay được công phu tích tiểu thành tiên.
-            </p>
+          {stack && !locked && (
+            <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
+              <span className={`text-xs ${secondary}`}>Số lượng</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setQty(qty - 1)}
+                  className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
+                  aria-label="Giảm số lượng"
+                >
+                  −
+                </button>
+                <input
+                  inputMode="numeric"
+                  value={qty}
+                  onChange={(e) => setQty(Number(e.target.value.replace(/\D/g, '')))}
+                  className={`h-8 w-12 rounded-lg border ${line} bg-[#14161F] text-center font-mono text-sm font-bold ${primary}`}
+                  aria-label="Số lượng muốn mua"
+                />
+                <button
+                  type="button"
+                  onClick={() => setQty(qty + 1)}
+                  className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
+                  aria-label="Tăng số lượng"
+                >
+                  +
+                </button>
+                {[5, 10].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setQty(n)}
+                    className={`h-8 rounded-lg border ${line} ${surfaceAlt} px-2 font-mono text-[11px] ${secondary}`}
+                  >
+                    ×{n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className={`flex items-center justify-between border-t ${line} pt-3`}>
+            <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
+              <span>🪙 {formatNumber(item.price * qty)} CH</span>
+              {qty > 1 && <span className={`text-[10px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
+            </div>
+            <button
+              onClick={async () => {
+                setBuying(item.id);
+                await buyItem(item.id, qty);
+                setBuying(null);
+              }}
+              disabled={owned || !!locked || !canAfford || buying !== null}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-md transition ${
+                owned || locked || !canAfford
+                  ? `cursor-not-allowed border ${line} ${surfaceAlt} ${muted}`
+                  : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
+              }`}
+            >
+              {buying === item.id
+                ? 'Đang khai mở...'
+                : owned
+                  ? 'Đã Sở Hữu ✓'
+                  : locked
+                    ? 'Chưa Mở Bán'
+                    : !canAfford
+                      ? 'Thiếu CH'
+                      : blind
+                        ? 'Khai Mở Bảo Vật'
+                        : isPill
+                          ? 'Mua Đan'
+                          : 'Đổi Bảo Vật'}
+            </button>
           </div>
         </div>
-        <div className={`rounded-2xl border ${line} ${surface} px-5 py-2.5 text-center`}>
-          <div className={`text-[10px] font-bold tracking-widest uppercase ${muted}`}>Tài Sản Hiện Có</div>
-          <div className="mt-0.5 font-mono text-xl font-bold text-amber-300">🪙 {formatNumber(character.meritPoints)} CH</div>
-          {adminFree && <div className="mt-0.5 text-[10px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
+    );
+  };
+
+  const shortLock = (s: string) => s.replace('Mở bán từ ', 'Từ ').replace('Mở bán khi viên mãn chuỗi 7 ngày', 'Chuỗi 7 ngày');
+  const renderThumb = (item: ShopItem) => {
+    if (item.type === 'frame') {
+      return (
+        <div className={`flex aspect-square w-full items-center justify-center ${surfaceAlt}`}>
+          <AvatarFrame frameId={item.id} element={character.primaryElement} size={92} outfitItemId={character.equippedOutfitId} />
+        </div>
+      );
+    }
+    if (item.type === 'phap-tuong') {
+      return (
+        <div className="aspect-[3/4] w-full overflow-hidden bg-black">
+          <img src={ITEM_META[item.id]?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
+        </div>
+      );
+    }
+    let src: string | undefined = ITEM_META[item.id]?.image;
+    if (item.type === 'background') src = BACKGROUND_IMAGE[item.id];
+    if (item.type === 'outfit' && OUTFIT_OF_ITEM[item.id]) src = outfitImage(OUTFIT_OF_ITEM[item.id], gender);
+    const contain = item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill';
+    return (
+      <div className={`aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}>
+        {src && <img src={src} alt="" className={`h-full w-full ${contain ? 'object-contain p-2' : 'object-cover'}`} />}
+      </div>
+    );
+  };
+  const achBody = (p: (typeof PHAP_TUONG)[number]) => {
+    const meta = ITEM_META[p.id];
+    const ach = balance.achievements.find((a) => 'phapTuong' in a && a.phapTuong === p.id);
+    const achTitle = ach ? ACHIEVEMENT_TEXT[ach.id]?.title ?? ach.id : '';
+    const owned = inventory.some((i) => i.itemId === p.id);
+    return (
+      <div className="space-y-3">
+        <div className="mx-auto aspect-[3/4] w-full max-w-[240px] overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
+          <img src={meta?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
+        </div>
+        <div>
+          <h3 className={`text-base font-bold ${primary}`}>{p.name}</h3>
+          <div className="text-xs font-bold text-cyan-400">{p.chinese}</div>
+        </div>
+        {meta && <p className={`text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
+        <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
+          <span className="text-[11px] font-semibold text-amber-200">Nhận khi đạt “{achTitle}”</span>
+          <span className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold ${owned ? 'bg-emerald-400/15 text-emerald-300' : `border ${line} ${surfaceAlt} ${muted}`}`}>
+            {owned ? 'Đã Sở Hữu ✓' : 'Không Bán'}
+          </span>
         </div>
       </div>
+    );
+  };
+  const detailItem = detailId ? shopItems.find((i) => i.id === detailId) ?? null : null;
+  const detailAch = detailId && !detailItem ? PHAP_TUONG.find((p) => p.id === detailId && p.source === 'achievement') ?? null : null;
+
+  return (
+    <div className="space-y-4 px-4 pt-4 pb-8">
+      {/* D-34: đầu trang gọn — tên + số CH đang có */}
+      <div className={`flex items-center gap-3 rounded-2xl border ${line} ${surfaceAlt} p-3`}>
+        <img src={SHOP_HEADER_IMAGE} alt="" className={`h-12 w-12 shrink-0 rounded-xl border ${line} object-cover`} />
+        <div className="min-w-0 flex-1">
+          <h2 className={`text-lg leading-tight font-bold ${primary}`}>Tàng Bảo Các</h2>
+          <p className={`truncate text-[10.5px] ${muted}`}>Đổi bằng Điểm cống hiến</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className={`text-[9px] font-bold tracking-widest uppercase ${muted}`}>Đang có</div>
+          <div className="font-mono text-base font-bold text-amber-300">🪙 {formatNumber(character.meritPoints)}</div>
+        </div>
+      </div>
+      {adminFree && <div className="-mt-2 text-center text-[10px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
 
       {/* Danh mục */}
-      <div className={`no-scrollbar flex gap-2 overflow-x-auto border-b ${line} pb-2`}>
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
         {SHOP_CATEGORIES.map((cat) => (
           <button
             key={cat.id}
             onClick={() => setCategory(cat.id)}
-            className={`whitespace-nowrap rounded-2xl px-4 py-2 text-xs font-bold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition ${
               category === cat.id ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
             }`}
           >
@@ -172,166 +326,89 @@ export function TangBaoCacScreen() {
         ))}
       </div>
 
-      {/* Lưới vật phẩm */}
-      <div className="grid gap-4">
+      {/* D-34: lưới 2 cột — bấm một món để xem chi tiết và đổi */}
+      <div className="grid grid-cols-2 gap-3">
         {items.map((item) => {
-          const meta = ITEM_META[item.id];
           const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);
           const isPill = item.type === 'pill';
           const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
           const owned = !blind && !isPill && inventory.some((i) => i.itemId === item.id);
-          const stack = isStackable(item.id);
-          const qty = stack ? qtyOf[item.id] ?? 1 : 1;
-          const setQty = (n: number) => setQtyOf((m) => ({...m, [item.id]: Math.max(1, Math.min(balance.shopMaxQty, Math.floor(n) || 1))}));
-          const canAfford = adminFree || character.meritPoints >= item.price * qty;
           return (
-            <div
+            <button
               key={item.id}
-              className={`flex flex-col justify-between space-y-4 rounded-3xl border ${line} ${surface} p-5 shadow-lg transition hover:border-blue-500/50`}
+              type="button"
+              onClick={() => setDetailId(item.id)}
+              className={`flex flex-col overflow-hidden rounded-2xl border ${line} ${surface} text-left transition hover:border-[#3FA38A]/50 active:scale-[0.98]`}
             >
-              <div className="space-y-3">
-                {renderImage(item)}
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className={`text-base font-bold ${primary}`}>{item.name}</h3>
-                    {meta && <div className="text-xs font-bold text-cyan-400">{meta.chinese}</div>}
-                  </div>
-                  <span className={`rounded-full border ${line} ${surfaceAlt} px-2 py-0.5 font-mono text-[10px] ${secondary}`}>
-                    {CATEGORY_BADGE[item.type]}
-                  </span>
-                </div>
-                {meta && <p className={`min-h-[40px] text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
-                {isPill && <p className="text-[11px] font-semibold text-cyan-300">Đang có: {pillCount} viên</p>}
+              <div className="relative">
+                {renderThumb(item)}
+                {owned && (
+                  <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Đã có</span>
+                )}
+                {pillCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 rounded-full bg-cyan-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">×{pillCount}</span>
+                )}
                 {locked && (
-                  <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-300/90">
-                    <Lock className="h-3 w-3" /> {locked}
-                  </p>
+                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-rose-200">
+                    <Lock className="h-2.5 w-2.5" /> {shortLock(locked)}
+                  </span>
                 )}
               </div>
-              {stack && !locked && (
-                <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
-                  <span className={`text-xs ${secondary}`}>Số lượng</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setQty(qty - 1)}
-                      className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
-                      aria-label="Giảm số lượng"
-                    >
-                      −
-                    </button>
-                    <input
-                      inputMode="numeric"
-                      value={qty}
-                      onChange={(e) => setQty(Number(e.target.value.replace(/\D/g, '')))}
-                      className={`h-8 w-12 rounded-lg border ${line} bg-[#14161F] text-center font-mono text-sm font-bold ${primary}`}
-                      aria-label="Số lượng muốn mua"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setQty(qty + 1)}
-                      className={`h-8 w-8 rounded-lg border ${line} ${surfaceAlt} text-sm font-bold ${primary}`}
-                      aria-label="Tăng số lượng"
-                    >
-                      +
-                    </button>
-                    {[5, 10].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setQty(n)}
-                        className={`h-8 rounded-lg border ${line} ${surfaceAlt} px-2 font-mono text-[11px] ${secondary}`}
-                      >
-                        ×{n}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className={`flex items-center justify-between border-t ${line} pt-3`}>
-                <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
-                  <span>🪙 {formatNumber(item.price * qty)} CH</span>
-                  {qty > 1 && <span className={`text-[10px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
-                </div>
-                <button
-                  onClick={async () => {
-                    setBuying(item.id);
-                    await buyItem(item.id, qty);
-                    setBuying(null);
-                  }}
-                  disabled={owned || !!locked || !canAfford || buying !== null}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-md transition ${
-                    owned || locked || !canAfford
-                      ? `cursor-not-allowed border ${line} ${surfaceAlt} ${muted}`
-                      : 'bg-[#F3EEE3] text-[#14161F] hover:opacity-90'
-                  }`}
-                >
-                  {buying === item.id
-                    ? 'Đang khai mở...'
-                    : owned
-                      ? 'Đã Sở Hữu ✓'
-                      : locked
-                        ? 'Chưa Mở Bán'
-                        : !canAfford
-                          ? 'Thiếu CH'
-                          : blind
-                            ? 'Khai Mở Bảo Vật'
-                            : isPill
-                              ? 'Mua Đan'
-                              : 'Đổi Bảo Vật'}
-                </button>
+              <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
+                <div className={`line-clamp-2 text-[12.5px] leading-snug font-semibold ${primary}`}>{item.name}</div>
+                <div className="font-mono text-[12px] font-bold text-amber-300">🪙 {formatNumber(item.price)}</div>
               </div>
-            </div>
+            </button>
           );
         })}
+        {category === 'phap-tuong' &&
+          PHAP_TUONG.filter((p) => p.source === 'achievement').map((p) => {
+            const owned = inventory.some((i) => i.itemId === p.id);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setDetailId(p.id)}
+                className={`flex flex-col overflow-hidden rounded-2xl border border-amber-300/30 ${surface} text-left transition active:scale-[0.98]`}
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
+                  <img src={ITEM_META[p.id]?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
+                  <span className="absolute top-1.5 left-1.5 rounded-full bg-amber-300/90 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Thành tựu</span>
+                  {owned && (
+                    <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Đã có</span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
+                  <div className={`line-clamp-2 text-[12.5px] leading-snug font-semibold ${primary}`}>{p.name}</div>
+                  <div className="text-[11px] font-semibold text-amber-200">Không bán</div>
+                </div>
+              </button>
+            );
+          })}
       </div>
 
-      {/* D-33: pháp tướng thưởng thành tựu — không bán, chỉ cho xem và chỉ đường nhận */}
-      {category === 'phap-tuong' && (
-        <div className="space-y-3">
-          <div className={`text-[11px] font-bold tracking-widest uppercase ${muted}`}>🏆 Pháp tướng thành tựu · không bán</div>
-          <div className="grid gap-4">
-            {PHAP_TUONG.filter((p) => p.source === 'achievement').map((p) => {
-              const meta = ITEM_META[p.id];
-              const ach = balance.achievements.find((a) => 'phapTuong' in a && a.phapTuong === p.id);
-              const achTitle = ach ? ACHIEVEMENT_TEXT[ach.id]?.title ?? ach.id : '';
-              const owned = inventory.some((i) => i.itemId === p.id);
-              return (
-                <div key={p.id} className={`space-y-3 rounded-3xl border border-amber-300/25 ${surface} p-5 shadow-lg`}>
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
-                    <img src={meta?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
-                  </div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className={`text-base font-bold ${primary}`}>{p.name}</h3>
-                      <div className="text-xs font-bold text-cyan-400">{p.chinese}</div>
-                    </div>
-                    <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                      THÀNH TỰU
-                    </span>
-                  </div>
-                  {meta && <p className={`text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
-                  <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
-                    <span className="text-[11px] font-semibold text-amber-200">Nhận khi đạt “{achTitle}”</span>
-                    <span
-                      className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold ${
-                        owned ? 'bg-emerald-400/15 text-emerald-300' : `border ${line} ${surfaceAlt} ${muted}`
-                      }`}
-                    >
-                      {owned ? 'Đã Sở Hữu ✓' : 'Không Bán'}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+      {/* D-34: bảng chi tiết một món (trượt lên từ đáy) */}
+      {(detailItem || detailAch) && (
+        <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={() => setDetailId(null)}>
+          <div
+            className={`relative max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl border ${line} ${surface} p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button onClick={() => setDetailId(null)} aria-label="Đóng" className={`absolute top-3 right-3 z-10 rounded-full bg-black/40 p-1.5 ${secondary}`}>
+              <X className="h-4 w-4" />
+            </button>
+            {detailItem && detailBody(detailItem)}
+            {detailAch && achBody(detailAch)}
           </div>
         </div>
       )}
 
+      {category === 'pill' && (
       <p className={`text-center text-[11px] ${muted}`}>
         Đan dược chỉ để phá cảnh và rèn tư chất, không tự sinh tu vi — tu vi vẫn chỉ đến từ linh thạch đạo hữu giữ được.
       </p>
+      )}
 
       {/* Cửa sổ mô tả + tỉ lệ hộp mù (như SIU) */}
       {rateItem && (

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.24 — 22/12/2026
+> Phiên bản: 0.25 — 22/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -188,3 +188,13 @@ Quy tắc khi dùng nhiều AI:
 - Tàng Bảo Các, mục Pháp Tướng: hiện thêm 3 pháp tướng thành tựu (Thanh Long, Cửu Vĩ, Hỗn Độn) dạng thẻ "Không bán", ghi thành tựu cần đạt và "Đã Sở Hữu" nếu đã nhận. Sửa mô tả Kim Ô và Hỗn Độn cho khớp ảnh mới.
 - Icon app vẽ lại (linh thạch ngọc trên đống tiền đồng, sen vàng): `pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png` (thu 88% trong vùng an toàn), `apple-touch-icon.png`, `favicon.png` (thay `icon.svg`).
 - Tên app trên màn hình chính: `short_name` và `apple-mobile-web-app-title` đổi thành "Tích Tiểu Thành Tiên" (trước là "Thành Tiên" / "Linh Thạch"). Máy đã cài app: Android tự cập nhật tên và icon sau vài giờ đến 1 ngày; iPhone phải xóa và thêm lại vào màn hình chính. Màn hình hẹp có thể cắt tên thành "Tích Tiểu Thà…".
+
+### 6o. Gọn giao diện: 4 tab, menu avatar rút gọn, danh sách gọn (D-34, Sponsor chốt 22/12/2026)
+- Thanh tab dưới còn 4 mục: Động phủ · Nhiệm vụ · Bảo các · Hồ sơ. Cảnh giới thành màn phụ "Đột phá", mở bằng nút ở dải cảnh giới trên Động phủ (nút sáng nhấp nháy khi đủ điều kiện), có nút "Về Động phủ". Thành tựu (cùng Huân Chương, Xếp Hạng) thành tab con của Hồ sơ; chấm đỏ phần thưởng chuyển sang tab Hồ sơ. Lối gọi cũ `setActiveTab('thanh-tuu')` tự chuyển sang Hồ sơ → Thành tựu.
+- Menu ảnh đại diện chỉ còn tên, cảnh giới, tư chất + Thiên Đạo Lệnh (admin) + Tài khoản & sao lưu + Đăng xuất; bỏ các lối tắt và số liệu trùng với thanh dưới và Động phủ.
+- Động phủ: bỏ thẻ nhân vật trùng; dải cảnh giới (cảnh giới, thanh tu vi, tuổi đạo, nút Đột phá) đè lên đáy ảnh động phủ. Túi Càn Khôn ngay dưới ảnh: số dư, Cập nhật số dư, Thu linh khí, Lương vừa về?, Rút linh thạch; thẻ Tụ Linh Trận riêng gộp vào đây.
+- Nhiệm vụ: 3 khối tóm tắt (công đức hôm nay, chuỗi 7 ngày, viên mãn ngày) gộp thành 1.
+- Tàng Bảo Các: đầu trang gọn; lưới 2 cột (ảnh, tên, giá, nhãn khóa/đã có); bấm một món mở bảng chi tiết trượt từ đáy (mô tả, số lượng, nút đổi, tỉ lệ hộp mù). Pháp tướng thành tựu hiện cùng lưới, nhãn "Thành tựu", "Không bán".
+- Thành tựu: mỗi thành tựu một dòng (biểu tượng, tên, thanh tiến độ, nút Nhận); bấm dòng để xem mô tả và phần thưởng.
+- Hồ sơ: 5 tab con cố định (Nhân vật · Túi đồ · Ngoại hình · Thành tựu · Tài khoản). Ngoại hình có hàng chọn phụ Ngoại trang · Khung · Nền · Linh Thú · Danh hiệu; Admin nằm trong Tài khoản. Bỏ hai bảng "Chỉ số chiến đấu" và "Tổng chỉ số trang bị" (chưa dùng); chỉ số từng món vẫn xem ở ô trang bị.
+- Không đổi dữ liệu, tham số hay bất biến; chỉ đổi cách trình bày.

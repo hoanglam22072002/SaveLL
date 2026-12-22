@@ -1,3 +1,4 @@
+import {ChevronLeft} from 'lucide-react';
 import {useEffect} from 'react';
 import {BalanceSheetModal} from './components/BalanceSheetModal';
 import {BottomNav} from './components/BottomNav';
@@ -11,7 +12,6 @@ import {HoSoScreen} from './screens/HoSoScreen';
 import {KhaiLinhScreen} from './screens/KhaiLinhScreen';
 import {NhiemVuScreen} from './screens/NhiemVuScreen';
 import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
-import {ThanhTuuScreen} from './screens/ThanhTuuScreen';
 import {DemoDrawer} from './screens/demo/DemoDrawer';
 import {IncomeReceiveModal} from './screens/demo/IncomeReceiveModal';
 import {LoginScreen} from './screens/demo/LoginScreen';
@@ -24,7 +24,7 @@ import {useAppStore, type MainTab} from './store/useAppStore';
 const TAB_TITLES: Record<MainTab, string> = {
   'dong-phu': 'Động phủ',
   'nhiem-vu': 'Nhiệm vụ',
-  'canh-gioi': 'Cảnh giới',
+  'canh-gioi': 'Đột phá',
   'thanh-tuu': 'Thành tựu',
   'tang-bao-cac': 'Tàng Bảo Các',
   'ho-so': 'Hồ sơ',
@@ -38,6 +38,7 @@ export default function App() {
   const activeTab = useAppStore((s) => s.activeTab);
   const demoScreen = useAppStore((s) => s.demoScreen);
   const setupFlowOpen = useAppStore((s) => s.setupFlowOpen);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
 
   useEffect(() => {
     void init();
@@ -87,8 +88,19 @@ export default function App() {
             <>
               {activeTab === 'dong-phu' && <DongPhuScreen />}
               {activeTab === 'nhiem-vu' && <NhiemVuScreen />}
-              {activeTab === 'canh-gioi' && <CanhGioiScreen />}
-              {activeTab === 'thanh-tuu' && <ThanhTuuScreen />}
+              {activeTab === 'canh-gioi' && (
+                <>
+                  {/* D-34: Đột phá là màn phụ của Động phủ */}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('dong-phu')}
+                    className="flex min-h-[44px] items-center gap-1 px-4 pt-3 text-xs font-semibold text-[#3FA38A]"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Về Động phủ
+                  </button>
+                  <CanhGioiScreen />
+                </>
+              )}
               {activeTab === 'tang-bao-cac' && <TangBaoCacScreen />}
               {activeTab === 'ho-so' && <HoSoScreen />}
             </>

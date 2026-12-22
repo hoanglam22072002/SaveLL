@@ -1,7 +1,7 @@
 import {phapTuongDef} from '../config/phapTuong';
 import {MedalCollection} from './thanhTuu/MedalCollection';
 import {BangXepHang} from './thanhTuu/BangXepHang';
-import {Award, Check, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
+import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
 import {ITEM_META} from '../config/baoCac';
@@ -33,13 +33,15 @@ function order(v: AchievementView): number {
   return 3;
 }
 
-export function ThanhTuuScreen() {
+/** D-34: `embedded` = nằm trong tab Hồ sơ (bỏ lề ngoài). */
+export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
   const snapshot = useAppStore((s) => s.snapshot);
   const claim = useAppStore((s) => s.claimAchievement);
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<AchievementClaimResult | null>(null);
   const [view, setView] = useState<'thanh-tuu' | 'huan-chuong' | 'xep-hang'>('thanh-tuu');
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const views = useMemo(() => (snapshot ? achievementViews(snapshot) : []), [snapshot]);
   if (!snapshot) return null;
@@ -64,27 +66,18 @@ export function ThanhTuuScreen() {
   ];
 
   return (
-    <div className="space-y-4 px-4 pt-4 pb-6">
-      {/* Bảng vinh danh */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#D9A441]/25 bg-gradient-to-br from-[#2A2416] via-[#1B1E2A] to-[#14161F] p-4 shadow-xl">
-        <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-[#D9A441]/15 blur-2xl" />
-        <div className="relative flex items-center gap-3.5">
-          <div className="rounded-2xl border border-[#D9A441]/40 bg-[#D9A441]/10 p-3 text-[#E8C46A]">
-            <Trophy className="h-7 w-7" />
+    <div className={embedded ? 'space-y-3' : 'space-y-3 px-4 pt-4 pb-6'}>
+      {/* D-34: tóm tắt gọn một dòng */}
+      <div className="flex items-center gap-3 rounded-2xl border border-[#D9A441]/25 bg-gradient-to-r from-[#2A2416] to-[#1B1E2A] px-3.5 py-2.5">
+        <Trophy className="h-5 w-5 shrink-0 text-[#E8C46A]" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between text-[11px]">
+            <span className="font-semibold text-[#F3EEE3]">Đã nhận {claimed.length}/{views.length}</span>
+            {claimable.length > 0 && <span className="font-bold text-[#E8C46A]">{claimable.length} phần thưởng chờ</span>}
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold tracking-widest text-[#F3EEE3]/50 uppercase">Bảng Vinh Danh</div>
-            <h2 className="font-display text-lg leading-tight text-[#F3EEE3]">Thành Tựu Đạo Tâm</h2>
-            <p className="mt-0.5 text-[11px] text-[#F3EEE3]/60">
-              Đã nhận {claimed.length}/{views.length} · {claimable.length > 0 ? `${claimable.length} phần thưởng đang chờ` : 'tiếp tục tu hành để mở khóa'}
-            </p>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F3EEE3]/10">
+            <div className="h-full rounded-full bg-gradient-to-r from-[#3FA38A] to-[#E8C46A]" style={{width: `${(claimed.length / Math.max(1, views.length)) * 100}%`}} />
           </div>
-        </div>
-        <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-[#F3EEE3]/10">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#3FA38A] to-[#E8C46A]"
-            style={{width: `${(claimed.length / Math.max(1, views.length)) * 100}%`}}
-          />
         </div>
       </div>
 
@@ -92,8 +85,8 @@ export function ThanhTuuScreen() {
       <div className="grid grid-cols-3 gap-1 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-1">
         {(
           [
-            ['thanh-tuu', `Thành Tựu (${claimed.length}/${views.length})`],
-            ['huan-chuong', `Huân Chương (${snapshot.medals.filter((m) => m.owned).length}/${snapshot.medals.length})`],
+            ['thanh-tuu', 'Thành Tựu'],
+            ['huan-chuong', 'Huân Chương'],
             ['xep-hang', 'Xếp Hạng'],
           ] as const
         ).map(([id, label]) => (
@@ -137,7 +130,7 @@ export function ThanhTuuScreen() {
         </p>
       )}
 
-      <div className="space-y-3">
+      <div className="overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] divide-y divide-[#F3EEE3]/8">
         {shown.map((v) => {
           const text = ACHIEVEMENT_TEXT[v.def.id];
           const Icon = text.icon;
@@ -145,92 +138,91 @@ export function ThanhTuuScreen() {
           const ready = v.unlocked && !v.claimed;
           const pct = Math.min(100, (v.progress / v.def.need) * 100);
           const medalRarity = v.def.medal ? balance.medal.rarities.find((r) => r.key === v.def.medal!.rarity) : null;
+          const isOpen = openId === v.def.id;
           return (
-            <div
-              key={v.def.id}
-              className={`rounded-2xl border p-3.5 transition ${
-                ready
-                  ? 'border-[#D9A441]/60 bg-gradient-to-br from-[#2A2416] to-[#1B1E2A] shadow-lg shadow-[#D9A441]/10'
-                  : v.claimed
-                    ? 'border-[#3FA38A]/30 bg-[#1B1E2A]'
-                    : 'border-[#F3EEE3]/10 bg-[#1B1E2A]/70'
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <div
-                  className={`shrink-0 rounded-xl border p-2.5 ${
-                    v.unlocked ? 'border-[#D9A441]/40 bg-[#D9A441]/10 text-[#E8C46A]' : 'border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/35'
-                  }`}
+            <div key={v.def.id} className={ready ? 'bg-[#D9A441]/8' : ''}>
+              <div className="flex items-center gap-3 px-3 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setOpenId(isOpen ? null : v.def.id)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  aria-expanded={isOpen}
                 >
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-x-1.5">
-                    <span className={`text-[13.5px] font-bold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
-                    <span className="text-[11px] text-cyan-400/90">{text.chinese}</span>
-                  </div>
-                  <span className={`mt-1 inline-block rounded-full border px-2 py-[1px] text-[9.5px] font-bold ${cat.classes}`}>{cat.label}</span>
-                  <p className="mt-1.5 text-[11.5px] leading-snug text-[#F3EEE3]/60">{text.description}</p>
-                </div>
-              </div>
-
-              {!v.claimed && (
-                <div className="mt-2.5 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F3EEE3]/10">
-                    <div className={`h-full rounded-full ${ready ? 'bg-[#E8C46A]' : 'bg-[#3FA38A]'}`} style={{width: `${pct}%`}} />
-                  </div>
-                  <span className="font-mono text-[10.5px] text-[#F3EEE3]/55">
-                    {formatNumber(Math.min(v.progress, v.def.need))}/{formatNumber(v.def.need)}
+                  <span
+                    className={`shrink-0 rounded-lg border p-1.5 ${
+                      v.claimed
+                        ? 'border-[#3FA38A]/40 bg-[#3FA38A]/10 text-[#3FA38A]'
+                        : v.unlocked
+                          ? 'border-[#D9A441]/40 bg-[#D9A441]/10 text-[#E8C46A]'
+                          : 'border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/35'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
                   </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate text-[13px] font-semibold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
+                    {v.claimed ? (
+                      <span className="block text-[10.5px] text-[#3FA38A]">Đã nhận · +{formatNumber(v.def.merit)} CH</span>
+                    ) : (
+                      <span className="mt-1 flex items-center gap-2">
+                        <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#F3EEE3]/10">
+                          <span className={`block h-full rounded-full ${ready ? 'bg-[#E8C46A]' : 'bg-[#3FA38A]'}`} style={{width: `${pct}%`}} />
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-[#F3EEE3]/55">
+                          {formatNumber(Math.min(v.progress, v.def.need))}/{formatNumber(v.def.need)}
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-[#F3EEE3]/35 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {ready ? (
+                  <button
+                    onClick={() => void onClaim(v.def.id)}
+                    disabled={busy !== null}
+                    className="shrink-0 rounded-lg bg-gradient-to-r from-[#D9A441] to-[#E8C46A] px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-[#14161F]"
+                  >
+                    <span className="inline-flex items-center gap-1"><Gift className="h-3 w-3" /> {busy === v.def.id ? '…' : 'Nhận'}</span>
+                  </button>
+                ) : v.claimed ? (
+                  <Check className="h-4 w-4 shrink-0 text-[#3FA38A]" aria-label="Đã nhận" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-[#F3EEE3]/30" aria-label="Chưa đạt" />
+                )}
+              </div>
+              {isOpen && (
+                <div className="space-y-2 px-3 pb-3 pl-[52px]">
+                  <p className="text-[11.5px] leading-snug text-[#F3EEE3]/65">
+                    {text.description} <span className="text-cyan-400/80">{text.chinese}</span>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`rounded-full border px-2 py-[1px] text-[9.5px] font-bold ${cat.classes}`}>{cat.label}</span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#D9A441]/30 bg-[#D9A441]/10 px-1.5 py-0.5 text-[10.5px] font-bold text-[#E8C46A]">
+                      <img src={ITEM_ICONS.diemCongHien} alt="" className="h-3.5 w-3.5 object-contain" />+{formatNumber(v.def.merit)} CH
+                    </span>
+                    {v.def.pill && (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+                        {ITEM_META[v.def.pill]?.image && <img src={ITEM_META[v.def.pill].image} alt="" className="h-3.5 w-3.5 object-contain" />}
+                        {pillName(v.def.pill)}
+                      </span>
+                    )}
+                    {v.def.medal && medalRarity && (
+                      <span className={`inline-flex items-center gap-1 rounded-lg border bg-[#14161F] px-1.5 py-0.5 text-[10.5px] font-semibold ${RARITY_COLOR[v.def.medal.rarity]}`}>
+                        <MedalIcon className="h-3 w-3" />
+                        {v.def.medal.name} +{Math.round(medalRarity.buff * 100)}%
+                      </span>
+                    )}
+                    {v.def.phapTuong && (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-purple-400/40 bg-purple-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-purple-200">
+                        <Sparkles className="h-3 w-3" /> Pháp tướng {phapTuongDef(v.def.phapTuong)?.name}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 text-[10.5px] text-cyan-300/90">
+                      <Award className="h-3 w-3" /> Danh hiệu
+                    </span>
+                  </div>
                 </div>
               )}
-
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#F3EEE3]/8 pt-2.5">
-                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#D9A441]/30 bg-[#D9A441]/10 px-1.5 py-0.5 text-[10.5px] font-bold text-[#E8C46A]">
-                    <img src={ITEM_ICONS.diemCongHien} alt="" className="h-3.5 w-3.5 object-contain" />+{formatNumber(v.def.merit)} CH
-                  </span>
-                  {v.def.pill && (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-300">
-                      {ITEM_META[v.def.pill]?.image && <img src={ITEM_META[v.def.pill].image} alt="" className="h-3.5 w-3.5 object-contain" />}
-                      {pillName(v.def.pill)}
-                    </span>
-                  )}
-                  {v.def.medal && medalRarity && (
-                    <span className={`inline-flex items-center gap-1 rounded-lg border bg-[#14161F] px-1.5 py-0.5 text-[10.5px] font-semibold ${RARITY_COLOR[v.def.medal.rarity]}`}>
-                      <MedalIcon className="h-3 w-3" />
-                      {v.def.medal.name} +{Math.round(medalRarity.buff * 100)}%
-                    </span>
-                  )}
-                  {v.def.phapTuong && (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-purple-400/40 bg-purple-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-purple-200">
-                      <Sparkles className="h-3 w-3" /> Pháp tướng {phapTuongDef(v.def.phapTuong)?.name}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 text-[10.5px] text-cyan-300/90">
-                    <Award className="h-3 w-3" /> Danh hiệu
-                  </span>
-                </div>
-                <button
-                  onClick={() => ready && void onClaim(v.def.id)}
-                  disabled={!ready || busy !== null}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition ${
-                    v.claimed
-                      ? 'border border-[#3FA38A]/30 bg-[#3FA38A]/10 text-[#3FA38A]'
-                      : ready
-                        ? 'animate-pulse bg-gradient-to-r from-[#D9A441] to-[#E8C46A] font-bold text-[#14161F]'
-                        : 'border border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/40'
-                  }`}
-                >
-                  {v.claimed ? (
-                    <span className="inline-flex items-center gap-1"><Check className="h-3 w-3" /> Đã nhận</span>
-                  ) : ready ? (
-                    <span className="inline-flex items-center gap-1"><Gift className="h-3 w-3" /> {busy === v.def.id ? 'Đang nhận…' : 'Nhận thưởng'}</span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" /> Chưa đạt</span>
-                  )}
-                </button>
-              </div>
             </div>
           );
         })}

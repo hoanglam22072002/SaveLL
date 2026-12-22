@@ -16,94 +16,54 @@ export function NhiemVuScreen() {
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-6">
-      {/* Số dư CH ở góc trên */}
-      <div className="flex items-center justify-between rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-4 py-3">
-        <div>
-          <p className="text-xs text-[#F3EEE3]/65">Công đức tích lũy hôm nay</p>
-          <p className="tabular-nums mt-0.5 text-sm font-semibold text-[#F3EEE3]">
-            {completedCount}/{totalCount} nhiệm vụ · Chuỗi {character.streakDays} ngày
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5 text-right">
-          <Coins className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-          <span className="tabular-nums text-base font-bold text-[#D9A441]">
-            {formatNumber(character.meritPoints)} CH
-          </span>
-        </div>
-      </div>
-
-      {/* Lịch 7 ô chuỗi */}
+      {/* D-34: một khối tóm tắt — hôm nay, CH, chuỗi 7 ngày, thưởng viên mãn */}
       <section
-        aria-label="Lịch chuỗi 7 ngày"
-        className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
-      >
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-            Chuỗi 7 ngày tu luyện
-          </h2>
-          <span className="tabular-nums text-xs text-[#D9A441]">
-            Mốc 7 ngày: +{balance.mission.rewards.streak7} CH
-          </span>
-        </div>
-
-        <div className="mt-3 grid grid-cols-7 gap-1.5">
-          {streakCalendar.map((day) => (
-            <div
-              key={day.dateLabel}
-              className={`flex flex-col items-center justify-center rounded-xl border py-2 text-center ${
-                day.completed
-                  ? 'border-[#3FA38A]/60 bg-[#3FA38A]/15 text-[#F3EEE3]'
-                  : day.isToday
-                    ? 'border-[#D9A441]/60 bg-[#14161F] text-[#D9A441]'
-                    : 'border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/45'
-              }`}
-            >
-              <span className="text-[11px] font-medium">{day.label}</span>
-              <span className="tabular-nums mt-0.5 text-[10px] opacity-80">{day.dateLabel}</span>
-              <span className="mt-1 flex h-4 w-4 items-center justify-center">
-                {day.completed ? (
-                  <Check className="h-3.5 w-3.5 text-[#3FA38A]" aria-label="Đã hoàn thành" />
-                ) : (
-                  <Circle className="h-3 w-3 opacity-35" aria-hidden="true" />
-                )}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Thưởng Viên mãn ngày */}
-      <section
-        aria-label="Thưởng Viên mãn ngày"
-        className={`rounded-2xl border p-4 ${
-          allCompleted
-            ? 'border-[#D9A441]/60 bg-[#D9A441]/10'
-            : 'border-[#F3EEE3]/10 bg-[#1B1E2A]'
-        }`}
+        aria-label="Tóm tắt nhiệm vụ hôm nay"
+        className={`rounded-2xl border p-4 ${allCompleted ? 'border-[#D9A441]/50 bg-[#D9A441]/8' : 'border-[#F3EEE3]/10 bg-[#1B1E2A]'}`}
       >
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-              Viên mãn ngày ({completedCount}/{totalCount})
-            </h2>
-            <p className="mt-0.5 text-xs text-[#F3EEE3]/70">
-              Làm đủ {totalCount} nhiệm vụ là tự cộng thưởng thêm{' '}
-              <span className="tabular-nums font-semibold text-[#D9A441]">
-                +{balance.mission.rewards.fullDay} CH
-              </span>
+            <p className="text-xs text-[#F3EEE3]/60">Hôm nay</p>
+            <p className="tabular-nums mt-0.5 text-sm font-semibold text-[#F3EEE3]">
+              {completedCount}/{totalCount} nhiệm vụ · Chuỗi {character.streakDays} ngày
             </p>
           </div>
-          {/* D-24: đủ 5 nhiệm vụ thì thưởng Viên mãn tự cộng khi bấm nhiệm vụ cuối (bỏ đánh dấu thì trừ lại). */}
-          <span
-            className={`flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold ${
-              allCompleted
-                ? 'border border-[#D9A441]/60 bg-[#D9A441]/15 text-[#E8C46A]'
-                : 'border border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/40'
-            }`}
-          >
-            {allCompleted ? <><Check className="h-3.5 w-3.5" /> Đã nhận</> : 'Chưa đủ'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <Coins className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+            <span className="tabular-nums text-base font-bold text-[#D9A441]">{formatNumber(character.meritPoints)} CH</span>
+          </div>
         </div>
+
+        <div className="mt-3 grid grid-cols-7 gap-1" aria-label="Lịch chuỗi 7 ngày">
+          {streakCalendar.map((day) => (
+            <div
+              key={day.dateLabel}
+              title={day.dateLabel}
+              className={`flex flex-col items-center gap-0.5 rounded-lg border py-1 ${
+                day.completed
+                  ? 'border-[#3FA38A]/50 bg-[#3FA38A]/15 text-[#F3EEE3]'
+                  : day.isToday
+                    ? 'border-[#D9A441]/60 text-[#D9A441]'
+                    : 'border-[#F3EEE3]/10 text-[#F3EEE3]/40'
+              }`}
+            >
+              <span className="text-[10px] font-medium">{day.label}</span>
+              {day.completed ? (
+                <Check className="h-3 w-3 text-[#3FA38A]" aria-label="Đã hoàn thành" />
+              ) : (
+                <Circle className="h-2.5 w-2.5 opacity-40" aria-hidden="true" />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-2.5 text-[11px] text-[#F3EEE3]/60">
+          Đủ {totalCount} nhiệm vụ:{' '}
+          <span className={`font-semibold ${allCompleted ? 'text-[#E8C46A]' : 'text-[#D9A441]'}`}>
+            +{balance.mission.rewards.fullDay} CH{allCompleted ? ' ✓' : ''}
+          </span>
+          {' · '}Mốc 7 ngày: <span className="font-semibold text-[#D9A441]">+{balance.mission.rewards.streak7} CH</span>
+        </p>
       </section>
 
       {/* Danh sách 5 nhiệm vụ ngày */}
@@ -122,9 +82,6 @@ export function NhiemVuScreen() {
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[#F3EEE3]/65">
                 {mission.description}
-              </p>
-              <p className="mt-1 text-[11px] text-[#3FA38A]">
-                {mission.completed ? 'Đã hoàn thành' : 'Chưa xác nhận'}
               </p>
             </div>
 
