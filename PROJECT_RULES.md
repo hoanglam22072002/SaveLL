@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.26 — 23/12/2026
+> Phiên bản: 0.27 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -205,3 +205,10 @@ Quy tắc khi dùng nhiều AI:
 - Tab Nhân vật: gộp thẻ Danh tính và Thiên Phú thành một thẻ (tên, cảnh giới, tuổi đạo, danh hiệu, tư chất, bản mệnh, tốc độ tu luyện, hấp thu); bỏ thẻ Chỉ Số vì tu vi, linh thạch, CH, chuỗi ngày đã có ở Động phủ, Bảo các, Nhiệm vụ.
 - Động phủ: thay dải chữ đè đáy ảnh của D-34 bằng thẻ nhân vật gọn ngay dưới ảnh (`CharacterCard`): ảnh đại diện + khung, cảnh giới, tư chất, tuổi đạo, thanh tu vi + % tới cảnh giới kế, nút Đột phá (nhấp nháy khi đủ điều kiện).
 - Chỉ đổi cách trình bày, không đổi dữ liệu hay tham số.
+
+### 6q. Danh hiệu tự chọn, mỗi độ hiếm một kiểu (D-36, Sponsor yêu cầu 23/12/2026)
+- Mỗi thành tựu đã nhận cho 1 danh hiệu; người chơi tự chọn 1 danh hiệu đang dùng ở Hồ sơ → Thành tựu → Danh Hiệu (bấm để dùng, có nút Bỏ). Danh hiệu chưa khai phá hiện mờ để biết còn gì.
+- Độ hiếm theo CH thưởng của thành tựu (`balance.title.rarityByMerit`): Phàm ≤ 100 CH, Linh ≤ 250, Huyền ≤ 500, Địa ≤ 1.000, Thiên > 1.000 (hiện có: 7 Phàm, 5 Linh, 8 Huyền, 2 Địa, 2 Thiên). Chỉ là hình thức, không buff (INV-02, INV-10).
+- Kiểu dáng (`DanhHieuBadge`, CSS `.dh-*`): Phàm viền xám; Linh lục phát sáng nhẹ; Huyền lam tím có hào quang ✧; Địa tím hồng chữ chuyển màu, nhịp sáng ✦; Thiên vàng kim chữ ánh kim chạy, vệt sáng quét ngang ❖.
+- Hiện ở: thẻ nhân vật Động phủ, thẻ danh tính Hồ sơ (bấm để đổi; chưa chọn thì có "+ Chọn danh hiệu"), menu ảnh đại diện. Thay dòng "Danh hiệu: <huân chương mạnh nhất>" cũ.
+- Lưu: dòng ẩn `thanh-tuu-<id>` trong inventory có `equipped = true` (chỉ một dòng; chọn cái mới thì gỡ cái cũ). Không cần migration. Đặt lại thành tựu (admin) thì danh hiệu đang dùng cũng mất.

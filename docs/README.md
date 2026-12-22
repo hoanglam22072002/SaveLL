@@ -17,4 +17,4 @@ Thứ tự ưu tiên khi mâu thuẫn: INV → quyết định D- mới nhất �
 ## Bản gốc và bản xuất
 - Bản gốc (sửa ở đây): bộ tài liệu https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP và Sheet Backlog https://claude.ai/artifact/8V2SwZM1Yz5RKzemf2wwhh (tab Tổng quan là bảng theo dõi hằng ngày).
 - Các file `.md` ở đây là bản xuất, KHÔNG sửa tay. Mỗi khi tài liệu gốc đổi, Claude xuất lại trong bước Đóng phiên và ghi phiên bản vào đầu file.
-- Lần xuất gần nhất: 22/12/2026, phiên bản tài liệu 0.18 (NGUYEN_TAC_VA_THAY_DOI.md cho D-35 Hồ sơ bỏ lặp; 0.17 cho D-34 gọn giao diện; 0.16 GDD.md cho D-33 pháp tướng + icon app; trước đó 0.15 cho D-32 bộ ảnh mới; SRS.md bản 0.14 cho D-31; BRD, Quy chế vẫn bản cũ). Ý tưởng phát sinh: Y_TUONG_PHAT_SINH.md.
+- Lần xuất gần nhất: 22/12/2026, phiên bản tài liệu 0.19 (GDD.md, NGUYEN_TAC_VA_THAY_DOI.md cho D-36 danh hiệu; 0.18 cho D-35 Hồ sơ bỏ lặp; 0.17 cho D-34 gọn giao diện; 0.16 GDD.md cho D-33 pháp tướng + icon app; trước đó 0.15 cho D-32 bộ ảnh mới; SRS.md bản 0.14 cho D-31; BRD, Quy chế vẫn bản cũ). Ý tưởng phát sinh: Y_TUONG_PHAT_SINH.md.

@@ -1,4 +1,6 @@
 import {phapTuongDef} from '../config/phapTuong';
+import {DanhHieuBadge} from '../components/DanhHieuBadge';
+import {TITLE_RARITIES, titleRarity} from '../config/danhHieu';
 import {MedalCollection} from './thanhTuu/MedalCollection';
 import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
@@ -36,6 +38,7 @@ function order(v: AchievementView): number {
 export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
   const snapshot = useAppStore((s) => s.snapshot);
   const claim = useAppStore((s) => s.claimAchievement);
+  const setTitle = useAppStore((s) => s.setTitle);
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<AchievementClaimResult | null>(null);
@@ -48,6 +51,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
 
   const claimable = views.filter((v) => v.unlocked && !v.claimed);
   const claimed = views.filter((v) => v.claimed);
+  const equippedTitle = snapshot.equippedTitleId ?? null;
   const shown = views
     .filter((v) => (filter === 'all' ? true : filter === 'claimable' ? v.unlocked && !v.claimed : v.def.cat === filter))
     .sort((a, b) => order(a) - order(b));
@@ -103,17 +107,72 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
       </div>
 
       {view === 'huan-chuong' && <MedalCollection medals={snapshot.medals} />}
+      {/* D-36: chọn danh hiệu đang dùng; mỗi độ hiếm một kiểu, chưa khai phá thì hiện mờ */}
       {view === 'danh-hieu' && (
-        <div className="flex flex-wrap gap-2">
-          {claimed.length === 0 ? (
-            <p className="text-xs text-[#F3EEE3]/50">Chưa có danh hiệu — nhận thưởng thành tựu để khai phá danh hiệu.</p>
-          ) : (
-            claimed.map((v) => (
-              <span key={v.def.id} className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-200">
-                {ACHIEVEMENT_TEXT[v.def.id].title} <span className="text-[10px] text-cyan-400/80">{ACHIEVEMENT_TEXT[v.def.id].chinese}</span>
-              </span>
-            ))
-          )}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3">
+            <div className="min-w-0 space-y-1.5">
+              <div className="text-[10px] font-bold tracking-widest text-[#F3EEE3]/50 uppercase">Đang dùng</div>
+              {equippedTitle ? (
+                <DanhHieuBadge id={equippedTitle} size="lg" />
+              ) : (
+                <p className="text-xs text-[#F3EEE3]/55">Chưa chọn — bấm một danh hiệu đã khai phá bên dưới.</p>
+              )}
+            </div>
+            {equippedTitle && (
+              <button
+                onClick={() => void setTitle(null)}
+                className="shrink-0 rounded-lg border border-[#F3EEE3]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#F3EEE3]/70"
+              >
+                Bỏ
+              </button>
+            )}
+          </div>
+          {[...TITLE_RARITIES].reverse().map((r) => {
+            const list = views
+              .filter((v) => titleRarity(v.def.id) === r.key)
+              .sort((x, y) => Number(y.claimed) - Number(x.claimed));
+            if (!list.length) return null;
+            const owned = list.filter((v) => v.claimed).length;
+            return (
+              <div key={r.key}>
+                <div className="mb-2 flex items-baseline justify-between">
+                  <span className={`text-xs font-bold dh-nhan-${r.key}`}>{r.name} phẩm</span>
+                  <span className="font-mono text-[10.5px] text-[#F3EEE3]/45">
+                    {owned}/{list.length}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {list.map((v) =>
+                    v.claimed ? (
+                      <button
+                        key={v.def.id}
+                        onClick={() => void setTitle(v.def.id)}
+                        className={`relative rounded-full transition active:scale-95 ${
+                          equippedTitle === v.def.id ? 'ring-2 ring-[#3FA38A] ring-offset-2 ring-offset-[#14161F]' : ''
+                        }`}
+                        aria-pressed={equippedTitle === v.def.id}
+                      >
+                        <DanhHieuBadge id={v.def.id} />
+                        {equippedTitle === v.def.id && (
+                          <span className="absolute -top-1.5 -right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-[#3FA38A] text-[#14161F]">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <span key={v.def.id} title="Đạt thành tựu cùng tên để khai phá">
+                        <DanhHieuBadge id={v.def.id} locked />
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <p className="text-[10.5px] text-[#F3EEE3]/45">
+            Danh hiệu chỉ để thể hiện, không tăng tu vi. Nhận thưởng thành tựu để khai phá thêm danh hiệu.
+          </p>
         </div>
       )}
 
@@ -276,7 +335,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                 </div>
               )}
               <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-cyan-300">
-                <Award className="h-4 w-4" /> Danh hiệu: {result.title}
+                <Award className="h-4 w-4 shrink-0" /> Danh hiệu mới — chọn ở mục Danh Hiệu
               </div>
             </div>
             <button

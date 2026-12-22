@@ -466,6 +466,8 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       reconcileCount: rows.balanceRecords.filter((r) => r.type === 'reconcile').length,
     },
     claimedAchievements,
+    equippedTitleId:
+      rows.inventory.find((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX) && i.equipped)?.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length) ?? null,
     achievementHistory: historyFromRows(rows),
   };
 }

@@ -3,6 +3,7 @@ import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
 import {TuiDoPanel} from './hoSo/TuiDoPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
 import {ThanhTuuScreen} from './ThanhTuuScreen';
+import {DanhHieuBadge} from '../components/DanhHieuBadge';
 import {BangXepHang} from './thanhTuu/BangXepHang';
 import {claimableCount} from '../data/thanhTuu';
 import {
@@ -98,12 +99,10 @@ export function HoSoScreen() {
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
 
   if (!snapshot) return null;
-  const {character, inventory, medals, goal, incomeSources, currentBalance} = snapshot;
+  const {character, inventory, goal, incomeSources, currentBalance} = snapshot;
   const tcStyle = rootNameStyle(character.qiClass, character.qiGrade);
   const multiplier = classInfo(character.qiClass).multiplier * gradeInfo(character.qiGrade).multiplier;
   const rate = rateFromSnapshot(snapshot);
-  const ownedMedals = medals.filter((m) => m.owned);
-  const topMedal = [...ownedMedals].sort((a, b) => b.buffPercent - a.buffPercent)[0];
   const ptDung = phapTuongDef(character.equippedPhapTuongId);
   const beast = character.equippedPetId
     ? spiritBeast(character.equippedPetId.replace(/^pet-/, '') as SpiritBeastId)
@@ -259,7 +258,17 @@ export function HoSoScreen() {
                 <p className="text-xs font-medium text-cyan-400">
                   {character.realmName} ({character.subRealmName}) · <span className={secondary}>Tuổi đạo {formatNumber(character.daoAgeDays)} ngày</span>
                 </p>
-                <p className="mt-0.5 font-mono text-[11px] text-amber-300/80">Danh hiệu: {topMedal ? topMedal.name : 'Tân Nhập Môn'}</p>
+                <div className="mt-1.5">
+                  {snapshot.equippedTitleId ? (
+                    <button onClick={() => setTab('thanh-tuu')} title="Đổi danh hiệu">
+                      <DanhHieuBadge id={snapshot.equippedTitleId} />
+                    </button>
+                  ) : (
+                    <button onClick={() => setTab('thanh-tuu')} className="text-[11px] font-semibold text-amber-300/80 underline-offset-2 hover:underline">
+                      + Chọn danh hiệu
+                    </button>
+                  )}
+                </div>
               </div>
               <button
                 onClick={() => {

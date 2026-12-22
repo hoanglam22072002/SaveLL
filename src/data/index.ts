@@ -41,6 +41,7 @@ export const repository: Repository = {
   getLeaderboard: (kind) => current().getLeaderboard(kind),
   setLeaderboardVisibleMock: (show) => current().setLeaderboardVisibleMock(show),
   claimAchievementMock: (id) => current().claimAchievementMock(id),
+  setTitleMock: (id) => current().setTitleMock(id),
   isAdmin: () => current().isAdmin(),
   withdrawMock: (a, r, w) => current().withdrawMock(a, r, w),
   adminActionMock: (a) => current().adminActionMock(a),

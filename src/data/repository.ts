@@ -54,6 +54,8 @@ export interface AppSnapshot {
   withdrawContext: WithdrawContext;
   /** D-25: thành tựu đã nhận thưởng. */
   claimedAchievements?: {id: string; claimedAt: string}[];
+  /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
+  equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
   achievementHistory?: AchievementHistory;
 }
@@ -117,6 +119,8 @@ export interface Repository {
   setLeaderboardVisibleMock(show: boolean): Promise<AppSnapshot>;
   /** D-25: nhận thưởng một thành tựu đã đạt. */
   claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}>;
+  /** D-36: chọn danh hiệu đang dùng (chỉ trong số thành tựu đã nhận); null = bỏ danh hiệu. */
+  setTitleMock(id: string | null): Promise<AppSnapshot>;
   exportJsonMock(): Promise<string>;
   importJsonMock(rawJson: string): Promise<AppSnapshot>;
   resetDemoData(): Promise<AppSnapshot>;

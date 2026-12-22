@@ -23,7 +23,7 @@ import {
   type SettingsInput,
 } from './supabaseLogic';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
-import {achievementDef, planClaim} from './thanhTuu';
+import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 import {planDecompose, planPurchaseMany} from './shopLogic';
@@ -187,6 +187,24 @@ export class SupabaseRepository implements Repository {
     const plan = planCollect(rows, now);
     if (plan.clockRewound) throw new Error('Đồng hồ máy đang chạy lùi — chưa thu được linh khí.');
     await this.applyCollect(plan, rows.character!.user_id);
+    return this.getSnapshot();
+  }
+
+  /** D-36: danh hiệu đang dùng = dòng ẩn `thanh-tuu-<id>` có equipped = true (chỉ một dòng). Không cần SQL mới. */
+  async setTitleMock(id: string | null): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const markers = rows.inventory.filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX));
+    if (id && !markers.some((m) => m.item_id === `${ACHIEVEMENT_ITEM_PREFIX}${id}`)) throw new Error('Đạo hữu chưa khai phá danh hiệu này.');
+    const on = markers.filter((m) => m.equipped).map((m) => m.item_id);
+    if (on.length) {
+      const a = await this.db.from('inventory').update({equipped: false}).in('item_id', on);
+      if (a.error) fail('Bỏ danh hiệu', a.error);
+    }
+    if (id) {
+      const b = await this.db.from('inventory').update({equipped: true}).eq('item_id', `${ACHIEVEMENT_ITEM_PREFIX}${id}`);
+      if (b.error) fail('Chọn danh hiệu', b.error);
+    }
     return this.getSnapshot();
   }
 

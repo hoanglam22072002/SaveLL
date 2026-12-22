@@ -91,6 +91,12 @@ export class MockRepository implements Repository {
     return cloneSnapshot(this.state);
   }
 
+  async setTitleMock(id: string | null): Promise<AppSnapshot> {
+    if (id && !(this.state.claimedAchievements ?? []).some((c) => c.id === id)) throw new Error('Đạo hữu chưa khai phá danh hiệu này.');
+    this.state = {...this.state, equippedTitleId: id};
+    return cloneSnapshot(this.state);
+  }
+
   async toggleEquipItemMock(itemId: string): Promise<AppSnapshot> {
     const plan = planEquipToggle(toOwned(this.state.inventory), itemId);
     if (!plan) return cloneSnapshot(this.state);
@@ -364,7 +370,7 @@ export class MockRepository implements Repository {
         this.state = {...this.state, character: {...c, streakDays: Math.max(0, Math.floor(a.days))}};
         break;
       case 'reset-achievements':
-        this.state = {...this.state, claimedAchievements: []};
+        this.state = {...this.state, claimedAchievements: [], equippedTitleId: null};
         break;
     }
     return cloneSnapshot(this.state);

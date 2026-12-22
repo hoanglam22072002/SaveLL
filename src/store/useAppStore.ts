@@ -101,6 +101,8 @@ interface AppStoreState {
   withdraw: (amount: number, reasonId: string, useWaiver: boolean) => Promise<WithdrawResult | null>;
   /** D-25: nhận thưởng thành tựu. */
   claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
+  /** D-36: chọn / bỏ danh hiệu đang dùng. */
+  setTitle: (id: string | null) => Promise<void>;
   /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
   setLeaderboardVisible: (show: boolean) => Promise<boolean>;
   exportJsonMock: () => Promise<string>;
@@ -451,6 +453,15 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+  setTitle: async (id) => {
+    try {
+      const next = await repository.setTitleMock(id);
+      set({snapshot: next});
+      get().showToast(id ? 'Đã đổi danh hiệu' : 'Đã bỏ danh hiệu');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
   claimAchievement: async (id) => {
     try {
       const {snapshot, result} = await repository.claimAchievementMock(id);

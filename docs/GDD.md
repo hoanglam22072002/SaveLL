@@ -329,3 +329,17 @@ Pháp tướng hiện sau lưng nhân vật ở Động phủ, chỉ để ngắ
 | Thanh Long Ngự Thiên | Không bán | Thành tựu Hóa Thần Vấn Đạo |
 | Cửu Vĩ Huyễn Hồ | Không bán | Thành tựu Nhất Niên Tu Hành |
 | Hỗn Độn Thiên Đế | Không bán | Thành tựu Viên Mãn Đạo Quả |
+
+## Danh hiệu (D-36, 23/12/2026)
+
+Mỗi thành tựu đã nhận cho một danh hiệu; người chơi chọn một danh hiệu đang dùng. Danh hiệu chỉ để thể hiện, không buff.
+
+| Độ hiếm | CH thưởng của thành tựu | Số danh hiệu |
+| --- | --- | --- |
+| Phàm | ≤ 100 | 7 |
+| Linh | 101–250 | 5 |
+| Huyền | 251–500 | 8 |
+| Địa | 501–1.000 | 2 |
+| Thiên | > 1.000 | 2 |
+
+Tham số: `balance.title.rarityByMerit`.

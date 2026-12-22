@@ -1,6 +1,7 @@
 import {Zap} from 'lucide-react';
 import type {CSSProperties} from 'react';
 import {AvatarFrame} from './AvatarFrame';
+import {DanhHieuBadge} from './DanhHieuBadge';
 import {balance} from '../config/balance';
 import {rootNameStyle} from '../config/linhCan';
 import {formatNumber} from '../lib/format';
@@ -8,6 +9,8 @@ import type {Character} from '../types';
 
 interface CharacterCardProps {
   character: Character;
+  /** D-36: danh hiệu đang dùng (mã thành tựu). */
+  titleId?: string | null;
   /** Đủ điều kiện đột phá thì nút sáng nhấp nháy. */
   canBreak: boolean;
   /** Còn cảnh giới kế tiếp (chưa viên mãn). */
@@ -19,7 +22,7 @@ interface CharacterCardProps {
  * D-35 — Thẻ nhân vật gọn ở Động phủ: ảnh đại diện + khung, cảnh giới, tư chất, tuổi đạo, thanh tu vi, nút Đột phá.
  * Tên đạo hữu đã có ở thanh trên nên không lặp lại.
  */
-export function CharacterCard({character, canBreak, hasNext, onBreak}: CharacterCardProps) {
+export function CharacterCard({character, titleId, canBreak, hasNext, onBreak}: CharacterCardProps) {
   const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
   const next = balance.realms[realmIdx + 1];
   const ratio = next ? Math.min(1, Math.max(0, character.cultivationXp / Math.max(1, next.threshold))) : 1;
@@ -48,14 +51,18 @@ export function CharacterCard({character, canBreak, hasNext, onBreak}: Character
             {hasNext ? 'Đột phá' : 'Cảnh giới'}
           </button>
         </div>
-        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10.5px] text-[#F3EEE3]/55">
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[10.5px] text-[#F3EEE3]/55">
           <span
             className={`truncate rounded border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[1px] text-[10px] font-bold ${tc.className}`}
             style={tc.style as CSSProperties}
           >
             {character.spiritRootName}
           </span>
-          <span className="shrink-0">· {formatNumber(character.daoAgeDays)} ngày tuổi đạo</span>
+          {titleId ? (
+            <DanhHieuBadge id={titleId} size="sm" />
+          ) : (
+            <span className="shrink-0">· {formatNumber(character.daoAgeDays)} ngày tuổi đạo</span>
+          )}
         </div>
         <div
           className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#14161F]"

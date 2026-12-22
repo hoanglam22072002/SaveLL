@@ -220,6 +220,16 @@ export const balance = {
   },
   /** D-27: số lượng tối đa mỗi lần mua ở Tàng Bảo Các (đan, hộp mù, trứng). */
   shopMaxQty: 99,
+  /** D-36: độ hiếm danh hiệu theo CH thưởng của thành tựu (thành tựu càng khó, danh hiệu càng hiếm). Chỉ là hình thức, không buff. */
+  title: {
+    rarityByMerit: [
+      { key: 'pham',  name: 'Phàm',  maxMerit: 100 },
+      { key: 'linh',  name: 'Linh',  maxMerit: 250 },
+      { key: 'huyen', name: 'Huyền', maxMerit: 500 },
+      { key: 'dia',   name: 'Địa',   maxMerit: 1000 },
+      { key: 'thien', name: 'Thiên', maxMerit: 1_000_000 },
+    ],
+  },
   // D-25: Thành tựu — mốc một lần, đạt thì bấm nhận thưởng (CH, đan dược, huân chương thành tựu, danh hiệu).
   // stat: chỉ số được đếm (xem data/thanhTuu.ts). Huân chương thành tựu có buff theo độ hiếm như medal.rarities,
   // tổng buff huân chương vẫn bị kẹp ở medal.buffCap.

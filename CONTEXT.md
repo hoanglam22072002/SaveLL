@@ -92,6 +92,10 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0w. D-36 — danh hiệu tự chọn, 5 kiểu theo độ hiếm (23/12/2026, 00:40)
+- `src/config/danhHieu.ts` (titleRarity), `src/components/DanhHieuBadge.tsx`, CSS `.dh-*`; Repository `setTitleMock` (mock + supabase: cờ equipped trên dòng ẩn thanh-tuu-<id>), store `setTitle`, snapshot `equippedTitleId`. Màn chọn ở Thành tựu → Danh Hiệu; hiện ở Động phủ, Hồ sơ, menu avatar.
+- +4 test (`src/config/danhHieu.test.ts`), 128/128, build OK, đã chụp 360px. Chi tiết PROJECT_RULES 6q.
+
 ## 0v. D-35 — Hồ sơ bỏ lặp, menu avatar 4 lối vào, thẻ nhân vật gọn (23/12/2026, 00:10)
 - Menu avatar: Nhân vật, Túi đồ, Thành tựu, Xếp hạng + Tài khoản. Hồ sơ 4 tab con (bỏ Ngoại hình vì trùng Túi đồ; Danh hiệu vào Thành tựu; Xếp hạng riêng). Động phủ có lại thẻ nhân vật gọn (CharacterCard viết lại) thay dải đè ảnh.
 - 124/124 test, build OK, đã chụp 360px. Chi tiết PROJECT_RULES 6p.

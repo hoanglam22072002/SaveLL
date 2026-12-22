@@ -4,6 +4,7 @@ import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
 import {useAppStore} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
+import {DanhHieuBadge} from './DanhHieuBadge';
 import {claimableCount} from '../data/thanhTuu';
 
 interface TopBarProps {
@@ -119,6 +120,11 @@ export function TopBar({title}: TopBarProps) {
                         >
                           {classInfo(c.qiClass).name}
                         </span>
+                      )}
+                      {snapshot?.equippedTitleId && (
+                        <div className="mt-1.5">
+                          <DanhHieuBadge id={snapshot.equippedTitleId} size="sm" />
+                        </div>
                       )}
                     </div>
                   </div>
