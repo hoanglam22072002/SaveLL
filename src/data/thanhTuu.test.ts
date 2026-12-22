@@ -3,7 +3,7 @@ import {balance} from '../config/balance';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {createInitialMockSnapshot} from './mockData';
 import {buildSnapshot, type DbRows} from './supabaseLogic';
-import {ACHIEVEMENTS, achievementViews, claimableCount, historyFromRows, planClaim} from './thanhTuu';
+import {ACHIEVEMENTS, achievementViews, claimableCount, historyFromRows, missingPhapTuongRewards, planClaim} from './thanhTuu';
 
 const T0 = Date.parse('2026-12-01T00:00:00Z');
 const iso = new Date(T0).toISOString();
@@ -125,5 +125,19 @@ describe('D-27 pháp tướng', () => {
     const s = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
     expect(s.inventory[0].itemType).toBe('phap-tuong');
     expect(s.character.equippedPhapTuongId).toBe('pt-kim-o-liet-nhat');
+  });
+});
+
+describe('D-37 Cấp bù pháp tướng thành tựu', () => {
+  it('thành tựu đã nhận trước D-27 mà túi chưa có pháp tướng thì được liệt kê để cấp bù', () => {
+    const claimedAchievements = [
+      {id: 'hoa-than-van-dao', claimedAt: iso},
+      {id: 'nhat-nien-tu-hanh', claimedAt: iso},
+      {id: 'so-nhap-dao-mon', claimedAt: iso},
+    ];
+    expect(missingPhapTuongRewards({claimedAchievements, inventory: []})).toEqual(['pt-thanh-long-ngu-thien', 'pt-cuu-vi-huyen-ho']);
+    const has = [{itemId: 'pt-thanh-long-ngu-thien', itemType: 'phap-tuong', purchasedAt: iso, equipped: false, meta: null}];
+    expect(missingPhapTuongRewards({claimedAchievements, inventory: has as never})).toEqual(['pt-cuu-vi-huyen-ho']);
+    expect(missingPhapTuongRewards({claimedAchievements: [], inventory: []})).toEqual([]);
   });
 });

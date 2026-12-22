@@ -23,7 +23,7 @@ import {
   type SettingsInput,
 } from './supabaseLogic';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
-import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, planClaim} from './thanhTuu';
+import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, missingPhapTuongRewards, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 import {planDecompose, planPurchaseMany} from './shopLogic';
@@ -111,6 +111,7 @@ export class SupabaseRepository implements Repository {
   }
 
   private starterTried = false;
+  private phapTuongBackfillTried = false;
 
   async getSnapshot(): Promise<AppSnapshot> {
     const now = Date.now();
@@ -122,7 +123,20 @@ export class SupabaseRepository implements Repository {
       const r = await this.db.from('inventory').insert(pet);
       if (!r.error) return buildSnapshot(await this.loadRows(now), now);
     }
-    return buildSnapshot(rows, now);
+    const snap = buildSnapshot(rows, now);
+    // D-37: thành tựu đã nhận từ trước khi có thưởng pháp tướng (D-27) → cấp bù pháp tướng còn thiếu (một lần mỗi phiên).
+    const missing = rows.character && !this.phapTuongBackfillTried ? missingPhapTuongRewards(snap) : [];
+    if (missing.length) {
+      this.phapTuongBackfillTried = true;
+      let added = 0;
+      for (const id of missing) {
+        const row = {item_id: id, item_type: 'phap-tuong', equipped: false, meta: {phapTuongId: id}};
+        const r = await this.insertInventory(row);
+        if (!r.error) added += 1;
+      }
+      if (added) return buildSnapshot(await this.loadRows(now), now);
+    }
+    return snap;
   }
 
   private async requireCharacter(now: number): Promise<DbRows> {

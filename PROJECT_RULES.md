@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.27 — 23/12/2026
+> Phiên bản: 0.28 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -212,3 +212,8 @@ Quy tắc khi dùng nhiều AI:
 - Kiểu dáng (`DanhHieuBadge`, CSS `.dh-*`): Phàm viền xám; Linh lục phát sáng nhẹ; Huyền lam tím có hào quang ✧; Địa tím hồng chữ chuyển màu, nhịp sáng ✦; Thiên vàng kim chữ ánh kim chạy, vệt sáng quét ngang ❖.
 - Hiện ở: thẻ nhân vật Động phủ, thẻ danh tính Hồ sơ (bấm để đổi; chưa chọn thì có "+ Chọn danh hiệu"), menu ảnh đại diện. Thay dòng "Danh hiệu: <huân chương mạnh nhất>" cũ.
 - Lưu: dòng ẩn `thanh-tuu-<id>` trong inventory có `equipped = true` (chỉ một dòng; chọn cái mới thì gỡ cái cũ). Không cần migration. Đặt lại thành tựu (admin) thì danh hiệu đang dùng cũng mất.
+
+### 6r. Cấp bù pháp tướng thành tựu, nút cài app trong menu (D-37, Sponsor báo 23/12/2026)
+- Lỗi: thành tựu nhận TRƯỚC khi D-27 thêm thưởng pháp tướng (Hóa Thần Vấn Đạo → Thanh Long, Nhất Niên Tu Hành → Cửu Vĩ, Viên Mãn Đạo Quả → Hỗn Độn) thì không có pháp tướng, vì nút "Nhận" không bấm lại được.
+- Sửa: `missingPhapTuongRewards` (src/data/thanhTuu.ts) tìm pháp tướng của thành tựu đã nhận mà túi chưa có; bản thật tự cấp bù khi tải dữ liệu (một lần mỗi phiên, trùng thì bỏ qua). Không cấp thêm CH, đan hay huân chương. Không cần SQL.
+- Menu ảnh đại diện có "Cài app vào điện thoại": Android/Chrome mở hộp cài đặt của trình duyệt; iPhone hoặc trình duyệt chưa hỗ trợ thì hiện hướng dẫn (Safari: Chia sẻ → Thêm vào MH chính). Đã cài thì hiện "App đã cài trên màn hình chính".

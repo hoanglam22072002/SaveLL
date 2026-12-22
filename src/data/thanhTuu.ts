@@ -145,6 +145,20 @@ export interface ClaimPlan {
   phapTuong: {item_id: string; item_type: 'phap-tuong'; equipped: false; meta: {phapTuongId: string}} | null;
 }
 
+/**
+ * D-37: pháp tướng thưởng của những thành tựu ĐÃ NHẬN mà túi đồ chưa có — xảy ra khi đạo hữu nhận thành tựu trước khi
+ * D-27 thêm thưởng pháp tướng (bấm "Nhận" không bấm lại được). App tự cấp bù khi tải dữ liệu.
+ */
+export function missingPhapTuongRewards(s: Pick<AppSnapshot, 'claimedAchievements' | 'inventory'>): string[] {
+  const claimed = new Set((s.claimedAchievements ?? []).map((c) => c.id));
+  const out: string[] = [];
+  for (const a of ACHIEVEMENTS) {
+    const pt = 'phapTuong' in a ? a.phapTuong : undefined;
+    if (pt && claimed.has(a.id) && !s.inventory.some((i) => i.itemId === pt) && !out.includes(pt)) out.push(pt);
+  }
+  return out;
+}
+
 export function planClaim(
   s: AppSnapshot,
   id: string,

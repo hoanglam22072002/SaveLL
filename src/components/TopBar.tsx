@@ -5,6 +5,7 @@ import {classInfo, rootNameStyle} from '../config/linhCan';
 import {useAppStore} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
 import {DanhHieuBadge} from './DanhHieuBadge';
+import {PWAInstallButton} from './PWAInstallButton';
 import {claimableCount} from '../data/thanhTuu';
 
 interface TopBarProps {
@@ -132,20 +133,21 @@ export function TopBar({title}: TopBarProps) {
                   {/* D-35: 4 lối vào Hồ sơ (khớp 4 tab con) + tài khoản */}
                   <div className="grid grid-cols-2 gap-1.5">
                     <button onClick={go(() => openHoSoTab('info'))} className={item}>
-                      <User className="h-3.5 w-3.5 text-cyan-400" /> Nhân vật
+                      <User className="h-3.5 w-3.5 shrink-0 text-cyan-400" /> Nhân vật
                     </button>
                     <button onClick={go(() => openHoSoTab('inventory'))} className={item}>
-                      <Backpack className="h-3.5 w-3.5 text-purple-400" /> Túi đồ
+                      <Backpack className="h-3.5 w-3.5 shrink-0 text-purple-400" /> Túi đồ
                     </button>
                     <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={item}>
-                      <Trophy className="h-3.5 w-3.5 text-[#E8C46A]" /> <span className="whitespace-nowrap">Thành tựu</span>
+                      <Trophy className="h-3.5 w-3.5 shrink-0 text-[#E8C46A]" /> <span className="whitespace-nowrap">Thành tựu</span>
                       {claimable > 0 && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[10px] leading-4 font-bold text-white">{claimable}</span>}
                     </button>
                     <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
-                      <BarChart3 className="h-3.5 w-3.5 text-emerald-400" /> Xếp hạng
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> Xếp hạng
                     </button>
                   </div>
                   <div className="space-y-1.5 border-t border-[#F3EEE3]/10 pt-2">
+                    <PWAInstallButton compact />
                     {isAdmin && (
                       <button onClick={go(() => openHoSoTab('admin'))} className={`${item} border-rose-500/40`}>
                         <Crown className="h-3.5 w-3.5 text-rose-400" /> Thiên Đạo Lệnh (Admin)
