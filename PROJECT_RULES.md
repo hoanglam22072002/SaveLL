@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.25 — 22/12/2026
+> Phiên bản: 0.26 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -198,3 +198,10 @@ Quy tắc khi dùng nhiều AI:
 - Thành tựu: mỗi thành tựu một dòng (biểu tượng, tên, thanh tiến độ, nút Nhận); bấm dòng để xem mô tả và phần thưởng.
 - Hồ sơ: 5 tab con cố định (Nhân vật · Túi đồ · Ngoại hình · Thành tựu · Tài khoản). Ngoại hình có hàng chọn phụ Ngoại trang · Khung · Nền · Linh Thú · Danh hiệu; Admin nằm trong Tài khoản. Bỏ hai bảng "Chỉ số chiến đấu" và "Tổng chỉ số trang bị" (chưa dùng); chỉ số từng món vẫn xem ở ô trang bị.
 - Không đổi dữ liệu, tham số hay bất biến; chỉ đổi cách trình bày.
+
+### 6p. Hồ sơ bỏ lặp, menu ảnh đại diện có 4 lối vào, thẻ nhân vật gọn ở Động phủ (D-35, Sponsor yêu cầu 22/12/2026)
+- Menu ảnh đại diện: Nhân vật · Túi đồ · Thành tựu (chấm đỏ phần thưởng) · Xếp hạng, rồi Thiên Đạo Lệnh (admin), Tài khoản & sao lưu, Đăng xuất.
+- Hồ sơ còn 4 tab con khớp menu: Nhân vật · Túi đồ · Thành tựu · Xếp hạng. Bỏ tab Ngoại hình vì lặp Túi đồ (Túi đồ đã đổi được ngoại trang, khung, nền, pháp tướng, vật lưu niệm; "Gỡ ra" về mặc định). Danh hiệu chuyển vào Thành tựu (Thành Tựu · Huân Chương · Danh Hiệu). Xếp hạng thành tab con riêng. Linh Thú đổi bằng cách bấm ô Linh Thú ở Nhân vật; Tài khoản mở từ menu, có nút "Về Nhân vật". Mã tab cũ (outfits, frames, backgrounds, titles) tự chuyển sang tab mới.
+- Tab Nhân vật: gộp thẻ Danh tính và Thiên Phú thành một thẻ (tên, cảnh giới, tuổi đạo, danh hiệu, tư chất, bản mệnh, tốc độ tu luyện, hấp thu); bỏ thẻ Chỉ Số vì tu vi, linh thạch, CH, chuỗi ngày đã có ở Động phủ, Bảo các, Nhiệm vụ.
+- Động phủ: thay dải chữ đè đáy ảnh của D-34 bằng thẻ nhân vật gọn ngay dưới ảnh (`CharacterCard`): ảnh đại diện + khung, cảnh giới, tư chất, tuổi đạo, thanh tu vi + % tới cảnh giới kế, nút Đột phá (nhấp nháy khi đủ điều kiện).
+- Chỉ đổi cách trình bày, không đổi dữ liệu hay tham số.

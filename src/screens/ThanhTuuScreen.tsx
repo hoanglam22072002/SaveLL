@@ -1,6 +1,5 @@
 import {phapTuongDef} from '../config/phapTuong';
 import {MedalCollection} from './thanhTuu/MedalCollection';
-import {BangXepHang} from './thanhTuu/BangXepHang';
 import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
@@ -40,7 +39,8 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<AchievementClaimResult | null>(null);
-  const [view, setView] = useState<'thanh-tuu' | 'huan-chuong' | 'xep-hang'>('thanh-tuu');
+  // D-35: Xếp hạng tách thành tab con riêng của Hồ sơ; Danh hiệu (thưởng của thành tựu) chuyển vào đây.
+  const [view, setView] = useState<'thanh-tuu' | 'huan-chuong' | 'danh-hieu'>('thanh-tuu');
   const [openId, setOpenId] = useState<string | null>(null);
 
   const views = useMemo(() => (snapshot ? achievementViews(snapshot) : []), [snapshot]);
@@ -87,7 +87,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
           [
             ['thanh-tuu', 'Thành Tựu'],
             ['huan-chuong', 'Huân Chương'],
-            ['xep-hang', 'Xếp Hạng'],
+            ['danh-hieu', 'Danh Hiệu'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -103,7 +103,19 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
       </div>
 
       {view === 'huan-chuong' && <MedalCollection medals={snapshot.medals} />}
-      {view === 'xep-hang' && <BangXepHang />}
+      {view === 'danh-hieu' && (
+        <div className="flex flex-wrap gap-2">
+          {claimed.length === 0 ? (
+            <p className="text-xs text-[#F3EEE3]/50">Chưa có danh hiệu — nhận thưởng thành tựu để khai phá danh hiệu.</p>
+          ) : (
+            claimed.map((v) => (
+              <span key={v.def.id} className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-200">
+                {ACHIEVEMENT_TEXT[v.def.id].title} <span className="text-[10px] text-cyan-400/80">{ACHIEVEMENT_TEXT[v.def.id].chinese}</span>
+              </span>
+            ))
+          )}
+        </div>
+      )}
 
       {view === 'thanh-tuu' && (
       <>

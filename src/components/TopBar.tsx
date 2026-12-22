@@ -1,9 +1,10 @@
-import {Crown, Layers, LogOut, UserCog} from 'lucide-react';
+import {Backpack, BarChart3, Crown, Layers, LogOut, Trophy, User, UserCog} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
 import {useAppStore} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
+import {claimableCount} from '../data/thanhTuu';
 
 interface TopBarProps {
   title: string;
@@ -16,6 +17,7 @@ interface TopBarProps {
 export function TopBar({title}: TopBarProps) {
   const activeTab = useAppStore((s) => s.activeTab);
   const isAdmin = useAppStore((s) => s.isAdmin);
+  const claimable = useAppStore((s) => claimableCount(s.snapshot));
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openHoSoTab = useAppStore((s) => s.openHoSoTab);
   const signOutAccount = useAppStore((s) => s.signOutAccount);
@@ -121,8 +123,23 @@ export function TopBar({title}: TopBarProps) {
                     </div>
                   </div>
 
-                  {/* D-34: menu chỉ còn tài khoản — lối tắt và số liệu đã có ở thanh dưới và Động phủ */}
-                  <div className="space-y-1.5">
+                  {/* D-35: 4 lối vào Hồ sơ (khớp 4 tab con) + tài khoản */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button onClick={go(() => openHoSoTab('info'))} className={item}>
+                      <User className="h-3.5 w-3.5 text-cyan-400" /> Nhân vật
+                    </button>
+                    <button onClick={go(() => openHoSoTab('inventory'))} className={item}>
+                      <Backpack className="h-3.5 w-3.5 text-purple-400" /> Túi đồ
+                    </button>
+                    <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={item}>
+                      <Trophy className="h-3.5 w-3.5 text-[#E8C46A]" /> <span className="whitespace-nowrap">Thành tựu</span>
+                      {claimable > 0 && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[10px] leading-4 font-bold text-white">{claimable}</span>}
+                    </button>
+                    <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
+                      <BarChart3 className="h-3.5 w-3.5 text-emerald-400" /> Xếp hạng
+                    </button>
+                  </div>
+                  <div className="space-y-1.5 border-t border-[#F3EEE3]/10 pt-2">
                     {isAdmin && (
                       <button onClick={go(() => openHoSoTab('admin'))} className={`${item} border-rose-500/40`}>
                         <Crown className="h-3.5 w-3.5 text-rose-400" /> Thiên Đạo Lệnh (Admin)

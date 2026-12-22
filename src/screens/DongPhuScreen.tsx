@@ -1,4 +1,5 @@
-import {ArrowDownToLine, ChevronRight, Wallet, Zap} from 'lucide-react';
+import {ArrowDownToLine, ChevronRight, Wallet} from 'lucide-react';
+import {CharacterCard} from '../components/CharacterCard';
 import {DongPhuHero} from '../components/DongPhuHero';
 import {ITEM_ICONS} from '../config/ngoaiHinh';
 import {balance} from '../config/balance';
@@ -7,8 +8,8 @@ import {formatNumber, formatPercent, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 
 /**
- * D-34 — Động phủ gọn: cảnh tu luyện + dải cảnh giới (đè đáy ảnh, có nút Đột phá),
- * rồi Túi Càn Khôn (số dư, thao tác chính) ngay dưới, không phải cuộn.
+ * D-34/D-35 — Động phủ gọn: cảnh tu luyện, thẻ nhân vật gọn (có nút Đột phá),
+ * rồi Túi Càn Khôn (số dư, thao tác chính).
  */
 export function DongPhuScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
@@ -24,10 +25,6 @@ export function DongPhuScreen() {
   const completedMissions = missions.filter((m) => m.completed).length;
   const totalMissions = missions.length;
 
-  const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
-  const nextRealm = balance.realms[realmIdx + 1];
-  const xpTarget = nextRealm ? nextRealm.threshold : character.cultivationXp;
-  const xpRatio = nextRealm ? Math.min(1, Math.max(0, character.cultivationXp / Math.max(1, nextRealm.threshold))) : 1;
   const status = breakthroughStatus(snapshot);
   const canGo = status ? canBreak(status, adminSkip) : false;
 
@@ -40,46 +37,10 @@ export function DongPhuScreen() {
   return (
     <div className="space-y-3 px-4 pt-4 pb-6">
       {/* Khung cảnh Động phủ (US-37) + dải cảnh giới */}
-      <DongPhuHero character={character}>
-        <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#14161F] via-[#14161F]/90 to-transparent px-4 pt-7 pb-3">
-          <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[14px] font-semibold text-[#7fd6bf]">
-                {character.realmName} · {character.subRealmName}
-              </div>
-              <div
-                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50"
-                role="progressbar"
-                aria-valuenow={character.cultivationXp}
-                aria-valuemin={0}
-                aria-valuemax={xpTarget}
-                aria-label="Tiến độ tu vi"
-              >
-                <div className="h-full rounded-full bg-[#3FA38A] transition-[width] duration-300" style={{width: `${Math.round(xpRatio * 100)}%`}} />
-              </div>
-              <div className="mt-1 flex justify-between gap-2 text-[10px] whitespace-nowrap tabular-nums text-[#F3EEE3]/60">
-                <span>
-                  {formatNumber(character.cultivationXp)}
-                  {nextRealm ? `/${formatNumber(nextRealm.threshold)}` : ''} tu vi
-                </span>
-                <span className="shrink-0">{formatNumber(character.daoAgeDays)} ngày tuổi đạo</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('canh-gioi')}
-              className={`flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-bold ${
-                canGo
-                  ? 'animate-pulse bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white shadow-lg'
-                  : 'border border-[#F3EEE3]/15 bg-black/40 text-[#F3EEE3]/80'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-              {status ? 'Đột phá' : 'Cảnh giới'}
-            </button>
-          </div>
-        </div>
-      </DongPhuHero>
+      <DongPhuHero character={character} />
+
+      {/* D-35: thẻ nhân vật gọn — ảnh đại diện, cảnh giới, tư chất, thanh tu vi, nút Đột phá */}
+      <CharacterCard character={character} canBreak={canGo} hasNext={Boolean(status)} onBreak={() => setActiveTab('canh-gioi')} />
 
       {/* Túi Càn Khôn — thao tác chính, đặt ngay dưới cảnh */}
       <section aria-label="Túi Càn Khôn" className="rounded-2xl border border-[#3FA38A]/30 bg-[#1B1E2A] p-4">

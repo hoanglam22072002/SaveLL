@@ -78,7 +78,7 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
   return (
     <section
       aria-label="Động phủ"
-      className="relative h-[364px] overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]"
+      className={`relative ${children ? 'h-[364px]' : 'h-[300px]'} overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#14161F]`}
     >
       <img
         src={background}
