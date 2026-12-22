@@ -58,6 +58,13 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
   /** Bậc pháp tướng = chỉ số đại cảnh giới (Luyện Khí 0 = chưa có). */
   const phapTuong = Math.max(0, balance.realms.findIndex((r) => r.key === realmKey));
   const ptRieng = phapTuongDef(character.equippedPhapTuongId);
+  /** D-32 (chỉnh 22/12): pháp tướng mạnh dần theo cảnh giới và Sơ/Trung/Hậu kỳ — cao hơn, sáng hơn từng bậc nhỏ. */
+  const subIdx = Math.max(0, balance.subRealms.findIndex((s) => s.name === character.subRealmName));
+  const ptStyle = {
+    ['--pt-glow' as string]: ptRieng?.glow,
+    height: `${215 + phapTuong * 6 + subIdx * 4}px`,
+    ['--pt-b' as string]: String(0.85 + phapTuong * 0.03 + subIdx * 0.03),
+  } as CSSProperties;
   const background =
     !previewRealm && character.equippedBackgroundId && BACKGROUND_IMAGE[character.equippedBackgroundId]
       ? BACKGROUND_IMAGE[character.equippedBackgroundId]
@@ -96,13 +103,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
           {ptRieng && (
             <>
               <span aria-hidden="true" className="phap-tuong-quang" style={{['--pt-glow' as string]: ptRieng.glow}} />
-              <img
-                src={phapTuongImage(ptRieng.id)}
-                alt=""
-                aria-hidden="true"
-                className="phap-tuong-rieng"
-                style={{['--pt-glow' as string]: ptRieng.glow}}
-              />
+              <img src={phapTuongImage(ptRieng.id)} alt="" aria-hidden="true" className="phap-tuong-rieng" style={ptStyle} />
             </>
           )}
           {!ptRieng && phapTuong > 0 && (
@@ -130,10 +131,13 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
       {/* Linh Thú: hiệu ứng tăng theo bậc — Phàm đứng yên, không hiệu ứng; Linh bay nhẹ + quầng lục;
           Huyền thêm sao lấp lánh + quầng lam; Thần thêm vòng hào quang thất sắc xoay + hạt sáng bay lên. */}
       {beast && (
-        <div className={`absolute right-3 bottom-3 thu-bac-${beast.tier}`}>
+        <div className={`absolute right-6 bottom-4 thu-bac-${beast.tier}`}>
+          {/* D-32 (chỉnh 22/12): hào quang Linh Thú vẽ bằng Gemini theo bậc (Linh lục, Huyền lam tím, Thần vàng thất sắc) */}
+          {beast.tier !== 'pham' && (
+            <img src={`/assets/ngoai-hinh/linh-thu-fx/hao-quang-${beast.tier}.webp`} alt="" aria-hidden="true" className="thu-hao-quang" />
+          )}
           {beast.tier === 'than' && (
             <>
-              <span aria-hidden="true" className="thu-than-vong" />
               {KHI.slice(0, 5).map((k, i) => (
                 <span
                   key={`k${i}`}
@@ -144,7 +148,7 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
               ))}
             </>
           )}
-          {(beast.tier === 'huyen' || beast.tier === 'than') &&
+          {beast.tier === 'than' &&
             SAO.map((p, i) => (
               <span
                 key={i}

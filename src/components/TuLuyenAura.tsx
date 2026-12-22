@@ -39,11 +39,20 @@ const FX = '/assets/ngoai-hinh/tu-chat';
 export function TuLuyenAura({qiClass, qiGrade, gon = false}: {qiClass: QiClass; qiGrade: QiGrade; gon?: boolean}) {
   const lv = Math.max(0, QI_CLASSES.indexOf(qiClass)); // 0 Hoàng … 4 Thần
   const g = Math.max(0, QI_GRADES.indexOf(qiGrade)); // 0 Hạ … 3 Cực
-  const style = {'--tc-i': String(0.7 + g * 0.1)} as CSSProperties;
+  // Phẩm Chất tăng dần từng bậc nhỏ: Hạ nhỏ và nhạt nhất; Trung chuẩn; Thượng thêm vòng pháp ấn thứ hai xoay ngược;
+  // Cực thêm quầng sáng nhịp thở. Kèm cỡ, độ sáng, tốc độ xoay tăng dần (--tc-s, --tc-b, --tc-v).
+  const style = {
+    '--tc-i': String(0.7 + g * 0.1),
+    '--tc-s': String(0.9 + g * 0.05),
+    '--tc-b': String(0.92 + g * 0.08),
+    '--tc-v': `${30 - g * 5}s`,
+  } as CSSProperties;
   const hat = HAT.slice(0, [4, 6, 8, 10, 12][lv]);
   const tier = TIER_KEYS[lv];
   return (
     <div aria-hidden="true" className={`tc-fx tc-fx-${lv}${gon ? ' tc-fx-gon' : ''}`} style={style}>
+      {g >= 3 && <span className="tc-cuc-quang" />}
+      {g >= 2 && <img src={`${FX}/phap-an-${tier}.webp`} alt="" className="tc-phap-an tc-phap-an-2" />}
       <img src={`${FX}/phap-an-${tier}.webp`} alt="" className="tc-phap-an" />
       <img src={`${FX}/khi-trang-${tier}.webp`} alt="" className="tc-khi-trang" />
       {hat.map((k, i) => (
