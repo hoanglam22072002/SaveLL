@@ -46,6 +46,8 @@ export interface CharacterRow {
   free_waivers_left: number;
   gender?: string | null;
   avatar_url?: string | null;
+  /** D-31 (migration 20261222120000_bang_xep_hang.sql). */
+  show_on_leaderboard?: boolean | null;
 }
 export interface FinanceRow {
   target_percent: number | string;
@@ -412,6 +414,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       streakDays: c.streak_days,
       fullDayStreak7Count: 0,
       ...equippedFields(inventory),
+      showOnLeaderboard: c.show_on_leaderboard !== false,
       createdAt: c.created_at,
     },
     incomeSources: rows.incomeSources.map((s) => ({id: s.id, name: s.name, payDay: s.day_of_month, isActive: s.active})),

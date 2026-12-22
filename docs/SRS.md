@@ -1,4 +1,4 @@
-> Bản xuất từ tab "SRS + Use case" của bộ tài liệu gốc LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#72476855-3542), ngày 13/12/2026, phiên bản 0.10.
+> Bản xuất từ tab "SRS + Use case" của bộ tài liệu gốc LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#72476855-3542), ngày 22/12/2026, phiên bản 0.14.
 > Không sửa tay file này: sửa ở bản gốc rồi Claude xuất lại khi đóng phiên (NT-06). Khi lệch nhau, bản gốc thắng.
 
 # SRS — Tích Tiểu Thành Tiên (MVP)
@@ -226,3 +226,16 @@ Dữ liệu lưu trên Supabase (Postgres) theo dạng **nhật ký sự kiện*
 File sao lưu = toàn bộ các bảng trên (trừ ảnh) + schemaVersion + exportedAt.
 
 Trong Postgres, tên bảng và cột viết kiểu snake\_case (characters, balance\_records, merit\_ledger…). Schema nằm ở `supabase/migrations/20261213000000_init_schema.sql` (US-29). Ba bảng nhật ký balance\_records, cultivation\_events, merit\_ledger chỉ cho đọc và thêm, không cho sửa hay xóa (INV-06). Một trigger chặn mọi lần ghi làm số dư CH âm (INV-10).
+
+## Bảng xếp hạng (D-31, 22/12/2026)
+
+Tab Thành tựu có mục "Xếp Hạng" với ba bảng Phong Thần, Thiên Tài, Đạo Tâm (luật xếp ở GDD, mục Bảng xếp hạng).
+
+| Mã | Yêu cầu |
+| --- | --- |
+| BXH-01 | Mở mục Xếp Hạng: hiện bảng Phong Thần mặc định, chuyển được sang Thiên Tài và Đạo Tâm; mỗi bảng hiện câu luật xếp và số đạo hữu đang có mặt. |
+| BXH-02 | Mỗi dòng: hạng (1–3 có màu vàng, bạc, đồng), ảnh chibi theo giới tính, đạo hiệu, và cảnh giới / tư chất / chuỗi ngày gửi tùy bảng. Dòng của mình tô nổi, có nhãn "Bạn". |
+| BXH-03 | Mình ngoài top 50 thì dòng của mình hiện riêng ở cuối danh sách với hạng thật. |
+| BXH-04 | Công tắc "Hiện đạo hiệu trên bảng" (mặc định bật). Tắt thì lưu ngay (characters.show_on_leaderboard = false), mình biến khỏi cả ba bảng, có thông báo. |
+| BXH-05 | Không bao giờ trả về hay hiện số tiền, số tu vi, ảnh đại diện của người khác. Chỉ người đã đăng nhập xem được; người chưa đăng nhập ở chế độ demo thấy 12 đạo hữu mẫu. |
+| BXH-06 | Kết quả giữ 5 phút; nút tải lại lấy mới ngay. Supabase chưa chạy migration D-31 thì hiện "Bảng xếp hạng chưa mở", các màn khác vẫn chạy. |

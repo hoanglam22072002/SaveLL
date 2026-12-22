@@ -65,6 +65,8 @@ export interface Character {
   equippedPetId: string | null;
   /** D-27: pháp tướng đang dùng (null = pháp tướng mặc định theo cảnh giới). */
   equippedPhapTuongId?: string | null;
+  /** D-31: hiện đạo hiệu trên bảng xếp hạng (mặc định có; tự tắt được). */
+  showOnLeaderboard?: boolean;
   createdAt: string;
 }
 

@@ -12,6 +12,8 @@ import {achievementDef, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {penalty} from '../engine/penalty';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
+import {demoPlayers, rankPlayers, type BxhKind, type BxhResult} from './bangXepHang';
+import {vnDate} from './supabaseLogic';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
@@ -281,6 +283,30 @@ export class MockRepository implements Repository {
     };
   }
   /** Bản demo: bật admin bằng localStorage `tlt-demo-admin` = '1' (chỉ để thử giao diện). */
+  /** D-31: bảng xếp hạng demo = 12 đạo hữu giả + chính mình (nếu đang bật hiện). */
+  async getLeaderboard(kind: BxhKind): Promise<BxhResult> {
+    const today = vnDate(Date.now());
+    const c = this.state.character;
+    const show = c.showOnLeaderboard !== false;
+    const myDays = this.state.balanceRecords.filter((r) => r.delta > 0).map((r) => vnDate(Date.parse(r.recordedAt)));
+    const me = {
+      userId: 'me',
+      daoName: c.daoName,
+      gender: c.gender,
+      realmKey: c.realmKey,
+      rootKey: `${c.qiClass}_${c.qiGrade}`,
+      cultivation: c.cultivationXp,
+      depositDays: myDays,
+    };
+    const r = rankPlayers(kind, [...demoPlayers(today), ...(show ? [me] : [])], show ? 'me' : null, today);
+    return {...r, hidden: !show};
+  }
+
+  async setLeaderboardVisibleMock(show: boolean): Promise<AppSnapshot> {
+    this.state = {...this.state, character: {...this.state.character, showOnLeaderboard: show}};
+    return cloneSnapshot(this.state);
+  }
+
   async isAdmin(): Promise<boolean> {
     try {
       return localStorage.getItem('tlt-demo-admin') === '1';

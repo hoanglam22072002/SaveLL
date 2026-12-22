@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.21 — 15/12/2026
+> Phiên bản: 0.22 — 22/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -161,3 +161,14 @@ Quy tắc khi dùng nhiều AI:
 - Phạt rút tiền (US-07) giữ nguyên: không bao giờ rớt đại cảnh giới.
 - Admin có thêm lựa chọn "Bại nặng (rớt cảnh)" để thử.
 - Đã biết: đột phá lại cảnh giới đã từng đạt vẫn nhận huân chương mới (chưa lưu cảnh giới cao nhất từng đạt).
+
+### 6l. Bảng xếp hạng: Phong Thần, Thiên Tài, Đạo Tâm (D-31, Sponsor chốt 22/12/2026, ý tưởng YT-07)
+- Ba bảng trong tab Thành tựu, mục "Xếp Hạng"; tính trên mọi người chơi đang bật hiện, top 50 + hạng của chính mình:
+  - Phong Thần Bảng (封神榜): đại cảnh giới cao hơn đứng trên; cùng cảnh giới thì tu vi nhiều hơn đứng trên.
+  - Thiên Tài Bảng (天才榜): Phẩm Cấp tư chất, rồi Phẩm Chất; bằng nhau thì tu vi nhiều hơn đứng trên.
+  - Đạo Tâm Bảng (道心榜): chuỗi ngày gửi linh thạch liên tục hiện tại (ngày giờ Việt Nam; hôm nay chưa gửi thì tính tới hôm qua); bằng nhau thì tổng số ngày có gửi. KHÔNG xét số tiền.
+- Riêng tư: bảng chỉ hiện đạo hiệu, giới tính, cảnh giới, tư chất, số ngày gửi. Không bao giờ hiện số tiền, số tu vi hay ảnh đại diện. Người chơi tự tắt "hiện trên bảng" (cột `characters.show_on_leaderboard`, mặc định bật); tắt thì không có mặt và không được xếp hạng.
+- Kỹ thuật: hàm SQL `public.bang_xep_hang(p_kind, p_limit)` (security definer, chỉ trả các cột trên, chỉ `authenticated` gọi được; anon bị chặn). Đây là đường đọc chéo người dùng DUY NHẤT; không thêm bảng mới nên INV-08 giữ nguyên. Luật xếp hạng viết song song ở `src/data/bangXepHang.ts` (bản demo, có test) và trong SQL (test PGlite `supabase/tests/bang_xep_hang.test.ts`).
+- Chi phí 0đ (INV-09): tính khi mở bảng, tối đa 100 dòng, ứng dụng giữ kết quả 5 phút. Tu vi trên Phong Thần Bảng lấy từ bộ nhớ đệm `characters.cultivation` (cập nhật khi người đó mở app).
+- Sponsor phải chạy migration `20261222120000_bang_xep_hang.sql` trên Supabase; chưa chạy thì bảng báo "chưa mở", app vẫn chạy bình thường.
+- Chưa làm (YT-08, YT-09, YT-10): giới thiệu có thưởng, kết bạn và nhắn riêng, kênh chat tổng.

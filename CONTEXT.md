@@ -92,6 +92,12 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0r. D-31 — Bảng xếp hạng Phong Thần / Thiên Tài / Đạo Tâm (22/12/2026, ý tưởng YT-07)
+- Logic `src/data/bangXepHang.ts` (+12 test), màn `src/screens/thanhTuu/BangXepHang.tsx` (tab Thành tựu → Xếp Hạng), hàm SQL `bang_xep_hang` + cột `characters.show_on_leaderboard` trong `supabase/migrations/20261222120000_bang_xep_hang.sql` (+5 test PGlite). Repository thêm `getLeaderboard`, `setLeaderboardVisibleMock`. 124/124 test, build OK.
+- Sponsor chốt: tên Đạo Tâm Bảng; chỉ hiện đạo hiệu + có nút ẩn, không hiện tiền/tu vi; Đạo Tâm xếp theo chuỗi ngày gửi liên tục.
+- TREO: Sponsor chạy migration D-31 trên Supabase (chưa chạy thì bảng báo "chưa mở").
+- Ảnh Gemini 22/12 (27 ảnh, `Downloads\tlt-2212`, đã xử lý ở bản sao cloud): 5 khí tràng + 5 pháp ấn theo tư chất, 6 pháp tướng mới, 16 khung, 7 ảnh lôi kiếp. Đã gửi ảnh ghép, CHỜ Sponsor duyệt mới đưa vào code.
+
 ## 0q. D-30 — sửa INV-05: độ kiếp thất bại có thể rớt cảnh giới (15/12/2026)
 - 3 mức thất bại trong `balance.breakthrough.failOutcomes` (70/25/5%); mức Đạo cơ tổn hại mất 70% tổng tu vi, rớt tối đa 1 đại cảnh giới. Hàm `pickFailOutcome` + `planBreakthrough` (tuLuyen.ts), cả 2 kho lưu realm khi rớt. Admin: "Bại nặng (rớt cảnh)". Test 107/107.
 - Đã sửa INV-05 ở tab Nguyên tắc (changelog 0.13) và đoạn đột phá trong GDD.

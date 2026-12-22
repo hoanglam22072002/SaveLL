@@ -1,4 +1,4 @@
-> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 15/12/2026, bộ tài liệu phiên bản 0.13. Không sửa tay — sửa ở bản gốc rồi xuất lại.
+> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 22/12/2026, bộ tài liệu phiên bản 0.14. Không sửa tay — sửa ở bản gốc rồi xuất lại.
 
 # GDD — Kinh tế game Tích Tiểu Thành Tiên
 
@@ -274,3 +274,17 @@ Tất cả tham số nằm trong một file cấu hình (config) duy nhất, kh�
 | mission.miniGoal | mặc định 20.000đ; 10.000đ–500.000đ | Tiểu mục tiêu tiết kiệm mỗi ngày |
 | mission.pushUps | mặc định 10; 5–100 | Số cái hít đất của nhiệm vụ Rèn thân |
 | shop.catalog | Danh sách đồ: mã, tên, loại, giá CH, điều kiện | Giá khung thường 300, khung cảnh giới 600, khung hiếm 900, vật lưu niệm 150–600 |
+
+## Bảng xếp hạng (D-31, 22/12/2026)
+
+Ba bảng xếp hạng toàn bộ người chơi đang bật hiện, mỗi bảng top 50 kèm hạng của chính mình. Bảng không cho tu vi, CH hay vật phẩm; chỉ để so tài (INV-02, INV-10).
+
+| Bảng | Xếp theo | Hòa thì xét | Hiện trên dòng |
+| --- | --- | --- | --- |
+| Phong Thần Bảng (封神榜) | Đại cảnh giới | Tu vi nhiều hơn | Đạo hiệu, cảnh giới |
+| Thiên Tài Bảng (天才榜) | Phẩm Cấp tư chất, rồi Phẩm Chất | Tu vi nhiều hơn | Đạo hiệu, tư chất |
+| Đạo Tâm Bảng (道心榜) | Chuỗi ngày gửi linh thạch liên tục hiện tại | Tổng số ngày có gửi | Đạo hiệu, chuỗi ngày, tổng số ngày |
+
+- Chuỗi ngày gửi: đếm lùi từng ngày (giờ Việt Nam) có ít nhất một lần gửi (balance_records type deposit), bắt đầu từ hôm nay; hôm nay chưa gửi thì bắt đầu từ hôm qua. Số tiền mỗi lần gửi không ảnh hưởng.
+- Không bao giờ hiện số tiền, số tu vi hay ảnh đại diện. Người chơi tắt "hiện trên bảng" thì biến mất khỏi cả ba bảng.
+- Tham số: `BXH_LIMIT` = 50 dòng (`src/data/bangXepHang.ts`), ứng dụng giữ kết quả 5 phút; hàm SQL nhận tối đa 100 dòng.

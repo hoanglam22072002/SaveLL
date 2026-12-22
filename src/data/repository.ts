@@ -1,4 +1,5 @@
 import type {AdminAction} from './admin';
+import type {BxhKind, BxhResult} from './bangXepHang';
 import type {AchievementHistory} from './thanhTuu';
 import type {
   BalanceRecord,
@@ -110,6 +111,10 @@ export interface Repository {
   isAdmin(): Promise<boolean>;
   /** D-26: thao tác admin để thử mọi trường hợp. */
   adminActionMock(a: AdminAction): Promise<AppSnapshot>;
+  /** D-31: một bảng xếp hạng (top 50 + hạng của mình). */
+  getLeaderboard(kind: BxhKind): Promise<BxhResult>;
+  /** D-31: bật/tắt hiện đạo hiệu của mình trên bảng xếp hạng. */
+  setLeaderboardVisibleMock(show: boolean): Promise<AppSnapshot>;
   /** D-25: nhận thưởng một thành tựu đã đạt. */
   claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}>;
   exportJsonMock(): Promise<string>;

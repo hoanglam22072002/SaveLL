@@ -101,6 +101,8 @@ interface AppStoreState {
   withdraw: (amount: number, reasonId: string, useWaiver: boolean) => Promise<WithdrawResult | null>;
   /** D-25: nhận thưởng thành tựu. */
   claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
+  /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
+  setLeaderboardVisible: (show: boolean) => Promise<boolean>;
   exportJsonMock: () => Promise<string>;
   importJsonMock: (rawJson: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
@@ -456,6 +458,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     } catch (e) {
       get().showToast(errText(e));
       return null;
+    }
+  },
+
+  setLeaderboardVisible: async (show) => {
+    try {
+      const next = await repository.setLeaderboardVisibleMock(show);
+      set({snapshot: next});
+      get().showToast(show ? 'Đã hiện đạo hiệu trên bảng xếp hạng.' : 'Đã ẩn đạo hiệu khỏi bảng xếp hạng.');
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
     }
   },
 

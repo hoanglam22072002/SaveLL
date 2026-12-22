@@ -29,6 +29,7 @@ import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from '.
 import {planDecompose, planPurchaseMany} from './shopLogic';
 import {parseRootKey} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
+import {BXH_LIMIT, fromDbRows, type BxhDbRow, type BxhKind, type BxhResult} from './bangXepHang';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
@@ -486,6 +487,29 @@ export class SupabaseRepository implements Repository {
       },
     };
   }
+  /** D-31: gọi hàm SQL bang_xep_hang (security definer, chỉ trả cột không nhạy cảm). */
+  async getLeaderboard(kind: BxhKind): Promise<BxhResult> {
+    await this.userId();
+    const {data, error} = await this.db.rpc('bang_xep_hang', {p_kind: kind, p_limit: BXH_LIMIT});
+    if (error) {
+      if (/bang_xep_hang|schema cache|does not exist|PGRST202/i.test(`${error.message} ${(error as {code?: string}).code ?? ''}`)) {
+        throw new Error('Bảng xếp hạng chưa mở: cần chạy migration D-31 (bang_xep_hang) trên Supabase.');
+      }
+      fail('Tải bảng xếp hạng', error);
+    }
+    // Cột show_on_leaderboard chưa có (chưa chạy migration) thì coi như đang hiện.
+    const me = await this.db.from('characters').select('show_on_leaderboard').maybeSingle();
+    const hidden = !me.error && (me.data as {show_on_leaderboard?: boolean} | null)?.show_on_leaderboard === false;
+    return fromDbRows(kind, (data ?? []) as BxhDbRow[], hidden);
+  }
+
+  async setLeaderboardVisibleMock(show: boolean): Promise<AppSnapshot> {
+    const uid = await this.userId();
+    const r = await this.db.from('characters').update({show_on_leaderboard: show}).eq('user_id', uid);
+    if (r.error) fail('Đổi cài đặt bảng xếp hạng', r.error);
+    return this.getSnapshot();
+  }
+
   async isAdmin(): Promise<boolean> {
     const {data} = await this.db.auth.getSession();
     const uid = data.session?.user.id;

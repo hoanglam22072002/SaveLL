@@ -1,5 +1,6 @@
 import {phapTuongDef} from '../config/phapTuong';
 import {MedalCollection} from './thanhTuu/MedalCollection';
+import {BangXepHang} from './thanhTuu/BangXepHang';
 import {Award, Check, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
@@ -38,7 +39,7 @@ export function ThanhTuuScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<AchievementClaimResult | null>(null);
-  const [view, setView] = useState<'thanh-tuu' | 'huan-chuong'>('thanh-tuu');
+  const [view, setView] = useState<'thanh-tuu' | 'huan-chuong' | 'xep-hang'>('thanh-tuu');
 
   const views = useMemo(() => (snapshot ? achievementViews(snapshot) : []), [snapshot]);
   if (!snapshot) return null;
@@ -88,11 +89,12 @@ export function ThanhTuuScreen() {
       </div>
 
       {/* D-27: bộ sưu tập huân chương chuyển từ tab Cảnh giới sang đây */}
-      <div className="grid grid-cols-2 gap-1 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-1">
         {(
           [
             ['thanh-tuu', `Thành Tựu (${claimed.length}/${views.length})`],
             ['huan-chuong', `Huân Chương (${snapshot.medals.filter((m) => m.owned).length}/${snapshot.medals.length})`],
+            ['xep-hang', 'Xếp Hạng'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -108,6 +110,7 @@ export function ThanhTuuScreen() {
       </div>
 
       {view === 'huan-chuong' && <MedalCollection medals={snapshot.medals} />}
+      {view === 'xep-hang' && <BangXepHang />}
 
       {view === 'thanh-tuu' && (
       <>
