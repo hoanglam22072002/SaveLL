@@ -7,15 +7,10 @@ import type {BreakthroughResult} from '../../data/repository';
 import {breakthroughStatus, successRate} from '../../data/tuLuyen';
 import {useAppStore} from '../../store/useAppStore';
 
-/** Tia sét giáng xuống (vị trí, độ trễ cố định để hiệu ứng ổn định). */
-const BOLTS = [
-  {x: 36, d: 0.2, w: 1},
-  {x: 56, d: 0.9, w: 1.3},
-  {x: 44, d: 1.5, w: 1.6},
-  {x: 30, d: 2.1, w: 1.1},
-  {x: 50, d: 2.6, w: 1.8},
-];
-const BOLT_PATH = 'M30 0 L18 40 L32 44 L14 92 L28 96 L8 150';
+/** D-32: ảnh lôi kiếp vẽ bằng Gemini (nền đen đã đổi thành trong suốt). */
+const LK = '/assets/ngoai-hinh/loi-kiep';
+/** Từ Hóa Thần trở lên lôi kiếp đổi sang sét vàng có rồng (cửu thiên huyền lôi). */
+const GOLD_FROM = balance.realms.findIndex((r) => r.key === 'hoa-than');
 
 /**
  * D-24 — Độ kiếp ba bước: (1) uống đan (bắt buộc đan cảnh giới, tùy chọn Hộ Mạch Đan),
@@ -28,6 +23,8 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
   const [hoMach, setHoMach] = useState(false);
   const [step, setStep] = useState<'prepare' | 'tribulation' | 'result'>('prepare');
   const [result, setResult] = useState<BreakthroughResult | null>(null);
+  /** Cảnh giới đang độ kiếp, chốt lúc bấm (kết quả lưu xong trước khi hiệu ứng chạy hết thì st.next đã sang cảnh kế). */
+  const [target, setTarget] = useState<string | null>(null);
 
   const st = breakthroughStatus(snapshot);
   if (!st) return null;
@@ -35,8 +32,11 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
   const rate = successRate(st.baseRate, hoMach && st.hoMachCount > 0);
   const outfit = (c.equippedOutfitId ? OUTFIT_OF_ITEM[c.equippedOutfitId] : undefined) ?? DEFAULT_OUTFIT_ID;
   const figure = meditateImage(outfit, c.gender ?? DEFAULT_GENDER);
+  const targetName = target ?? st.next.name;
+  const golden = balance.realms.findIndex((r) => r.name === targetName) >= GOLD_FROM;
 
   const start = async () => {
+    setTarget(st.next.name);
     setStep('tribulation');
     const [r] = await Promise.all([breakthrough(hoMach), new Promise((ok) => setTimeout(ok, 3600))]);
     if (!r) return onClose();
@@ -101,30 +101,23 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
 
       {step === 'tribulation' && (
         <div className="do-kiep-canh relative h-[78vh] max-h-[620px] w-full max-w-[420px] overflow-hidden rounded-3xl border border-violet-400/30">
-          <div className="do-kiep-may" aria-hidden="true" />
-          {BOLTS.map((b, i) => (
-            <svg
-              key={i}
-              aria-hidden="true"
-              viewBox="0 0 40 150"
-              className="do-kiep-set absolute top-[6%]"
-              style={{left: `${b.x}%`, width: 40 * b.w, height: `${55 + b.w * 8}%`, animationDelay: `${b.d}s`}}
-              preserveAspectRatio="none"
-            >
-              <path d={BOLT_PATH} fill="none" stroke="#e9d5ff" strokeWidth="4" strokeLinejoin="bevel" />
-              <path d={BOLT_PATH} fill="none" stroke="#ffffff" strokeWidth="1.6" strokeLinejoin="bevel" />
-            </svg>
-          ))}
+          <img src={`${LK}/nen.webp`} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={`${LK}/${golden ? 'set-vang' : 'set-tim'}.webp`}
+            alt=""
+            aria-hidden="true"
+            className="lk-set absolute left-1/2 top-0 h-[74%] w-auto max-w-none -translate-x-1/2"
+          />
           <div className="do-kiep-chop" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-6 flex justify-center">
+          <div className="absolute inset-x-0 bottom-[9%] flex justify-center">
             <div className="relative" style={{'--aura': tierColor(c.qiClass)} as CSSProperties}>
-              <span aria-hidden="true" className="dp-aura" />
-              <span aria-hidden="true" className="dp-aura-ring" />
-              <img src={figure} alt={`${c.daoName} đang chống đỡ lôi kiếp`} className="do-kiep-nhan-vat relative h-[210px] w-auto" />
+              <img src={`${LK}/tran-loi-van.webp`} alt="" aria-hidden="true" className="lk-tran" />
+              <img src={`${LK}/vong-no.webp`} alt="" aria-hidden="true" className="lk-vong-no" />
+              <img src={figure} alt={`${c.daoName} đang chống đỡ lôi kiếp`} className="do-kiep-nhan-vat relative h-[170px] w-auto" />
             </div>
           </div>
           <p className="absolute inset-x-0 top-4 animate-pulse text-center text-xs font-semibold text-violet-200">
-            Lôi kiếp {st.next.name} giáng xuống... vận đan hộ thể!
+            Lôi kiếp {targetName} giáng xuống... vận đan hộ thể!
           </p>
         </div>
       )}
@@ -138,7 +131,15 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
           <div className={`font-mono text-[10px] tracking-widest uppercase ${result.success ? 'text-amber-300' : 'text-rose-300'}`}>
             {result.success ? 'Độ Kiếp Thành Công' : 'Độ Kiếp Thất Bại'}
           </div>
-          <img src={figure} alt="" className={`mx-auto h-36 w-auto ${result.success ? 'do-kiep-thanh' : 'opacity-70 grayscale-[40%]'}`} />
+          <div className="relative mx-auto flex h-48 w-full items-end justify-center overflow-hidden rounded-2xl">
+            <img
+              src={`${LK}/${result.success ? 'thanh-cong' : 'that-bai'}.webp`}
+              alt=""
+              aria-hidden="true"
+              className={result.success ? 'lk-thanh-cong' : 'lk-that-bai'}
+            />
+            <img src={figure} alt="" className={`relative h-36 w-auto ${result.success ? 'do-kiep-thanh' : 'opacity-70 grayscale-[40%]'}`} />
+          </div>
           <p className={`text-lg font-bold ${result.dropped ? 'text-rose-300' : 'text-[#F3EEE3]'}`}>
             {result.success ? `Bước vào ${result.realmName}!` : result.failName ?? 'Kinh mạch phản phệ'}
           </p>

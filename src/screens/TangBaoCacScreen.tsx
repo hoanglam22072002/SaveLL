@@ -15,7 +15,8 @@ import {
   SHOP_HEADER_IMAGE,
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
-import {DEFAULT_GENDER, frameFor, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
+import {DEFAULT_GENDER, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
+import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
@@ -84,10 +85,7 @@ export function TangBaoCacScreen() {
       return (
         <div className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border ${line} ${surfaceAlt} p-3`}>
           <div className={`mb-1 text-[10px] font-bold tracking-widest uppercase ${muted}`}>Xem Trước Khung</div>
-          <div className="relative h-24 w-24">
-            <img src={frameFor(character.primaryElement)} alt="" className="absolute inset-0 h-full w-full opacity-30" />
-            <div className="absolute inset-[12%] rounded-full ring-4 ring-[#D9A441]/80" />
-          </div>
+          <AvatarFrame frameId={item.id} element={character.primaryElement} size={112} outfitItemId={character.equippedOutfitId} />
         </div>
       );
     }

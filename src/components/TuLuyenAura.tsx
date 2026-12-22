@@ -2,13 +2,13 @@ import type {CSSProperties} from 'react';
 import {QI_CLASSES, QI_GRADES, type QiClass, type QiGrade} from '../config/linhCan';
 
 /**
- * D-27 — Hiệu ứng tu luyện quanh nhân vật ngồi thiền ở Động phủ, khác nhau theo Phẩm Cấp tư chất, càng cao càng đẹp:
- *  Hoàng: quầng khí mờ + vài hạt linh khí bay lên.
- *  Huyền: + vòng linh quang xoay quanh người.
- *  Địa:   + trận pháp sáng dưới đất + vòng thứ hai xoay ngược + nhiều hạt hơn.
- *  Thiên: + vòng phù văn bát quái xoay dưới chân + cột sáng sau lưng.
- *  Thần:  + vầng hào quang thất sắc sau đầu, tia sáng toả tròn, sao lấp lánh, hạt bảy màu.
- * Phẩm Chất (Hạ → Cực) làm hiệu ứng đậm dần (biến --tc-i). Màu theo Phẩm Cấp (--aura, đặt ở lớp ngoài).
+ * Hiệu ứng tu luyện quanh nhân vật ngồi thiền ở Động phủ, theo Phẩm Cấp tư chất (càng cao càng đẹp).
+ * D-32: dùng ảnh vẽ bằng Gemini (`/assets/ngoai-hinh/tu-chat/`) thay cho lớp vẽ bằng CSS của D-27:
+ *  - khí tràng sau lưng: Hoàng sương vàng · Huyền lốc tím + vòng phù văn · Địa trận ngọc + đá bay ·
+ *    Thiên cột sáng + bát quái + sấm · Thần hào quang thất sắc, kim long kim phượng, đài sen;
+ *  - pháp ấn xoay dưới chân (ép dẹt theo phối cảnh).
+ * Giữ hạt linh khí bay lên (bảy màu ở bậc Thần) và sao lấp lánh ở bậc Thần.
+ * Phẩm Chất (Hạ → Cực) làm hiệu ứng đậm dần (biến --tc-i). Màu hạt theo Phẩm Cấp (--aura, đặt ở lớp ngoài).
  */
 const HAT = [
   {x: 10, y: 34, d: 0, t: 3.2},
@@ -31,56 +31,21 @@ const SAO = [
   {x: -22, y: 64, d: 1.8},
   {x: 50, y: -12, d: 0.9},
 ];
-const RUNE = '乾坤震巽坎離艮兌';
 const RAINBOW = ['#ff6b6b', '#ffb84d', '#ffe66b', '#7dff8a', '#6bd5ff', '#8a7dff', '#f07dff'];
 
+const TIER_KEYS = ['hoang', 'huyen', 'dia', 'thien', 'than'] as const;
+const FX = '/assets/ngoai-hinh/tu-chat';
+
 export function TuLuyenAura({qiClass, qiGrade}: {qiClass: QiClass; qiGrade: QiGrade}) {
-  const lv = QI_CLASSES.indexOf(qiClass); // 0 Hoàng … 4 Thần
-  const g = QI_GRADES.indexOf(qiGrade); // 0 Hạ … 3 Cực
-  const style = {'--tc-i': String(0.7 + g * 0.12)} as CSSProperties;
+  const lv = Math.max(0, QI_CLASSES.indexOf(qiClass)); // 0 Hoàng … 4 Thần
+  const g = Math.max(0, QI_GRADES.indexOf(qiGrade)); // 0 Hạ … 3 Cực
+  const style = {'--tc-i': String(0.7 + g * 0.1)} as CSSProperties;
   const hat = HAT.slice(0, [4, 6, 8, 10, 12][lv]);
+  const tier = TIER_KEYS[lv];
   return (
     <div aria-hidden="true" className={`tc-fx tc-fx-${lv}`} style={style}>
-      {lv >= 3 && <span className="tc-cot-sang" />}
-      {lv >= 4 && (
-        <>
-          <span className="tc-tia" />
-          <span className="tc-hao-quang" />
-        </>
-      )}
-      <span className="dp-aura" />
-      {lv >= 2 && (
-        <span className="tc-tran">
-          <span className="tc-tran-xoay" />
-        </span>
-      )}
-      {lv >= 3 && (
-        <span className="tc-bat-quai">
-          <svg viewBox="0 0 200 200" className="tc-bat-quai-xoay">
-            <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.75" />
-            <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="6 5" opacity="0.7" />
-            <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
-            {RUNE.split('').map((ch, i) => {
-              const a = (i / 8) * Math.PI * 2;
-              return (
-                <text
-                  key={ch}
-                  x={100 + Math.sin(a) * 83}
-                  y={100 - Math.cos(a) * 83 + 5}
-                  textAnchor="middle"
-                  fontSize="15"
-                  fill="currentColor"
-                  transform={`rotate(${(i / 8) * 360} ${100 + Math.sin(a) * 83} ${100 - Math.cos(a) * 83})`}
-                >
-                  {ch}
-                </text>
-              );
-            })}
-          </svg>
-        </span>
-      )}
-      {lv >= 1 && <span className="dp-aura-ring" />}
-      {lv >= 2 && <span className="tc-vong-nguoc" />}
+      <img src={`${FX}/phap-an-${tier}.webp`} alt="" className="tc-phap-an" />
+      <img src={`${FX}/khi-trang-${tier}.webp`} alt="" className="tc-khi-trang" />
       {hat.map((k, i) => (
         <span
           key={i}

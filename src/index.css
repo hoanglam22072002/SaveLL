@@ -386,3 +386,38 @@
 @keyframes ptBay { 0%, 100% { transform: translateX(-50%) translateY(0) scale(1); } 50% { transform: translateX(-50%) translateY(-8px) scale(1.025); } }
 @keyframes ptSang { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .phap-tuong-rieng, .phap-tuong-quang, .phap-tuong-xem { animation: none; } }
+
+/* D-32 — hiệu ứng tu luyện bằng ảnh theo Phẩm Cấp tư chất */
+.tc-khi-trang {
+  position: absolute; left: 50%; bottom: -10px; width: 300px; max-width: none; height: auto; pointer-events: none;
+  transform: translateX(-50%); mix-blend-mode: screen; opacity: calc(var(--tc-i, 1) * 1.05);
+  animation: tcKhiTho 4.2s ease-in-out infinite;
+}
+.tc-fx-0 .tc-khi-trang { width: 250px; }
+.tc-fx-3 .tc-khi-trang, .tc-fx-4 .tc-khi-trang { width: 330px; bottom: -14px; }
+.tc-phap-an {
+  position: absolute; left: 50%; bottom: -97px; width: 250px; max-width: none; height: 250px; pointer-events: none;
+  mix-blend-mode: screen; opacity: calc(var(--tc-i, 1) * 0.95);
+  transform: translateX(-50%) perspective(700px) rotateX(74deg) rotate(0deg);
+  animation: tcAnXoay 26s linear infinite;
+}
+.tc-fx-3 .tc-phap-an, .tc-fx-4 .tc-phap-an { width: 290px; height: 290px; bottom: -117px; }
+@keyframes tcKhiTho { 0%, 100% { transform: translateX(-50%) scale(1); filter: brightness(1); } 50% { transform: translateX(-50%) scale(1.04); filter: brightness(1.18); } }
+@keyframes tcAnXoay { to { transform: translateX(-50%) perspective(700px) rotateX(74deg) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tc-khi-trang, .tc-phap-an { animation: none; } }
+
+/* D-32 — lôi kiếp bằng ảnh */
+.lk-set { mix-blend-mode: screen; opacity: 0; animation: lkSet 1.8s steps(1, end) infinite; filter: drop-shadow(0 0 18px rgba(196,181,253,0.7)); }
+@keyframes lkSet { 0% { opacity: 0; } 12% { opacity: 1; } 22% { opacity: 0.35; } 30% { opacity: 1; } 48% { opacity: 0; } 100% { opacity: 0; } }
+.lk-tran {
+  position: absolute; left: 50%; bottom: -96px; width: 250px; height: 250px; max-width: none; pointer-events: none; mix-blend-mode: screen;
+  transform: translateX(-50%) perspective(700px) rotateX(74deg) rotate(0deg); animation: tcAnXoay 9s linear infinite;
+}
+.lk-vong-no {
+  position: absolute; left: 50%; bottom: -34px; width: 300px; max-width: none; pointer-events: none; mix-blend-mode: screen;
+  transform: translateX(-50%) scale(0.6); opacity: 0; animation: lkNo 1.8s ease-out infinite;
+}
+@keyframes lkNo { 0%, 10% { opacity: 0; transform: translateX(-50%) scale(0.55); } 16% { opacity: 1; } 60% { opacity: 0; transform: translateX(-50%) scale(1.1); } 100% { opacity: 0; } }
+.lk-thanh-cong { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); mix-blend-mode: screen; animation: ptSang 2.4s ease-in-out infinite; }
+.lk-that-bai { position: absolute; left: 50%; top: 50%; width: 220px; max-width: none; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0.9; }
+@media (prefers-reduced-motion: reduce) { .lk-set, .lk-tran, .lk-vong-no, .lk-thanh-cong { animation: none; } .lk-set { opacity: 0.85; } .lk-vong-no { opacity: 0.6; } }

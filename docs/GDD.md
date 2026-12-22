@@ -1,4 +1,4 @@
-> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 22/12/2026, bộ tài liệu phiên bản 0.14. Không sửa tay — sửa ở bản gốc rồi xuất lại.
+> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 22/12/2026, bộ tài liệu phiên bản 0.15. Không sửa tay — sửa ở bản gốc rồi xuất lại.
 
 # GDD — Kinh tế game Tích Tiểu Thành Tiên
 
@@ -288,3 +288,24 @@ Ba bảng xếp hạng toàn bộ người chơi đang bật hiện, mỗi bản
 - Chuỗi ngày gửi: đếm lùi từng ngày (giờ Việt Nam) có ít nhất một lần gửi (balance_records type deposit), bắt đầu từ hôm nay; hôm nay chưa gửi thì bắt đầu từ hôm qua. Số tiền mỗi lần gửi không ảnh hưởng.
 - Không bao giờ hiện số tiền, số tu vi hay ảnh đại diện. Người chơi tắt "hiện trên bảng" thì biến mất khỏi cả ba bảng.
 - Tham số: `BXH_LIMIT` = 50 dòng (`src/data/bangXepHang.ts`), ứng dụng giữ kết quả 5 phút; hàm SQL nhận tối đa 100 dòng.
+
+## Khung avatar (D-32, 22/12/2026)
+
+Mọi khung bán ở Tàng Bảo Các có ảnh riêng. Khung chỉ để ngắm, mua bằng CH (INV-10).
+
+| Khung | Giá (CH) | Mở bán |
+| --- | --- | --- |
+| Trúc Lâm, Mây Chiều | 300 | Ngay |
+| Trúc Cơ, Kết Đan | 600 | Đạt cảnh giới đó |
+| Lôi Vân, Thanh Liên | 900 | Viên mãn chuỗi 7 ngày 1 lần |
+| Nguyên Anh | 1.200 | Đạt Nguyên Anh |
+| Hóa Thần | 1.800 | Đạt Hóa Thần |
+| Luyện Hư | 2.500 | Đạt Luyện Hư |
+| Hoa Đào, Băng Tuyết | 1.500 | Ngay |
+| Kim Liên, Huyết Nguyệt | 2.500 | Ngay |
+| Vạn Kiếm | 3.000 | Đạt Kết Đan |
+| Âm Dương | 3.500 | Đạt Nguyên Anh |
+| Long Phượng | 4.000 | Ngay |
+| Hỗn Độn Tinh Không | 6.000 | Ngay |
+
+Lôi kiếp: từ Hóa Thần trở lên màn độ kiếp đổi sang sét vàng có rồng (chỉ là hình ảnh, không đổi tỉ lệ).

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.22 — 22/12/2026
+> Phiên bản: 0.23 — 22/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -172,3 +172,11 @@ Quy tắc khi dùng nhiều AI:
 - Chi phí 0đ (INV-09): tính khi mở bảng, tối đa 100 dòng, ứng dụng giữ kết quả 5 phút. Tu vi trên Phong Thần Bảng lấy từ bộ nhớ đệm `characters.cultivation` (cập nhật khi người đó mở app).
 - Sponsor phải chạy migration `20261222120000_bang_xep_hang.sql` trên Supabase; chưa chạy thì bảng báo "chưa mở", app vẫn chạy bình thường.
 - Chưa làm (YT-08, YT-09, YT-10): giới thiệu có thưởng, kết bạn và nhắn riêng, kênh chat tổng.
+
+### 6m. Bộ ảnh mới: khung avatar, hiệu ứng tu luyện, lôi kiếp, pháp tướng (D-32, Sponsor duyệt 22/12/2026)
+- Ảnh vẽ bằng Gemini ngày 22/12 (27 ảnh gốc ở `Downloads\tlt-2212` máy Sponsor), xóa sao watermark, nền đen đổi thành trong suốt (alpha theo độ sáng), khung tách nền xám.
+- Khung avatar: mọi khung bán ở Tàng Bảo Các có ảnh riêng `public/assets/ngoai-hinh/khung/<id>.webp` (khai báo ở `ITEM_META[id].image`); ảnh đại diện vẽ khung ảnh đè lên, Tàng Bảo Các xem trước khung trên chính nhân vật. Lôi Vân dùng khung lôi điện huyền kim; Thanh Liên là khung sen Nguyên Anh đổi màu lam ngọc.
+- Thêm 11 khung (chỉ để ngắm, INV-10): cảnh giới Nguyên Anh 1.200 CH, Hóa Thần 1.800, Luyện Hư 2.500 (mở bán khi đạt cảnh giới); cao cấp Hoa Đào 1.500, Băng Tuyết 1.500, Long Phượng 4.000, Hỗn Độn Tinh Không 6.000; hiếm Kim Liên 2.500, Huyết Nguyệt 2.500, Vạn Kiếm 3.000 (từ Kết Đan), Âm Dương 3.500 (từ Nguyên Anh). Số liệu ở `balance.shop.catalog`.
+- Hiệu ứng tu luyện ở Động phủ (`TuLuyenAura`): mỗi Phẩm Cấp một ảnh khí tràng sau lưng + một pháp ấn xoay dưới chân (`/tu-chat/`), thay các lớp vẽ bằng CSS của D-27; giữ hạt linh khí, sao bậc Thần, Phẩm Chất làm đậm dần.
+- Độ kiếp (`DoKiepOverlay`): nền đỉnh núi xoáy mây kiếp, sét tím (từ Hóa Thần trở lên đổi sét vàng có rồng), trận lôi văn xoay và vòng nổ dưới chân; màn kết quả có cột sáng vàng (thành công) hoặc linh khí vỡ (thất bại). Sửa lỗi chữ "Lôi kiếp …" nhảy sang cảnh giới kế khi kết quả lưu xong trước hiệu ứng.
+- 6 pháp tướng vẽ lại chi tiết hơn (kiểu tranh, không còn chibi), cùng tên file nên không đổi code.

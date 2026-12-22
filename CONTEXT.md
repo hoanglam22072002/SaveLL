@@ -92,6 +92,12 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0s. D-32 — đưa bộ ảnh mới vào game (22/12/2026, Sponsor: "đẩy luôn")
+- 17 khung có ảnh (`public/assets/ngoai-hinh/khung/`), +11 khung mới trong `balance.shop.catalog`; `AvatarFrame` vẽ ảnh khung; Tàng Bảo Các xem trước khung trên nhân vật.
+- `TuLuyenAura` dùng ảnh khí tràng + pháp ấn theo Phẩm Cấp (`tu-chat/`), CSS `.tc-khi-trang`, `.tc-phap-an`. `DoKiepOverlay` dùng ảnh `loi-kiep/` (sét vàng từ Hóa Thần), CSS `.lk-*`; chốt tên cảnh giới lúc bấm độ kiếp. 6 pháp tướng thay ảnh mới.
+- 124/124 test, build OK, đã xem ảnh chụp 360px (Động phủ, Tàng Bảo Các, độ kiếp).
+- Còn lại: ảnh nhân vật "gồng mình" khi độ kiếp (YT-05), shop 3 món/hàng + tìm kiếm (YT-06).
+
 ## 0r. D-31 — Bảng xếp hạng Phong Thần / Thiên Tài / Đạo Tâm (22/12/2026, ý tưởng YT-07)
 - Logic `src/data/bangXepHang.ts` (+12 test), màn `src/screens/thanhTuu/BangXepHang.tsx` (tab Thành tựu → Xếp Hạng), hàm SQL `bang_xep_hang` + cột `characters.show_on_leaderboard` trong `supabase/migrations/20261222120000_bang_xep_hang.sql` (+5 test PGlite). Repository thêm `getLeaderboard`, `setLeaderboardVisibleMock`. 124/124 test, build OK.
 - Sponsor chốt: tên Đạo Tâm Bảng; chỉ hiện đạo hiệu + có nút ẩn, không hiện tiền/tu vi; Đạo Tâm xếp theo chuỗi ngày gửi liên tục.
