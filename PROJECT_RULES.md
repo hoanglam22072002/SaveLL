@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.23 — 22/12/2026
+> Phiên bản: 0.24 — 22/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -181,3 +181,10 @@ Quy tắc khi dùng nhiều AI:
 - Độ kiếp (`DoKiepOverlay`): nền đỉnh núi xoáy mây kiếp, sét tím (từ Hóa Thần trở lên đổi sét vàng có rồng), trận lôi văn xoay và vòng nổ dưới chân; màn kết quả có cột sáng vàng (thành công) hoặc linh khí vỡ (thất bại). Sửa lỗi chữ "Lôi kiếp …" nhảy sang cảnh giới kế khi kết quả lưu xong trước hiệu ứng.
 - 6 pháp tướng vẽ lại chi tiết hơn (kiểu tranh, không còn chibi), cùng tên file nên không đổi code.
 - Chỉnh 22/12 (Sponsor yêu cầu): có pháp tướng thì pháp tướng lùi lên cao làm nền, khí tràng thu gọn quanh người (không đè nhau). Mỗi bậc nhỏ khác nhau một chút, tăng dần: tư chất theo Phẩm Chất Hạ → Cực (cỡ, độ sáng, tốc độ xoay pháp ấn; Thượng thêm vòng ấn thứ hai, Cực thêm quầng sáng); pháp tướng theo đại cảnh giới và Sơ/Trung/Hậu kỳ (cao hơn, sáng hơn). Linh Thú bậc Linh/Huyền/Thần có hào quang vẽ bằng Gemini kèm đài mây dưới chân (`linh-thu-fx/`), bậc Phàm không hiệu ứng.
+
+### 6n. Thêm 8 pháp tướng, làm lại shop pháp tướng, icon app mới (D-33, Sponsor yêu cầu 22/12/2026)
+- Vẽ bằng Gemini 22/12 (ảnh gốc `Downloads\tlt-2212\pt-*.png`, `app-icon.png`), xóa sao watermark, giữ nền đen như các pháp tướng cũ, 512x768 webp.
+- 8 pháp tướng bán mới (chỉ để ngắm, INV-10), xếp theo giá trong `balance.shop.catalog`: Bạch Hổ Khiếu Nguyệt 4.000 CH (Trúc Cơ), Kỳ Lân Tường Thụy 5.000 (Kết Đan), Huyền Vũ Trấn Hải 7.000 (Kết Đan), Thần Thụ Kiến Mộc 8.000 (Nguyên Anh), Côn Bằng Cửu Thiên 12.000 (Nguyên Anh), Lôi Đế Chấn Thiên 15.000 (Hóa Thần), Tu La Huyết Ma 15.000 (Hóa Thần), Thái Cực Đạo Tổ 20.000 (Luyện Hư). Ba món cũ giữ giá, mở bán ngay. Tổng 11 món bán + 3 món thưởng thành tựu.
+- Tàng Bảo Các, mục Pháp Tướng: hiện thêm 3 pháp tướng thành tựu (Thanh Long, Cửu Vĩ, Hỗn Độn) dạng thẻ "Không bán", ghi thành tựu cần đạt và "Đã Sở Hữu" nếu đã nhận. Sửa mô tả Kim Ô và Hỗn Độn cho khớp ảnh mới.
+- Icon app vẽ lại (linh thạch ngọc trên đống tiền đồng, sen vàng): `pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png` (thu 88% trong vùng an toàn), `apple-touch-icon.png`, `favicon.png` (thay `icon.svg`).
+- Tên app trên màn hình chính: `short_name` và `apple-mobile-web-app-title` đổi thành "Tích Tiểu Thành Tiên" (trước là "Thành Tiên" / "Linh Thạch"). Máy đã cài app: Android tự cập nhật tên và icon sau vài giờ đến 1 ngày; iPhone phải xóa và thêm lại vào màn hình chính. Màn hình hẹp có thể cắt tên thành "Tích Tiểu Thà…".

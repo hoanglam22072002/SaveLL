@@ -78,7 +78,7 @@ export const ITEM_META: Record<string, ItemMeta> = {
   },
   'pt-kim-o-liet-nhat': {
     chinese: '金乌烈日',
-    description: 'Kim Ô ba chân dang cánh trước vầng thái dương rực cháy, chiếu sáng cả động phủ. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    description: 'Kim Ô thần điểu lửa vàng dang rộng đôi cánh giữa vòng thái dương phù văn, chiếu sáng cả động phủ. Chỉ để chiêm ngưỡng, không tăng tu vi.',
     image: '/assets/ngoai-hinh/phap-tuong/pt-kim-o-liet-nhat.webp',
   },
   'pt-bang-phuong-han-nguyet': {
@@ -98,8 +98,48 @@ export const ITEM_META: Record<string, ItemMeta> = {
   },
   'pt-hon-don-thien-de': {
     chinese: '混沌天帝',
-    description: 'Thiên Đế khoác giáp tinh hà, vương miện ánh sáng, phù văn vàng xoay quanh. Phần thưởng thành tựu "Viên Mãn Đạo Quả", không bán.',
+    description: 'Thiên Đế khoác đế bào, đội miện, tay nâng minh châu giữa dải tinh hà, phù văn vàng xoay quanh. Phần thưởng thành tựu "Viên Mãn Đạo Quả", không bán.',
     image: '/assets/ngoai-hinh/phap-tuong/pt-hon-don-thien-de.webp',
+  },
+  'pt-bach-ho-khieu-nguyet': {
+    chinese: '白虎啸月',
+    description: 'Bạch Hổ Tây phương ngửa mặt gầm dưới trăng tròn, phi đao khí kiếm bạc xoay quanh thân. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-bach-ho-khieu-nguyet.webp',
+  },
+  'pt-ky-lan-tuong-thuy': {
+    chinese: '麒麟祥瑞',
+    description: 'Kỳ Lân vảy ngọc bờm lửa vàng đạp mây lành, điềm lành giáng xuống động phủ. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-ky-lan-tuong-thuy.webp',
+  },
+  'pt-huyen-vu-tran-hai': {
+    chinese: '玄武镇海',
+    description: 'Huyền Vũ Bắc phương, rùa thần mai lục giác có linh xà quấn thân, sóng biển cuộn quanh. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-huyen-vu-tran-hai.webp',
+  },
+  'pt-than-thu-kien-moc': {
+    chinese: '神树建木',
+    description: 'Kiến Mộc thông thiên, thân cây cổ thụ hiện mặt hiền, tán lá ngọc treo đèn linh quang. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-than-thu-kien-moc.webp',
+  },
+  'pt-con-bang-cuu-thien': {
+    chinese: '鲲鹏九天',
+    description: 'Côn hóa Bằng giữa biển mây, cánh lớn vút lên chín tầng trời, đuôi cá còn vẫy sóng. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-con-bang-cuu-thien.webp',
+  },
+  'pt-loi-de-chan-thien': {
+    chinese: '雷帝震天',
+    description: 'Lôi Đế đội miện, tay cầm lôi chùy, vòng lôi cổ sau lưng, sét tím vàng rền khắp thân. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-loi-de-chan-thien.webp',
+  },
+  'pt-tu-la-huyet-ma': {
+    chinese: '修罗血魔',
+    description: 'Tu La ba mặt sáu tay, mỗi tay một binh khí, toàn thân hồng diễm như dung nham. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-tu-la-huyet-ma.webp',
+  },
+  'pt-thai-cuc-dao-to': {
+    chinese: '太极道祖',
+    description: 'Đạo Tổ tóc bạc ngồi thiền trên mây, Thái Cực đồ và bát quái xoay sau lưng. Chỉ để chiêm ngưỡng, không tăng tu vi.',
+    image: '/assets/ngoai-hinh/phap-tuong/pt-thai-cuc-dao-to.webp',
   },
   'bao-hop-so-cap': {
     chinese: '初级装备宝盒',

@@ -15,6 +15,8 @@ import {
   SHOP_HEADER_IMAGE,
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
+import {PHAP_TUONG} from '../config/phapTuong';
+import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {DEFAULT_GENDER, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
@@ -284,6 +286,48 @@ export function TangBaoCacScreen() {
           );
         })}
       </div>
+
+      {/* D-33: pháp tướng thưởng thành tựu — không bán, chỉ cho xem và chỉ đường nhận */}
+      {category === 'phap-tuong' && (
+        <div className="space-y-3">
+          <div className={`text-[11px] font-bold tracking-widest uppercase ${muted}`}>🏆 Pháp tướng thành tựu · không bán</div>
+          <div className="grid gap-4">
+            {PHAP_TUONG.filter((p) => p.source === 'achievement').map((p) => {
+              const meta = ITEM_META[p.id];
+              const ach = balance.achievements.find((a) => 'phapTuong' in a && a.phapTuong === p.id);
+              const achTitle = ach ? ACHIEVEMENT_TEXT[ach.id]?.title ?? ach.id : '';
+              const owned = inventory.some((i) => i.itemId === p.id);
+              return (
+                <div key={p.id} className={`space-y-3 rounded-3xl border border-amber-300/25 ${surface} p-5 shadow-lg`}>
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
+                    <img src={meta?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
+                  </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className={`text-base font-bold ${primary}`}>{p.name}</h3>
+                      <div className="text-xs font-bold text-cyan-400">{p.chinese}</div>
+                    </div>
+                    <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 font-mono text-[10px] text-amber-200">
+                      THÀNH TỰU
+                    </span>
+                  </div>
+                  {meta && <p className={`text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
+                  <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
+                    <span className="text-[11px] font-semibold text-amber-200">Nhận khi đạt “{achTitle}”</span>
+                    <span
+                      className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold ${
+                        owned ? 'bg-emerald-400/15 text-emerald-300' : `border ${line} ${surfaceAlt} ${muted}`
+                      }`}
+                    >
+                      {owned ? 'Đã Sở Hữu ✓' : 'Không Bán'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <p className={`text-center text-[11px] ${muted}`}>
         Đan dược chỉ để phá cảnh và rèn tư chất, không tự sinh tu vi — tu vi vẫn chỉ đến từ linh thạch đạo hữu giữ được.

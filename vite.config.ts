@@ -16,11 +16,11 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['favicon.png', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
           name: 'Tích Tiểu Thành Tiên',
-          short_name: 'Thành Tiên',
+          short_name: 'Tích Tiểu Thành Tiên',
           description: 'Ứng dụng tu tiên treo máy giúp người đi làm tích lũy tiết kiệm tiền lương.',
           theme_color: '#14161F',
           background_color: '#14161F',

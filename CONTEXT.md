@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0t. D-33 — thêm 8 pháp tướng, shop pháp tướng đủ, icon app mới (22/12/2026, 23:30)
+- Ảnh `public/assets/ngoai-hinh/phap-tuong/pt-{bach-ho-khieu-nguyet,ky-lan-tuong-thuy,huyen-vu-tran-hai,than-thu-kien-moc,con-bang-cuu-thien,loi-de-chan-thien,tu-la-huyet-ma,thai-cuc-dao-to}.webp`; khai báo ở `balance.shop.catalog`, `balance.phapTuong`, `ITEM_META`.
+- `TangBaoCacScreen`: mục Pháp Tướng có thêm phần "Pháp tướng thành tựu · không bán". Icon PWA + favicon mới, `short_name` = "Tích Tiểu Thành Tiên".
+- 124/124 test, build OK, đã chụp shop 360px. Chi tiết PROJECT_RULES 6n.
+
 ## 0s. D-32 — đưa bộ ảnh mới vào game (22/12/2026, Sponsor: "đẩy luôn")
 - 17 khung có ảnh (`public/assets/ngoai-hinh/khung/`), +11 khung mới trong `balance.shop.catalog`; `AvatarFrame` vẽ ảnh khung; Tàng Bảo Các xem trước khung trên nhân vật.
 - `TuLuyenAura` dùng ảnh khí tràng + pháp ấn theo Phẩm Cấp (`tu-chat/`), CSS `.tc-khi-trang`, `.tc-phap-an`. `DoKiepOverlay` dùng ảnh `loi-kiep/` (sét vàng từ Hóa Thần), CSS `.lk-*`; chốt tên cảnh giới lúc bấm độ kiếp. 6 pháp tướng thay ảnh mới.

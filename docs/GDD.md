@@ -309,3 +309,23 @@ Mọi khung bán ở Tàng Bảo Các có ảnh riêng. Khung chỉ để ngắm
 | Hỗn Độn Tinh Không | 6.000 | Ngay |
 
 Lôi kiếp: từ Hóa Thần trở lên màn độ kiếp đổi sang sét vàng có rồng (chỉ là hình ảnh, không đổi tỉ lệ).
+
+## Pháp tướng (D-27, D-33, 22/12/2026)
+
+Pháp tướng hiện sau lưng nhân vật ở Động phủ, chỉ để ngắm (INV-10). Mua bằng CH ở Tàng Bảo Các hoặc nhận từ thành tựu.
+
+| Pháp tướng | Giá (CH) | Mở bán / cách nhận |
+| --- | --- | --- |
+| Thanh Liên Kiếm Tiên | 3.000 | Ngay |
+| Bạch Hổ Khiếu Nguyệt | 4.000 | Đạt Trúc Cơ |
+| Kỳ Lân Tường Thụy | 5.000 | Đạt Kết Đan |
+| Kim Ô Liệt Nhật | 6.000 | Ngay |
+| Huyền Vũ Trấn Hải | 7.000 | Đạt Kết Đan |
+| Thần Thụ Kiến Mộc | 8.000 | Đạt Nguyên Anh |
+| Băng Phượng Hàn Nguyệt | 10.000 | Ngay |
+| Côn Bằng Cửu Thiên | 12.000 | Đạt Nguyên Anh |
+| Lôi Đế Chấn Thiên, Tu La Huyết Ma | 15.000 | Đạt Hóa Thần |
+| Thái Cực Đạo Tổ | 20.000 | Đạt Luyện Hư |
+| Thanh Long Ngự Thiên | Không bán | Thành tựu Hóa Thần Vấn Đạo |
+| Cửu Vĩ Huyễn Hồ | Không bán | Thành tựu Nhất Niên Tu Hành |
+| Hỗn Độn Thiên Đế | Không bán | Thành tựu Viên Mãn Đạo Quả |
