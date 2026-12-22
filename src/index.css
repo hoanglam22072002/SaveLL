@@ -371,14 +371,15 @@
 
 /* D-27 — Pháp tướng mua / nhận: ảnh nền đen hòa trộn "screen" sau lưng nhân vật, lơ lửng + nhịp sáng + quầng màu riêng */
 .phap-tuong-rieng {
-  position: absolute; left: 50%; bottom: 40px; height: 290px; width: auto; max-width: none; pointer-events: none;
-  mix-blend-mode: screen; opacity: 0.92; filter: saturate(1.15) contrast(1.08);
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  /* D-32 (chỉnh 22/12): pháp tướng lùi lên cao làm nền sau đầu nhân vật, phần dưới mờ dần để không đè khí tràng và nhân vật */
+  position: absolute; left: 50%; bottom: 92px; height: 250px; width: auto; max-width: none; pointer-events: none;
+  mix-blend-mode: screen; opacity: 0.82; filter: saturate(1.1) contrast(1.05);
+  -webkit-mask-image: linear-gradient(to bottom, #000 38%, rgba(0, 0, 0, 0.35) 70%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 38%, rgba(0, 0, 0, 0.35) 70%, transparent 92%);
   animation: ptBay 5s ease-in-out infinite, ptSang 3.2s ease-in-out infinite;
 }
 .phap-tuong-quang {
-  position: absolute; left: 50%; bottom: 70px; width: 260px; height: 260px; border-radius: 9999px; pointer-events: none;
+  position: absolute; left: 50%; bottom: 140px; width: 260px; height: 260px; border-radius: 9999px; pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--pt-glow, #ffe28a) 45%, transparent) 0%, transparent 65%);
   filter: blur(14px); transform: translateX(-50%); animation: ptSang 3.2s ease-in-out infinite;
 }
@@ -421,3 +422,6 @@
 .lk-thanh-cong { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); mix-blend-mode: screen; animation: ptSang 2.4s ease-in-out infinite; }
 .lk-that-bai { position: absolute; left: 50%; top: 50%; width: 220px; max-width: none; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .lk-set, .lk-tran, .lk-vong-no, .lk-thanh-cong { animation: none; } .lk-set { opacity: 0.85; } .lk-vong-no { opacity: 0.6; } }
+/* D-32 (chỉnh 22/12) — có pháp tướng: khí tràng thu gọn quanh người, nhạt bớt */
+.tc-fx-gon .tc-khi-trang { width: 225px; bottom: -6px; opacity: calc(var(--tc-i, 1) * 0.72); }
+.tc-fx-gon.tc-fx-3 .tc-khi-trang, .tc-fx-gon.tc-fx-4 .tc-khi-trang { width: 245px; bottom: -8px; }

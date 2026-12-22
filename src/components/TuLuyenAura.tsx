@@ -36,14 +36,14 @@ const RAINBOW = ['#ff6b6b', '#ffb84d', '#ffe66b', '#7dff8a', '#6bd5ff', '#8a7dff
 const TIER_KEYS = ['hoang', 'huyen', 'dia', 'thien', 'than'] as const;
 const FX = '/assets/ngoai-hinh/tu-chat';
 
-export function TuLuyenAura({qiClass, qiGrade}: {qiClass: QiClass; qiGrade: QiGrade}) {
+export function TuLuyenAura({qiClass, qiGrade, gon = false}: {qiClass: QiClass; qiGrade: QiGrade; gon?: boolean}) {
   const lv = Math.max(0, QI_CLASSES.indexOf(qiClass)); // 0 Hoàng … 4 Thần
   const g = Math.max(0, QI_GRADES.indexOf(qiGrade)); // 0 Hạ … 3 Cực
   const style = {'--tc-i': String(0.7 + g * 0.1)} as CSSProperties;
   const hat = HAT.slice(0, [4, 6, 8, 10, 12][lv]);
   const tier = TIER_KEYS[lv];
   return (
-    <div aria-hidden="true" className={`tc-fx tc-fx-${lv}`} style={style}>
+    <div aria-hidden="true" className={`tc-fx tc-fx-${lv}${gon ? ' tc-fx-gon' : ''}`} style={style}>
       <img src={`${FX}/phap-an-${tier}.webp`} alt="" className="tc-phap-an" />
       <img src={`${FX}/khi-trang-${tier}.webp`} alt="" className="tc-khi-trang" />
       {hat.map((k, i) => (

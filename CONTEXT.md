@@ -96,7 +96,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - 17 khung có ảnh (`public/assets/ngoai-hinh/khung/`), +11 khung mới trong `balance.shop.catalog`; `AvatarFrame` vẽ ảnh khung; Tàng Bảo Các xem trước khung trên nhân vật.
 - `TuLuyenAura` dùng ảnh khí tràng + pháp ấn theo Phẩm Cấp (`tu-chat/`), CSS `.tc-khi-trang`, `.tc-phap-an`. `DoKiepOverlay` dùng ảnh `loi-kiep/` (sét vàng từ Hóa Thần), CSS `.lk-*`; chốt tên cảnh giới lúc bấm độ kiếp. 6 pháp tướng thay ảnh mới.
 - 124/124 test, build OK, đã xem ảnh chụp 360px (Động phủ, Tàng Bảo Các, độ kiếp).
+- Chỉnh lớp 22:40: có pháp tướng thì pháp tướng lùi lên cao (bottom 92px, cao 250px, mờ dần phần dưới) và khí tràng thu gọn (`tc-fx-gon`), không còn đè kín nhau.
 - Còn lại: ảnh nhân vật "gồng mình" khi độ kiếp (YT-05), shop 3 món/hàng + tìm kiếm (YT-06).
+- Việc kế: vẽ lại hiệu ứng Linh Thú bằng Gemini (Sponsor yêu cầu 22/12), cần Chrome trên máy tính.
 
 ## 0r. D-31 — Bảng xếp hạng Phong Thần / Thiên Tài / Đạo Tâm (22/12/2026, ý tưởng YT-07)
 - Logic `src/data/bangXepHang.ts` (+12 test), màn `src/screens/thanhTuu/BangXepHang.tsx` (tab Thành tựu → Xếp Hạng), hàm SQL `bang_xep_hang` + cột `characters.show_on_leaderboard` trong `supabase/migrations/20261222120000_bang_xep_hang.sql` (+5 test PGlite). Repository thêm `getLeaderboard`, `setLeaderboardVisibleMock`. 124/124 test, build OK.

@@ -115,7 +115,8 @@ export function DongPhuHero({character}: DongPhuHeroProps) {
             />
           )}
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
-          <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} />
+          {/* D-32 (chỉnh 22/12): có pháp tướng thì khí tràng thu gọn quanh người, pháp tướng lùi lên cao làm nền (không đè nhau) */}
+          <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
           <img
             src={outfit}
             alt={`${character.daoName} đang ngồi thiền`}
