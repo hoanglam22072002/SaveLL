@@ -31,7 +31,7 @@ describe('linh căn D-22 (hệ tư chất SIU)', () => {
 
   it('H_lc = hệ số Phẩm Cấp × Phẩm Chất', () => {
     expect(rootKeyMultiplier('hoang_trung')).toBe(1);
-    expect(rootKeyMultiplier('than_cuc')).toBeCloseTo(1.87, 9);
+    expect(rootKeyMultiplier('than_cuc')).toBeCloseTo(4.32, 9); // D-41
     expect(rootKeyMultiplier('hoang_ha')).toBeCloseTo(0.95, 9);
     expect(() => rootKeyMultiplier('ngu')).toThrow();
   });

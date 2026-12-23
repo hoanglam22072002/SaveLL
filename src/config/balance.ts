@@ -18,20 +18,21 @@ export const balance = {
   subRealms: [ { name: 'Sơ kỳ', at: 0 }, { name: 'Trung kỳ', at: 0.33 }, { name: 'Hậu kỳ', at: 0.66 }, { name: 'Đỉnh Phong', at: 1 } ],
   // D-22: hệ tư chất (linh căn) lấy nguyên từ SIU Chinese — 5 Phẩm Cấp × 4 Phẩm Chất = 20 tổ hợp.
   // rate: xác suất Phẩm Cấp; gradeRates: xác suất Phẩm Chất theo từng Phẩm Cấp (thứ tự ha, trung, thuong, cuc).
-  // multiplier: H_lc = classes.multiplier × grades.multiplier (đã nén cho app tiết kiệm, khác hệ số Linh Khí của SIU).
+  // multiplier: H_lc = classes.multiplier × grades.multiplier (khác hệ số Linh Khí của SIU).
+  // D-41: giãn mạnh theo tư chất — Hoàng giữ ×1 (mốc lộ trình D-40), Thần Cực ×4,32.
   spiritRoot: {
     classes: [
       { key: 'hoang', name: 'Hoàng Cấp', chinese: '黄级', rate: 0.679, multiplier: 1.0 },
-      { key: 'huyen', name: 'Huyền Cấp', chinese: '玄级', rate: 0.22,  multiplier: 1.1 },
-      { key: 'dia',   name: 'Địa Cấp',   chinese: '地级', rate: 0.09,  multiplier: 1.25 },
-      { key: 'thien', name: 'Thiên Cấp', chinese: '天级', rate: 0.01,  multiplier: 1.45 },
-      { key: 'than',  name: 'Thần Cấp',  chinese: '神级', rate: 0.001, multiplier: 1.7 },
+      { key: 'huyen', name: 'Huyền Cấp', chinese: '玄级', rate: 0.22,  multiplier: 1.4 },
+      { key: 'dia',   name: 'Địa Cấp',   chinese: '地级', rate: 0.09,  multiplier: 2.0 },
+      { key: 'thien', name: 'Thiên Cấp', chinese: '天级', rate: 0.01,  multiplier: 2.8 },
+      { key: 'than',  name: 'Thần Cấp',  chinese: '神级', rate: 0.001, multiplier: 3.6 },
     ],
     grades: [
       { key: 'ha',     name: 'Hạ Phẩm',     chinese: '下品', multiplier: 0.95 },
       { key: 'trung',  name: 'Trung Phẩm',  chinese: '中品', multiplier: 1.0 },
-      { key: 'thuong', name: 'Thượng Phẩm', chinese: '上品', multiplier: 1.05 },
-      { key: 'cuc',    name: 'Cực Phẩm',    chinese: '极品', multiplier: 1.1 },
+      { key: 'thuong', name: 'Thượng Phẩm', chinese: '上品', multiplier: 1.1 },
+      { key: 'cuc',    name: 'Cực Phẩm',    chinese: '极品', multiplier: 1.2 },
     ],
     gradeRates: {
       hoang: [0.30, 0.35, 0.30, 0.05],

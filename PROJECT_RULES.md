@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.31 — 23/12/2026
+> Phiên bản: 0.32 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -97,7 +97,7 @@ Quy tắc khi dùng nhiều AI:
 
 ### 6c. Linh căn theo SIU, màn Hồ sơ theo SIU, dữ liệu thật trên Supabase (D-22)
 - Linh căn = tư chất của SIU Chinese: 5 Phẩm Cấp (Hoàng 67,9% / Huyền 22% / Địa 9% / Thiên 1% / Thần 0,1%) × 4 Phẩm Chất (Hạ / Trung / Thượng / Cực, phân bố lệch về thấp theo Phẩm Cấp) = 20 tổ hợp, câu đánh giá và màu chữ chép nguyên SIU. Bỏ bậc cũ Thiên/Biến dị/Song/Tam/Tứ/Ngũ linh căn.
-- Số liệu chỉ ở `balance.spiritRoot`; H_lc = hệ số Phẩm Cấp (1,0 / 1,1 / 1,25 / 1,45 / 1,7) × hệ số Phẩm Chất (0,95 / 1,0 / 1,05 / 1,1), từ 0,95 tới 1,87 — nén lại cho app tiết kiệm, không dùng hệ số Linh Khí của SIU. Khóa lưu ở `characters.root_tier` dạng `hoang_trung` (không cần migration mới).
+- Số liệu chỉ ở `balance.spiritRoot`; H_lc = hệ số Phẩm Cấp × hệ số Phẩm Chất (từ D-41: 1 / 1,4 / 2 / 2,8 / 3,6 × 0,95 / 1 / 1,1 / 1,2, từ 0,95 tới 4,32 — xem mục 6v), không dùng hệ số Linh Khí của SIU. Khóa lưu ở `characters.root_tier` dạng `hoang_trung` (không cần migration mới).
 - Giữ 1 hệ Ngũ hành bản mệnh (random 1 trong `balance.elements`) cho khung avatar mặc định và ưu đãi hệ; không còn số hệ theo bậc linh căn.
 - Khai Linh lần đầu như nghi thức của SIU: random bằng crypto, lưu nhân vật lên Supabase TRƯỚC khi hiện kết quả (INV-04).
 - Màn Hồ sơ dựng theo màn Nhân Vật của SIU: tab Thông Tin Nhân Vật (Danh tính, Thiên Phú, nhân vật + 10 ô trang bị, Pháp Bảo, Linh Thú, Chỉ Số), Túi Đồ, Danh Hiệu, Khung Avatar, thêm tab Tài khoản giữ chức năng cũ.
@@ -241,3 +241,8 @@ Quy tắc khi dùng nhiều AI:
 - Kỹ năng có tác dụng thật nhưng nhỏ, chỉ của Nguyên Thần đang dùng: + tỉ lệ độ kiếp (điểm %, vẫn trần 95%), + cơ duyên Viên Mãn, giảm % tu vi mất khi bại, bớt đạo lôi kiếp, "Đạo cơ tổn hại không rớt cảnh giới" (chỉ 2 Độc Nhất). KHÔNG tăng tốc tu luyện (INV-02). Mỗi kỹ năng có ghi sẵn tác dụng chiến đấu, bật khi làm chiến đấu.
 - Nguyên Thần bán bằng CH không có kỹ năng giảm phạt (INV-10). Giao diện: thẻ mời quay ở Động phủ và màn Đột phá, Hồ sơ → ô Nguyên Thần → bộ sưu tập theo bậc (bấm để dùng, mua, xem cách nhận), Chỉ Số cộng % Nguyên Thần. Mỗi bậc một kiểu thẻ: Thường viền bạc, Hiếm lam, Sử Thi tím nhịp sáng, Thần Thoại vàng kim tia sáng xoay, Độc Nhất viền cầu vồng xoay.
 - Lưu: dòng `nguyen-than-<id>` trong inventory (item_type 'souvenir', ẩn khỏi Túi đồ), `meta.nguyenThan = {id, source, rolls}`, `equipped` = đang dùng. Không cần migration. Admin có nút xóa Nguyên Thần để quay lại.
+
+### 6v. Tư chất cao cày nhanh hơn nhiều (D-41, Sponsor yêu cầu 23/12/2026)
+- Lộ trình D-40 (Nguyên Anh ~3 tháng, Hóa Thần ~1 năm) là mốc cho tư chất Hoàng. Hệ số tốc độ tu luyện theo tư chất giãn mạnh: Phẩm Cấp Hoàng ×1 · Huyền ×1,4 · Địa ×2 · Thiên ×2,8 · Thần ×3,6; Phẩm Chất Hạ ×0,95 · Trung ×1 · Thượng ×1,1 · Cực ×1,2 (H_lc từ 0,95 tới 4,32, thay bảng 0,95–1,87 của D-22).
+- Ước tính số dư ~50 triệu, Trung phẩm, độ kiếp không bại: Nguyên Anh — Hoàng ~90 ngày, Huyền ~64, Địa ~45, Thiên ~32, Thần ~25; Hóa Thần — Hoàng ~12 tháng, Huyền ~9, Địa ~6, Thiên ~4,5, Thần ~3,5 tháng.
+- Bù lại vẫn giữ D-39: tư chất cao độ kiếp khó hơn nhiều (Thần ≈ 2% tỉ lệ của Hoàng, tối thiểu 0,5%), bại thì mất đan và 5–70% tu vi — nhanh thật chỉ khi có Hộ Mạch Đan, Nguyên Thần hoặc Viên Mãn. Không đổi INV-02 (tu vi vẫn chỉ sinh theo số dư giữ theo thời gian).

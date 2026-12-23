@@ -25,9 +25,9 @@ describe('cultivationRate – E1 (GDD Công thức tu vi)', () => {
     expect(r).toBeCloseTo(70.7107 * 1.3, 3);
   });
 
-  it('hệ số tư chất: Thần Cực ×1,87, Hoàng Hạ ×0,95', () => {
+  it('hệ số tư chất (D-41): Thần Cực ×4,32, Hoàng Hạ ×0,95', () => {
     const base = cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'hoang_trung', buff: 0});
-    expect(cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'than_cuc', buff: 0})).toBeCloseTo(base * 1.87, 9);
+    expect(cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'than_cuc', buff: 0})).toBeCloseTo(base * 4.32, 9);
     expect(cultivationRate({balance: 5_000_000, avgIncome: null, rootKey: 'hoang_ha', buff: 0})).toBeCloseTo(base * 0.95, 9);
   });
 
