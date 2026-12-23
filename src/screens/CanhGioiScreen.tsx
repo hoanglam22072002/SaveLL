@@ -2,6 +2,7 @@ import {CheckCircle2, Circle, Lock, Sparkles, Zap} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {breakthroughStatus, canBreak, needsVienManRoll, subRealmLabel, tuChatSuccessMult, vienManChance, vienManOf, vienManTarget} from '../data/tuLuyen';
 import {DoKiepOverlay, fmtRate} from './canhGioi/DoKiepOverlay';
+import {NguyenThanBanner} from './canhGioi/NguyenThanBanner';
 import {balance} from '../config/balance';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -42,6 +43,7 @@ export function CanhGioiScreen() {
 
   return (
     <div className="space-y-4 px-4 pt-1 pb-6">
+      <NguyenThanBanner />
       {/* D-24: Đột phá bằng đan dược, có tỉ lệ thất bại; kết quả lưu trước khi hiện hiệu ứng */}
       {status && (
         <section aria-label="Đột phá" className="rounded-2xl border border-[#D9A441]/40 bg-[#1B1E2A] p-4">
@@ -51,7 +53,8 @@ export function CanhGioiScreen() {
           </div>
           <p className="mt-1 text-[11px] text-[#F3EEE3]/55">
             Gốc {Math.round(status.rawRate * 100)}% × tư chất ×{tuChatMult.toFixed(2).replace('.', ',')}
-            {status.vienMan ? ` + Viên Mãn ${Math.round(vmCfg.rateBonus * 100)}%` : ''}. Tư chất càng cao độ kiếp càng khó, bù lại
+            {status.vienMan ? ` + Viên Mãn ${Math.round(vmCfg.rateBonus * 100)}%` : ''}
+            {status.ntBonus ? ` + Nguyên Thần ${Math.round(status.ntBonus * 100)}%` : ''}. Tư chất càng cao độ kiếp càng khó, bù lại
             tiến cấp sức mạnh càng lớn.
           </p>
           {vm?.hit && (

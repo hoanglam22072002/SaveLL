@@ -6,6 +6,7 @@ import {balance} from '../config/balance';
 import {breakthroughStatus, canBreak, subRealmLabel} from '../data/tuLuyen';
 import {formatNumber, formatPercent, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
+import {NguyenThanBanner} from './canhGioi/NguyenThanBanner';
 
 /**
  * D-34/D-35 — Động phủ gọn: cảnh tu luyện, thẻ nhân vật gọn (có nút Đột phá),
@@ -41,6 +42,7 @@ export function DongPhuScreen() {
 
       {/* D-35: thẻ nhân vật gọn — ảnh đại diện, cảnh giới, tư chất, thanh tu vi, nút Đột phá */}
       <CharacterCard character={character} titleId={snapshot.equippedTitleId} canBreak={canGo} hasNext={Boolean(status)} onBreak={() => setActiveTab('canh-gioi')} subLabel={subRealmLabel(snapshot)} />
+      <NguyenThanBanner />
 
       {/* Túi Càn Khôn — thao tác chính, đặt ngay dưới cảnh */}
       <section aria-label="Túi Càn Khôn" className="rounded-2xl border border-[#3FA38A]/30 bg-[#1B1E2A] p-4">

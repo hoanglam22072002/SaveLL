@@ -25,7 +25,7 @@ describe('D-26 Admin', () => {
     expect(planBreakthrough(withPill, false, outcomeRand('lose'), {skipConditions: true})).toMatchObject({ok: true, success: false});
   });
 
-  it('đan tư chất dùng được ở Nguyên Anh khi bỏ qua điều kiện', () => {
+  it('D-40: từ Nguyên Anh tư chất khóa chặt — admin bỏ qua điều kiện cũng không dùng được đan tư chất', () => {
     const s = createInitialMockSnapshot();
     const high = {
       ...s,
@@ -33,7 +33,7 @@ describe('D-26 Admin', () => {
       inventory: [...s.inventory, {itemId: 'pill-tay-tuy-dan-1', purchasedAt: '', equipped: false, itemType: 'pill' as const, meta: {pillId: 'tay-tuy-dan'}}],
     };
     expect(planRootPill(high, 'tay-tuy-dan')).toMatchObject({ok: false});
-    expect(planRootPill(high, 'tay-tuy-dan', outcomeRand('win'), {skipConditions: true})).toMatchObject({ok: true, success: true});
+    expect(planRootPill(high, 'tay-tuy-dan', outcomeRand('win'), {skipConditions: true})).toMatchObject({ok: false});
   });
 
   it('cấp đan đủ 11 loại, tu vi đích là ngưỡng kế', () => {

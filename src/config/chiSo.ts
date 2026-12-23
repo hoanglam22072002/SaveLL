@@ -93,17 +93,20 @@ export function characterStats(
   qiGrade: QiGrade,
   inventory: readonly InventoryItem[],
   vienManDone = 0,
+  /** D-40: % chỉ số của Nguyên Thần đang dùng. */
+  ntBonus: Partial<Record<keyof StatBlock, number>> = {},
 ) {
   const stage = stageIndex(realmIdx, subIdx);
   const base = Math.round(baseStat(stage) * tuChatStatMult(qiClass, qiGrade) * powerMult(qiClass, realmIdx, vienManDone));
+  const b = (k: keyof StatBlock) => Math.round(base * (1 + (ntBonus[k] ?? 0)));
   const gear = sumStats(inventory.filter((i) => i.itemType === 'gear' && i.equipped).map(statsOfGear));
   const k = balance.stats.kMultiplier * baseStat(stage);
   const total: StatBlock = {
-    khiHuyet: base + gear.khiHuyet,
-    lucLuong: base + gear.lucLuong,
-    phongThu: base + gear.phongThu,
-    tocDo: base + gear.tocDo,
-    chiMang: base + gear.chiMang,
+    khiHuyet: b('khiHuyet') + gear.khiHuyet,
+    lucLuong: b('lucLuong') + gear.lucLuong,
+    phongThu: b('phongThu') + gear.phongThu,
+    tocDo: b('tocDo') + gear.tocDo,
+    chiMang: b('chiMang') + gear.chiMang,
   };
   return {
     total,

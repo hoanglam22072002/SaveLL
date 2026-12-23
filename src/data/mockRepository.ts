@@ -14,6 +14,8 @@ import {penalty} from '../engine/penalty';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 import {demoPlayers, rankPlayers, type BxhKind, type BxhResult} from './bangXepHang';
 import {vnDate} from './supabaseLogic';
+import {nguyenThanDef} from '../config/nguyenThan';
+import {grantMeta, missingAchievementNguyenThan, planBuyNguyenThan, planSpin, type NguyenThanOwned} from './nguyenThan';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
 
@@ -303,8 +305,48 @@ export class MockRepository implements Repository {
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
         phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
+        nguyenThanName: this.grantAchievementNguyenThan().map((d) => d.name).join(', ') || null,
       },
     };
+  }
+
+  /** D-40: cấp Nguyên Thần thưởng thành tựu còn thiếu (trả về danh sách vừa cấp). */
+  private grantAchievementNguyenThan() {
+    const miss = missingAchievementNguyenThan(this.state);
+    if (!miss.length) return [];
+    const iso = new Date().toISOString();
+    const add: NguyenThanOwned[] = miss.map((d) => ({...grantMeta(d, Math.random).nguyenThan, equipped: false, obtainedAt: iso}));
+    this.state = {...this.state, nguyenThan: [...(this.state.nguyenThan ?? []), ...add]};
+    return miss;
+  }
+
+  async spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}> {
+    const plan = planSpin(this.state, Math.random);
+    if (!plan.ok) throw new Error(plan.error);
+    const owned: NguyenThanOwned = {...plan.meta.nguyenThan, equipped: plan.equip, obtainedAt: new Date().toISOString()};
+    this.state = {...this.state, nguyenThan: [...(this.state.nguyenThan ?? []), owned]};
+    return {snapshot: cloneSnapshot(this.state), id: plan.def.id};
+  }
+
+  async buyNguyenThanMock(id: string): Promise<AppSnapshot> {
+    const c = this.state.character;
+    const free = adminFlags().freeShop;
+    const plan = planBuyNguyenThan(this.state, id, c.meritPoints, free, Math.random);
+    if (!plan.ok) throw new Error(plan.error);
+    const iso = new Date().toISOString();
+    this.state = {
+      ...this.state,
+      character: {...c, meritPoints: c.meritPoints - plan.cost},
+      nguyenThan: [...(this.state.nguyenThan ?? []), {...plan.meta.nguyenThan, equipped: false, obtainedAt: iso}],
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mua ${plan.def.name} (demo)`, createdAt: iso}],
+    };
+    return cloneSnapshot(this.state);
+  }
+
+  async equipNguyenThanMock(id: string | null): Promise<AppSnapshot> {
+    if (id && !nguyenThanDef(id)) throw new Error('Không có Nguyên Thần này.');
+    this.state = {...this.state, nguyenThan: (this.state.nguyenThan ?? []).map((n) => ({...n, equipped: n.id === id}))};
+    return cloneSnapshot(this.state);
   }
   /** Bản demo: bật admin bằng localStorage `tlt-demo-admin` = '1' (chỉ để thử giao diện). */
   /** D-31: bảng xếp hạng demo = 12 đạo hữu giả + chính mình (nếu đang bật hiện). */
@@ -389,6 +431,9 @@ export class MockRepository implements Repository {
         break;
       case 'reset-achievements':
         this.state = {...this.state, claimedAchievements: [], equippedTitleId: null};
+        break;
+      case 'reset-nguyen-than':
+        this.state = {...this.state, nguyenThan: []};
         break;
     }
     return cloneSnapshot(this.state);

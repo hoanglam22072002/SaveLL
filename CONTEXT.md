@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0za. D-40 — lộ trình cày lâu hơn, khóa tư chất từ Nguyên Anh, Nguyên Thần (23/12/2026, 15:30)
+- Luật ở PROJECT_RULES 6u; INV-03 và INV-10 có thêm Nguyên Thần. Sponsor chốt: không khóa tuổi đạo, chỉ nâng ngưỡng tu vi; kỹ năng có tác dụng nhỏ + để sẵn tác dụng chiến đấu; tỉ lệ quay "rất khắt khe"; Nguyên Thần khác chỉ mua hoặc thành tựu.
+- Code: `balance.nguyenThan`, `config/nguyenThan.ts`, `data/nguyenThan.ts` (+test), repository `spinNguyenThanMock`/`buyNguyenThanMock`/`equipNguyenThanMock`, `VongQuayNguyenThan`, `NguyenThanBanner`, `hoSo/NguyenThanPanel`, `NguyenThanCard`, CSS `.nt-*`. 139/139 test.
+- Còn lại: trang chủ Bảo Các chưa có mục Nguyên Thần (mua ở Hồ sơ → Nguyên Thần).
+
 ## 0z. D-39 — Đỉnh Phong, Viên Mãn tự chọn, độ kiếp theo tư chất, lôi kiếp 35–50 giây, bảng Chỉ Số (23/12/2026, 13:00)
 - Luật mới ở PROJECT_RULES 6t; INV-03 thêm cảm ngộ Viên Mãn. Số liệu trong `balance.ts` (`subRealms` 4 bậc, `breakthrough.tuChatSuccessMult/gradeSuccessMult/minSuccessRate/vienMan/tribulation`, `stats.realmBonus`).
 - Code: `tuLuyen.ts` (Viên Mãn, tỉ lệ theo tư chất, `tribulationPlan`), repository mock + Supabase (`rollVienManMock`, `chooseVienManMock`, dòng ẩn `vien-man-*`, ghi `sub_realm` tối đa 2), `CanhGioiScreen` (thẻ cơ duyên Viên Mãn, tỉ lệ thực), `DoKiepOverlay` (35–50 giây, nhiều hướng sét, đếm đạo, admin tua), `hoSo/ChiSoPanel.tsx`. 133/133 test.

@@ -1,6 +1,7 @@
 import type {AdminAction} from './admin';
 import type {BxhKind, BxhResult} from './bangXepHang';
 import type {AchievementHistory} from './thanhTuu';
+import type {NguyenThanOwned} from './nguyenThan';
 import type {
   BalanceRecord,
   Character,
@@ -67,6 +68,8 @@ export interface AppSnapshot {
   claimedAchievements?: {id: string; claimedAt: string}[];
   /** D-39: cảm ngộ Viên Mãn theo từng đại cảnh giới (hit = gặp Viên Mãn, chosen = chọn tu tới Viên Mãn, done = đã đột phá từ Viên Mãn). */
   vienMan?: VienManRecord[];
+  /** D-40: Nguyên Thần đang sở hữu (tối đa 1 cái đang dùng). */
+  nguyenThan?: NguyenThanOwned[];
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
   equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
@@ -88,6 +91,8 @@ export interface AchievementClaimResult {
   medalName: string | null;
   /** D-27: tên pháp tướng nhận được (nếu có). */
   phapTuongName?: string | null;
+  /** D-40: tên Nguyên Thần nhận được (nếu có). */
+  nguyenThanName?: string | null;
 }
 
 export interface Repository {
@@ -136,6 +141,10 @@ export interface Repository {
   setTitleMock(id: string | null): Promise<AppSnapshot>;
   /** D-39: cảm ngộ Viên Mãn khi tới Đỉnh Phong (random crypto, lưu trước khi hiện). */
   rollVienManMock(): Promise<AppSnapshot>;
+  /** D-40: quay Nguyên Thần (1 lần miễn phí khi lên Nguyên Anh); kết quả lưu trước khi trả về (INV-04). */
+  spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}>;
+  buyNguyenThanMock(id: string): Promise<AppSnapshot>;
+  equipNguyenThanMock(id: string | null): Promise<AppSnapshot>;
   /** D-39: gặp Viên Mãn — chọn tu tới Viên Mãn (true) hoặc bỏ, đột phá ngay (false). */
   chooseVienManMock(chosen: boolean): Promise<AppSnapshot>;
   exportJsonMock(): Promise<string>;

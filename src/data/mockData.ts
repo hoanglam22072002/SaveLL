@@ -61,7 +61,7 @@ export function createInitialMockSnapshot(): AppSnapshot {
       elements: ['Mộc', 'Thủy', 'Thổ'],
       realmKey: 'luyen-khi',
       realmName: balance.realms[0].name,
-      subRealmName: balance.subRealms[1].name, // Trung kỳ: 12.340/20.000 = 62% (BR-02, Hậu kỳ từ 66%)
+      subRealmName: balance.subRealms[1].name, // Trung kỳ: 12.340/25.000 = 49% (BR-02, ngưỡng D-40)
       cultivationXp: 12_340,
       daoAgeDays: 9,
       meritPoints: 120,

@@ -3,6 +3,7 @@
  * và "kế hoạch ghi" cho từng thao tác. Không gọi mạng ở đây để test được (giống engine).
  */
 import {balance} from '../config/balance';
+import {NGUYEN_THAN_PREFIX, ownedFromRow} from './nguyenThan';
 import {ACHIEVEMENT_ITEM_PREFIX, ACHIEVEMENT_REF_PREFIX, achievementMedals, historyFromRows} from './thanhTuu';
 import {
   cryptoRandom,
@@ -326,7 +327,8 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const percent = rows.finance ? n(rows.finance.target_percent) : balance.goal.defaultPercent;
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
-  const isHidden = (id: string) => id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX);
+  const isHidden = (id: string) =>
+    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX);
   const claimedAchievements = rows.inventory
     .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
     .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
@@ -470,6 +472,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       reconcileCount: rows.balanceRecords.filter((r) => r.type === 'reconcile').length,
     },
     claimedAchievements,
+    nguyenThan: rows.inventory.map((i) => ownedFromRow(i)).filter((x): x is NonNullable<typeof x> => x !== null),
     vienMan: rows.inventory
       .filter((i) => i.item_id.startsWith(VIEN_MAN_PREFIX))
       .map((i) => {

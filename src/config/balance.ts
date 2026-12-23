@@ -1,14 +1,16 @@
 export const balance = {
   rate: { base: 10, unit: 100_000, balanceCapIncomes: 24 },
   idle: { maxHours: 72 },
+  // D-40: ngưỡng nâng để cày lâu hơn (mốc tham chiếu: số dư ~50 triệu, tư chất Hoàng ≈ 5.400 tu vi/ngày):
+  // Trúc Cơ ~5 ngày, Kết Đan ~25 ngày, Nguyên Anh ~3 tháng, Hóa Thần ~1 năm, Luyện Hư ~2,3 năm, Hợp Thể ~4 năm.
   realms: [
     { key: 'luyen-khi',  name: 'Luyện Khí',  threshold: 0,          minDaysAge: 0,    medalFloor: null,    tribulation: null },
-    { key: 'truc-co',    name: 'Trúc Cơ',    threshold: 20_000,     minDaysAge: 14,   medalFloor: 'pham',  tribulation: { minDeposits: 1 } },
-    { key: 'ket-dan',    name: 'Kết Đan',    threshold: 100_000,    minDaysAge: 60,   medalFloor: 'linh',  tribulation: { streakDays: 30, goalPeriods: 1 } },
-    { key: 'nguyen-anh', name: 'Nguyên Anh', threshold: 400_000,    minDaysAge: 150,  medalFloor: 'linh',  tribulation: { streakDays: 60, reconciles: 2 } },
-    { key: 'hoa-than',   name: 'Hóa Thần',   threshold: 1_200_000,  minDaysAge: 330,  medalFloor: 'huyen', tribulation: { streakDays: 90, reconciles: 4 } },
-    { key: 'luyen-hu',   name: 'Luyện Hư',   threshold: 3_000_000,  minDaysAge: 540,  medalFloor: 'huyen', tribulation: { streakDays: 120, reconciles: 6 } },
-    { key: 'hop-the',    name: 'Hợp Thể',    threshold: 7_000_000,  minDaysAge: 720,  medalFloor: 'dia',   tribulation: { streakDays: 150, reconciles: 9 } },
+    { key: 'truc-co',    name: 'Trúc Cơ',    threshold: 25_000,     minDaysAge: 14,   medalFloor: 'pham',  tribulation: { minDeposits: 1 } },
+    { key: 'ket-dan',    name: 'Kết Đan',    threshold: 135_000,    minDaysAge: 60,   medalFloor: 'linh',  tribulation: { streakDays: 30, goalPeriods: 1 } },
+    { key: 'nguyen-anh', name: 'Nguyên Anh', threshold: 480_000,    minDaysAge: 150,  medalFloor: 'linh',  tribulation: { streakDays: 60, reconciles: 2 } },
+    { key: 'hoa-than',   name: 'Hóa Thần',   threshold: 2_000_000,  minDaysAge: 330,  medalFloor: 'huyen', tribulation: { streakDays: 90, reconciles: 4 } },
+    { key: 'luyen-hu',   name: 'Luyện Hư',   threshold: 4_500_000,  minDaysAge: 540,  medalFloor: 'huyen', tribulation: { streakDays: 120, reconciles: 6 } },
+    { key: 'hop-the',    name: 'Hợp Thể',    threshold: 8_000_000,  minDaysAge: 720,  medalFloor: 'dia',   tribulation: { streakDays: 150, reconciles: 9 } },
     { key: 'dai-thua',   name: 'Đại Thừa',   threshold: 15_000_000, minDaysAge: 1000, medalFloor: 'dia',   tribulation: { streakDays: 180, reconciles: 12 } },
     { key: 'do-kiep',    name: 'Độ Kiếp',    threshold: 30_000_000, minDaysAge: 1460, medalFloor: 'thien', tribulation: { goalsCompleted: 3 } },
   ],
@@ -268,8 +270,8 @@ export const balance = {
     { id: 'dat-thanh-tam-nguyen', cat: 'tich-luy',  stat: 'goalsDone',    need: 1,   merit: 500,  medal: { id: 'medal-tt-tam-nguyen', name: 'Tâm Nguyện Châu', rarity: 'huyen' } },
     { id: 'truc-co-ky-thanh',     cat: 'canh-gioi', stat: 'realm',        need: 1,   merit: 250,  pill: 'ho-mach-dan' },
     { id: 'kim-dan-so-hien',      cat: 'canh-gioi', stat: 'realm',        need: 2,   merit: 500,  medal: { id: 'medal-tt-kim-dan', name: 'Kim Đan Lệnh', rarity: 'linh' } },
-    { id: 'nguyen-anh-xuat-khieu',cat: 'canh-gioi', stat: 'realm',        need: 3,   merit: 1000, pill: 'tien-pham-dan' },
-    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'tay-tuy-dan', phapTuong: 'pt-thanh-long-ngu-thien' },
+    { id: 'nguyen-anh-xuat-khieu',cat: 'canh-gioi', stat: 'realm',        need: 3,   merit: 1000, pill: 'ho-mach-dan' }, // D-40: tư chất khóa từ Nguyên Anh nên thưởng Hộ Mạch thay Tiến Phẩm
+    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'ho-mach-dan', phapTuong: 'pt-thanh-long-ngu-thien', nguyenThan: 'nt-thai-so-dao-thai' },
     { id: 'so-nhap-bao-cac',      cat: 'bao-cac',   stat: 'purchases',    need: 1,   merit: 30 },
     { id: 'ngu-thu-chi-su',       cat: 'bao-cac',   stat: 'pets',         need: 5,   merit: 200 },
     { id: 'than-thu-nhan-chu',    cat: 'bao-cac',   stat: 'thanPets',     need: 1,   merit: 500 },
@@ -279,8 +281,38 @@ export const balance = {
     { id: 'bach-nhat-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 100, merit: 300,  medal: { id: 'medal-tt-bach-nhat', name: 'Bách Nhật Bài', rarity: 'pham' } },
     { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' }, phapTuong: 'pt-cuu-vi-huyen-ho' },
     // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu khác → pháp tướng Hỗn Độn Thiên Đế.
-    { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, phapTuong: 'pt-hon-don-thien-de' },
+    { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, phapTuong: 'pt-hon-don-thien-de', nguyenThan: 'nt-hon-don-ban-co' },
   ],
+  /**
+   * D-40 — Nguyên Thần: mở khi lên Nguyên Anh, được quay MIỄN PHÍ đúng 1 lần (random crypto, lưu trước khi hiện).
+   * Nguyên Thần ngoài vòng quay chỉ có bằng cách mua (CH) hoặc thành tựu. Chỉ số ngẫu nhiên lúc nhận (statCount chỉ số,
+   * mỗi chỉ số +statRange), áp lên chỉ số gốc. Kỹ năng có tác dụng thật nhưng nhỏ: tỉ lệ độ kiếp (rateBonus, điểm %),
+   * cơ duyên Viên Mãn (vienManBonus), giảm tu vi mất khi bại (failLossCut), bớt đạo lôi kiếp (boltCut), không rớt cảnh giới
+   * (noDrop). Không tăng tốc tu luyện (INV-02). Chỉ Nguyên Thần đang dùng có tác dụng.
+   */
+  nguyenThan: {
+    unlockRealm: 'nguyen-anh',
+    tiers: [
+      { key: 'thuong',     name: 'Thường',     wheelRate: 0.78,  statCount: 2, statRange: [0.03, 0.06], color: '#cbd5e1' },
+      { key: 'hiem',       name: 'Hiếm',       wheelRate: 0.18,  statCount: 3, statRange: [0.05, 0.10], color: '#38bdf8' },
+      { key: 'su-thi',     name: 'Sử Thi',     wheelRate: 0.035, statCount: 4, statRange: [0.08, 0.15], color: '#a855f7' },
+      { key: 'than-thoai', name: 'Thần Thoại', wheelRate: 0.005, statCount: 5, statRange: [0.12, 0.22], color: '#f59e0b' },
+      { key: 'doc-nhat',   name: 'Độc Nhất',   wheelRate: 0,     statCount: 5, statRange: [0.20, 0.30], color: '#f472b6' },
+    ],
+    roster: [
+      { id: 'nt-thanh-moc',           tier: 'thuong',     source: 'wheel',       skill: { failLossCut: 0.1 } },
+      { id: 'nt-huyen-thuy',          tier: 'thuong',     source: 'wheel',       skill: { vienManBonus: 0.02 } },
+      { id: 'nt-xich-hoa',            tier: 'thuong',     source: 'wheel',       skill: { rateBonus: 0.01 } },
+      { id: 'nt-loi-dinh-kiem-hon',   tier: 'hiem',       source: 'wheel',       skill: { rateBonus: 0.03, boltCut: 2 } },
+      { id: 'nt-bang-phach-tien-hon', tier: 'hiem',       source: 'wheel',       skill: { failLossCut: 0.25 } },
+      { id: 'nt-kim-bang-chien-hon',  tier: 'su-thi',     source: 'wheel',       skill: { rateBonus: 0.05, boltCut: 2 } },
+      { id: 'nt-huyet-ma-chien-hon',  tier: 'su-thi',     source: 'shop',        price: 30000, unlockRealm: 'nguyen-anh', skill: { vienManBonus: 0.08, rateBonus: 0.02 } },
+      { id: 'nt-thai-at-kim-tien',    tier: 'than-thoai', source: 'wheel',       skill: { rateBonus: 0.07, failLossCut: 0.4 } },
+      { id: 'nt-tu-vi-de-tinh',       tier: 'than-thoai', source: 'shop',        price: 80000, unlockRealm: 'hoa-than', skill: { rateBonus: 0.08, vienManBonus: 0.1 } },
+      { id: 'nt-thai-so-dao-thai',    tier: 'doc-nhat',   source: 'achievement', achievement: 'hoa-than-van-dao', skill: { rateBonus: 0.1, failLossCut: 0.5, noDrop: true } },
+      { id: 'nt-hon-don-ban-co',      tier: 'doc-nhat',   source: 'achievement', achievement: 'vien-man-dao-qua', skill: { rateBonus: 0.12, vienManBonus: 0.15, noDrop: true, boltCut: 3 } },
+    ],
+  },
   /** D-27: toàn bộ pháp tướng. source 'shop' = mua ở Tàng Bảo Các; 'achievement' = thưởng thành tựu đặc biệt. */
   phapTuong: [
     { id: 'pt-thanh-lien-kiem-tien',   name: 'Thanh Liên Kiếm Tiên',   chinese: '青莲剑仙', source: 'shop',        glow: '#7cc8ff' },

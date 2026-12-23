@@ -19,6 +19,7 @@ import {
   Pencil,
   Save,
   Shirt,
+  Sparkles,
   Sword,
   Watch,
   X,
@@ -32,6 +33,9 @@ import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameSty
 import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
 import {STAT_KEYS, statsOfGear} from '../config/chiSo';
 import {ChiSoPanel} from './hoSo/ChiSoPanel';
+import {NguyenThanPanel} from './hoSo/NguyenThanPanel';
+import {nguyenThanDef, nguyenThanImage, tierInfo} from '../config/nguyenThan';
+import {canSpin, equippedNguyenThan} from '../data/nguyenThan';
 import {subRealmLabel} from '../data/tuLuyen';
 import type {RootPillResult} from '../data/repository';
 import {rateFromSnapshot} from '../data/supabaseLogic';
@@ -44,7 +48,7 @@ import {TaiKhoanPanel} from './hoSo/TaiKhoanPanel';
  * D-22 — Màn Hồ sơ dựng theo màn "Nhân Vật" (CharacterView) của SIU Chinese:
  * tab Thông Tin Nhân Vật / Túi Đồ / Danh Hiệu / Khung Avatar (+ tab Tài khoản giữ chức năng cũ).
  */
-type HoSoTab = 'info' | 'inventory' | 'thanh-tuu' | 'xep-hang' | 'pets' | 'account' | 'admin';
+type HoSoTab = 'info' | 'inventory' | 'thanh-tuu' | 'xep-hang' | 'pets' | 'nguyen-than' | 'account' | 'admin';
 /** D-35: Hồ sơ còn 4 tab con, khớp 4 mục trong menu ảnh đại diện. Ngoại trang, khung, nền, pháp tướng đổi ở Túi Đồ
  *  (trước bị lặp ở tab Ngoại hình); danh hiệu ở Thành tựu; Linh Thú đổi từ ô Linh Thú; Tài khoản mở từ menu. */
 const LEGACY: Record<string, HoSoTab> = {outfits: 'inventory', frames: 'inventory', backgrounds: 'inventory', titles: 'thanh-tuu'};
@@ -237,7 +241,7 @@ export function HoSoScreen() {
           </button>
         ))}
       </div>
-      {(tab === 'pets' || tab === 'account' || tab === 'admin') && (
+      {(tab === 'pets' || tab === 'nguyen-than' || tab === 'account' || tab === 'admin') && (
         <div className="-mt-1 flex items-center justify-between">
           <button onClick={() => setTab('info')} className="flex items-center gap-1 text-xs font-semibold text-[#3FA38A]">
             <ChevronLeft className="h-4 w-4" /> Về Nhân vật
@@ -329,7 +333,26 @@ export function HoSoScreen() {
               </div>
               <div className="flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
-            <div className="relative flex items-center gap-8">
+            <div className="relative flex items-center gap-4">
+              {/* D-40: ô Nguyên Thần (mở từ Nguyên Anh) */}
+              {(() => {
+                const nt = nguyenThanDef(equippedNguyenThan(snapshot)?.id);
+                return (
+                  <button type="button" onClick={() => setTab('nguyen-than')} className="flex flex-col items-center gap-1.5" title="Nguyên Thần">
+                    <div
+                      className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 bg-black ${canSpin(snapshot) ? 'nt-moi' : ''}`}
+                      style={{borderColor: nt ? tierInfo(nt.tier).color : 'rgba(251,191,36,0.35)'}}
+                    >
+                      {nt ? (
+                        <img src={nguyenThanImage(nt.id)} alt="" className="h-full w-full object-cover" style={{mixBlendMode: 'screen'}} />
+                      ) : (
+                        <Sparkles className="h-7 w-7 text-amber-300/50" />
+                      )}
+                    </div>
+                    <span className="max-w-[7rem] truncate text-[10px] text-amber-200">{nt ? nt.name : canSpin(snapshot) ? 'Quay Nguyên Thần!' : 'Nguyên Thần'}</span>
+                  </button>
+                );
+              })()}
               {/* D-27: ô Pháp Tướng (thay chỗ Pháp Bảo "sắp ra mắt"): pháp tướng đang dùng, bấm để đổi ở Túi Đồ */}
               <button
                 type="button"
@@ -446,6 +469,8 @@ export function HoSoScreen() {
           </div>
         </div>
       )}
+
+      {tab === 'nguyen-than' && <NguyenThanPanel />}
 
       {tab === 'pets' && (
         <div className="space-y-3">

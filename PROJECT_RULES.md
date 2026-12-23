@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.30 — 23/12/2026
+> Phiên bản: 0.31 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -21,14 +21,14 @@
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24) và cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39). Không mua may mắn bằng tiền thật hay quảng cáo.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) và Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40, không có kỹ năng giảm phạt); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -231,3 +231,13 @@ Quy tắc khi dùng nhiều AI:
 - Lôi kiếp 35–50 giây (`tribulationPlan`): 55% theo cảnh giới đích, 45% theo tư chất; mỗi ~3,2 giây một đạo, đánh lần lượt từ trên, chéo trái/phải, ngang trái/phải và 3 đạo hội tụ (ảnh Gemini 23/12 trong `public/assets/ngoai-hinh/loi-kiep/`: cheo-tim, cheo-vang, ngang-tim, ngang-vang, hoi-tu-tim, no-set). Kết quả vẫn lưu ngay khi bấm (INV-04), lôi kiếp chỉ là trình diễn; admin có nút tua nhanh.
 - Hồ sơ → Nhân vật có bảng Chỉ Số như SIU: Khí Huyết, Lực Lượng (cân), Phòng Thủ (−% sát thương), Tốc Độ (× hành động), Chí Mạng (% bạo kích), Hấp Thu, hệ số tư chất, hệ số tiến cấp, số lần Viên Mãn và % chỉ số tăng khi đột phá cảnh giới kế. Chỉ để hiển thị (chiến đấu làm sau).
 - Lưu Viên Mãn: dòng ẩn `vien-man-<realmKey>` trong inventory, `meta.vienMan = {hit, chosen (null/true/false), done}`. Không cần migration.
+
+### 6u. Lộ trình cày lâu hơn, khóa chặt tư chất từ Nguyên Anh, Nguyên Thần (D-40, Sponsor yêu cầu 23/12/2026)
+- Lộ trình: KHÔNG bật khóa tuổi đạo (`requireAgeAndTribulation` vẫn tắt) — đủ tu vi + đan + vật phẩm là được độ kiếp. Thời gian cày dài ra nhờ nâng ngưỡng tu vi: Trúc Cơ 25.000 · Kết Đan 135.000 · Nguyên Anh 480.000 · Hóa Thần 2.000.000 · Luyện Hư 4.500.000 · Hợp Thể 8.000.000 · Đại Thừa 15 triệu · Độ Kiếp 30 triệu (2 mốc cuối giữ nguyên). Mốc tham chiếu: số dư ~50 triệu, tư chất Hoàng ≈ 5.400 tu vi/ngày → Trúc Cơ ~5 ngày, Kết Đan ~25 ngày, Nguyên Anh ~3 tháng, Hóa Thần ~1 năm, Luyện Hư ~2,3 năm, Hợp Thể ~4 năm. Số dư lớn hơn nhanh hơn theo căn bậc hai; tư chất Thần nhanh ~1,9 lần.
+- Từ Nguyên Anh tư chất khóa chặt: không đan dược nào đổi được, kể cả khi admin bỏ qua điều kiện. Thưởng thành tựu "Nguyên Anh Xuất Khiếu" và "Hóa Thần Vấn Đạo" đổi Tiến Phẩm / Tẩy Tủy Đan thành Hộ Mạch Đan.
+- Nguyên Thần: lên Nguyên Anh thì mở, mỗi người được quay MIỄN PHÍ đúng 1 lần (random crypto, lưu trước khi vòng quay chạy — INV-03/04). Đột phá không cho thêm Nguyên Thần miễn phí nào khác; Nguyên Thần khác chỉ có bằng cách mua (CH) hoặc nhận từ thành tựu.
+- 5 bậc (`balance.nguyenThan.tiers`): Thường (78%, 2 chỉ số +3–6%), Hiếm (18%, 3 chỉ số +5–10%), Sử Thi (3,5%, 4 chỉ số +8–15%), Thần Thoại (0,5%, 5 chỉ số +12–22%), Độc Nhất (không quay ra, 5 chỉ số +20–30%). Chỉ số random lúc nhận, cộng % vào chỉ số gốc.
+- 11 Nguyên Thần (ảnh Gemini `public/assets/ngoai-hinh/nguyen-than/`): vòng quay — Thanh Mộc, Huyền Thủy, Xích Hỏa (Thường), Lôi Đình Kiếm Hồn, Băng Phách Tiên Hồn (Hiếm), Kim Bằng Chiến Hồn (Sử Thi), Thái Ất Kim Tiên (Thần Thoại); mua — Huyết Ma Chiến Hồn 30.000 CH (từ Nguyên Anh), Tử Vi Đế Tinh 80.000 CH (từ Hóa Thần); thành tựu — Thái Sơ Đạo Thai (Hóa Thần Vấn Đạo), Hỗn Độn Bàn Cổ (Viên Mãn Đạo Quả). Thành tựu đã nhận trước D-40 được cấp bù khi tải dữ liệu.
+- Kỹ năng có tác dụng thật nhưng nhỏ, chỉ của Nguyên Thần đang dùng: + tỉ lệ độ kiếp (điểm %, vẫn trần 95%), + cơ duyên Viên Mãn, giảm % tu vi mất khi bại, bớt đạo lôi kiếp, "Đạo cơ tổn hại không rớt cảnh giới" (chỉ 2 Độc Nhất). KHÔNG tăng tốc tu luyện (INV-02). Mỗi kỹ năng có ghi sẵn tác dụng chiến đấu, bật khi làm chiến đấu.
+- Nguyên Thần bán bằng CH không có kỹ năng giảm phạt (INV-10). Giao diện: thẻ mời quay ở Động phủ và màn Đột phá, Hồ sơ → ô Nguyên Thần → bộ sưu tập theo bậc (bấm để dùng, mua, xem cách nhận), Chỉ Số cộng % Nguyên Thần. Mỗi bậc một kiểu thẻ: Thường viền bạc, Hiếm lam, Sử Thi tím nhịp sáng, Thần Thoại vàng kim tia sáng xoay, Độc Nhất viền cầu vồng xoay.
+- Lưu: dòng `nguyen-than-<id>` trong inventory (item_type 'souvenir', ẩn khỏi Túi đồ), `meta.nguyenThan = {id, source, rolls}`, `equipped` = đang dùng. Không cần migration. Admin có nút xóa Nguyên Thần để quay lại.

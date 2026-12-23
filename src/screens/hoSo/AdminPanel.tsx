@@ -220,6 +220,13 @@ export function AdminPanel() {
           <RotateCcw className="h-3.5 w-3.5" /> Đặt lại thành tựu đã nhận
         </button>
         <p className="text-[10.5px] text-[#F3EEE3]/45">Thưởng đã nhận (CH, đan, huân chương) vẫn giữ; huân chương đã có thì lần sau không cấp lại.</p>
+        <button
+          disabled={busy}
+          className={`${btn} flex w-full items-center justify-center gap-1.5`}
+          onClick={() => void run({kind: 'reset-nguyen-than'}, 'Đã xóa Nguyên Thần — quay lại được')}
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Xóa Nguyên Thần, cho quay lại (D-40)
+        </button>
       </Section>
     </div>
   );

@@ -105,6 +105,10 @@ interface AppStoreState {
   setTitle: (id: string | null) => Promise<void>;
   /** D-39: cảm ngộ / chọn Viên Mãn. */
   rollVienMan: () => Promise<void>;
+  /** D-40: Nguyên Thần. spin trả về mã Nguyên Thần quay được (null nếu lỗi). */
+  spinNguyenThan: () => Promise<string | null>;
+  buyNguyenThan: (id: string) => Promise<void>;
+  equipNguyenThan: (id: string | null) => Promise<void>;
   chooseVienMan: (chosen: boolean) => Promise<void>;
   /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
   setLeaderboardVisible: (show: boolean) => Promise<boolean>;
@@ -456,6 +460,31 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+  spinNguyenThan: async () => {
+    try {
+      const r = await repository.spinNguyenThanMock();
+      set({snapshot: r.snapshot});
+      return r.id;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+  buyNguyenThan: async (id) => {
+    try {
+      set({snapshot: await repository.buyNguyenThanMock(id)});
+      get().showToast('Đã thu phục Nguyên Thần');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
+  equipNguyenThan: async (id) => {
+    try {
+      set({snapshot: await repository.equipNguyenThanMock(id)});
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
   rollVienMan: async () => {
     try {
       set({snapshot: await repository.rollVienManMock()});

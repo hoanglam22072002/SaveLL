@@ -38,6 +38,8 @@ export interface AchievementDef {
   medal?: {id: string; name: string; rarity: MedalRarityKey};
   /** D-27: pháp tướng thưởng (không bán ở Tàng Bảo Các). */
   phapTuong?: string;
+  /** D-40: Nguyên Thần thưởng (cấp khi nhận thưởng và cấp bù khi tải dữ liệu). */
+  nguyenThan?: string;
 }
 
 export const ACHIEVEMENTS = balance.achievements as unknown as readonly AchievementDef[];

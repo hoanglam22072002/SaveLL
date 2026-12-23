@@ -3,6 +3,8 @@ import {balance} from '../../config/balance';
 import {characterStats, powerMult, tuChatStatMult} from '../../config/chiSo';
 import {classInfo, gradeInfo} from '../../config/linhCan';
 import {realmIdxOf, vienManDoneCount} from '../../data/tuLuyen';
+import {equippedNguyenThan, nguyenThanStatBonus} from '../../data/nguyenThan';
+import {nguyenThanDef} from '../../config/nguyenThan';
 import {formatNumber} from '../../lib/format';
 import {useAppStore} from '../../store/useAppStore';
 
@@ -14,7 +16,9 @@ export function ChiSoPanel() {
   const realmIdx = realmIdxOf(snapshot);
   const subIdx = Math.max(0, balance.subRealms.findIndex((r) => r.name === c.subRealmName));
   const vmDone = vienManDoneCount(snapshot);
-  const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone);
+  const ntb = nguyenThanStatBonus(snapshot);
+  const ntName = nguyenThanDef(equippedNguyenThan(snapshot)?.id)?.name;
+  const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone, ntb);
   const hasNext = realmIdx + 1 < balance.realms.length;
   const nextSt = hasNext ? characterStats(realmIdx + 1, 0, c.qiClass, c.qiGrade, [], vmDone) : null;
   const curBase = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, [], vmDone).total.khiHuyet;
@@ -62,6 +66,16 @@ export function ChiSoPanel() {
           <div className="text-[10px] text-[#F3EEE3]/50">Viên Mãn đã đạt</div>
           <div className="font-mono font-bold text-amber-200">
             {vmDone} lần{vmDone > 0 ? ` (+${Math.round(balance.breakthrough.vienMan.statBonus * 100 * vmDone)}%)` : ''}
+          </div>
+        </div>
+        <div className="col-span-2">
+          <div className="text-[10px] text-[#F3EEE3]/50">Nguyên Thần</div>
+          <div className="font-mono font-bold text-amber-200">
+            {ntName
+              ? `${ntName}: ${Object.entries(ntb)
+                  .map(([k, v]) => `${k === 'khiHuyet' ? 'KH' : k === 'lucLuong' ? 'LL' : k === 'phongThu' ? 'PT' : k === 'tocDo' ? 'TĐ' : 'CM'} +${((v ?? 0) * 100).toFixed(1).replace('.', ',')}%`)
+                  .join(' · ')}`
+              : 'Chưa có (mở từ Nguyên Anh)'}
           </div>
         </div>
         {nextSt && (

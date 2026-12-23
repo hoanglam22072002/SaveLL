@@ -3,6 +3,7 @@
  * Hàm thuần trên AppSnapshot để kho demo và kho Supabase dùng chung; random bằng crypto (INV-04: lưu trước khi hiện).
  */
 import {balance} from '../config/balance';
+import {activeSkill} from './nguyenThan';
 import {cryptoRandom, makeRootKey, parseRootKey, QI_CLASSES, QI_GRADES, rollSpiritRoot, type SpiritRootKey} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
 import type {InventoryItem, MedalRarityKey} from '../types';
@@ -32,9 +33,10 @@ export function tuChatSuccessMult(s: Pick<AppSnapshot, 'character'>): number {
 }
 
 /** D-39: tỉ lệ gặp Viên Mãn khi tới Đỉnh Phong. */
-export function vienManChance(s: Pick<AppSnapshot, 'character'>): number {
+export function vienManChance(s: Pick<AppSnapshot, 'character' | 'nguyenThan'>): number {
   const v = balance.breakthrough.vienMan;
-  return Math.min(1, v.chance[s.character.qiClass] + v.gradeBonus[s.character.qiGrade]);
+  // D-40: Nguyên Thần đang dùng có thể cộng cơ duyên Viên Mãn.
+  return Math.min(1, v.chance[s.character.qiClass] + v.gradeBonus[s.character.qiGrade] + (activeSkill(s).vienManBonus ?? 0));
 }
 
 export function vienManOf(s: AppSnapshot): VienManRecord | undefined {
@@ -92,7 +94,7 @@ export function tribulationPlan(s: AppSnapshot): {seconds: number; bolts: number
   const realmFrac = Math.min(1, Math.max(0, (nextIdx - 1) / Math.max(1, balance.realms.length - 2)));
   const classFrac = QI_CLASSES.indexOf(s.character.qiClass) / (QI_CLASSES.length - 1);
   const seconds = Math.round(t.minSec + (t.maxSec - t.minSec) * (t.realmWeight * realmFrac + (1 - t.realmWeight) * classFrac));
-  const bolts = Math.round(seconds / t.secPerBolt) + (atVienMan(s) ? t.vienManExtraBolts : 0);
+  const bolts = Math.max(6, Math.round(seconds / t.secPerBolt) + (atVienMan(s) ? t.vienManExtraBolts : 0) - (activeSkill(s).boltCut ?? 0));
   return {seconds, bolts};
 }
 
@@ -143,12 +145,18 @@ export function breakthroughStatus(s: AppSnapshot) {
   const bt = balance.breakthrough;
   const vienMan = atVienMan(s);
   // D-39: tỉ lệ = gốc cảnh giới × hệ số tư chất, tối thiểu minSuccessRate; Viên Mãn cộng thêm rateBonus.
-  const baseRate = Math.min(bt.maxSuccessRate, Math.max(bt.minSuccessRate, cfg.successRate * tuChatSuccessMult(s)) + (vienMan ? bt.vienMan.rateBonus : 0));
+  // D-40: Nguyên Thần đang dùng cộng thêm điểm % (vẫn kẹp trần maxSuccessRate).
+  const ntBonus = activeSkill(s).rateBonus ?? 0;
+  const baseRate = Math.min(
+    bt.maxSuccessRate,
+    Math.max(bt.minSuccessRate, cfg.successRate * tuChatSuccessMult(s)) + (vienMan ? bt.vienMan.rateBonus : 0) + ntBonus,
+  );
   return {
     next,
     pillId: cfg.pill,
     pillName,
     rawRate: cfg.successRate,
+    ntBonus,
     vienMan,
     baseRate,
     hoMachCount: hoMach,
@@ -256,9 +264,11 @@ export function planBreakthrough(
   // D-30: thất bại có 3 mức; chỉ mức nặng nhất có thể rớt và rớt tối đa 1 đại cảnh giới.
   const o = pickFailOutcome(rand());
   const floor = balance.realms[idx].threshold;
-  const canDrop = o.canDrop && idx > 0;
+  // D-40: kỹ năng Nguyên Thần — giảm tu vi mất (failLossCut), không rớt cảnh giới (noDrop).
+  const sk = activeSkill(s);
+  const canDrop = o.canDrop && idx > 0 && !sk.noDrop;
   const minTuvi = canDrop ? balance.realms[idx - 1].threshold : floor;
-  const raw = Math.floor(Math.max(0, tuvi - floor) * o.lossOfExcess + tuvi * o.lossOfTotal);
+  const raw = Math.floor((Math.max(0, tuvi - floor) * o.lossOfExcess + tuvi * o.lossOfTotal) * (1 - (sk.failLossCut ?? 0)));
   const loss = Math.min(raw, Math.max(0, tuvi - minTuvi));
   const dropped = canDrop && tuvi - loss < floor;
   const newIdx = dropped ? idx - 1 : idx;
@@ -296,7 +306,8 @@ export function planRootPill(
   rand: () => number = cryptoRandom,
   opts: {skipConditions?: boolean} = {},
 ) {
-  if (rootPillLocked(s) && !opts.skipConditions) return {ok: false as const, error: 'Từ Nguyên Anh trở lên tư chất đã định, không dùng được đan tư chất.'};
+  // D-40: từ Nguyên Anh khóa chặt tư chất — không đan nào đổi được, kể cả khi admin bỏ qua điều kiện.
+  if (rootPillLocked(s)) return {ok: false as const, error: 'Từ Nguyên Anh trở lên tư chất đã định, không đan dược nào đổi được.'};
   const pill = pillsOf(s.inventory, kind)[0];
   if (!pill) return {ok: false as const, error: 'Chưa có viên đan này.'};
   const cur = parseRootKey(s.character.spiritRootKey);

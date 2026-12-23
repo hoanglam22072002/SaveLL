@@ -1,4 +1,6 @@
 import {phapTuongDef} from '../config/phapTuong';
+import {nguyenThanDef} from '../config/nguyenThan';
+import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
 import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
@@ -112,6 +114,7 @@ export class SupabaseRepository implements Repository {
 
   private starterTried = false;
   private phapTuongBackfillTried = false;
+  private ntGrantFailed = false;
 
   async getSnapshot(): Promise<AppSnapshot> {
     const now = Date.now();
@@ -136,7 +139,60 @@ export class SupabaseRepository implements Repository {
       }
       if (added) return buildSnapshot(await this.loadRows(now), now);
     }
+    // D-40: Nguyên Thần thưởng thành tựu còn thiếu → cấp (chỉ số random crypto, lưu trước khi hiện).
+    const ntMiss = rows.character && !this.ntGrantFailed ? missingAchievementNguyenThan(snap) : [];
+    if (ntMiss.length) {
+      let added = 0;
+      for (const d of ntMiss) {
+        const r = await this.db.from('inventory').insert({item_id: `${NGUYEN_THAN_PREFIX}${d.id}`, item_type: 'souvenir', equipped: false, meta: grantMeta(d, cryptoRandom)});
+        if (r.error && r.error.code !== '23505') this.ntGrantFailed = true;
+        else added += 1;
+      }
+      if (added) return buildSnapshot(await this.loadRows(now), now);
+    }
     return snap;
+  }
+
+  /** D-40: quay Nguyên Thần — random crypto, LƯU trước khi giao diện chạy vòng quay (INV-04). */
+  async spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planSpin(buildSnapshot(rows, now), cryptoRandom);
+    if (!plan.ok) throw new Error(plan.error);
+    const r = await this.db
+      .from('inventory')
+      .insert({item_id: `${NGUYEN_THAN_PREFIX}${plan.def.id}`, item_type: 'souvenir', equipped: plan.equip, meta: plan.meta});
+    if (r.error) fail('Lưu Nguyên Thần', r.error);
+    return {snapshot: await this.getSnapshot(), id: plan.def.id};
+  }
+
+  async buyNguyenThanMock(id: string): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const a = adminFlags();
+    const plan = planBuyNguyenThan(buildSnapshot(rows, now), id, meritTotal(rows), a.enabled && a.freeShop, cryptoRandom);
+    if (!plan.ok) throw new Error(plan.error);
+    const r = await this.db.from('inventory').insert({item_id: `${NGUYEN_THAN_PREFIX}${id}`, item_type: 'souvenir', equipped: false, meta: plan.meta});
+    if (r.error) fail('Mua Nguyên Thần', r.error);
+    if (plan.cost > 0) {
+      const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: `${NGUYEN_THAN_PREFIX}${id}`});
+      if (l.error) {
+        await this.db.from('inventory').delete().eq('item_id', `${NGUYEN_THAN_PREFIX}${id}`);
+        fail('Trừ điểm cống hiến', l.error);
+      }
+    }
+    return this.getSnapshot();
+  }
+
+  async equipNguyenThanMock(id: string | null): Promise<AppSnapshot> {
+    await this.requireCharacter(Date.now());
+    const off = await this.db.from('inventory').update({equipped: false}).like('item_id', `${NGUYEN_THAN_PREFIX}%`).eq('equipped', true);
+    if (off.error) fail('Đổi Nguyên Thần', off.error);
+    if (id) {
+      const on = await this.db.from('inventory').update({equipped: true}).eq('item_id', `${NGUYEN_THAN_PREFIX}${id}`);
+      if (on.error) fail('Đổi Nguyên Thần', on.error);
+    }
+    return this.getSnapshot();
   }
 
   private async requireCharacter(now: number): Promise<DbRows> {
@@ -553,6 +609,7 @@ export class SupabaseRepository implements Repository {
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
         phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
+        nguyenThanName: def.nguyenThan ? nguyenThanDef(def.nguyenThan)?.name ?? null : null,
       },
     };
   }
@@ -658,6 +715,12 @@ export class SupabaseRepository implements Repository {
       case 'reset-achievements': {
         const d = await this.db.from('inventory').delete().like('item_id', 'thanh-tuu-%');
         if (d.error) fail('Đặt lại thành tựu', d.error);
+        break;
+      }
+      case 'reset-nguyen-than': {
+        const d = await this.db.from('inventory').delete().like('item_id', `${NGUYEN_THAN_PREFIX}%`);
+        if (d.error) fail('Đặt lại Nguyên Thần', d.error);
+        this.ntGrantFailed = true; // không cấp bù lại ngay trong phiên này
         break;
       }
     }

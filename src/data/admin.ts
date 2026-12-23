@@ -53,7 +53,8 @@ export type AdminAction =
   | {kind: 'set-root'; rootKey: string}
   | {kind: 'add-days'; days: number}
   | {kind: 'set-streak'; days: number}
-  | {kind: 'reset-achievements'};
+  | {kind: 'reset-achievements'}
+  | {kind: 'reset-nguyen-than'};
 
 export const PILL_IDS = balance.shop.catalog.filter((i) => i.type === 'pill').map((i) => i.id);
 

@@ -72,10 +72,10 @@ describe('D-39 Đỉnh Phong, Viên Mãn, độ kiếp theo tư chất', () => {
 
   it('tới Đỉnh Phong mới cảm ngộ Viên Mãn, kết quả theo tỉ lệ tư chất', () => {
     const s = ready();
-    s.character.cultivationXp = 19_999;
+    s.character.cultivationXp = balance.realms[1].threshold - 1;
     expect(needsVienManRoll(s)).toBe(false);
     expect(planVienManRoll(s, seq(0)).ok).toBe(false);
-    s.character.cultivationXp = 20_000;
+    s.character.cultivationXp = balance.realms[1].threshold;
     expect(needsVienManRoll(s)).toBe(true);
     const hit = planVienManRoll(s, seq(0));
     const miss = planVienManRoll(s, seq(0.999));
@@ -85,7 +85,7 @@ describe('D-39 Đỉnh Phong, Viên Mãn, độ kiếp theo tư chất', () => {
 
   it('chọn tu tới Viên Mãn: phải đủ tu vi Viên Mãn, đạt thì hiện Viên Mãn và tỉ lệ +10%', () => {
     const s = ready();
-    s.character.cultivationXp = 20_000;
+    s.character.cultivationXp = balance.realms[1].threshold;
     s.vienMan = [{realmKey: s.character.realmKey, hit: true, chosen: true, done: false}];
     expect(breakthroughStatus(s)!.ready).toBe(false);
     const before = breakthroughStatus(s)!.baseRate;
@@ -158,16 +158,16 @@ describe('D-30 độ kiếp thất bại có thể rớt cảnh giới (sửa IN
     const p = planBreakthrough(at('nguyen-anh', 1_300_000, 'hoa-than-dan'), false, seq(0.99, 0.1), {skipConditions: true});
     if (!p.ok) throw new Error(p.error);
     expect(p.failName).toBe('Kinh mạch chấn động');
-    expect(p.tuviLoss).toBe(45_000);
+    expect(p.tuviLoss).toBe(41_000); // 5% × (1.300.000 − 480.000)
     expect(p.dropped).toBe(false);
     expect(p.newRealmKey).toBe('nguyen-anh');
   });
 
   it('rớt tối đa 1 đại cảnh giới: tu vi không xuống dưới ngưỡng cảnh giới liền dưới', () => {
-    const p = planBreakthrough(at('hoa-than', 1_250_000, 'luyen-hu-dan'), false, seq(0.99, 0.99), {skipConditions: true});
+    const p = planBreakthrough(at('luyen-hu', 5_000_000, 'hop-the-dan'), false, seq(0.99, 0.99), {skipConditions: true});
     if (!p.ok) throw new Error(p.error);
-    expect(p.tuviLoss).toBe(850_000);
-    expect(p.newRealmKey).toBe('nguyen-anh');
+    expect(p.tuviLoss).toBe(3_000_000); // 70% = 3,5 tr nhưng không xuống dưới ngưỡng Hóa Thần 2 tr
+    expect(p.newRealmKey).toBe('hoa-than');
   });
 
   it('Luyện Khí không có cảnh giới để rớt', () => {
