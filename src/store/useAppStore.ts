@@ -103,6 +103,9 @@ interface AppStoreState {
   claimAchievement: (id: string) => Promise<AchievementClaimResult | null>;
   /** D-36: chọn / bỏ danh hiệu đang dùng. */
   setTitle: (id: string | null) => Promise<void>;
+  /** D-39: cảm ngộ / chọn Viên Mãn. */
+  rollVienMan: () => Promise<void>;
+  chooseVienMan: (chosen: boolean) => Promise<void>;
   /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
   setLeaderboardVisible: (show: boolean) => Promise<boolean>;
   exportJsonMock: () => Promise<string>;
@@ -453,6 +456,21 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+  rollVienMan: async () => {
+    try {
+      set({snapshot: await repository.rollVienManMock()});
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
+  chooseVienMan: async (chosen) => {
+    try {
+      set({snapshot: await repository.chooseVienManMock(chosen)});
+      get().showToast(chosen ? 'Đã chọn tu tới Viên Mãn' : 'Đã chọn đột phá ngay');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
   setTitle: async (id) => {
     try {
       const next = await repository.setTitleMock(id);

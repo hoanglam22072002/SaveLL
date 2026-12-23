@@ -26,6 +26,8 @@ export interface BreakthroughResult {
   /** D-30: tên mức thất bại và có rớt đại cảnh giới không. */
   failName?: string | null;
   dropped?: boolean;
+  /** D-39: đột phá thành công từ Viên Mãn. */
+  vienMan?: boolean;
 }
 export interface RootPillResult {
   success: boolean;
@@ -34,6 +36,15 @@ export interface RootPillResult {
   newKey: string;
 }
 export type RootPillKind = 'tien-pham-dan' | 'tay-tuy-dan';
+
+/** D-39 */
+export interface VienManRecord {
+  realmKey: string;
+  hit: boolean;
+  /** null = chưa chọn; true = tu tới Viên Mãn; false = đột phá ngay. */
+  chosen: boolean | null;
+  done: boolean;
+}
 
 export interface AppSnapshot {
   /** true khi đã đăng nhập nhưng chưa có nhân vật — giao diện dẫn sang Khai Linh (US-42). */
@@ -54,6 +65,8 @@ export interface AppSnapshot {
   withdrawContext: WithdrawContext;
   /** D-25: thành tựu đã nhận thưởng. */
   claimedAchievements?: {id: string; claimedAt: string}[];
+  /** D-39: cảm ngộ Viên Mãn theo từng đại cảnh giới (hit = gặp Viên Mãn, chosen = chọn tu tới Viên Mãn, done = đã đột phá từ Viên Mãn). */
+  vienMan?: VienManRecord[];
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
   equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
@@ -121,6 +134,10 @@ export interface Repository {
   claimAchievementMock(id: string): Promise<{snapshot: AppSnapshot; result: AchievementClaimResult}>;
   /** D-36: chọn danh hiệu đang dùng (chỉ trong số thành tựu đã nhận); null = bỏ danh hiệu. */
   setTitleMock(id: string | null): Promise<AppSnapshot>;
+  /** D-39: cảm ngộ Viên Mãn khi tới Đỉnh Phong (random crypto, lưu trước khi hiện). */
+  rollVienManMock(): Promise<AppSnapshot>;
+  /** D-39: gặp Viên Mãn — chọn tu tới Viên Mãn (true) hoặc bỏ, đột phá ngay (false). */
+  chooseVienManMock(chosen: boolean): Promise<AppSnapshot>;
   exportJsonMock(): Promise<string>;
   importJsonMock(rawJson: string): Promise<AppSnapshot>;
   resetDemoData(): Promise<AppSnapshot>;

@@ -422,6 +422,24 @@
 .lk-thanh-cong { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); mix-blend-mode: screen; animation: ptSang 2.4s ease-in-out infinite; }
 .lk-that-bai { position: absolute; left: 50%; top: 50%; width: 220px; max-width: none; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .lk-set, .lk-tran, .lk-vong-no, .lk-thanh-cong { animation: none; } .lk-set { opacity: 0.85; } .lk-vong-no { opacity: 0.6; } }
+
+/* D-39 — lôi kiếp 35–50 giây, nhiều đạo sét từ nhiều phía đánh vào người */
+.lk-strike { position: absolute; max-width: none; pointer-events: none; opacity: 0; animation: lkDanh 1.15s ease-out forwards; filter: brightness(1.15) drop-shadow(0 0 10px rgba(196,181,253,0.9)) drop-shadow(0 0 24px rgba(139,92,246,0.6)); }
+.lk-b-top { top: 0; left: 50%; height: 72%; width: auto; translate: -50% 0; }
+.lk-b-hoitu { top: 14%; left: 50%; height: 74%; width: auto; translate: -50% 0; }
+.lk-b-tl { top: 15%; left: -56%; width: 110%; height: auto; }
+.lk-b-tr { top: 15%; right: -56%; width: 110%; height: auto; }
+.lk-b-l { top: 60%; left: -44%; width: 112%; height: auto; }
+.lk-b-r { top: 60%; right: -44%; width: 112%; height: auto; }
+.lk-vang { filter: hue-rotate(135deg) saturate(1.5) brightness(1.1) drop-shadow(0 0 14px rgba(252,211,77,0.8)); }
+@keyframes lkDanh { 0% { opacity: 0; } 8% { opacity: 1; } 18% { opacity: 0.35; } 26% { opacity: 1; } 62% { opacity: 0; } 100% { opacity: 0; } }
+.lk-impact { position: absolute; left: 50%; top: 38%; width: 230px; max-width: none; pointer-events: none; mix-blend-mode: screen; opacity: 0; translate: -50% -50%; animation: lkTrung 1s ease-out 0.12s forwards; }
+@keyframes lkTrung { 0% { opacity: 0; scale: 0.4; } 15% { opacity: 1; scale: 0.9; } 70% { opacity: 0; scale: 1.25; } 100% { opacity: 0; scale: 1.25; } }
+.lk-chop-trang { position: absolute; inset: 0; background: #ede9fe; opacity: 0; pointer-events: none; animation: lkChop 0.6s ease-out 0.1s forwards; }
+@keyframes lkChop { 0% { opacity: 0; } 20% { opacity: 0.55; } 100% { opacity: 0; } }
+.lk-rung { animation: lkRung 0.45s ease-in-out 0.1s; }
+@keyframes lkRung { 0%, 100% { translate: 0 0; } 20% { translate: -6px 3px; } 40% { translate: 5px -4px; } 60% { translate: -4px 2px; } 80% { translate: 3px -1px; } }
+@media (prefers-reduced-motion: reduce) { .lk-rung, .lk-chop-trang { animation: none; } .lk-strike, .lk-impact { animation-duration: 0.01s; opacity: 0.8; } }
 /* D-32 (chỉnh 22/12) — có pháp tướng: khí tràng thu gọn quanh người, nhạt bớt */
 .tc-fx-gon .tc-khi-trang { width: 225px; bottom: -6px; opacity: calc(var(--tc-i, 1) * 0.72); }
 .tc-fx-gon.tc-fx-3 .tc-khi-trang, .tc-fx-gon.tc-fx-4 .tc-khi-trang { width: 245px; bottom: -8px; }

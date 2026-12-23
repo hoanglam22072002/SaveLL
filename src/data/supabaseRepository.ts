@@ -2,8 +2,8 @@ import {phapTuongDef} from '../config/phapTuong';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
 import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
-import {planBreakthrough, planRootPill} from './tuLuyen';
-import {AVATAR_ITEM_ID, normalizedType, realmIndexOfKey} from './supabaseLogic';
+import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLuyen';
+import {AVATAR_ITEM_ID, dbSubRealm, normalizedType, realmIndexOfKey, VIEN_MAN_PREFIX} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
 import {balance} from '../config/balance';
@@ -388,11 +388,18 @@ export class SupabaseRepository implements Repository {
     if (plan.success) {
       const e = await this.db.from('cultivation_events').insert({kind: 'breakthrough', delta: 0, at: iso});
       if (e.error) fail('Ghi đột phá', e.error);
-      const u = await this.db.from('characters').update({realm: plan.newRealmKey, sub_realm: plan.subIndex, updated_at: iso}).eq('user_id', uid);
+      const u = await this.db.from('characters').update({realm: plan.newRealmKey, sub_realm: dbSubRealm(plan.subIndex), updated_at: iso}).eq('user_id', uid);
       if (u.error) fail('Cập nhật cảnh giới', u.error);
       if (plan.medal) {
         const m = await this.db.from('medals').insert({medal_id: plan.medal.medalId, rarity: plan.medal.rarity, from_realm: plan.newRealmKey});
         if (m.error) fail('Nhận huân chương', m.error);
+      }
+      if (plan.vienManDone) {
+        const v = await this.db
+          .from('inventory')
+          .update({meta: {vienMan: {hit: true, chosen: true, done: true}}})
+          .eq('item_id', `${VIEN_MAN_PREFIX}${plan.fromRealm}`);
+        if (v.error) fail('Ghi Viên Mãn', v.error);
       }
     } else if (plan.tuviLoss > 0) {
       const e = await this.db.from('cultivation_events').insert({kind: 'penalty', delta: -plan.tuviLoss, at: iso});
@@ -401,7 +408,7 @@ export class SupabaseRepository implements Repository {
         .from('characters')
         .update({
           cultivation: Number(rows.character!.cultivation) - plan.tuviLoss,
-          sub_realm: plan.subIndex,
+          sub_realm: dbSubRealm(plan.subIndex),
           // D-30: Đạo cơ tổn hại có thể rớt 1 đại cảnh giới.
           ...(plan.dropped ? {realm: plan.newRealmKey} : {}),
           updated_at: iso,
@@ -421,8 +428,38 @@ export class SupabaseRepository implements Repository {
         medalName: medal,
         failName: plan.failName,
         dropped: plan.dropped,
+        vienMan: plan.success && plan.vienManDone,
       },
     };
+  }
+
+  /** D-39: cảm ngộ Viên Mãn — random crypto, LƯU dòng ẩn trước khi giao diện hiện kết quả (INV-04). */
+  async rollVienManMock(): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planVienManRoll(buildSnapshot(rows, now), outcomeRand(adminFlags().breakOutcome));
+    if (!plan.ok) return buildSnapshot(rows, now);
+    const r = await this.db.from('inventory').insert({
+      item_id: `${VIEN_MAN_PREFIX}${plan.record.realmKey}`,
+      item_type: 'souvenir',
+      equipped: false,
+      meta: {vienMan: {hit: plan.record.hit, chosen: null, done: false}},
+    });
+    if (r.error && r.error.code !== '23505') fail('Cảm ngộ Viên Mãn', r.error);
+    return this.getSnapshot();
+  }
+
+  async chooseVienManMock(chosen: boolean): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const rec = vienManOf(buildSnapshot(rows, now));
+    if (!rec?.hit) throw new Error('Cảnh giới này không có cơ duyên Viên Mãn.');
+    const r = await this.db
+      .from('inventory')
+      .update({meta: {vienMan: {hit: true, chosen, done: rec.done}}})
+      .eq('item_id', `${VIEN_MAN_PREFIX}${rec.realmKey}`);
+    if (r.error) fail('Chọn Viên Mãn', r.error);
+    return this.getSnapshot();
   }
 
   async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {
@@ -561,7 +598,7 @@ export class SupabaseRepository implements Repository {
     }
     const u = await this.db
       .from('characters')
-      .update({cultivation: to, sub_realm: realmInfo(to, realmIdx).subIndex, updated_at: iso})
+      .update({cultivation: to, sub_realm: dbSubRealm(realmInfo(to, realmIdx).subIndex), updated_at: iso})
       .eq('user_id', uid);
     if (u.error) fail('Cập nhật tu vi', u.error);
   }

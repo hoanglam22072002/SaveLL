@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.29 — 23/12/2026
+> Phiên bản: 0.30 — 23/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -21,7 +21,7 @@
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21) và tỉ lệ thành công đột phá (D-24). Không mua may mắn bằng tiền thật hay quảng cáo.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24) và cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
@@ -221,3 +221,13 @@ Quy tắc khi dùng nhiều AI:
 ### 6s. Pháp tướng không bị cắt ở Động phủ (D-38, Sponsor báo 23/12/2026)
 - Lỗi: D-35 hạ khung Động phủ xuống 300px trong khi pháp tướng cao dần theo cảnh giới (tới ~265px, đáy 92px) → cảnh giới cao (vd Hợp Thể Hậu kỳ) bị cắt mất đầu.
 - Sửa: khung Động phủ 340px; pháp tướng đáy 70px, cao `min(246, 200 + 5 × bậc cảnh giới + 3 × kỳ)` px, quầng sáng đáy 112px; pháp tướng mặc định theo cảnh giới tối đa 300px. Luôn nằm trong khung, vẫn tăng dần theo cảnh giới và Sơ/Trung/Hậu kỳ.
+
+### 6t. Đỉnh Phong, Viên Mãn tự chọn, độ kiếp khó theo tư chất, lôi kiếp 35–50 giây, bảng Chỉ Số (D-39, Sponsor yêu cầu 23/12/2026)
+- Tiểu cảnh giới thành 4 bậc: Sơ kỳ (0%) → Trung kỳ (33%) → Hậu kỳ (66%) → Đỉnh Phong (đủ 100% tu vi tới ngưỡng kế). Phải tới Đỉnh Phong mới đột phá đại cảnh giới. CSDL vẫn giới hạn `sub_realm` 0..2 nên code ghi tối đa 2; Đỉnh Phong luôn suy ra từ tu vi (không cần migration).
+- Viên Mãn: vừa tới Đỉnh Phong thì cảm ngộ 1 lần mỗi đại cảnh giới (random crypto, lưu trước khi hiện — INV-03/04). Tỉ lệ gặp theo tư chất `balance.breakthrough.vienMan.chance` (Hoàng 5%, Huyền 12%, Địa 25%, Thiên 45%, Thần 75%) + phẩm chất (Hạ 0, Trung +2, Thượng +5, Cực +10 điểm %).
+- Gặp Viên Mãn thì người chơi TỰ CHỌN: "Tu tới Viên Mãn" (cần thêm 25% khoảng tu vi của cảnh giới) hoặc "Đột phá ngay"; đổi ý được trước khi độ kiếp. Đột phá từ Viên Mãn: tỉ lệ +10 điểm %, lôi kiếp thêm 3 đạo, chỉ số gốc vĩnh viễn +5% mỗi lần.
+- Tỉ lệ độ kiếp = gốc cảnh giới × hệ số tư chất (`tuChatSuccessMult`: Hoàng 1; Huyền 0,7; Địa 0,4; Thiên 0,12; Thần 0,02 — Thần khó hơn Hoàng 98%) × phẩm chất (Hạ 1,05; Trung 1; Thượng 0,95; Cực 0,9), tối thiểu 0,5% khi không có Hộ Mạch Đan (kể cả bước Độ Kiếp cuối). Hộ Mạch Đan vẫn +15%, trần 95%. Thất bại theo D-30.
+- Bù lại, tư chất cao tiến cấp mạnh hơn: chỉ số gốc nhân (1 + `stats.realmBonus`)^(số đại cảnh giới đã vượt) — Hoàng 0, Huyền 3%, Địa 6%, Thiên 10%, Thần 18% mỗi cảnh giới.
+- Lôi kiếp 35–50 giây (`tribulationPlan`): 55% theo cảnh giới đích, 45% theo tư chất; mỗi ~3,2 giây một đạo, đánh lần lượt từ trên, chéo trái/phải, ngang trái/phải và 3 đạo hội tụ (ảnh Gemini 23/12 trong `public/assets/ngoai-hinh/loi-kiep/`: cheo-tim, cheo-vang, ngang-tim, ngang-vang, hoi-tu-tim, no-set). Kết quả vẫn lưu ngay khi bấm (INV-04), lôi kiếp chỉ là trình diễn; admin có nút tua nhanh.
+- Hồ sơ → Nhân vật có bảng Chỉ Số như SIU: Khí Huyết, Lực Lượng (cân), Phòng Thủ (−% sát thương), Tốc Độ (× hành động), Chí Mạng (% bạo kích), Hấp Thu, hệ số tư chất, hệ số tiến cấp, số lần Viên Mãn và % chỉ số tăng khi đột phá cảnh giới kế. Chỉ để hiển thị (chiến đấu làm sau).
+- Lưu Viên Mãn: dòng ẩn `vien-man-<realmKey>` trong inventory, `meta.vienMan = {hit, chosen (null/true/false), done}`. Không cần migration.

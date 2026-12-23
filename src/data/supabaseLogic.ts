@@ -126,6 +126,10 @@ export interface DbRows {
 const DAY_MS = 86_400_000;
 /** Dòng ẩn trong túi đồ giữ ảnh đại diện khi bảng characters chưa có cột avatar_url. */
 export const AVATAR_ITEM_ID = 'ho-so-anh-dai-dien';
+/** D-39: dòng ẩn lưu cảm ngộ Viên Mãn của từng đại cảnh giới (`vien-man-<realmKey>`, meta.vienMan). */
+export const VIEN_MAN_PREFIX = 'vien-man-';
+/** CSDL giới hạn sub_realm 0..2 (migration đầu); Đỉnh Phong (3) chỉ suy ra từ tu vi nên lưu tối đa 2. */
+export const dbSubRealm = (i: number) => Math.min(2, Math.max(0, i));
 /** Đồ lưu dự phòng dạng 'souvenir' khi CSDL chưa nhận loại mới (pill — D-24, phap-tuong — D-27): đọc lại đúng loại. */
 export function normalizedType(i: {item_type: InventoryType; meta?: InventoryMeta | null}): InventoryType {
   if (i.meta?.pillId) return 'pill';
@@ -322,7 +326,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const percent = rows.finance ? n(rows.finance.target_percent) : balance.goal.defaultPercent;
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
-  const isHidden = (id: string) => id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX);
+  const isHidden = (id: string) => id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX);
   const claimedAchievements = rows.inventory
     .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
     .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
@@ -466,6 +470,12 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
       reconcileCount: rows.balanceRecords.filter((r) => r.type === 'reconcile').length,
     },
     claimedAchievements,
+    vienMan: rows.inventory
+      .filter((i) => i.item_id.startsWith(VIEN_MAN_PREFIX))
+      .map((i) => {
+        const v = ((i.meta ?? {}) as {vienMan?: {hit?: boolean; chosen?: boolean | null; done?: boolean}}).vienMan ?? {};
+        return {realmKey: i.item_id.slice(VIEN_MAN_PREFIX.length), hit: Boolean(v.hit), chosen: typeof v.chosen === 'boolean' ? v.chosen : null, done: Boolean(v.done)};
+      }),
     equippedTitleId:
       rows.inventory.find((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX) && i.equipped)?.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length) ?? null,
     achievementHistory: historyFromRows(rows),
@@ -541,7 +551,7 @@ export function planCollect(rows: DbRows, now: number) {
     event: idle.gain > 0 ? {kind: 'idle' as const, delta: idle.gain, at: iso} : null,
     patch: {
       cultivation: tuviAfter,
-      sub_realm: realmInfo(tuviAfter, realmIdx).subIndex,
+      sub_realm: dbSubRealm(realmInfo(tuviAfter, realmIdx).subIndex),
       last_collect_at: iso,
       last_seen_at: new Date(idle.lastSeenAt).toISOString(),
       updated_at: iso,
@@ -599,7 +609,7 @@ export function planBalanceUpdate(
     patch: {
       ...(collect.patch ?? {last_seen_at: c.last_seen_at, updated_at: iso}),
       cultivation: tuviAfter,
-      sub_realm: realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex,
+      sub_realm: dbSubRealm(realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex),
     },
   };
 }
@@ -698,7 +708,7 @@ export function planToggleMission(rows: DbRows, key: DailyMissionKey, now: numbe
     patch: {
       streak_days: streak,
       cultivation: tuviAfter,
-      sub_realm: realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex,
+      sub_realm: dbSubRealm(realmInfo(tuviAfter, realmIndexOfKey(c.realm)).subIndex),
       updated_at: iso,
     },
     nowDone,

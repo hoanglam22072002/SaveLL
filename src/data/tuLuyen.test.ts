@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {createInitialMockSnapshot} from './mockData';
-import {breakthroughStatus, planBreakthrough, planRootPill, rollMedal} from './tuLuyen';
+import {balance} from '../config/balance';
+import {breakthroughStatus, needsVienManRoll, planBreakthrough, planRootPill, planVienManRoll, rollMedal, subRealmLabel, tribulationPlan, tuChatSuccessMult, vienManTarget} from './tuLuyen';
 import type {AppSnapshot} from './repository';
 
 const seq = (...xs: number[]) => () => xs.shift() ?? 0;
@@ -40,7 +41,8 @@ describe('D-24 đột phá bằng đan dược', () => {
     const p = planBreakthrough(ready(), true, seq(0.99));
     expect(p.ok && p.success).toBe(false);
     if (!p.ok) return;
-    expect(p.rate).toBeCloseTo(0.95, 9);
+    // D-39: tỉ lệ = gốc 80% × tư chất Huyền Thượng (0,7 × 0,95) + Hộ Mạch 15%.
+    expect(p.rate).toBeCloseTo(0.8 * 0.7 * 0.95 + 0.15, 9);
     expect(p.consume).toHaveLength(2);
     expect(p.newRealmKey).toBe('luyen-khi');
     expect(p.tuviLoss).toBe(1250);
@@ -49,6 +51,63 @@ describe('D-24 đột phá bằng đan dược', () => {
   it('huân chương không trùng cái đã có', () => {
     const m = rollMedal('thien', ['medal-thien-1'], seq(0, 0));
     expect(m?.medalId).toBe('medal-thien-2');
+  });
+});
+
+describe('D-39 Đỉnh Phong, Viên Mãn, độ kiếp theo tư chất', () => {
+  it('Thần Cực khó hơn Hoàng ~98%, nhưng không dưới 0,5% khi không có Hộ Mạch Đan', () => {
+    const s = ready();
+    s.character.qiClass = 'hoang';
+    s.character.qiGrade = 'trung';
+    const hoang = breakthroughStatus(s)!.baseRate;
+    s.character.qiClass = 'than';
+    s.character.qiGrade = 'cuc';
+    expect(tuChatSuccessMult(s)).toBeCloseTo(0.02 * 0.9, 9);
+    expect(breakthroughStatus(s)!.baseRate / hoang).toBeLessThan(0.03);
+    // Độ Kiếp (bước cuối) với tư chất Thần Cực vẫn giữ tối thiểu 0,5%.
+    s.character.realmKey = balance.realms[balance.realms.length - 2].key;
+    s.character.cultivationXp = balance.realms[balance.realms.length - 1].threshold;
+    expect(breakthroughStatus(s)!.baseRate).toBeGreaterThanOrEqual(balance.breakthrough.minSuccessRate);
+  });
+
+  it('tới Đỉnh Phong mới cảm ngộ Viên Mãn, kết quả theo tỉ lệ tư chất', () => {
+    const s = ready();
+    s.character.cultivationXp = 19_999;
+    expect(needsVienManRoll(s)).toBe(false);
+    expect(planVienManRoll(s, seq(0)).ok).toBe(false);
+    s.character.cultivationXp = 20_000;
+    expect(needsVienManRoll(s)).toBe(true);
+    const hit = planVienManRoll(s, seq(0));
+    const miss = planVienManRoll(s, seq(0.999));
+    expect(hit.ok && hit.record.hit).toBe(true);
+    expect(miss.ok && miss.record.hit).toBe(false);
+  });
+
+  it('chọn tu tới Viên Mãn: phải đủ tu vi Viên Mãn, đạt thì hiện Viên Mãn và tỉ lệ +10%', () => {
+    const s = ready();
+    s.character.cultivationXp = 20_000;
+    s.vienMan = [{realmKey: s.character.realmKey, hit: true, chosen: true, done: false}];
+    expect(breakthroughStatus(s)!.ready).toBe(false);
+    const before = breakthroughStatus(s)!.baseRate;
+    s.character.cultivationXp = vienManTarget(s)!;
+    expect(subRealmLabel(s)).toBe('Viên Mãn');
+    const st = breakthroughStatus(s)!;
+    expect(st.ready).toBe(true);
+    expect(st.baseRate).toBeCloseTo(Math.min(balance.breakthrough.maxSuccessRate, before + balance.breakthrough.vienMan.rateBonus), 9);
+    const p = planBreakthrough(s, false, seq(0, 0, 0));
+    expect(p.ok && p.success && p.vienManDone).toBe(true);
+  });
+
+  it('lôi kiếp kéo dài 35–50 giây, cảnh giới và tư chất cao thì lâu hơn', () => {
+    const s = ready();
+    s.character.qiClass = 'hoang';
+    const low = tribulationPlan(s);
+    expect(low.seconds).toBe(35);
+    s.character.qiClass = 'than';
+    s.character.realmKey = balance.realms[balance.realms.length - 2].key;
+    const high = tribulationPlan(s);
+    expect(high.seconds).toBe(50);
+    expect(high.bolts).toBeGreaterThan(low.bolts);
   });
 });
 

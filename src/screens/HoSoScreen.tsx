@@ -31,6 +31,8 @@ import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
 import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
 import {STAT_KEYS, statsOfGear} from '../config/chiSo';
+import {ChiSoPanel} from './hoSo/ChiSoPanel';
+import {subRealmLabel} from '../data/tuLuyen';
 import type {RootPillResult} from '../data/repository';
 import {rateFromSnapshot} from '../data/supabaseLogic';
 import {formatNumber} from '../lib/format';
@@ -256,7 +258,7 @@ export function HoSoScreen() {
               <div className="min-w-0">
                 <h2 className={`truncate text-base font-bold ${primaryText}`}>{character.daoName}</h2>
                 <p className="text-xs font-medium text-cyan-400">
-                  {character.realmName} ({character.subRealmName}) · <span className={secondary}>Tuổi đạo {formatNumber(character.daoAgeDays)} ngày</span>
+                  {character.realmName} ({subRealmLabel(snapshot)}) · <span className={secondary}>Tuổi đạo {formatNumber(character.daoAgeDays)} ngày</span>
                 </p>
                 <div className="mt-1.5">
                   {snapshot.equippedTitleId ? (
@@ -396,6 +398,7 @@ export function HoSoScreen() {
             )}
           </div>
 
+          {!snapshot.needsSetup && <ChiSoPanel />}
         </div>
       )}
 

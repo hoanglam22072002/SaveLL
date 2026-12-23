@@ -2,6 +2,7 @@ import {Backpack, BarChart3, Crown, Layers, LogOut, Trophy, User, UserCog} from 
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
+import {subRealmLabel} from '../data/tuLuyen';
 import {useAppStore} from '../store/useAppStore';
 import {AvatarFrame} from './AvatarFrame';
 import {DanhHieuBadge} from './DanhHieuBadge';
@@ -79,7 +80,7 @@ export function TopBar({title}: TopBarProps) {
             >
               <span className="max-w-full truncate text-[13px] leading-none font-semibold text-[#F3EEE3]">{c.daoName}</span>
               <span className="max-w-full truncate text-[10.5px] leading-none text-cyan-300/90">
-                {c.realmName} · {c.subRealmName}
+                {c.realmName} · {snapshot ? subRealmLabel(snapshot) : c.subRealmName}
               </span>
               {tc && (
                 <span
@@ -112,7 +113,7 @@ export function TopBar({title}: TopBarProps) {
                     <div className="min-w-0 overflow-hidden">
                       <h4 className="truncate text-sm font-bold">{c.daoName}</h4>
                       <p className="truncate text-[11px] text-cyan-300">
-                        {c.realmName} ({c.subRealmName})
+                        {c.realmName} ({snapshot ? subRealmLabel(snapshot) : c.subRealmName})
                       </p>
                       {tc && (
                         <span

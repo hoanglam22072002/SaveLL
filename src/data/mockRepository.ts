@@ -1,6 +1,6 @@
 import {phapTuongDef} from '../config/phapTuong';
 import {equippedFields, planDecompose, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
-import {planBreakthrough, planRootPill} from './tuLuyen';
+import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLuyen';
 import {balance} from '../config/balance';
 import {parseRootKey, rootKeyName} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
@@ -205,10 +205,14 @@ export class MockRepository implements Repository {
     const medals = this.state.medals.map((m) =>
       plan.medal && m.id === plan.medal.medalId ? {...m, owned: true, unlockedAt: new Date().toISOString()} : m,
     );
+    const vienMan = plan.success && plan.vienManDone
+      ? (this.state.vienMan ?? []).map((v) => (v.realmKey === plan.fromRealm ? {...v, done: true} : v))
+      : this.state.vienMan;
     this.state = {
       ...this.state,
       inventory,
       medals,
+      vienMan,
       character: {
         ...c,
         realmKey: realm.key,
@@ -220,8 +224,22 @@ export class MockRepository implements Repository {
     const medalName = plan.medal ? medals.find((m) => m.id === plan.medal!.medalId)?.name ?? null : null;
     return {
       snapshot: cloneSnapshot(this.state),
-      result: {success: plan.success, rate: plan.rate, realmName: realm.name, tuviLoss: plan.tuviLoss, medalName, failName: plan.failName, dropped: plan.dropped},
+      result: {success: plan.success, rate: plan.rate, realmName: realm.name, tuviLoss: plan.tuviLoss, medalName, failName: plan.failName, dropped: plan.dropped, vienMan: plan.success && plan.vienManDone},
     };
+  }
+
+  async rollVienManMock(): Promise<AppSnapshot> {
+    const a = adminFlags();
+    const plan = planVienManRoll(this.state, outcomeRand(a.breakOutcome));
+    if (plan.ok) this.state = {...this.state, vienMan: [...(this.state.vienMan ?? []), plan.record]};
+    return cloneSnapshot(this.state);
+  }
+
+  async chooseVienManMock(chosen: boolean): Promise<AppSnapshot> {
+    const rec = vienManOf(this.state);
+    if (!rec?.hit) throw new Error('Cảnh giới này không có cơ duyên Viên Mãn.');
+    this.state = {...this.state, vienMan: (this.state.vienMan ?? []).map((v) => (v === rec ? {...v, chosen} : v))};
+    return cloneSnapshot(this.state);
   }
 
   async useRootPillMock(kind: RootPillKind): Promise<{snapshot: AppSnapshot; result: RootPillResult}> {

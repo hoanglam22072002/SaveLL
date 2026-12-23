@@ -12,7 +12,8 @@ export const balance = {
     { key: 'dai-thua',   name: 'Đại Thừa',   threshold: 15_000_000, minDaysAge: 1000, medalFloor: 'dia',   tribulation: { streakDays: 180, reconciles: 12 } },
     { key: 'do-kiep',    name: 'Độ Kiếp',    threshold: 30_000_000, minDaysAge: 1460, medalFloor: 'thien', tribulation: { goalsCompleted: 3 } },
   ],
-  subRealms: [ { name: 'Sơ kỳ', at: 0 }, { name: 'Trung kỳ', at: 0.33 }, { name: 'Hậu kỳ', at: 0.66 } ],
+  // D-39: thêm Đỉnh Phong = đủ 100% tu vi tới ngưỡng kế (mới được đột phá). Viên Mãn (tùy duyên, theo tư chất) nằm ở breakthrough.vienMan.
+  subRealms: [ { name: 'Sơ kỳ', at: 0 }, { name: 'Trung kỳ', at: 0.33 }, { name: 'Hậu kỳ', at: 0.66 }, { name: 'Đỉnh Phong', at: 1 } ],
   // D-22: hệ tư chất (linh căn) lấy nguyên từ SIU Chinese — 5 Phẩm Cấp × 4 Phẩm Chất = 20 tổ hợp.
   // rate: xác suất Phẩm Cấp; gradeRates: xác suất Phẩm Chất theo từng Phẩm Cấp (thứ tự ha, trung, thuong, cuc).
   // multiplier: H_lc = classes.multiplier × grades.multiplier (đã nén cho app tiết kiệm, khác hệ số Linh Khí của SIU).
@@ -167,6 +168,24 @@ export const balance = {
     },
     hoMachBonus: 0.15,
     maxSuccessRate: 0.95,
+    // D-39 (Sponsor chốt 23/12/2026): tư chất càng cao độ kiếp càng khó — Thần Cấp chỉ còn ~2% tỉ lệ của Hoàng Cấp,
+    // gần như phải có Hộ Mạch Đan. Không dùng đan phụ vẫn giữ tối thiểu minSuccessRate (0,5%, kể cả bước lên Độ Kiếp).
+    // Bù lại: tư chất cao thì chỉ số tăng mạnh hơn mỗi lần tiến cấp (stats.classMultiplier) và dễ gặp Viên Mãn.
+    tuChatSuccessMult: { hoang: 1, huyen: 0.7, dia: 0.4, thien: 0.12, than: 0.02 },
+    gradeSuccessMult: { ha: 1.05, trung: 1, thuong: 0.95, cuc: 0.9 },
+    minSuccessRate: 0.005,
+    // D-39: tới Đỉnh Phong thì cảm ngộ (random, lưu trước khi hiện — INV-04) xem có Viên Mãn không. Gặp Viên Mãn,
+    // người chơi TỰ CHỌN: đột phá ngay, hoặc tu thêm extraSpan × khoảng cảnh giới để đột phá từ Viên Mãn
+    // (+rateBonus tỉ lệ, chỉ số vĩnh viễn +statBonus mỗi lần).
+    vienMan: {
+      chance: { hoang: 0.05, huyen: 0.12, dia: 0.25, thien: 0.45, than: 0.75 },
+      gradeBonus: { ha: 0, trung: 0.02, thuong: 0.05, cuc: 0.1 },
+      extraSpan: 0.25,
+      rateBonus: 0.1,
+      statBonus: 0.05,
+    },
+    // D-39: thời gian trình diễn lôi kiếp 35–50 giây, cảnh giới đích và Phẩm Cấp tư chất càng cao càng lâu.
+    tribulation: { minSec: 35, maxSec: 50, realmWeight: 0.55, secPerBolt: 3.2, vienManExtraBolts: 3 },
     failOutcomes: [
       { key: 'chan-dong', name: 'Kinh mạch chấn động', rate: 0.7,  lossOfExcess: 0.05, lossOfTotal: 0,   canDrop: false },
       { key: 'phan-phe',  name: 'Lôi kiếp phản phệ',   rate: 0.25, lossOfExcess: 0.3,  lossOfTotal: 0,   canDrop: false },
@@ -184,6 +203,8 @@ export const balance = {
     base: 100, growth: 1.14, kMultiplier: 4,
     classMultiplier: { hoang: 1.0, huyen: 1.25, dia: 1.6, thien: 2.2, than: 3.5 },
     gradeMultiplier: { ha: 0.9, trung: 1.0, thuong: 1.15, cuc: 1.3 },
+    // D-39: mỗi đại cảnh giới đã vượt, chỉ số gốc nhân thêm (1 + realmBonus) — tư chất cao độ kiếp khó nhưng tiến cấp mạnh hơn.
+    realmBonus: { hoang: 0, huyen: 0.03, dia: 0.06, thien: 0.1, than: 0.18 },
     gear: {
       unit: 12, growth: 1.39,
       primaryOffense: { lucLuong: 4.0, tocDo: 1.3, chiMang: 3.5 },

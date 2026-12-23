@@ -16,13 +16,15 @@ interface CharacterCardProps {
   /** Còn cảnh giới kế tiếp (chưa viên mãn). */
   hasNext: boolean;
   onBreak: () => void;
+  /** D-39: tên tiểu cảnh giới hiển thị (Viên Mãn ghi đè Đỉnh Phong). */
+  subLabel?: string;
 }
 
 /**
  * D-35 — Thẻ nhân vật gọn ở Động phủ: ảnh đại diện + khung, cảnh giới, tư chất, tuổi đạo, thanh tu vi, nút Đột phá.
  * Tên đạo hữu đã có ở thanh trên nên không lặp lại.
  */
-export function CharacterCard({character, titleId, canBreak, hasNext, onBreak}: CharacterCardProps) {
+export function CharacterCard({character, titleId, canBreak, hasNext, onBreak, subLabel}: CharacterCardProps) {
   const realmIdx = Math.max(0, balance.realms.findIndex((r) => r.key === character.realmKey));
   const next = balance.realms[realmIdx + 1];
   const ratio = next ? Math.min(1, Math.max(0, character.cultivationXp / Math.max(1, next.threshold))) : 1;
@@ -36,7 +38,7 @@ export function CharacterCard({character, titleId, canBreak, hasNext, onBreak}: 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[14px] font-semibold text-[#7fd6bf]">
-            {character.realmName} · {character.subRealmName}
+            {character.realmName} · {subLabel ?? character.subRealmName}
           </span>
           <button
             type="button"

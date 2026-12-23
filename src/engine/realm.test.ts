@@ -29,17 +29,17 @@ describe('realmOf – E4 (BR-02)', () => {
     expect(info.subName).toBe('Trung kỳ');
   });
 
-  it('bị chặn ở cổng: tu vi vượt ngưỡng kế vẫn ở Hậu kỳ cảnh giới hiện tại', () => {
+  it('D-39 bị chặn ở cổng: tu vi đủ ngưỡng kế là Đỉnh Phong cảnh giới hiện tại', () => {
     const info = realmInfo(25_000, 0);
     expect(info.name).toBe('Luyện Khí');
-    expect(info.subName).toBe('Hậu kỳ');
+    expect(info.subName).toBe('Đỉnh Phong');
     expect(info.progress).toBe(1);
   });
 
-  it('cảnh giới cuối (Độ Kiếp) không có ngưỡng kế: Hậu kỳ, tiến độ 100%', () => {
+  it('cảnh giới cuối (Độ Kiếp) không có ngưỡng kế: Đỉnh Phong, tiến độ 100%', () => {
     const info = realmOf(30_000_000);
     expect(info.nextThreshold).toBeNull();
-    expect(info.subName).toBe('Hậu kỳ');
+    expect(info.subName).toBe('Đỉnh Phong');
     expect(info.progress).toBe(1);
   });
 

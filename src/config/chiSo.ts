@@ -80,16 +80,22 @@ export function sumStats(list: StatBlock[]): StatBlock {
   );
 }
 
-/** Chỉ số hiển thị = gốc theo cảnh giới × tư chất + trang bị đang mặc (SIU getDisplayStat). */
+/** D-39: hệ số tiến cấp = (1 + realmBonus tư chất)^số đại cảnh giới đã vượt × (1 + statBonus Viên Mãn × số lần). */
+export function powerMult(qiClass: QiClass, realmIdx: number, vienManDone = 0): number {
+  return Math.pow(1 + balance.stats.realmBonus[qiClass], realmIdx) * (1 + balance.breakthrough.vienMan.statBonus * vienManDone);
+}
+
+/** Chỉ số hiển thị = gốc theo cảnh giới × tư chất × hệ số tiến cấp + trang bị đang mặc (SIU getDisplayStat). */
 export function characterStats(
   realmIdx: number,
   subIdx: number,
   qiClass: QiClass,
   qiGrade: QiGrade,
   inventory: readonly InventoryItem[],
+  vienManDone = 0,
 ) {
   const stage = stageIndex(realmIdx, subIdx);
-  const base = Math.round(baseStat(stage) * tuChatStatMult(qiClass, qiGrade));
+  const base = Math.round(baseStat(stage) * tuChatStatMult(qiClass, qiGrade) * powerMult(qiClass, realmIdx, vienManDone));
   const gear = sumStats(inventory.filter((i) => i.itemType === 'gear' && i.equipped).map(statsOfGear));
   const k = balance.stats.kMultiplier * baseStat(stage);
   const total: StatBlock = {

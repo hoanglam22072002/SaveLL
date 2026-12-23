@@ -1,0 +1,76 @@
+import type {ReactNode} from 'react';
+import {balance} from '../../config/balance';
+import {characterStats, powerMult, tuChatStatMult} from '../../config/chiSo';
+import {classInfo, gradeInfo} from '../../config/linhCan';
+import {realmIdxOf, vienManDoneCount} from '../../data/tuLuyen';
+import {formatNumber} from '../../lib/format';
+import {useAppStore} from '../../store/useAppStore';
+
+/** D-39: bảng Chỉ Số đầy đủ như SIU (Khí Huyết, Lực Lượng, Phòng Thủ, Tốc Độ, Chí Mạng, Hấp Thu) + hệ số tiến cấp. */
+export function ChiSoPanel() {
+  const snapshot = useAppStore((s) => s.snapshot);
+  if (!snapshot) return null;
+  const c = snapshot.character;
+  const realmIdx = realmIdxOf(snapshot);
+  const subIdx = Math.max(0, balance.subRealms.findIndex((r) => r.name === c.subRealmName));
+  const vmDone = vienManDoneCount(snapshot);
+  const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone);
+  const hasNext = realmIdx + 1 < balance.realms.length;
+  const nextSt = hasNext ? characterStats(realmIdx + 1, 0, c.qiClass, c.qiGrade, [], vmDone) : null;
+  const curBase = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, [], vmDone).total.khiHuyet;
+  const gain = nextSt ? Math.round((nextSt.total.khiHuyet / curBase - 1) * 100) : 0;
+  const hapThu = classInfo(c.qiClass).multiplier * gradeInfo(c.qiGrade).multiplier;
+  const pct = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')}%`;
+  const gear = (n: number) => (n > 0 ? <span className="text-[10px] text-emerald-300/80"> (+{formatNumber(n)} đồ)</span> : null);
+
+  const rows: {label: string; color: string; value: ReactNode; note?: ReactNode}[] = [
+    {label: 'Khí Huyết', color: 'text-red-300', value: formatNumber(st.total.khiHuyet), note: gear(st.gear.khiHuyet)},
+    {label: 'Lực Lượng', color: 'text-amber-300', value: `${formatNumber(st.total.lucLuong)} cân`, note: gear(st.gear.lucLuong)},
+    {label: 'Phòng Thủ', color: 'text-blue-300', value: formatNumber(st.total.phongThu), note: <span className="text-[10px] text-blue-200/70"> (−{pct(st.phongThuReduction)} sát thương)</span>},
+    {label: 'Tốc Độ', color: 'text-emerald-300', value: formatNumber(st.total.tocDo), note: <span className="text-[10px] text-emerald-200/70"> (×{st.speedMult.toFixed(2).replace('.', ',')} hành động)</span>},
+    {label: 'Chí Mạng', color: 'text-rose-300', value: formatNumber(st.total.chiMang), note: <span className="text-[10px] text-rose-200/70"> ({pct(st.critRate)} bạo kích)</span>},
+    {label: 'Hấp Thu', color: 'text-cyan-300', value: `×${hapThu.toFixed(2).replace('.', ',')}`, note: <span className="text-[10px] text-cyan-200/70"> tốc độ tu luyện</span>},
+  ];
+
+  return (
+    <section aria-label="Chỉ số" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="font-display text-sm font-semibold text-[#F3EEE3]">Chỉ Số</h3>
+        <span className="text-[10px] text-[#F3EEE3]/45">Chiến đấu làm sau</span>
+      </div>
+      <ul className="mt-2 divide-y divide-[#F3EEE3]/8">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center justify-between gap-2 py-1.5">
+            <span className={`text-xs font-semibold ${r.color}`}>{r.label}</span>
+            <span className="text-right font-mono text-sm font-bold text-[#F3EEE3]">
+              {r.value}
+              {r.note}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#F3EEE3]/10 pt-2 text-[11px]">
+        <div>
+          <div className="text-[10px] text-[#F3EEE3]/50">Hệ số tư chất</div>
+          <div className="font-mono font-bold text-[#F3EEE3]">×{tuChatStatMult(c.qiClass, c.qiGrade).toFixed(2).replace('.', ',')}</div>
+        </div>
+        <div>
+          <div className="text-[10px] text-[#F3EEE3]/50">Hệ số tiến cấp</div>
+          <div className="font-mono font-bold text-[#F3EEE3]">×{powerMult(c.qiClass, realmIdx, vmDone).toFixed(2).replace('.', ',')}</div>
+        </div>
+        <div>
+          <div className="text-[10px] text-[#F3EEE3]/50">Viên Mãn đã đạt</div>
+          <div className="font-mono font-bold text-amber-200">
+            {vmDone} lần{vmDone > 0 ? ` (+${Math.round(balance.breakthrough.vienMan.statBonus * 100 * vmDone)}%)` : ''}
+          </div>
+        </div>
+        {nextSt && (
+          <div>
+            <div className="text-[10px] text-[#F3EEE3]/50">Đột phá {balance.realms[realmIdx + 1].name}</div>
+            <div className="font-mono font-bold text-emerald-300">+{gain}% chỉ số gốc</div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
