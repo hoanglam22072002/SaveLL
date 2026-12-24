@@ -2,6 +2,8 @@ import {Check, Circle, Coins} from 'lucide-react';
 import {balance} from '../config/balance';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
+import {stateOf, tichTieuStreak} from '../data/tichTieu';
+import {TichTieuCard} from '../components/TichTieuCard';
 
 export function NhiemVuScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
@@ -98,6 +100,15 @@ export function NhiemVuScreen() {
             </button>
           </div>
         ))}
+      </section>
+
+      {/* D-42: nhiệm vụ thưởng thêm Tích Tiểu (không bắt buộc để Viên mãn ngày) */}
+      <section aria-label="Nhiệm vụ Tích Tiểu" className="space-y-2">
+        <h3 className="text-xs font-semibold text-[#F3EEE3]/60">
+          Thưởng thêm · Tích Tiểu mỗi ngày
+          {stateOf(snapshot).cfg.enabled && (tichTieuStreak(snapshot).doneToday ? ' · đã xong hôm nay' : ` · +${balance.tichTieu.missionMerit} CH`)}
+        </h3>
+        <TichTieuCard />
       </section>
     </div>
   );

@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zc. D-42 — Tích Tiểu mỗi ngày (25/12/2026, 07:00)
+- Luật ở PROJECT_RULES 6w; INV-10 thêm Bùa Giữ Chuỗi. Sponsor chốt 24/12 (YT-11): tự nhập tiền, sàn 5.000đ; bùa giữ chuỗi kiểu Duolingo (tối đa 2, hết mua thêm); thưởng tăng tốc + huân chương + nhiệm vụ/thành tựu; không tính Đạo Tâm Bảng và Thiên kiếp.
+- Code: `balance.tichTieu`, `data/tichTieu.ts` (+test), `components/TichTieuCard.tsx`, repository `setTichTieuEnabledMock`/`tichTieuMock`/`buyBuaGiuChuoiMock`, buff cộng vào `rateOf`/`rateFromSnapshot`, 4 thành tựu `tich-tieu-*`. 146/146 test.
+- Sponsor cần chạy migration `20261225090000_tich_tieu.sql` (sau D-31) để Đạo Tâm Bảng không tính Tích Tiểu.
+
 ## 0zb. D-41 — tư chất cao cày nhanh hơn nhiều (23/12/2026, 15:45)
 - Hệ số tốc độ tu luyện theo tư chất: Hoàng 1 · Huyền 1,4 · Địa 2 · Thiên 2,8 · Thần 3,6 × Hạ 0,95 · Trung 1 · Thượng 1,1 · Cực 1,2. Lộ trình D-40 là mốc của Hoàng. PROJECT_RULES 6v.
 

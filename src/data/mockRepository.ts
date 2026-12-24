@@ -15,6 +15,7 @@ import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from '.
 import {demoPlayers, rankPlayers, type BxhKind, type BxhResult} from './bangXepHang';
 import {vnDate} from './supabaseLogic';
 import {nguyenThanDef} from '../config/nguyenThan';
+import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, stateOf, TICH_TIEU_NOTE, vnDay} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, planBuyNguyenThan, planSpin, type NguyenThanOwned} from './nguyenThan';
 
 const shopName = (pillId: string) => balance.shop.catalog.find((i) => i.id === pillId)?.name ?? pillId;
@@ -33,6 +34,45 @@ export class MockRepository implements Repository {
   }
 
   async getSnapshot(): Promise<AppSnapshot> {
+    // D-42: lỡ ngày Tích Tiểu thì tự dùng Bùa Giữ Chuỗi.
+    const frozen = planAutoFreeze(this.state, vnDay(Date.now()));
+    if (frozen) this.state = {...this.state, tichTieu: {...stateOf(this.state), cfg: frozen}};
+    return cloneSnapshot(this.state);
+  }
+
+  async setTichTieuEnabledMock(enabled: boolean): Promise<AppSnapshot> {
+    const today = vnDay(Date.now());
+    const cfg = enabled ? planEnable(this.state, today) : planDisable(this.state);
+    this.state = {...this.state, tichTieu: {...stateOf(this.state), cfg}};
+    return cloneSnapshot(this.state);
+  }
+
+  async tichTieuMock(amount: number): Promise<AppSnapshot> {
+    const today = vnDay(Date.now());
+    const plan = planTichTieu(this.state, amount, this.state.currentBalance, today);
+    if (!plan.ok) throw new Error(plan.error);
+    await this.updateBalanceMock(plan.newBalance, TICH_TIEU_NOTE);
+    const st = stateOf(this.state);
+    const iso = new Date().toISOString();
+    this.state = {
+      ...this.state,
+      tichTieu: {cfg: plan.cfg, days: [...new Set([...st.days, today])].sort()},
+      character: {...this.state.character, meritPoints: this.state.character.meritPoints + plan.merit},
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Nhiệm vụ Tích Tiểu (demo)', createdAt: iso}],
+    };
+    return cloneSnapshot(this.state);
+  }
+
+  async buyBuaGiuChuoiMock(): Promise<AppSnapshot> {
+    const c = this.state.character;
+    const plan = planBuyFreeze(this.state, c.meritPoints, adminFlags().freeShop);
+    if (!plan.ok) throw new Error(plan.error);
+    this.state = {
+      ...this.state,
+      character: {...c, meritPoints: c.meritPoints - plan.cost},
+      tichTieu: {...stateOf(this.state), cfg: plan.cfg},
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: -plan.cost, reason: 'Mua Bùa Giữ Chuỗi (demo)', createdAt: new Date().toISOString()}],
+    };
     return cloneSnapshot(this.state);
   }
 
@@ -354,7 +394,8 @@ export class MockRepository implements Repository {
     const today = vnDate(Date.now());
     const c = this.state.character;
     const show = c.showOnLeaderboard !== false;
-    const myDays = this.state.balanceRecords.filter((r) => r.delta > 0).map((r) => vnDate(Date.parse(r.recordedAt)));
+    // D-42: Tích Tiểu không tính vào Đạo Tâm Bảng.
+    const myDays = this.state.balanceRecords.filter((r) => r.delta > 0 && r.note !== TICH_TIEU_NOTE).map((r) => vnDate(Date.parse(r.recordedAt)));
     const me = {
       userId: 'me',
       daoName: c.daoName,

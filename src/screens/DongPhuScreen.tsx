@@ -7,6 +7,7 @@ import {breakthroughStatus, canBreak, subRealmLabel} from '../data/tuLuyen';
 import {formatNumber, formatPercent, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {NguyenThanBanner} from './canhGioi/NguyenThanBanner';
+import {TichTieuCard} from '../components/TichTieuCard';
 
 /**
  * D-34/D-35 — Động phủ gọn: cảnh tu luyện, thẻ nhân vật gọn (có nút Đột phá),
@@ -95,6 +96,9 @@ export function DongPhuScreen() {
           </button>
         </div>
       </section>
+
+      {/* D-42: Tích Tiểu mỗi ngày (tùy chọn) */}
+      <TichTieuCard />
 
       {/* Nhiệm vụ ngày (bấm để sang tab Nhiệm vụ) */}
       <button

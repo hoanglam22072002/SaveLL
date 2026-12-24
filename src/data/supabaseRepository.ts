@@ -1,5 +1,6 @@
 import {phapTuongDef} from '../config/phapTuong';
 import {nguyenThanDef} from '../config/nguyenThan';
+import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, type TichTieuCfg} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
@@ -19,6 +20,7 @@ import {
   planToggleMission,
   planWithdraw,
   meritTotal,
+  currentBalanceOf,
   vnDate,
   normalizeSettings,
   type DbRows,
@@ -115,6 +117,7 @@ export class SupabaseRepository implements Repository {
   private starterTried = false;
   private phapTuongBackfillTried = false;
   private ntGrantFailed = false;
+  private freezeFailed = false;
 
   async getSnapshot(): Promise<AppSnapshot> {
     const now = Date.now();
@@ -150,7 +153,61 @@ export class SupabaseRepository implements Repository {
       }
       if (added) return buildSnapshot(await this.loadRows(now), now);
     }
+    // D-42: lỡ ngày Tích Tiểu → tự dùng Bùa Giữ Chuỗi (mỗi ngày lỡ 1 bùa); không đủ bùa thì đứt chuỗi.
+    const frozen = rows.character && !this.freezeFailed ? planAutoFreeze(snap, vnDate(now)) : null;
+    if (frozen) {
+      try {
+        await this.saveTichTieuCfg(rows, frozen);
+        return buildSnapshot(await this.loadRows(now), now);
+      } catch {
+        this.freezeFailed = true;
+      }
+    }
     return snap;
+  }
+
+  /** D-42: lưu cấu hình Tích Tiểu vào dòng ẩn `tich-tieu-cfg` (không cần migration). */
+  private async saveTichTieuCfg(rows: DbRows, cfg: TichTieuCfg) {
+    const has = rows.inventory.some((i) => i.item_id === TICH_TIEU_CFG_ID);
+    const r = has
+      ? await this.db.from('inventory').update({meta: {tichTieu: cfg}}).eq('item_id', TICH_TIEU_CFG_ID)
+      : await this.db.from('inventory').insert({item_id: TICH_TIEU_CFG_ID, item_type: 'souvenir', equipped: false, meta: {tichTieu: cfg}});
+    if (r.error) fail('Lưu Tích Tiểu', r.error);
+  }
+
+  async setTichTieuEnabledMock(enabled: boolean): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const snap = buildSnapshot(rows, now);
+    await this.saveTichTieuCfg(rows, enabled ? planEnable(snap, vnDate(now)) : planDisable(snap));
+    return this.getSnapshot();
+  }
+
+  /** D-42: Tích Tiểu hôm nay = 1 lần gửi (reason 'tich-tieu') + CH nhiệm vụ; thưởng theo chuỗi ngày, không theo số tiền. */
+  async tichTieuMock(amount: number): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const plan = planTichTieu(buildSnapshot(rows, now), amount, currentBalanceOf(rows), vnDate(now));
+    if (!plan.ok) throw new Error(plan.error);
+    await this.updateBalanceMock(plan.newBalance, TICH_TIEU_REASON);
+    const l = await this.db.from('merit_ledger').insert({delta: plan.merit, reason: 'mission', ref_id: `${vnDate(now)}:tichTieu`});
+    if (l.error) fail('Ghi điểm cống hiến', l.error);
+    await this.saveTichTieuCfg(await this.loadRows(now), plan.cfg);
+    return this.getSnapshot();
+  }
+
+  async buyBuaGiuChuoiMock(): Promise<AppSnapshot> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const a = adminFlags();
+    const plan = planBuyFreeze(buildSnapshot(rows, now), meritTotal(rows), a.enabled && a.freeShop);
+    if (!plan.ok) throw new Error(plan.error);
+    if (plan.cost > 0) {
+      const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: 'bua-giu-chuoi'});
+      if (l.error) fail('Trừ điểm cống hiến', l.error);
+    }
+    await this.saveTichTieuCfg(rows, plan.cfg);
+    return this.getSnapshot();
   }
 
   /** D-40: quay Nguyên Thần — random crypto, LƯU trước khi giao diện chạy vòng quay (INV-04). */

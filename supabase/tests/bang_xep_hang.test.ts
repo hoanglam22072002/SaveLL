@@ -74,6 +74,20 @@ describe('Hàm bang_xep_hang (D-31)', () => {
     await db.close();
   });
 
+  it('D-42: Tích Tiểu mỗi ngày không tính vào Đạo Tâm Bảng', async () => {
+    const db = await seeded();
+    // C Tích Tiểu thêm hôm nay và 3 ngày trước nữa: không được nối thành chuỗi 3 hay tăng số ngày gửi.
+    await db.exec(`
+      insert into public.balance_records (user_id, amount, prev_amount, type, reason, at)
+      select '${C}', 6000, 1000, 'deposit', 'tich-tieu', now() - make_interval(days => g) from generate_series(0, 0) g;
+      insert into public.balance_records (user_id, amount, prev_amount, type, reason, at)
+      values ('${C}', 6000, 1000, 'deposit', 'tich-tieu', now() - make_interval(days => 3));
+    `);
+    const rows = await asUser(db, C, 'dao-tam');
+    expect(rows.find((r) => r.dao_name === 'Đạo hữu C')).toMatchObject({chuoi_ngay_gui: 2, so_ngay_gui: 2});
+    await db.close();
+  });
+
   it('không trả cột tiền, tu vi hay ảnh; loại bảng sai thì rỗng', async () => {
     const db = await seeded();
     const rows = await asUser(db, A, 'phong-than');

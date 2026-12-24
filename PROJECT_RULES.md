@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.32 — 23/12/2026
+> Phiên bản: 0.33 — 25/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -28,7 +28,7 @@
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40, không có kỹ năng giảm phạt); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40, không có kỹ năng giảm phạt), Bùa Giữ Chuỗi Tích Tiểu (D-42, chỉ giữ chuỗi Tích Tiểu, không phải lượt miễn phạt rút tiền); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -246,3 +246,11 @@ Quy tắc khi dùng nhiều AI:
 - Lộ trình D-40 (Nguyên Anh ~3 tháng, Hóa Thần ~1 năm) là mốc cho tư chất Hoàng. Hệ số tốc độ tu luyện theo tư chất giãn mạnh: Phẩm Cấp Hoàng ×1 · Huyền ×1,4 · Địa ×2 · Thiên ×2,8 · Thần ×3,6; Phẩm Chất Hạ ×0,95 · Trung ×1 · Thượng ×1,1 · Cực ×1,2 (H_lc từ 0,95 tới 4,32, thay bảng 0,95–1,87 của D-22).
 - Ước tính số dư ~50 triệu, Trung phẩm, độ kiếp không bại: Nguyên Anh — Hoàng ~90 ngày, Huyền ~64, Địa ~45, Thiên ~32, Thần ~25; Hóa Thần — Hoàng ~12 tháng, Huyền ~9, Địa ~6, Thiên ~4,5, Thần ~3,5 tháng.
 - Bù lại vẫn giữ D-39: tư chất cao độ kiếp khó hơn nhiều (Thần ≈ 2% tỉ lệ của Hoàng, tối thiểu 0,5%), bại thì mất đan và 5–70% tu vi — nhanh thật chỉ khi có Hộ Mạch Đan, Nguyên Thần hoặc Viên Mãn. Không đổi INV-02 (tu vi vẫn chỉ sinh theo số dư giữ theo thời gian).
+
+### 6w. Tích Tiểu mỗi ngày (D-42, Sponsor chốt 24/12/2026, ý tưởng YT-11)
+- Tùy chọn bật/tắt (mặc định tắt), thẻ ở Động phủ và tab Nhiệm vụ. Mỗi ngày (giờ VN) người chơi tự nhập một khoản, tối thiểu 5.000đ, bấm "Tích Tiểu" → cộng vào số dư như tiết kiệm thường (dòng `balance_records` type 'deposit', reason 'tich-tieu'), +10 CH nhiệm vụ thưởng thêm (không bắt buộc để Viên mãn ngày). Tiết kiệm thông thường giữ nguyên.
+- Thưởng theo CHUỖI NGÀY, không theo số tiền: tốc độ tu luyện +1% mỗi 7 ngày liên tục, tối đa +10%, cộng chung buff huân chương và vẫn kẹp trần 30% (INV-02); 4 thành tựu Đạo Tâm ở mốc 7 / 30 / 100 / 365 ngày (xét chuỗi dài nhất từng đạt) với huân chương Tích Tiểu Lệnh (Phàm), Tích Tiểu Ấn (Linh), Tích Tiểu Châu (Huyền), Tích Tiểu Bảo Giám (Địa) và danh hiệu. "Viên Mãn Đạo Quả" giữ mốc 23 thành tựu bất kỳ.
+- Bùa Giữ Chuỗi (kiểu Duolingo): giữ tối đa 2, bật lần đầu được tặng 2. Lỡ ngày thì app tự dùng 1 bùa cho mỗi ngày lỡ (ngày dùng bùa nối chuỗi nhưng không cộng độ dài); không đủ bùa thì đứt chuỗi, bùa giữ nguyên. Hết bùa mua thêm 300 CH/bùa ở thẻ Tích Tiểu. Tắt tính năng = mất chuỗi hiện tại (bật lại tính từ đầu).
+- Tách riêng: Tích Tiểu KHÔNG tính vào Đạo Tâm Bảng, điều kiện Thiên kiếp "nạp N lần" và thành tựu đếm "lần gửi".
+- Lưu: cấu hình ở dòng ẩn inventory `tich-tieu-cfg` (meta.tichTieu: enabled, amount, freezes, covered, resetAt, giftGiven); CH nhiệm vụ ghi merit_ledger reason 'mission' ref `<ngày>:tichTieu`. Migration `20261225090000_tich_tieu.sql` chỉ thay hàm `bang_xep_hang` để loại Tích Tiểu khỏi Đạo Tâm Bảng — Sponsor chạy SAU migration D-31; chưa chạy thì Tích Tiểu vẫn dùng được, chỉ Đạo Tâm Bảng còn tính cả ngày Tích Tiểu.
+- Số liệu ở `balance.tichTieu`; logic ở `src/data/tichTieu.ts` (có test).

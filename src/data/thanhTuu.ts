@@ -9,13 +9,14 @@ import type {AchievementCategory} from '../config/thanhTuu';
 import type {InventoryMeta, MedalRarityKey} from '../types';
 import type {AppSnapshot} from './repository';
 import type {DbRows} from './supabaseLogic';
+import {TICH_TIEU_NOTE, TICH_TIEU_REASON, tichTieuStreak} from './tichTieu';
 
 export const ACHIEVEMENT_ITEM_PREFIX = 'thanh-tuu-';
 export const ACHIEVEMENT_REF_PREFIX = 'thanh-tuu:';
 
 export type AchievementStat =
   | 'missionsDone' | 'fullDays' | 'streak7' | 'streakDays' | 'deposits' | 'incomes' | 'goalsDone'
-  | 'realm' | 'purchases' | 'pets' | 'thanPets' | 'gearWorn' | 'medals' | 'daoAge' | 'claimed';
+  | 'realm' | 'purchases' | 'pets' | 'thanPets' | 'gearWorn' | 'medals' | 'daoAge' | 'claimed' | 'tichTieuBest';
 
 /** Chỉ số cần đọc từ lịch sử (bảng) — phần còn lại lấy thẳng từ snapshot. */
 export interface AchievementHistory {
@@ -66,7 +67,8 @@ export function historyFromRows(rows: DbRows): AchievementHistory {
     missionsDone: count(MISSION_REF),
     fullDays: count(/:fullDay$/),
     streak7: count(/:streak7$/),
-    deposits: rows.balanceRecords.filter((r) => Number(r.amount) > Number(r.prev_amount)).length,
+    // D-42: Tích Tiểu không tính là lần gửi.
+    deposits: rows.balanceRecords.filter((r) => Number(r.amount) > Number(r.prev_amount) && r.reason !== TICH_TIEU_REASON).length,
     incomes: rows.incomeEvents.filter((e) => e.status === 'received').length,
     goalsDone: rows.goalsDone,
     purchases: rows.merit.filter((m) => m.reason === 'purchase').length,
@@ -80,7 +82,7 @@ export function historyFromSnapshot(s: AppSnapshot): AchievementHistory {
     missionsDone: done,
     fullDays: s.missions.length > 0 && done === s.missions.length ? 1 : 0,
     streak7: Math.floor(s.character.streakDays / 7),
-    deposits: s.balanceRecords.filter((r) => r.delta > 0).length,
+    deposits: s.balanceRecords.filter((r) => r.delta > 0 && r.note !== TICH_TIEU_NOTE).length,
     incomes: s.incomeEvents.length,
     goalsDone: s.goal.completedCount,
     purchases: s.meritLedger.filter((m) => m.delta < 0).length,
@@ -108,6 +110,8 @@ export function statValue(s: AppSnapshot, stat: AchievementStat): number {
       return s.medals.filter((m) => m.owned).length;
     case 'daoAge':
       return s.character.daoAgeDays;
+    case 'tichTieuBest':
+      return tichTieuStreak(s).best;
     case 'claimed':
       // Thành tựu đặc biệt: đếm các thành tựu khác đã nhận.
       return (s.claimedAchievements ?? []).filter((c) => c.id !== 'vien-man-dao-qua').length;

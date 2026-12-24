@@ -4,6 +4,7 @@
  */
 import {balance} from '../config/balance';
 import {NGUYEN_THAN_PREFIX, ownedFromRow} from './nguyenThan';
+import {stateFromRows, TICH_TIEU_CFG_ID, TICH_TIEU_NOTE, TICH_TIEU_REASON, tichTieuBuff} from './tichTieu';
 import {ACHIEVEMENT_ITEM_PREFIX, ACHIEVEMENT_REF_PREFIX, achievementMedals, historyFromRows} from './thanhTuu';
 import {
   cryptoRandom,
@@ -198,7 +199,8 @@ export function rateOf(rows: DbRows): number {
     balance: currentBalanceOf(rows),
     avgIncome: averageIncome(incomes),
     rootKey: safeRootKey(rows.character.root_tier),
-    buff: medalBuff(rows),
+    // D-42: buff chuỗi Tích Tiểu cộng chung, kẹp trần medal.buffCap trong cultivationRate.
+    buff: medalBuff(rows) + tichTieuBuff({tichTieu: stateFromRows(rows.inventory, rows.balanceRecords)}),
   });
 }
 
@@ -328,7 +330,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
   const isHidden = (id: string) =>
-    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX);
+    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX) || id === TICH_TIEU_CFG_ID;
   const claimedAchievements = rows.inventory
     .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
     .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
@@ -349,7 +351,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     id: r.id,
     amount: n(r.amount),
     delta: n(r.amount) - n(r.prev_amount),
-    note: r.reason && r.reason !== 'chua-chon' ? r.reason : BALANCE_NOTE[r.type],
+    note: r.reason === TICH_TIEU_REASON ? TICH_TIEU_NOTE : r.reason && r.reason !== 'chua-chon' ? r.reason : BALANCE_NOTE[r.type],
     recordedAt: r.at,
   }));
   const periodStart = lastIncome ? lastIncome.at : c.created_at;
@@ -468,10 +470,12 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     streakCalendar,
     withdrawContext: {
       freeWaiversRemaining: c.free_waivers_left,
-      depositCount: rows.balanceRecords.filter((r) => r.type === 'deposit').length,
+      // D-42: Tích Tiểu không tính là lần nạp cho điều kiện Thiên kiếp.
+      depositCount: rows.balanceRecords.filter((r) => r.type === 'deposit' && r.reason !== TICH_TIEU_REASON).length,
       reconcileCount: rows.balanceRecords.filter((r) => r.type === 'reconcile').length,
     },
     claimedAchievements,
+    tichTieu: stateFromRows(rows.inventory, rows.balanceRecords),
     nguyenThan: rows.inventory.map((i) => ownedFromRow(i)).filter((x): x is NonNullable<typeof x> => x !== null),
     vienMan: rows.inventory
       .filter((i) => i.item_id.startsWith(VIEN_MAN_PREFIX))
@@ -731,7 +735,7 @@ export function planEquip(rows: DbRows, itemId: string) {
 
 /** Dùng cho màn Hồ sơ: tốc độ tu luyện từ snapshot (không cần dòng bảng). */
 export function rateFromSnapshot(s: AppSnapshot): number {
-  const buff = s.medals.filter((m) => m.owned).reduce((acc, m) => acc + m.buffPercent / 100, 0);
+  const buff = s.medals.filter((m) => m.owned).reduce((acc, m) => acc + m.buffPercent / 100, 0) + tichTieuBuff(s);
   return cultivationRate({
     balance: s.currentBalance,
     avgIncome: averageIncome(s.incomeEvents.map((e) => e.amount)),

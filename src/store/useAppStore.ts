@@ -107,6 +107,10 @@ interface AppStoreState {
   rollVienMan: () => Promise<void>;
   /** D-40: Nguyên Thần. spin trả về mã Nguyên Thần quay được (null nếu lỗi). */
   spinNguyenThan: () => Promise<string | null>;
+  /** D-42: Tích Tiểu mỗi ngày. */
+  setTichTieuEnabled: (enabled: boolean) => Promise<void>;
+  tichTieu: (amount: number) => Promise<boolean>;
+  buyBuaGiuChuoi: () => Promise<void>;
   buyNguyenThan: (id: string) => Promise<void>;
   equipNguyenThan: (id: string | null) => Promise<void>;
   chooseVienMan: (chosen: boolean) => Promise<void>;
@@ -460,6 +464,32 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+  setTichTieuEnabled: async (enabled) => {
+    try {
+      set({snapshot: await repository.setTichTieuEnabledMock(enabled)});
+      get().showToast(enabled ? 'Đã bật Tích Tiểu mỗi ngày' : 'Đã tắt Tích Tiểu mỗi ngày');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
+  tichTieu: async (amount) => {
+    try {
+      set({snapshot: await repository.tichTieuMock(amount)});
+      get().showToast('Tích Tiểu hôm nay xong — chuỗi được giữ');
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
+  },
+  buyBuaGiuChuoi: async () => {
+    try {
+      set({snapshot: await repository.buyBuaGiuChuoiMock()});
+      get().showToast('Đã mua 1 Bùa Giữ Chuỗi');
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
   spinNguyenThan: async () => {
     try {
       const r = await repository.spinNguyenThanMock();

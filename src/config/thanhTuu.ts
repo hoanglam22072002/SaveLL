@@ -67,5 +67,9 @@ export const ACHIEVEMENT_TEXT: Record<string, AchievementText> = {
   'nhat-nguyet-dao-linh': {title: 'Nhất Nguyệt Đạo Linh', chinese: '一月道龄', description: 'Tuổi đạo đủ 30 ngày.', icon: Moon},
   'bach-nhat-tu-hanh': {title: 'Bách Nhật Tu Hành', chinese: '百日修行', description: 'Tuổi đạo đủ 100 ngày.', icon: CalendarDays},
   'nhat-nien-tu-hanh': {title: 'Nhất Niên Tu Hành', chinese: '一年修行', description: 'Tuổi đạo đủ 365 ngày.', icon: Hourglass},
-  'vien-man-dao-qua': {title: 'Viên Mãn Đạo Quả', chinese: '圆满道果', description: 'Thành tựu đặc biệt: nhận thưởng đủ 23 thành tựu khác.', icon: Crown},
+  'tich-tieu-that-nhat': {title: 'Thất Nhật Tích Tiểu', chinese: '七日积小', description: 'Tích Tiểu mỗi ngày giữ chuỗi 7 ngày.', icon: Coins},
+  'tich-tieu-tam-thap': {title: 'Tam Thập Tích Tiểu', chinese: '三十积小', description: 'Tích Tiểu mỗi ngày giữ chuỗi 30 ngày.', icon: Coins},
+  'tich-tieu-bach-nhat': {title: 'Bách Nhật Tích Tiểu', chinese: '百日积小', description: 'Tích Tiểu mỗi ngày giữ chuỗi 100 ngày.', icon: Gem},
+  'tich-tieu-nhat-nien': {title: 'Tích Tiểu Thành Tiên', chinese: '积小成仙', description: 'Tích Tiểu mỗi ngày giữ chuỗi 365 ngày.', icon: Sparkles},
+  'vien-man-dao-qua': {title: 'Viên Mãn Đạo Quả', chinese: '圆满道果', description: 'Thành tựu đặc biệt: nhận thưởng 23 thành tựu khác.', icon: Crown},
 };

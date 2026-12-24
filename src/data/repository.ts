@@ -2,6 +2,7 @@ import type {AdminAction} from './admin';
 import type {BxhKind, BxhResult} from './bangXepHang';
 import type {AchievementHistory} from './thanhTuu';
 import type {NguyenThanOwned} from './nguyenThan';
+import type {TichTieuState} from './tichTieu';
 import type {
   BalanceRecord,
   Character,
@@ -70,6 +71,8 @@ export interface AppSnapshot {
   vienMan?: VienManRecord[];
   /** D-40: Nguyên Thần đang sở hữu (tối đa 1 cái đang dùng). */
   nguyenThan?: NguyenThanOwned[];
+  /** D-42: Tích Tiểu mỗi ngày (cấu hình + các ngày đã Tích Tiểu). */
+  tichTieu?: TichTieuState;
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
   equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
@@ -145,6 +148,10 @@ export interface Repository {
   spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}>;
   buyNguyenThanMock(id: string): Promise<AppSnapshot>;
   equipNguyenThanMock(id: string | null): Promise<AppSnapshot>;
+  /** D-42: bật/tắt Tích Tiểu, Tích Tiểu hôm nay (cộng số dư + CH nhiệm vụ), mua Bùa Giữ Chuỗi. */
+  setTichTieuEnabledMock(enabled: boolean): Promise<AppSnapshot>;
+  tichTieuMock(amount: number): Promise<AppSnapshot>;
+  buyBuaGiuChuoiMock(): Promise<AppSnapshot>;
   /** D-39: gặp Viên Mãn — chọn tu tới Viên Mãn (true) hoặc bỏ, đột phá ngay (false). */
   chooseVienManMock(chosen: boolean): Promise<AppSnapshot>;
   exportJsonMock(): Promise<string>;

@@ -281,9 +281,29 @@ export const balance = {
     { id: 'nhat-nguyet-dao-linh', cat: 'dao-tam',   stat: 'daoAge',       need: 30,  merit: 100 },
     { id: 'bach-nhat-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 100, merit: 300,  medal: { id: 'medal-tt-bach-nhat', name: 'Bách Nhật Bài', rarity: 'pham' } },
     { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' }, phapTuong: 'pt-cuu-vi-huyen-ho' },
-    // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu khác → pháp tướng Hỗn Độn Thiên Đế.
+    // D-42: Tích Tiểu mỗi ngày — xét chuỗi dài nhất từng đạt (đứt chuỗi trước khi bấm nhận vẫn nhận được).
+    { id: 'tich-tieu-that-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 7,   merit: 100,  medal: { id: 'medal-tt-tich-tieu-7', name: 'Tích Tiểu Lệnh', rarity: 'pham' } },
+    { id: 'tich-tieu-tam-thap',   cat: 'dao-tam',   stat: 'tichTieuBest', need: 30,  merit: 300,  medal: { id: 'medal-tt-tich-tieu-30', name: 'Tích Tiểu Ấn', rarity: 'linh' } },
+    { id: 'tich-tieu-bach-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 100, merit: 800,  medal: { id: 'medal-tt-tich-tieu-100', name: 'Tích Tiểu Châu', rarity: 'huyen' } },
+    { id: 'tich-tieu-nhat-nien',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 365, merit: 2000, medal: { id: 'medal-tt-tich-tieu-365', name: 'Tích Tiểu Bảo Giám', rarity: 'dia' } },
+    // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu khác → pháp tướng Hỗn Độn Thiên Đế. D-42: 23 thành tựu bất kỳ (Tích Tiểu là tùy chọn).
     { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, phapTuong: 'pt-hon-don-thien-de', nguyenThan: 'nt-hon-don-ban-co' },
   ],
+  /**
+   * D-42 — Tích Tiểu mỗi ngày (tùy chọn bật/tắt): mỗi ngày tự nhập một khoản ≥ minAmount, cộng vào số dư như tiết kiệm thường
+   * (balance_records reason 'tich-tieu'). Thưởng theo CHUỖI NGÀY, không theo số tiền: +buffPerWeek mỗi 7 ngày liên tục (tối đa maxBuff,
+   * chung trần medal.buffCap — INV-02), +missionMerit CH mỗi ngày, huân chương/thành tựu ở các mốc. Bùa Giữ Chuỗi: giữ tối đa maxFreezes,
+   * lỡ ngày tự dùng 1 bùa/ngày; hết bùa thì đứt chuỗi. Không tính vào Đạo Tâm Bảng và điều kiện Thiên kiếp "nạp N lần".
+   */
+  tichTieu: {
+    minAmount: 5000,
+    maxFreezes: 2,
+    giftFreezes: 2,
+    freezePrice: 300,
+    buffPerWeek: 0.01,
+    maxBuff: 0.1,
+    missionMerit: 10,
+  },
   /**
    * D-40 — Nguyên Thần: mở khi lên Nguyên Anh, được quay MIỄN PHÍ đúng 1 lần (random crypto, lưu trước khi hiện).
    * Nguyên Thần ngoài vòng quay chỉ có bằng cách mua (CH) hoặc thành tựu. Chỉ số ngẫu nhiên lúc nhận (statCount chỉ số,
