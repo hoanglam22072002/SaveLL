@@ -523,3 +523,11 @@
 @keyframes ntRa { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 .nt-moi { animation: ntNhip 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .nt-su-thi, .nt-than-thoai, .nt-doc-nhat, .nt-hao-quang, .nt-moi, .nt-ra { animation: none !important; } }
+
+/* D-43 — màn bắt đầu: nền lục thạch theo logo SIU, quầng sáng logo, châm ngôn hiện dần */
+.br-nen { background: radial-gradient(ellipse at 20% 0%, rgba(52,211,153,0.14), transparent 55%), radial-gradient(ellipse at 85% 100%, rgba(217,164,65,0.16), transparent 55%), linear-gradient(180deg, #1d2e28 0%, #15211d 60%, #101815 100%); }
+.br-hao-quang { background: rgba(217,164,65,0.28); filter: blur(22px); animation: brNhip 3.2s ease-in-out infinite; }
+@keyframes brNhip { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.12); } }
+.br-cham-ngon { animation: brHien 0.9s ease-out; }
+@keyframes brHien { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .br-hao-quang, .br-cham-ngon { animation: none; } }

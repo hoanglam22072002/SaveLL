@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zd. D-43 — màn bắt đầu có logo SIU, châm ngôn; đăng nhập/đăng ký hợp lý hơn (25/12/2026, 08:00)
+- Luật ở PROJECT_RULES 6x. Màn bắt đầu mới (logo SIU, 9 châm ngôn đổi 7 giây, 3 cam kết) → một màn 2 tab Đăng nhập/Đăng ký (nhớ email cuối, hiện/ẩn mật khẩu, nhập lại mật khẩu) → Kiểm tra hộp thư (gửi lại sau 60 giây) / Quên mật khẩu → Đặt mật khẩu mới.
+- Code: `config/chamNgon.ts`, `components/BrandHeader.tsx`, `screens/auth/StartScreen.tsx`, `screens/auth/NewPasswordScreen.tsx`, `lib/auth.ts`, store `passwordRecovery`. 146/146 test.
+- Sponsor tự kiểm Supabase → Authentication → URL Configuration: Redirect URLs có địa chỉ vercel.app (để link quên mật khẩu mở được app).
+
 ## 0zc. D-42 — Tích Tiểu mỗi ngày (25/12/2026, 07:00)
 - Luật ở PROJECT_RULES 6w; INV-10 thêm Bùa Giữ Chuỗi. Sponsor chốt 24/12 (YT-11): tự nhập tiền, sàn 5.000đ; bùa giữ chuỗi kiểu Duolingo (tối đa 2, hết mua thêm); thưởng tăng tốc + huân chương + nhiệm vụ/thành tựu; không tính Đạo Tâm Bảng và Thiên kiếp.
 - Code: `balance.tichTieu`, `data/tichTieu.ts` (+test), `components/TichTieuCard.tsx`, repository `setTichTieuEnabledMock`/`tichTieuMock`/`buyBuaGiuChuoiMock`, buff cộng vào `rateOf`/`rateFromSnapshot`, 4 thành tựu `tich-tieu-*`. 146/146 test.

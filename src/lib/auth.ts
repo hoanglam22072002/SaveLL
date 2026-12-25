@@ -56,6 +56,8 @@ export async function signUp(email: string, password: string): Promise<SignUpRes
     const {data, error} = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      // D-43: link xác nhận quay về đúng trang app đang mở (Vercel hoặc máy anh).
+      options: {emailRedirectTo: redirectUrl()},
     });
     if (error) {
       return {
@@ -76,6 +78,43 @@ export async function signUp(email: string, password: string): Promise<SignUpRes
       needsEmailConfirmation: false,
       error: formatAuthError(err),
     };
+  }
+}
+
+function redirectUrl(): string | undefined {
+  return typeof window !== 'undefined' ? window.location.origin : undefined;
+}
+
+/** D-43: gửi email đặt lại mật khẩu; bấm link trong email sẽ mở app ở chế độ đặt mật khẩu mới. */
+export async function requestPasswordReset(email: string): Promise<{error: string | null}> {
+  if (!supabase) return {error: 'Chưa cấu hình kết nối Supabase.'};
+  try {
+    const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {redirectTo: redirectUrl()});
+    return {error: error ? formatAuthError(error) : null};
+  } catch (err) {
+    return {error: formatAuthError(err)};
+  }
+}
+
+/** D-43: gửi lại email xác nhận đăng ký. */
+export async function resendSignupEmail(email: string): Promise<{error: string | null}> {
+  if (!supabase) return {error: 'Chưa cấu hình kết nối Supabase.'};
+  try {
+    const {error} = await supabase.auth.resend({type: 'signup', email: email.trim(), options: {emailRedirectTo: redirectUrl()}});
+    return {error: error ? formatAuthError(error) : null};
+  } catch (err) {
+    return {error: formatAuthError(err)};
+  }
+}
+
+/** D-43: đặt mật khẩu mới (sau khi mở link đặt lại mật khẩu, Supabase đã cấp phiên tạm). */
+export async function updatePassword(password: string): Promise<{error: string | null}> {
+  if (!supabase) return {error: 'Chưa cấu hình kết nối Supabase.'};
+  try {
+    const {error} = await supabase.auth.updateUser({password});
+    return {error: error ? formatAuthError(error) : null};
+  } catch (err) {
+    return {error: formatAuthError(err)};
   }
 }
 
@@ -110,12 +149,12 @@ export async function getSession(): Promise<AuthSession | null> {
 }
 
 /** Lắng nghe thay đổi trạng thái xác thực và trả về hàm hủy đăng ký. */
-export function onAuthChange(cb: (session: AuthSession | null) => void): () => void {
+export function onAuthChange(cb: (session: AuthSession | null, event?: string) => void): () => void {
   if (!supabase) {
     return () => {};
   }
-  const {data} = supabase.auth.onAuthStateChange((_event, session) => {
-    cb(toAuthSession(session));
+  const {data} = supabase.auth.onAuthStateChange((event, session) => {
+    cb(toAuthSession(session), event);
   });
   return () => {
     data.subscription.unsubscribe();

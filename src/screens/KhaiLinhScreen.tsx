@@ -1,8 +1,9 @@
-import {Sparkles, Wand2} from 'lucide-react';
+import {Wand2} from 'lucide-react';
 import {useState, type CSSProperties, type FormEvent} from 'react';
 import {balance} from '../config/balance';
 import {classInfo, flavorText, gradeInfo, rootNameStyle} from '../config/linhCan';
 import {useAppStore} from '../store/useAppStore';
+import {SIU_LOGO} from '../components/BrandHeader';
 
 /**
  * Khai Linh lần đầu (US-42 + D-22): nhập thiết lập, rồi đốt hương làm nghi thức Khai Linh
@@ -61,9 +62,8 @@ export function KhaiLinhScreen() {
         <div className="relative overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-6 text-center shadow-2xl">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-blue-500/10 via-transparent to-purple-950/20" />
           <div className="relative">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] text-cyan-400">
-              <Sparkles className="h-8 w-8" />
-            </div>
+            {/* D-43: logo SIU ở nghi thức Khai Linh (bước bắt đầu sau khi đăng ký) */}
+            <img src={SIU_LOGO} alt="Senior Intern Universe" className="mx-auto mb-4 h-16 w-16 rounded-full ring-2 ring-[#D9A441]/40" />
             <div className="text-[10px] font-bold uppercase tracking-widest text-[#F3EEE3]/50">Nghi Lễ Tu Đạo</div>
             <h2 className={`mb-2 text-2xl font-bold ${tc}`}>Nghi Thức Khai Linh Đạo Tâm</h2>
 

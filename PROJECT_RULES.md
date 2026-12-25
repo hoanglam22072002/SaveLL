@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.33 — 25/12/2026
+> Phiên bản: 0.34 — 25/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -254,3 +254,11 @@ Quy tắc khi dùng nhiều AI:
 - Tách riêng: Tích Tiểu KHÔNG tính vào Đạo Tâm Bảng, điều kiện Thiên kiếp "nạp N lần" và thành tựu đếm "lần gửi".
 - Lưu: cấu hình ở dòng ẩn inventory `tich-tieu-cfg` (meta.tichTieu: enabled, amount, freezes, covered, resetAt, giftGiven); CH nhiệm vụ ghi merit_ledger reason 'mission' ref `<ngày>:tichTieu`. Migration `20261225090000_tich_tieu.sql` chỉ thay hàm `bang_xep_hang` để loại Tích Tiểu khỏi Đạo Tâm Bảng — Sponsor chạy SAU migration D-31; chưa chạy thì Tích Tiểu vẫn dùng được, chỉ Đạo Tâm Bảng còn tính cả ngày Tích Tiểu.
 - Số liệu ở `balance.tichTieu`; logic ở `src/data/tichTieu.ts` (có test).
+
+### 6x. Màn bắt đầu + Đăng nhập/Đăng ký (D-43, Sponsor yêu cầu 25/12/2026)
+- Màn bắt đầu: logo công ty SIU (Senior Intern Universe, `public/assets/brand/siu-logo.webp`) có quầng sáng, tên app "TÍCH TIỂU THÀNH TIÊN", dòng "積小成仙 · TU TIÊN BẰNG TIẾT KIỆM", châm ngôn đổi mỗi 7 giây (9 câu ở `src/config/chamNgon.ts`: câu Hán Việt cổ + nghĩa; câu cuối là slogan), 3 cam kết ngắn (không liên kết ngân hàng; tiền vẫn ở tài khoản của bạn; giữ tiền càng lâu tu vi càng cao), nút "Bước Vào Tiên Môn". Logo SIU cũng hiện ở màn chờ tải phiên và nghi thức Khai Linh.
+- Đăng nhập / Đăng ký chung một màn, 2 tab. Mặc định: máy đã từng đăng nhập (nhớ email cuối ở localStorage `tlt-last-email`, không lưu mật khẩu) → tab Đăng nhập, điền sẵn email; máy mới → tab Đăng ký. Mật khẩu có nút hiện/ẩn. Đăng ký bắt nhập lại mật khẩu, tối thiểu 6 ký tự, báo còn thiếu mấy ký tự.
+- Sau đăng ký cần xác nhận email: màn "Kiểm tra hộp thư" (nhắc xem Thư rác), nút "Đã xác nhận — Đăng nhập" (chuyển tab Đăng nhập, giữ email), "Gửi lại email" có chờ 60 giây. Link trong email quay về đúng địa chỉ app đang mở (emailRedirectTo = origin).
+- Quên mật khẩu: nhập email → Supabase gửi link đặt lại (redirectTo = origin) → mở link thì app hiện màn "Đặt mật khẩu mới" (sự kiện PASSWORD_RECOVERY) → lưu xong vào app. Điều kiện: URL app phải nằm trong Redirect URLs của Supabase Auth (Site URL vercel.app đã đặt; Sponsor tự kiểm, AI không đổi cài đặt Supabase).
+- Không có Supabase (bản dùng thử): nút đổi thành "Vào bản dùng thử", vào thẳng dữ liệu mẫu.
+- Code: `components/BrandHeader.tsx`, `screens/auth/StartScreen.tsx`, `screens/auth/NewPasswordScreen.tsx`; `screens/demo/LoginScreen.tsx` chỉ còn chuyển sang StartScreen; `lib/auth.ts` thêm `requestPasswordReset`, `resendSignupEmail`, `updatePassword`.

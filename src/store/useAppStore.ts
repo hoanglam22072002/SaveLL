@@ -9,6 +9,9 @@ import {
   onAuthChange,
   signIn,
   signOut,
+  requestPasswordReset,
+  resendSignupEmail,
+  updatePassword,
   signUp,
   type AuthSession,
 } from '../lib/auth';
@@ -62,6 +65,11 @@ interface AppStoreState {
     password: string,
   ) => Promise<{needsEmailConfirmation: boolean; error: string | null}>;
   signOutAccount: () => Promise<void>;
+  /** D-43: quên mật khẩu, gửi lại email xác nhận, đặt mật khẩu mới (mở từ link email). */
+  passwordRecovery: boolean;
+  requestPasswordReset: (email: string) => Promise<{error: string | null}>;
+  resendSignupEmail: (email: string) => Promise<{error: string | null}>;
+  updatePassword: (password: string) => Promise<{error: string | null}>;
   refreshAccountCharacter: () => Promise<void>;
   setActiveTab: (tab: MainTab) => void;
   openDemoScreen: (screen: DemoOverlayScreen) => void;
@@ -191,7 +199,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       authUnsubscribe();
       authUnsubscribe = null;
     }
-    authUnsubscribe = onAuthChange((nextSession) => {
+    authUnsubscribe = onAuthChange((nextSession, event) => {
+      if (event === 'PASSWORD_RECOVERY') set({passwordRecovery: true});
       const prevUserId = get().session?.userId ?? null;
       const nextUserId = nextSession?.userId ?? null;
       const userChanged = prevUserId !== nextUserId;
@@ -262,6 +271,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     };
   },
 
+  passwordRecovery: false,
+  requestPasswordReset: (email) => requestPasswordReset(email),
+  resendSignupEmail: (email) => resendSignupEmail(email),
+  updatePassword: async (password) => {
+    const r = await updatePassword(password);
+    if (!r.error) {
+      set({passwordRecovery: false});
+      get().showToast('Đã đổi mật khẩu');
+    }
+    return r;
+  },
   signOutAccount: async () => {
     const {error} = await signOut();
     if (error) {

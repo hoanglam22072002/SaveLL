@@ -15,6 +15,8 @@ import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
 import {DemoDrawer} from './screens/demo/DemoDrawer';
 import {IncomeReceiveModal} from './screens/demo/IncomeReceiveModal';
 import {LoginScreen} from './screens/demo/LoginScreen';
+import {NewPasswordScreen} from './screens/auth/NewPasswordScreen';
+import {BrandHeader} from './components/BrandHeader';
 import {OnboardingIntroScreen} from './screens/demo/OnboardingIntroScreen';
 import {SetupScreen} from './screens/demo/SetupScreen';
 import {SpiritRootTestScreen} from './screens/demo/SpiritRootTestScreen';
@@ -39,6 +41,7 @@ export default function App() {
   const demoScreen = useAppStore((s) => s.demoScreen);
   const setupFlowOpen = useAppStore((s) => s.setupFlowOpen);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const passwordRecovery = useAppStore((s) => s.passwordRecovery);
 
   useEffect(() => {
     void init();
@@ -49,8 +52,9 @@ export default function App() {
   if (hasSupabase && !authReady) {
     return (
       <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
-        <div className="mx-auto flex min-h-dvh w-full max-w-[480px] items-center justify-center border-x border-[#F3EEE3]/8 bg-[#14161F] text-sm text-[#F3EEE3]/65">
-          Đang kiểm tra phiên đăng nhập...
+        <div className="br-nen mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center gap-5 text-sm text-[#EDEAE0]/65">
+          <BrandHeader size="md" />
+          <span>Đang mở Động phủ...</span>
         </div>
       </div>
     );
@@ -60,6 +64,16 @@ export default function App() {
     return (
       <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
         <LoginScreen mode="gate" />
+        <ToastBanner />
+      </div>
+    );
+  }
+
+  // D-43: mở từ link đặt lại mật khẩu trong email → đặt mật khẩu mới trước.
+  if (session && passwordRecovery) {
+    return (
+      <div className="min-h-dvh w-full bg-[#0E1017] text-[#F3EEE3]">
+        <NewPasswordScreen />
         <ToastBanner />
       </div>
     );
