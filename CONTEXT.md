@@ -93,7 +93,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
 ## 0zd. D-43 — màn bắt đầu có logo SIU, châm ngôn; đăng nhập/đăng ký hợp lý hơn (25/12/2026, 08:00)
-- Luật ở PROJECT_RULES 6x. Màn bắt đầu mới (logo SIU, 9 châm ngôn đổi 7 giây, 3 cam kết) → một màn 2 tab Đăng nhập/Đăng ký (nhớ email cuối, hiện/ẩn mật khẩu, nhập lại mật khẩu) → Kiểm tra hộp thư (gửi lại sau 60 giây) / Quên mật khẩu → Đặt mật khẩu mới.
+- Luật ở PROJECT_RULES 6x. D-43b: trước màn logo có màn lời dẫn hiện chữ từng dòng (7 dòng, chạm để nhanh, Bỏ qua). Màn bắt đầu mới (logo SIU, 9 châm ngôn đổi 7 giây, 3 cam kết) → một màn 2 tab Đăng nhập/Đăng ký (nhớ email cuối, hiện/ẩn mật khẩu, nhập lại mật khẩu) → Kiểm tra hộp thư (gửi lại sau 60 giây) / Quên mật khẩu → Đặt mật khẩu mới.
 - Code: `config/chamNgon.ts`, `components/BrandHeader.tsx`, `screens/auth/StartScreen.tsx`, `screens/auth/NewPasswordScreen.tsx`, `lib/auth.ts`, store `passwordRecovery`. 146/146 test.
 - Sponsor tự kiểm Supabase → Authentication → URL Configuration: Redirect URLs có địa chỉ vercel.app (để link quên mật khẩu mở được app).
 

@@ -1,7 +1,7 @@
 import {ArrowLeft, Eye, EyeOff, KeyRound, Loader2, Lock, LogIn, Mail, MailCheck, ShieldCheck, Sparkles, UserPlus, Wallet} from 'lucide-react';
 import {useEffect, useMemo, useState, type FormEvent} from 'react';
 import {BrandHeader} from '../../components/BrandHeader';
-import {CHAM_NGON} from '../../config/chamNgon';
+import {CHAM_NGON, LOI_DAN} from '../../config/chamNgon';
 import {supabase} from '../../lib/supabase';
 import {useAppStore} from '../../store/useAppStore';
 
@@ -9,7 +9,10 @@ import {useAppStore} from '../../store/useAppStore';
  * D-43 — Màn bắt đầu: logo SIU + châm ngôn → Đăng nhập / Đăng ký (một màn, 2 tab) → kiểm tra email / quên mật khẩu.
  * Không liên kết ngân hàng, không hỏi số tiền ở đây (INV-01).
  */
-type Step = 'splash' | 'auth' | 'check-email' | 'forgot';
+type Step = 'intro' | 'splash' | 'auth' | 'check-email' | 'forgot';
+
+const INTRO_LINE_MS = 1700; // mỗi dòng lời dẫn hiện cách nhau
+const INTRO_HOLD_MS = 2600; // dòng cuối hiện xong, chờ rồi tự sang màn logo
 type Mode = 'signin' | 'signup';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -91,7 +94,8 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
   const hasSupabase = supabase !== null;
 
   const lastEmail = useMemo(readLastEmail, []);
-  const [step, setStep] = useState<Step>('splash');
+  const [step, setStep] = useState<Step>('intro');
+  const [shown, setShown] = useState(0);
   const [authMode, setAuthMode] = useState<Mode>(lastEmail ? 'signin' : 'signup');
   const [email, setEmail] = useState(lastEmail);
   const [password, setPassword] = useState('');
@@ -101,6 +105,17 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
   const [ok, setOk] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * CHAM_NGON.length));
+
+  // D-43b: lời dẫn hiện từng dòng, hết thì tự sang màn logo.
+  useEffect(() => {
+    if (step !== 'intro') return;
+    if (shown < LOI_DAN.length) {
+      const t = window.setTimeout(() => setShown((n) => n + 1), shown === 0 ? 600 : INTRO_LINE_MS);
+      return () => window.clearTimeout(t);
+    }
+    const t = window.setTimeout(() => setStep('splash'), INTRO_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [step, shown]);
 
   // Châm ngôn tự đổi mỗi 7 giây ở màn đầu.
   useEffect(() => {
@@ -201,6 +216,56 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
       <ArrowLeft className="h-4 w-4" /> Quay lại
     </button>
   );
+
+  if (step === 'intro') {
+    const done = shown >= LOI_DAN.length;
+    return (
+      <div
+        className="br-intro fixed inset-0 z-[60] flex cursor-pointer select-none flex-col items-center justify-center px-8 text-center text-[#EDEAE0]"
+        onClick={() => (done ? setStep('splash') : setShown(LOI_DAN.length))}
+        role="button"
+        tabIndex={0}
+        aria-label={done ? 'Chạm để tiếp tục' : 'Chạm để hiện hết lời dẫn'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (done) setStep('splash');
+            else setShown(LOI_DAN.length);
+          }
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setStep('splash');
+          }}
+          className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] min-h-[40px] rounded-full px-3 text-xs font-semibold text-[#EDEAE0]/55 hover:text-[#EDEAE0]"
+        >
+          Bỏ qua ›
+        </button>
+        <div className="flex max-w-[340px] flex-col gap-4">
+          {LOI_DAN.slice(0, shown).map((line, i) => {
+            const last = i === LOI_DAN.length - 1;
+            const latest = i === shown - 1;
+            return (
+              <p
+                key={i}
+                className={`br-loi-dan font-display leading-relaxed transition-opacity duration-700 ${
+                  last ? 'mt-3 text-2xl font-bold text-[#E8B84A]' : `text-[17px] ${latest ? 'opacity-100' : 'opacity-55'}`
+                }`}
+              >
+                {line}
+              </p>
+            );
+          })}
+        </div>
+        <p className={`absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-[11px] tracking-[0.3em] text-[#EDEAE0]/45 transition-opacity duration-700 ${done ? 'opacity-100' : 'opacity-0'}`}>
+          CHẠM ĐỂ TIẾP TỤC
+        </p>
+      </div>
+    );
+  }
 
   if (step === 'splash') {
     const c = CHAM_NGON[idx];

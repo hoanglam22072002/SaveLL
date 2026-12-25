@@ -531,3 +531,9 @@
 .br-cham-ngon { animation: brHien 0.9s ease-out; }
 @keyframes brHien { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .br-hao-quang, .br-cham-ngon { animation: none; } }
+
+/* D-43b — màn lời dẫn: nền tối, từng dòng hiện từ mờ sang rõ */
+.br-intro { background: radial-gradient(ellipse at 50% 40%, rgba(29,46,40,0.9), #0b100e 70%); }
+.br-loi-dan { animation: brLoiDan 1.2s ease-out both; }
+@keyframes brLoiDan { from { opacity: 0; filter: blur(6px); transform: translateY(8px); letter-spacing: 0.08em; } to { filter: blur(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .br-loi-dan { animation: none; } }

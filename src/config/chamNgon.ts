@@ -7,6 +7,17 @@ export interface ChamNgon {
   nghia: string;
 }
 
+/** D-43b — lời dẫn hiện từng dòng ở màn intro, trước màn logo và đăng nhập. Dòng cuối là slogan (tô vàng). */
+export const LOI_DAN: readonly string[] = [
+  'Thế gian có ba nghìn đại đạo.',
+  'Có người tu kiếm, có người luyện đan…',
+  'Còn ngươi, tu bằng từng đồng để dành.',
+  'Mỗi đồng giữ lại là một tia linh khí.',
+  'Giữ càng lâu, tu vi càng thâm hậu.',
+  'Tiêu hoang một bữa, đạo tâm lung lay.',
+  'Không có tiền, tu cái gì tiên?',
+];
+
 export const CHAM_NGON: readonly ChamNgon[] = [
   {han: '積小成大', chu: 'Tích tiểu thành đại, tích thiểu thành đa.', nghia: 'Góp nhỏ thành lớn, góp ít thành nhiều.'},
   {han: '水滴石穿', chu: 'Thủy tích thạch xuyên.', nghia: 'Giọt nước nhỏ đều mỗi ngày cũng xuyên thủng được đá.'},
