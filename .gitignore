@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Skill giao diện của bên thứ ba (cài 25/12/2026, xem .claude/skills/NGUON_GOC.md) — không đưa lên repo
+.claude/skills/

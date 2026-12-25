@@ -11,11 +11,11 @@ export function BrandHeader({size = 'md'}: {size?: 'lg' | 'md' | 'sm'}) {
       </div>
       {size !== 'sm' && (
         <div>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#EDEAE0]/55">Senior Intern Universe</p>
-          <h1 className={`font-display font-black tracking-wide text-[#EDEAE0] ${size === 'lg' ? 'mt-1 text-3xl' : 'mt-0.5 text-xl'}`}>
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#EDEAE0]/75">Senior Intern Universe</p>
+          <h1 className={`font-display font-black tracking-wide text-[#EDEAE0] ${size === 'lg' ? 'mt-1 text-[28px] leading-tight' : 'mt-0.5 text-xl'} [text-wrap:balance]`}>
             TÍCH TIỂU THÀNH TIÊN
           </h1>
-          <p className="mt-1 text-[11px] tracking-[0.25em] text-[#D9A441]/85">積小成仙 · TU TIÊN BẰNG TIẾT KIỆM</p>
+          <p className="mt-1 text-xs tracking-[0.2em] text-[#E8B84A]">積小成仙 · TU TIÊN BẰNG TIẾT KIỆM</p>
         </div>
       )}
     </div>

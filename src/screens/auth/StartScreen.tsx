@@ -44,7 +44,7 @@ export function Shell({children}: {children: React.ReactNode}) {
 }
 
 const inputCls =
-  'w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-3 text-sm text-[#EDEAE0] placeholder-[#EDEAE0]/35 outline-none transition focus:border-[#D9A441]/70';
+  'w-full rounded-xl border border-white/10 bg-black/25 px-3.5 py-3 text-sm text-[#EDEAE0] placeholder-[#EDEAE0]/45 outline-none transition focus:border-[#D9A441]/70';
 
 function PasswordInput({id, value, onChange, placeholder, autoComplete}: {id: string; value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string}) {
   const [show, setShow] = useState(false);
@@ -212,7 +212,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
   };
 
   const back = (to: Step) => (
-    <button type="button" onClick={() => go(to)} className="mb-5 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#EDEAE0]/60 hover:text-[#EDEAE0]">
+    <button type="button" onClick={() => go(to)} className="mb-5 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#EDEAE0]/75 hover:text-[#EDEAE0]">
       <ArrowLeft className="h-4 w-4" /> Quay lại
     </button>
   );
@@ -240,7 +240,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
             e.stopPropagation();
             setStep('splash');
           }}
-          className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] min-h-[40px] rounded-full px-3 text-xs font-semibold text-[#EDEAE0]/55 hover:text-[#EDEAE0]"
+          className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] min-h-[44px] rounded-full px-3 text-sm font-semibold text-[#EDEAE0]/75 hover:text-[#EDEAE0]"
         >
           Bỏ qua ›
         </button>
@@ -260,7 +260,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
             );
           })}
         </div>
-        <p className={`absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-[11px] tracking-[0.3em] text-[#EDEAE0]/45 transition-opacity duration-700 ${done ? 'opacity-100' : 'opacity-0'}`}>
+        <p className={`absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-xs tracking-[0.3em] text-[#EDEAE0]/70 transition-opacity duration-700 ${done ? 'opacity-100' : 'opacity-0'}`}>
           CHẠM ĐỂ TIẾP TỤC
         </p>
       </div>
@@ -281,7 +281,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           <div key={idx} className="br-cham-ngon min-h-[112px] space-y-2 px-2">
             <p className="text-[11px] tracking-[0.4em] text-[#D9A441]/70">{c.han}</p>
             <p className="font-display text-lg leading-relaxed text-amber-100">「{c.chu}」</p>
-            <p className="text-xs italic text-[#EDEAE0]/65">{c.nghia}</p>
+            <p className="text-[13px] italic leading-relaxed text-[#EDEAE0]/80">{c.nghia}</p>
           </div>
           <div className="flex gap-1.5" aria-hidden="true">
             {CHAM_NGON.map((_, i) => (
@@ -295,7 +295,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           >
             <Sparkles className="h-4 w-4" /> {hasSupabase ? 'Bước Vào Tiên Môn' : 'Vào bản dùng thử'}
           </button>
-          <ul className="grid w-full grid-cols-3 gap-2 text-[10px] text-[#EDEAE0]/60">
+          <ul className="grid w-full grid-cols-3 gap-2 text-xs leading-snug text-[#EDEAE0]/80">
             <li className="flex flex-col items-center gap-1 rounded-xl bg-white/5 p-2">
               <ShieldCheck className="h-4 w-4 text-emerald-300" /> Không liên kết ngân hàng
             </li>
@@ -336,7 +336,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           >
             <LogIn className="h-4 w-4" /> Đã xác nhận — Đăng nhập
           </button>
-          <button type="button" disabled={cooldown > 0 || busy} onClick={() => void onResend()} className="text-xs font-semibold text-[#D9A441] underline disabled:text-[#EDEAE0]/40 disabled:no-underline">
+          <button type="button" disabled={cooldown > 0 || busy} onClick={() => void onResend()} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#E8B84A] underline disabled:text-[#EDEAE0]/55 disabled:no-underline">
             {cooldown > 0 ? `Gửi lại email sau ${cooldown} giây` : 'Chưa nhận được? Gửi lại email'}
           </button>
         </div>
@@ -352,7 +352,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           <BrandHeader size="sm" />
         </div>
         <h2 className="font-display text-xl font-bold">Quên mật khẩu</h2>
-        <p className="mt-1 text-sm text-[#EDEAE0]/70">Nhập email đã đăng ký, app sẽ gửi link để đặt mật khẩu mới.</p>
+        <p className="mt-1 text-sm text-[#EDEAE0]/80">Nhập email đã đăng ký, app sẽ gửi link để đặt mật khẩu mới.</p>
         <form onSubmit={onForgot} noValidate className="mt-5 space-y-3">
           <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="daohuu@gmail.com" className={inputCls} aria-label="Email" />
           {error && <Notice kind="error">{error}</Notice>}
@@ -392,7 +392,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           </button>
         ))}
       </div>
-      <p className="mb-4 text-xs text-[#EDEAE0]/65">
+      <p className="mb-4 text-[13px] leading-relaxed text-[#EDEAE0]/80">
         {isSignUp
           ? 'Tạo tài khoản để lưu hành trình tu tiên lên máy chủ, đổi điện thoại vẫn giữ được. Chỉ cần email, không cần ngân hàng.'
           : 'Chào đạo hữu trở lại. Đăng nhập để tiếp tục tu luyện.'}
@@ -427,7 +427,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
         )}
         {!isSignUp && (
           <div className="text-right">
-            <button type="button" onClick={() => go('forgot')} className="text-xs font-semibold text-[#D9A441] underline">
+            <button type="button" onClick={() => go('forgot')} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#E8B84A] underline">
               Quên mật khẩu?
             </button>
           </div>
@@ -439,7 +439,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
           {busy ? 'Đang xử lý...' : isSignUp ? 'Tạo tài khoản' : 'Đăng nhập'}
         </button>
       </form>
-      <p className="mt-5 text-center text-[11px] text-[#EDEAE0]/45">
+      <p className="mt-4 text-center text-xs text-[#EDEAE0]/70">
         {isSignUp ? 'Đã có tài khoản? ' : 'Chưa có tài khoản? '}
         <button
           type="button"
@@ -447,7 +447,7 @@ export function StartScreen({mode = 'gate'}: {mode?: 'gate' | 'demo'}) {
             reset();
             setAuthMode(isSignUp ? 'signin' : 'signup');
           }}
-          className="font-semibold text-[#EDEAE0]/80 underline"
+          className="inline-flex min-h-[44px] items-center px-1 font-semibold text-[#EDEAE0] underline"
         >
           {isSignUp ? 'Đăng nhập' : 'Đăng ký ngay'}
         </button>

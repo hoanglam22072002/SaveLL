@@ -94,6 +94,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 
 ## 0zd. D-43 — màn bắt đầu có logo SIU, châm ngôn; đăng nhập/đăng ký hợp lý hơn (25/12/2026, 08:00)
 - Luật ở PROJECT_RULES 6x. D-43b: trước màn logo có màn lời dẫn hiện chữ từng dòng (7 dòng, chạm để nhanh, Bỏ qua). Màn bắt đầu mới (logo SIU, 9 châm ngôn đổi 7 giây, 3 cam kết) → một màn 2 tab Đăng nhập/Đăng ký (nhớ email cuối, hiện/ẩn mật khẩu, nhập lại mật khẩu) → Kiểm tra hộp thư (gửi lại sau 60 giây) / Quên mật khẩu → Đặt mật khẩu mới.
+- Đã cài 5 skill giao diện (unslop, logo-design, pixelfx, impeccable, ui-ux-pro-max) vào `.claude/skills/` (không lên git, nguồn và chỗ đã gỡ ở `.claude/skills/NGUON_GOC.md`); đã dùng để rà màn bắt đầu: chữ ≥ 12px, nút chạm 44px, tên app ngắt dòng cân.
 - Code: `config/chamNgon.ts`, `components/BrandHeader.tsx`, `screens/auth/StartScreen.tsx`, `screens/auth/NewPasswordScreen.tsx`, `lib/auth.ts`, store `passwordRecovery`. 146/146 test.
 - Sponsor tự kiểm Supabase → Authentication → URL Configuration: Redirect URLs có địa chỉ vercel.app (để link quên mật khẩu mở được app).
 
