@@ -65,7 +65,9 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const equipPhapBao = useAppStore((s) => s.equipPhapBao);
   const discardItems = useAppStore((s) => s.discardItems);
   // D-50: bỏ đi món nào cũng qua một bước xác nhận
-  const [bo, setBo] = useState<{ids: string[]; label: string} | null>(null);
+  const [bo, setBo] = useState<{ids: string[]; label: string; gearIds?: string[]} | null>(null);
+  // D-50: nhấn giữ 450ms để vào chế độ chọn nhiều
+  const lp = useRef<{t: ReturnType<typeof setTimeout> | null; fired: boolean}>({t: null, fired: false});
   const [boBusy, setBoBusy] = useState(false);
   const [section, setSection] = useState<Section>('all');
   const [selected, setSelected] = useState<Selected>(null);
@@ -88,6 +90,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
       return acc;
     }, {}),
   );
+  const pillRows = (pillId: string) => ofType('pill').filter((i) => (i.meta?.pillId ?? i.itemId) === pillId).map((i) => i.itemId);
   const allLoose = ofType('gear').filter((g) => !g.equipped);
   const looseGear = allLoose
     .filter((g) => (slotFilter === 'all' || g.meta?.slot === slotFilter) && (tierFilter === 'all' || g.meta?.qiClass === tierFilter))
@@ -103,6 +106,56 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     if (tapRef.current) clearTimeout(tapRef.current.timer);
     tapRef.current = {id, timer: setTimeout(() => ((tapRef.current = null), single()), 220)};
   };
+
+  /** D-50: chọn nhiều — nhấn giữ 1 món để vào chế độ tích, chạm để thêm / bớt. `block` = lý do không chọn được. */
+  const togglePick = (ids: string[], block?: string) => {
+    if (block) return showToast(block);
+    setPicked((prev) => {
+      const n = new Set(prev);
+      const on = ids.every((id) => n.has(id));
+      for (const id of ids) {
+        if (on) n.delete(id);
+        else n.add(id);
+      }
+      return n;
+    });
+  };
+  const press = (ids: string[], block?: string) => ({
+    onPointerDown: () => {
+      lp.current.fired = false;
+      if (lp.current.t) clearTimeout(lp.current.t);
+      lp.current.t = setTimeout(() => {
+        lp.current.fired = true;
+        if (block) return showToast(block);
+        setBatch(true);
+        setSelected(null);
+        setPicked((prev) => new Set([...prev, ...ids]));
+        navigator.vibrate?.(15);
+      }, 450);
+    },
+    onPointerUp: () => lp.current.t && clearTimeout(lp.current.t),
+    onPointerLeave: () => lp.current.t && clearTimeout(lp.current.t),
+    onPointerCancel: () => lp.current.t && clearTimeout(lp.current.t),
+    onContextMenu: (e: {preventDefault: () => void}) => e.preventDefault(),
+  });
+  /** Trả true nếu cú chạm đã được xử lý (vừa nhấn giữ, hoặc đang chế độ chọn). */
+  const pickClick = (ids: string[], block?: string) => {
+    if (lp.current.fired) {
+      lp.current.fired = false;
+      return true;
+    }
+    if (batch) {
+      togglePick(ids, block);
+      return true;
+    }
+    return false;
+  };
+  const pickMark = (on: boolean) =>
+    on ? (
+      <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-rose-500/30 ring-2 ring-rose-400">
+        <Check className="h-6 w-6 text-white" />
+      </span>
+    ) : null;
 
   const usePill = (pillId: string) => {
     setSelected(null);
@@ -140,9 +193,13 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             return (
               <button
                 key={inv.itemId}
-                title="Bấm để xem chi tiết — bấm đúp để dùng / gỡ"
-                onClick={() => tap(inv.itemId, () => setSelected({kind: 'item', itemId: inv.itemId}), () => void useItem(inv))}
-                className={`relative aspect-square overflow-hidden rounded-2xl border bg-[#14161F] transition active:scale-[0.97] ${
+                title="Bấm để xem chi tiết — bấm đúp để dùng / gỡ — nhấn giữ để chọn nhiều"
+                {...press([inv.itemId], inv.equipped ? 'Món đang dùng — gỡ ra trước khi bỏ' : undefined)}
+                onClick={() =>
+                  pickClick([inv.itemId], inv.equipped ? 'Món đang dùng — gỡ ra trước khi bỏ' : undefined) ||
+                  tap(inv.itemId, () => setSelected({kind: 'item', itemId: inv.itemId}), () => void useItem(inv))
+                }
+                className={`relative aspect-square select-none overflow-hidden rounded-2xl border bg-[#14161F] transition active:scale-[0.97] ${
                   inv.equipped ? 'border-[#3FA38A]' : 'border-[#F3EEE3]/10'
                 }`}
               >
@@ -152,6 +209,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                   <span className="p-1 text-[11px] text-[#F3EEE3]/70">{inventoryName(inv)}</span>
                 )}
                 {inv.equipped && usingBadge}
+                {pickMark(picked.has(inv.itemId))}
               </button>
             );
           })}
@@ -166,6 +224,23 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const pbList = ownedPhapBao(snapshot);
   const selPb = selected?.kind === 'pb' ? pbList.find((p) => p.itemId === selected.itemId) : undefined;
   const selPbDef = selPb ? phapBaoDef(selPb.id) : undefined;
+  const pbBlock = (p: (typeof pbList)[number]) => (p.equipped ? 'Pháp bảo đang đeo — gỡ ra trước khi bỏ' : p.source === 'achievement' ? 'Pháp bảo thành tựu không bỏ được' : undefined);
+  // Thanh chọn nhiều: trang bị chọn thì phân rã (nhận CH), món khác thì bỏ (không hoàn CH).
+  const gearSet = new Set(ofType('gear').map((g) => g.itemId));
+  const pickedIds = [...picked];
+  const pickedGear = pickedIds.filter((id) => gearSet.has(id));
+  const pickedOther = pickedIds.filter((id) => !gearSet.has(id));
+  const visibleSelectable = [
+    ...(show('pill') ? ofType('pill').map((i) => i.itemId) : []),
+    ...(show('gear') ? looseGear.filter((g) => !g.meta?.locked).map((g) => g.itemId) : []),
+    ...(show('phap-bao') ? pbList.filter((p) => !pbBlock(p)).map((p) => p.itemId) : []),
+    ...(['background', 'outfit', 'frame', 'souvenir'] as const).flatMap((t) => (show(t) ? ofType(t).filter((i) => !i.equipped).map((i) => i.itemId) : [])),
+  ];
+  const decompRange = () => {
+    const r = balance.gearDecompose;
+    const cls = (id: string) => (inventory.find((i) => i.itemId === id)?.meta?.qiClass ?? 'hoang') as QiClass;
+    return [pickedGear.reduce((s2, id) => s2 + r[cls(id)].min, 0), pickedGear.reduce((s2, id) => s2 + r[cls(id)].max, 0)];
+  };
   const boButton = (ids: string[], label: string, disabled = false, text = 'Bỏ đi') => (
     <button
       type="button"
@@ -218,7 +293,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   };
 
   return (
-    <div className="space-y-5">
+    <div className={`tui-nhan space-y-5 ${batch ? 'pb-32' : ''}`}>
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
         {SECTIONS.map((s) => (
           <button key={s.id} onClick={() => setSection(s.id)} className={chip(section === s.id)}>
@@ -226,7 +301,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
           </button>
         ))}
       </div>
-      <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần để xem chi tiết · bấm đúp để dùng ngay.</p>
+      <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần xem chi tiết · bấm đúp dùng ngay · nhấn giữ để chọn nhiều rồi bỏ hoặc phân rã.</p>
 
       {empty && <p className="text-xs text-[#F3EEE3]/60">Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>}
 
@@ -237,12 +312,14 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             {pillGroups.map((g) => (
               <button
                 key={g.pillId}
-                title="Bấm để xem chi tiết — bấm đúp để dùng ngay"
-                onClick={() => tap(g.pillId, () => setSelected({kind: 'pill', pillId: g.pillId}), () => usePill(g.pillId))}
-                className="relative aspect-square rounded-2xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-1.5 transition active:scale-[0.97] hover:border-amber-400/50"
+                title="Bấm để xem chi tiết — bấm đúp để dùng ngay — nhấn giữ để chọn nhiều"
+                {...press(pillRows(g.pillId))}
+                onClick={() => pickClick(pillRows(g.pillId)) || tap(g.pillId, () => setSelected({kind: 'pill', pillId: g.pillId}), () => usePill(g.pillId))}
+                className="relative aspect-square select-none rounded-2xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-1.5 transition active:scale-[0.97] hover:border-amber-400/50"
               >
-                <img src={ITEM_META[g.pillId]?.image ?? inventoryImage(g.inv)} alt="" className="h-full w-full object-contain" />
+                <img src={ITEM_META[g.pillId]?.image ?? inventoryImage(g.inv)} alt="" draggable={false} className="h-full w-full object-contain" />
                 {countBadge(g.count)}
+                {pickMark(pillRows(g.pillId).every((id) => picked.has(id)))}
               </button>
             ))}
           </div>
@@ -258,7 +335,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 onClick={() => setBatch(true)}
                 className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-300"
               >
-                Phân Rã Hàng Loạt
+                Chọn nhiều
               </button>
             ) : (
               <button
@@ -292,36 +369,6 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             ))}
           </div>
 
-          {batch && (
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#14161F] p-2.5 text-xs">
-              <span className="text-[#F3EEE3]/70">
-                Đã chọn <b className="text-[#F3EEE3]">{picked.size}</b> ·{' '}
-                <button
-                  className="font-semibold text-cyan-300 underline underline-offset-2"
-                  onClick={() => setPicked(new Set(looseGear.filter((g) => !g.meta?.locked).map((g) => g.itemId)))}
-                >
-                  Chọn tất cả
-                </button>
-              </span>
-              <button
-                disabled={!picked.size}
-                onClick={async () => {
-                  const r = balance.gearDecompose;
-                  const lo = [...picked].reduce((s, id) => s + r[(inventory.find((i) => i.itemId === id)?.meta?.qiClass ?? 'hoang') as QiClass].min, 0);
-                  const hi = [...picked].reduce((s, id) => s + r[(inventory.find((i) => i.itemId === id)?.meta?.qiClass ?? 'hoang') as QiClass].max, 0);
-                  if (!window.confirm(`Phân rã ${picked.size} trang bị sẽ mất vĩnh viễn, đổi lại ${lo}–${hi} CH. Tiếp tục?`)) return;
-                  if (await decompose([...picked])) {
-                    setPicked(new Set());
-                    setBatch(false);
-                  }
-                }}
-                className="shrink-0 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] font-bold text-rose-300 disabled:opacity-40"
-              >
-                Phân Rã ({picked.size})
-              </button>
-            </div>
-          )}
-
           {looseGear.length === 0 ? (
             <p className="py-4 text-center text-xs text-[#F3EEE3]/60 italic">Không có trang bị nào khớp bộ lọc.</p>
           ) : (
@@ -333,18 +380,13 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 return (
                   <div key={g.itemId} className="relative aspect-square">
                     <button
-                      title="Bấm để xem chi tiết — bấm đúp để mặc ngay"
-                      onClick={() => {
-                        if (batch) {
-                          if (g.meta?.locked) return showToast('Trang bị đã khóa — không chọn để phân rã được');
-                          const n = new Set(picked);
-                          if (n.has(g.itemId)) n.delete(g.itemId);
-                          else n.add(g.itemId);
-                          return setPicked(n);
-                        }
-                        tap(g.itemId, () => setSelected({kind: 'item', itemId: g.itemId}), () => void useItem(g));
-                      }}
-                      className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition active:scale-[0.97] ${
+                      title="Bấm để xem chi tiết — bấm đúp để mặc ngay — nhấn giữ để chọn nhiều"
+                      {...press([g.itemId], g.meta?.locked ? 'Trang bị đã khóa — mở khóa trước' : undefined)}
+                      onClick={() =>
+                        pickClick([g.itemId], g.meta?.locked ? 'Trang bị đã khóa — mở khóa trước' : undefined) ||
+                        tap(g.itemId, () => setSelected({kind: 'item', itemId: g.itemId}), () => void useItem(g))
+                      }
+                      className={`absolute inset-0 select-none overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition active:scale-[0.97] ${
                         TIER_RING[g.meta?.qiClass ?? 'hoang']
                       } ${on ? 'scale-95 ring-2 ring-rose-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
                     >
@@ -393,12 +435,14 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 <button
                   key={p.itemId}
                   type="button"
-                  title="Bấm để xem chi tiết — bấm đúp để đeo / gỡ"
-                  onClick={() => tap(p.itemId, () => setSelected({kind: 'pb', itemId: p.itemId}), () => void equipPhapBao(p.equipped ? null : p.itemId))}
-                  className="relative flex aspect-square items-center justify-center transition active:scale-[0.97]"
+                  title="Bấm để xem chi tiết — bấm đúp để đeo / gỡ — nhấn giữ để chọn nhiều"
+                  {...press([p.itemId], pbBlock(p))}
+                  onClick={() => pickClick([p.itemId], pbBlock(p)) || tap(p.itemId, () => setSelected({kind: 'pb', itemId: p.itemId}), () => void equipPhapBao(p.equipped ? null : p.itemId))}
+                  className="relative flex aspect-square select-none items-center justify-center transition active:scale-[0.97]"
                 >
                   <PhapBaoTile id={p.id} size={68} />
                   {p.equipped && usingBadge}
+                  {pickMark(picked.has(p.itemId))}
                 </button>
               ))}
           </div>
@@ -552,12 +596,51 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         </div>
       )}
 
+      {batch && (
+        <div className="fixed inset-x-0 bottom-[76px] z-[45] mx-auto w-full max-w-[480px] px-3">
+          <div className="space-y-2 rounded-2xl border border-rose-500/30 bg-[#1B1E2A]/95 p-3 shadow-2xl backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[#F3EEE3]/75">
+                Đã chọn <b className="text-[#F3EEE3]">{picked.size}</b>
+                {pickedGear.length > 0 && ` · ${pickedGear.length} trang bị phân rã`}
+              </span>
+              <span className="flex gap-3">
+                <button type="button" onClick={() => setPicked(new Set(visibleSelectable))} className="min-h-[32px] font-semibold text-cyan-300">
+                  Chọn hết
+                </button>
+                <button type="button" onClick={() => (setBatch(false), setPicked(new Set()))} className="min-h-[32px] font-semibold text-[#F3EEE3]/70">
+                  Hủy
+                </button>
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={!picked.size}
+              onClick={() =>
+                setBo({ids: pickedOther, gearIds: pickedGear, label: `${picked.size} món đã chọn`})
+              }
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-40"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {pickedGear.length && pickedOther.length ? `Bỏ / phân rã (${picked.size})` : pickedGear.length ? `Phân rã (${picked.size})` : `Bỏ đi (${picked.size})`}
+            </button>
+          </div>
+        </div>
+      )}
+
       {bo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6" onClick={() => !boBusy && setBo(null)}>
           <div role="alertdialog" aria-modal="true" aria-label="Xác nhận bỏ đồ" className="w-full max-w-xs space-y-3 rounded-2xl border border-rose-500/30 bg-[#1B1E2A] p-4 text-center" onClick={(e) => e.stopPropagation()}>
             <Trash2 className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
-            <p className="text-sm font-bold text-[#F3EEE3]">Bỏ đi {bo.label}?</p>
-            <p className="text-xs leading-relaxed text-[#F3EEE3]/70">Món này sẽ mất vĩnh viễn và không hoàn lại Điểm cống hiến.</p>
+            <p className="text-sm font-bold text-[#F3EEE3]">{bo.gearIds?.length ? (bo.ids.length ? 'Bỏ / phân rã' : 'Phân rã') : 'Bỏ đi'} {bo.label}?</p>
+            {bo.gearIds?.length ? (
+              <p className="text-xs leading-relaxed text-[#F3EEE3]/70">
+                {bo.gearIds.length} trang bị sẽ phân rã, nhận {decompRange()[0]}–{decompRange()[1]} CH.
+                {bo.ids.length ? ` ${bo.ids.length} món khác bỏ đi, không hoàn Điểm cống hiến.` : ''} Tất cả mất vĩnh viễn.
+              </p>
+            ) : (
+              <p className="text-xs leading-relaxed text-[#F3EEE3]/70">{bo.ids.length > 1 ? 'Các món này' : 'Món này'} sẽ mất vĩnh viễn và không hoàn lại Điểm cống hiến.</p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={boBusy} onClick={() => setBo(null)} className="min-h-[44px] rounded-xl border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
                 Giữ lại
@@ -567,11 +650,15 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 disabled={boBusy}
                 onClick={async () => {
                   setBoBusy(true);
-                  const ok = await discardItems(bo.ids, bo.label);
+                  let ok = true;
+                  if (bo.gearIds?.length) ok = await decompose(bo.gearIds);
+                  if (ok && bo.ids.length) ok = await discardItems(bo.ids, bo.gearIds?.length ? `${bo.ids.length} món` : bo.label);
                   setBoBusy(false);
                   if (ok) {
                     setBo(null);
                     setSelected(null);
+                    setBatch(false);
+                    setPicked(new Set());
                   }
                 }}
                 className="min-h-[44px] rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-60"

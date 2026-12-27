@@ -652,3 +652,6 @@
 @keyframes pbHqXoay { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes pbHqNhip { 0%, 100% { filter: brightness(0.9); } 50% { filter: brightness(1.3); } }
 @media (prefers-reduced-motion: reduce) { .pb-hq { animation: none; } }
+
+/* D-50 — Túi đồ: nhấn giữ để chọn nhiều, không bật menu ảnh / bôi chữ của trình duyệt */
+.tui-nhan button, .tui-nhan img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
