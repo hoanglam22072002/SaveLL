@@ -21,7 +21,6 @@ export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
   {id: 'frame', label: 'Khung Ảnh Đại Diện'},
   {id: 'background', label: 'Nền Động Phủ'},
   {id: 'outfit', label: 'Ngoại Trang'},
-  {id: 'souvenir', label: 'Vật Lưu Niệm'},
   {id: 'phap-bao', label: 'Pháp Bảo'},
 ];
 
@@ -218,9 +217,6 @@ export const ITEM_META: Record<string, ItemMeta> = {
   'khung-huyet-nguyet': {chinese: '血月框', description: 'Khung huyết sắc, trăng máu và hoa bỉ ngạn.', image: `${BASE}/khung/khung-huyet-nguyet.webp`},
   'khung-van-kiem': {chinese: '万剑框', description: 'Chín thanh phi kiếm xếp vòng, kiếm khí lam ngân.', image: `${BASE}/khung/khung-van-kiem.webp`},
   'khung-am-duong': {chinese: '阴阳框', description: 'Khung ngọc nửa đen nửa trắng, thái cực và bát quái.', image: `${BASE}/khung/khung-am-duong.webp`},
-  'binh-linh-tra': {chinese: '灵茶瓶', description: 'Bình trà linh khí bày trong Động phủ.', image: `${BASE}/vat-pham/linh-thach.webp`},
-  'lu-huong': {chinese: '香炉', description: 'Lư hương trầm thơm, khói xanh lượn quanh.', image: `${BASE}/vat-pham/diem-cong-hien.webp`},
-  'tranh-son-thuy': {chinese: '山水画', description: 'Bức sơn thủy treo vách động.', image: `${BASE}/vat-pham/hop-mu-mo.webp`},
 };
 
 // ---------- Hộp mù (INV-03/04: random bằng crypto, kết quả lưu trước khi hiện) ----------

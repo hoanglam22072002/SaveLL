@@ -68,7 +68,7 @@ export function createInitialMockSnapshot(): AppSnapshot {
       streakDays: 5,
       fullDayStreak7Count: 0,
       equippedFrameId: 'khung-truc-lam',
-      equippedSouvenirIds: ['binh-linh-tra'],
+      equippedSouvenirIds: [],
       equippedBackgroundId: null,
       equippedOutfitId: null,
       equippedPetId: 'pet-huyen-bich-doc-thiem',
@@ -167,12 +167,6 @@ export function createInitialMockSnapshot(): AppSnapshot {
         purchasedAt: '2026-12-02T10:00:00+07:00',
         equipped: true,
         itemType: 'frame',
-      },
-      {
-        itemId: 'binh-linh-tra',
-        purchasedAt: '2026-12-03T18:00:00+07:00',
-        equipped: true,
-        itemType: 'souvenir',
       },
       {
         itemId: 'pet-huyen-bich-doc-thiem',

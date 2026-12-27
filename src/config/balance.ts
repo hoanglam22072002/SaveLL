@@ -103,9 +103,7 @@ export const balance = {
       { id: 'khung-huyet-nguyet',       type: 'frame', name: 'Khung Huyết Nguyệt',       price: 2500, unlock: null },
       { id: 'khung-van-kiem',           type: 'frame', name: 'Khung Vạn Kiếm',           price: 3000, unlock: { realm: 'ket-dan' } },
       { id: 'khung-am-duong',           type: 'frame', name: 'Khung Âm Dương',           price: 3500, unlock: { realm: 'nguyen-anh' } },
-      { id: 'binh-linh-tra',    type: 'souvenir', name: 'Bình linh trà',      price: 150, unlock: null },
-      { id: 'lu-huong',         type: 'souvenir', name: 'Lư hương',           price: 300, unlock: null },
-      { id: 'tranh-son-thuy',   type: 'souvenir', name: 'Tranh sơn thủy',     price: 600, unlock: null },
+      // D-52: bỏ hẳn vật phẩm lưu niệm (Bình linh trà, Lư hương, Tranh sơn thủy) khỏi Tàng Bảo Các và Túi đồ.
       // D-23 — Tàng Bảo Các kiểu Trân Bảo Các của SIU (chỉ đồ trang trí, INV-10)
       { id: 'bao-hop-so-cap',    type: 'gear-box',   name: 'Trang Bị Bảo Hộp Sơ Cấp',   price: 100,  unlock: null },
       { id: 'bao-hop-trung-cap', type: 'gear-box',   name: 'Trang Bị Bảo Hộp Trung Cấp', price: 350,  unlock: { realm: 'truc-co' } },

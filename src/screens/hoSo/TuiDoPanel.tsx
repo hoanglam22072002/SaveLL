@@ -16,7 +16,7 @@ import {ownedPhapBao} from '../../data/phapBao';
  * Trang bị chưa mặc: lọc theo ô và Phẩm Cấp, so với món đang mặc (mũi tên mạnh/yếu), khóa, phân rã (hàng loạt) ra CH.
  * Linh Thú không nằm ở đây — xem tab Linh Thú.
  */
-type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir';
+type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'phap-tuong' | 'background' | 'outfit' | 'frame';
 const SECTIONS: {id: Section; label: string}[] = [
   {id: 'all', label: 'Tất Cả'},
   {id: 'pill', label: 'Đan Dược'},
@@ -25,7 +25,6 @@ const SECTIONS: {id: Section; label: string}[] = [
   {id: 'background', label: 'Nền Động Phủ'},
   {id: 'outfit', label: 'Ngoại Trang'},
   {id: 'frame', label: 'Khung'},
-  {id: 'souvenir', label: 'Vật Phẩm'},
 ];
 const TITLE: Record<Exclude<Section, 'all'>, string> = {
   pill: 'Đan Dược',
@@ -35,7 +34,6 @@ const TITLE: Record<Exclude<Section, 'all'>, string> = {
   background: 'Nền Động Phủ',
   outfit: 'Ngoại Trang',
   frame: 'Khung Ảnh Đại Diện',
-  souvenir: 'Vật Phẩm Lưu Niệm',
 };
 const TIER_RING: Record<string, string> = {
   hoang: 'border-[#4a7ac8]',
@@ -79,7 +77,8 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const tapRef = useRef<{id: string; timer: ReturnType<typeof setTimeout>} | null>(null);
 
   if (!snapshot) return null;
-  const inventory = snapshot.inventory.filter((i) => i.itemType !== 'pet');
+  // D-52: vật phẩm lưu niệm đã bỏ — món cũ còn trong kho cũng không hiện
+  const inventory = snapshot.inventory.filter((i) => i.itemType !== 'pet' && i.itemType !== 'souvenir');
   const ofType = (t: InventoryType) => inventory.filter((i) => i.itemType === t);
   const equippedInSlot = (slot?: GearSlot) => inventory.find((g) => g.itemType === 'gear' && g.equipped && g.meta?.slot === slot);
 
@@ -181,7 +180,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const grid = 'grid grid-cols-4 gap-3';
   const show = (s: Exclude<Section, 'all'>) => section === 'all' || section === s;
 
-  const simpleSection = (t: 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir') => {
+  const simpleSection = (t: 'phap-tuong' | 'background' | 'outfit' | 'frame') => {
     const list = ofType(t);
     if (!list.length || !show(t)) return null;
     return (
@@ -234,7 +233,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     ...(show('pill') ? ofType('pill').map((i) => i.itemId) : []),
     ...(show('gear') ? looseGear.filter((g) => !g.meta?.locked).map((g) => g.itemId) : []),
     ...(show('phap-bao') ? pbList.filter((p) => !pbBlock(p)).map((p) => p.itemId) : []),
-    ...(['background', 'outfit', 'frame', 'souvenir'] as const).flatMap((t) => (show(t) ? ofType(t).filter((i) => !i.equipped).map((i) => i.itemId) : [])),
+    ...(['background', 'outfit', 'frame'] as const).flatMap((t) => (show(t) ? ofType(t).filter((i) => !i.equipped).map((i) => i.itemId) : [])),
   ];
   // D-50: bỏ nhanh theo bậc — mỗi bậc một nút, chạm là chọn / bỏ chọn hết món bậc đó (trong mục đang xem).
   const GEAR_TIER_COLOR: Record<string, string> = {hoang: '#4a7ac8', huyen: '#3ac878', dia: '#a878e8', thien: '#ff9040', than: '#e04040'};
@@ -472,7 +471,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         </div>
       )}
 
-      {(['background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
+      {(['background', 'outfit', 'frame'] as const).map(simpleSection)}
 
       {/* Chi tiết món đang chọn */}
       {(selPill || sel || selPb) && (
@@ -608,7 +607,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 {ITEM_META[sel.itemId] && <p className="text-xs leading-relaxed text-[#F3EEE3]/70">{ITEM_META[sel.itemId].description}</p>}
                 <div className="flex gap-2">
                   <button onClick={() => void useItem(sel)} className="min-h-[40px] flex-1 rounded-xl bg-[#F3EEE3] text-xs font-bold text-[#14161F]">
-                    {sel.equipped ? 'Gỡ Ra' : sel.itemType === 'souvenir' ? 'Bày Ra' : 'Sử Dụng'}
+                    {sel.equipped ? 'Gỡ Ra' : 'Sử Dụng'}
                   </button>
                   {boButton([sel.itemId], inventoryName(sel), sel.equipped)}
                 </div>

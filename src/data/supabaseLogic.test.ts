@@ -127,9 +127,9 @@ describe('US-42 kế hoạch ghi', () => {
   });
 
   it('mua thiếu CH bị chặn; đủ CH thì trừ đúng giá', () => {
-    expect(planBuy(rows(), 'binh-linh-tra').ok).toBe(false);
-    const p = planBuy(rows({merit: [{id: 'm', at: '', delta: 200, reason: 'mission', ref_id: null}]}), 'binh-linh-tra');
-    expect(p.ok && p.cost).toBe(150);
+    expect(planBuy(rows(), 'khung-truc-lam').ok).toBe(false);
+    const p = planBuy(rows({merit: [{id: 'm', at: '', delta: 350, reason: 'mission', ref_id: null}]}), 'khung-truc-lam');
+    expect(p.ok && p.cost).toBe(300);
   });
 
   it('trang bị khung thứ hai gỡ khung cũ', () => {
