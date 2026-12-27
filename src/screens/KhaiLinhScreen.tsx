@@ -64,7 +64,7 @@ export function KhaiLinhScreen() {
           <div className="relative">
             {/* D-43: logo SIU ở nghi thức Khai Linh (bước bắt đầu sau khi đăng ký) */}
             <img src={SIU_LOGO} alt="Senior Intern Universe" className="mx-auto mb-4 h-16 w-16 rounded-full ring-2 ring-[#D9A441]/40" />
-            <div className="text-[10px] font-bold uppercase tracking-widest text-[#F3EEE3]/50">Nghi Lễ Tu Đạo</div>
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[#F3EEE3]/60">Nghi Lễ Tu Đạo</div>
             <h2 className={`mb-2 text-2xl font-bold ${tc}`}>Nghi Thức Khai Linh Đạo Tâm</h2>
 
             {step === 'form' && (
@@ -177,7 +177,7 @@ export function KhaiLinhScreen() {
                 </p>
                 <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-3.5 text-left text-[11px]">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Tỷ lệ Phẩm Cấp:</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Tỷ lệ Phẩm Cấp:</span>
                     <ul className="mt-1 space-y-0.5 text-[#F3EEE3]/70">
                       {balance.spiritRoot.classes.map((c) => (
                         <li key={c.key}>
@@ -187,10 +187,10 @@ export function KhaiLinhScreen() {
                     </ul>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Tỷ lệ Phẩm Chất:</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Tỷ lệ Phẩm Chất:</span>
                     <ul className="mt-1 space-y-0.5 text-[#F3EEE3]/70">
                       <li>• Hạ / Trung / Thượng / Cực Phẩm</li>
-                      <li className="text-[#F3EEE3]/50">
+                      <li className="text-[#F3EEE3]/60">
                         Phẩm Cấp càng cao thì càng khó ra Phẩm Chất tốt (VD Hoàng Cấp: 5% ra Cực Phẩm, Thần Cấp chỉ 1%)
                       </li>
                     </ul>
@@ -209,7 +209,7 @@ export function KhaiLinhScreen() {
                 ) : done && character && style ? (
                   <div className="space-y-4 py-4">
                     <div className="rounded-2xl border border-[#F3EEE3]/15 bg-[#14161F] p-4 shadow-xl">
-                      <div className="mb-1 font-mono text-[10px] uppercase tracking-widest text-amber-300">
+                      <div className="mb-1 font-mono text-[11px] uppercase tracking-widest text-amber-300">
                         Tư Chất Khai Phá Thành Công
                       </div>
                       <div className={`text-2xl font-bold ${style.className}`} style={style.style as CSSProperties}>

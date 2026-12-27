@@ -71,7 +71,7 @@ export function DoiHoSoPanel({onClose}: {onClose: () => void}) {
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-bold text-[#F3EEE3]">Đổi Tên & Ảnh Đại Diện</h4>
-        <button type="button" onClick={onClose} className="text-[#F3EEE3]/50">
+        <button type="button" onClick={onClose} className="text-[#F3EEE3]/60">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -147,7 +147,7 @@ export function DoiHoSoPanel({onClose}: {onClose: () => void}) {
             </button>
           ))}
         </div>
-        <p className="text-[10px] text-[#F3EEE3]/45">
+        <p className="text-[11px] text-[#F3EEE3]/60">
           Mặc định là mặt nhân vật. Có thể chọn Linh Thú đã thu phục, tải ảnh riêng (tự thu nhỏ còn 128px) hoặc dán liên kết.
         </p>
       </div>

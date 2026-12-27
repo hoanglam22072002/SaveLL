@@ -1,5 +1,5 @@
-import {phapTuongDef} from '../config/phapTuong';
 import {nguyenThanDef} from '../config/nguyenThan';
+import {missingAchievementPhapBao, newRow as newPhapBaoRow, nguyenThanIdFromPhapTuong, PHAP_BAO_PREFIX, planOpenBox} from './phapBao';
 import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, type TichTieuCfg} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
 import type {SupabaseClient} from '@supabase/supabase-js';
@@ -27,7 +27,7 @@ import {
   type SettingsInput,
 } from './supabaseLogic';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
-import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, missingPhapTuongRewards, planClaim} from './thanhTuu';
+import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, achievementRewardNames, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
 import {planDecompose, planPurchaseMany} from './shopLogic';
@@ -115,7 +115,8 @@ export class SupabaseRepository implements Repository {
   }
 
   private starterTried = false;
-  private phapTuongBackfillTried = false;
+  private ptConvertTried = false;
+  private pbGrantFailed = false;
   private ntGrantFailed = false;
   private freezeFailed = false;
 
@@ -130,17 +131,27 @@ export class SupabaseRepository implements Repository {
       if (!r.error) return buildSnapshot(await this.loadRows(now), now);
     }
     const snap = buildSnapshot(rows, now);
-    // D-37: thành tựu đã nhận từ trước khi có thưởng pháp tướng (D-27) → cấp bù pháp tướng còn thiếu (một lần mỗi phiên).
-    const missing = rows.character && !this.phapTuongBackfillTried ? missingPhapTuongRewards(snap) : [];
-    if (missing.length) {
-      this.phapTuongBackfillTried = true;
-      let added = 0;
-      for (const id of missing) {
-        const row = {item_id: id, item_type: 'phap-tuong', equipped: false, meta: {phapTuongId: id}};
-        const r = await this.insertInventory(row);
-        if (!r.error) added += 1;
+    // D-45: pháp tướng cũ → Nguyên Thần cùng tên (chỉ số random crypto, lưu trước khi hiện), rồi xóa dòng pháp tướng.
+    const oldPt = rows.character && !this.ptConvertTried
+      ? rows.inventory.filter((i) => i.item_type === 'phap-tuong' || Boolean((i.meta as {phapTuongId?: string} | null)?.phapTuongId))
+      : [];
+    if (oldPt.length) {
+      this.ptConvertTried = true;
+      const owned = new Set((snap.nguyenThan ?? []).map((n) => n.id));
+      let equippedNt = (snap.nguyenThan ?? []).some((n) => n.equipped);
+      for (const r of oldPt) {
+        const def = nguyenThanDef(nguyenThanIdFromPhapTuong((r.meta as {phapTuongId?: string} | null)?.phapTuongId ?? r.item_id));
+        if (!def) continue;
+        if (!owned.has(def.id)) {
+          const equip = r.equipped && !equippedNt;
+          const ins = await this.db.from('inventory').insert({item_id: `${NGUYEN_THAN_PREFIX}${def.id}`, item_type: 'souvenir', equipped: equip, meta: grantMeta(def, cryptoRandom)});
+          if (ins.error && ins.error.code !== '23505') continue;
+          owned.add(def.id);
+          equippedNt = equippedNt || equip;
+        }
+        await this.db.from('inventory').delete().eq('item_id', r.item_id);
       }
-      if (added) return buildSnapshot(await this.loadRows(now), now);
+      return buildSnapshot(await this.loadRows(now), now);
     }
     // D-40: Nguyên Thần thưởng thành tựu còn thiếu → cấp (chỉ số random crypto, lưu trước khi hiện).
     const ntMiss = rows.character && !this.ntGrantFailed ? missingAchievementNguyenThan(snap) : [];
@@ -149,6 +160,17 @@ export class SupabaseRepository implements Repository {
       for (const d of ntMiss) {
         const r = await this.db.from('inventory').insert({item_id: `${NGUYEN_THAN_PREFIX}${d.id}`, item_type: 'souvenir', equipped: false, meta: grantMeta(d, cryptoRandom)});
         if (r.error && r.error.code !== '23505') this.ntGrantFailed = true;
+        else added += 1;
+      }
+      if (added) return buildSnapshot(await this.loadRows(now), now);
+    }
+    // D-45: Pháp bảo thưởng thành tựu còn thiếu → cấp (chỉ số random crypto).
+    const pbMiss = rows.character && !this.pbGrantFailed ? missingAchievementPhapBao(snap) : [];
+    if (pbMiss.length) {
+      let added = 0;
+      for (const d of pbMiss) {
+        const r = await this.db.from('inventory').insert(newPhapBaoRow(d, 'achievement', cryptoRandom));
+        if (r.error) this.pbGrantFailed = true;
         else added += 1;
       }
       if (added) return buildSnapshot(await this.loadRows(now), now);
@@ -248,6 +270,37 @@ export class SupabaseRepository implements Repository {
     if (id) {
       const on = await this.db.from('inventory').update({equipped: true}).eq('item_id', `${NGUYEN_THAN_PREFIX}${id}`);
       if (on.error) fail('Đổi Nguyên Thần', on.error);
+    }
+    return this.getSnapshot();
+  }
+
+  /** D-45: mở Bảo Hạp Pháp Bảo — random crypto, LƯU trước khi giao diện chạy hiệu ứng (INV-04). */
+  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}> {
+    const now = Date.now();
+    const rows = await this.requireCharacter(now);
+    const a = adminFlags();
+    const plan = planOpenBox(qty, meritTotal(rows), a.enabled && a.freeShop, cryptoRandom);
+    if (!plan.ok) throw new Error(plan.error);
+    const r = await this.db.from('inventory').insert(plan.rows);
+    if (r.error) fail('Lưu Pháp bảo', r.error);
+    if (plan.cost > 0) {
+      const l = await this.db.from('merit_ledger').insert({delta: -plan.cost, reason: 'purchase', ref_id: `phap-bao-hop:${plan.rows.length}`});
+      if (l.error) {
+        await this.db.from('inventory').delete().in('item_id', plan.rows.map((x) => x.item_id));
+        fail('Trừ điểm cống hiến', l.error);
+      }
+    }
+    return {snapshot: await this.getSnapshot(), ids: plan.rows.map((x) => x.item_id)};
+  }
+
+  async equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot> {
+    await this.requireCharacter(Date.now());
+    const off = await this.db.from('inventory').update({equipped: false}).like('item_id', `${PHAP_BAO_PREFIX}%`).eq('equipped', true);
+    if (off.error) fail('Đổi Pháp bảo', off.error);
+    if (itemId) {
+      if (!itemId.startsWith(PHAP_BAO_PREFIX)) throw new Error('Không có Pháp bảo này.');
+      const on = await this.db.from('inventory').update({equipped: true}).eq('item_id', itemId);
+      if (on.error) fail('Đổi Pháp bảo', on.error);
     }
     return this.getSnapshot();
   }
@@ -636,11 +689,6 @@ export class SupabaseRepository implements Repository {
         if (m.error && m.error.code !== '23505') fail('Ghi huân chương', m.error);
         wrote = true;
       }
-      if (plan.phapTuong) {
-        const pt = await this.insertInventory(plan.phapTuong);
-        if (pt.error && pt.error.code !== '23505') fail('Ghi pháp tướng', pt.error);
-        wrote = true;
-      }
       for (const pill of plan.pills) {
         const p = await this.insertInventory(pill);
         if (p.error) fail('Ghi đan dược', p.error);
@@ -658,6 +706,7 @@ export class SupabaseRepository implements Repository {
       throw e;
     }
     const def = achievementDef(id)!;
+    const names = achievementRewardNames(id);
     return {
       snapshot: await this.getSnapshot(),
       result: {
@@ -665,8 +714,8 @@ export class SupabaseRepository implements Repository {
         merit: plan.merit,
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
-        phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
-        nguyenThanName: def.nguyenThan ? nguyenThanDef(def.nguyenThan)?.name ?? null : null,
+        nguyenThanName: names.nguyenThan.join(', ') || null,
+        phapBaoName: names.phapBao.join(', ') || null,
       },
     };
   }

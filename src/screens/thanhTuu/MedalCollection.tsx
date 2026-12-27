@@ -42,7 +42,7 @@ export function MedalCollection({medals}: {medals: Medal[]}) {
               </div>
               <p
                 className={`mt-2 text-xs font-semibold ${
-                  medal.owned ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/45'
+                  medal.owned ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/60'
                 }`}
               >
                 {medal.owned ? medal.name : '? (Chưa khai mở)'}

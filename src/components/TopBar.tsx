@@ -65,7 +65,7 @@ export function TopBar({title}: TopBarProps) {
             className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[#F3EEE3]/80 transition-colors hover:text-[#3FA38A]"
           >
             <Layers className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span className="text-[10px] font-semibold text-[#3FA38A]">Demo</span>
+            <span className="text-[11px] font-semibold text-[#3FA38A]">Demo</span>
           </button>
         )}
 
@@ -79,12 +79,12 @@ export function TopBar({title}: TopBarProps) {
               tabIndex={-1}
             >
               <span className="max-w-full truncate text-[13px] leading-none font-semibold text-[#F3EEE3]">{c.daoName}</span>
-              <span className="max-w-full truncate text-[10.5px] leading-none text-cyan-300/90">
+              <span className="max-w-full truncate text-[11.5px] leading-none text-cyan-300/90">
                 {c.realmName} · {snapshot ? subRealmLabel(snapshot) : c.subRealmName}
               </span>
               {tc && (
                 <span
-                  className={`max-w-full truncate rounded-full border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[2px] text-[8.5px] leading-none font-bold tracking-wide uppercase ${tc.className}`}
+                  className={`max-w-full truncate rounded-full border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[2px] text-[10px] leading-none font-bold tracking-wide uppercase ${tc.className}`}
                   style={tc.style as CSSProperties}
                 >
                   {c.spiritRootName}
@@ -99,7 +99,7 @@ export function TopBar({title}: TopBarProps) {
               aria-label="Mở menu tài khoản"
             >
               <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
-              <span className="absolute -right-1 -bottom-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-black bg-amber-500 px-0.5 text-[8px] font-black text-black">
+              <span className="absolute -right-1 -bottom-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-black bg-amber-500 px-0.5 text-[10px] font-black text-black">
                 {stage}
               </span>
             </button>
@@ -117,7 +117,7 @@ export function TopBar({title}: TopBarProps) {
                       </p>
                       {tc && (
                         <span
-                          className={`mt-1 inline-block rounded-full border border-[#F3EEE3]/10 px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${tc.className}`}
+                          className={`mt-1 inline-block rounded-full border border-[#F3EEE3]/10 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${tc.className}`}
                           style={tc.style as CSSProperties}
                         >
                           {classInfo(c.qiClass).name}
@@ -141,7 +141,7 @@ export function TopBar({title}: TopBarProps) {
                     </button>
                     <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={item}>
                       <Trophy className="h-3.5 w-3.5 shrink-0 text-[#E8C46A]" /> <span className="whitespace-nowrap">Thành tựu</span>
-                      {claimable > 0 && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[10px] leading-4 font-bold text-white">{claimable}</span>}
+                      {claimable > 0 && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[11px] leading-4 font-bold text-white">{claimable}</span>}
                     </button>
                     <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
                       <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> Xếp hạng

@@ -97,10 +97,10 @@ export function CanhGioiScreen() {
             </div>
           )}
           {vm && !vm.hit && (
-            <p className="mt-2 text-[11px] text-[#F3EEE3]/50">Đỉnh Phong lần này chưa gặp cơ duyên Viên Mãn.</p>
+            <p className="mt-2 text-[11px] text-[#F3EEE3]/60">Đỉnh Phong lần này chưa gặp cơ duyên Viên Mãn.</p>
           )}
           {!vm && !mustRoll && (
-            <p className="mt-2 text-[11px] text-[#F3EEE3]/50">
+            <p className="mt-2 text-[11px] text-[#F3EEE3]/60">
               Tới Đỉnh Phong có {Math.round(vienManChance(snapshot) * 100)}% cơ duyên Viên Mãn (tư chất càng cao càng dễ).
             </p>
           )}
@@ -122,7 +122,7 @@ export function CanhGioiScreen() {
           <p className="mt-3 text-xs text-[#F3EEE3]/70">
             Hộ Mạch Đan đang có: {status.hoMachCount} viên (+15% khi uống kèm, chọn ở bước chuẩn bị).
           </p>
-          <p className="mt-2 text-[11px] text-[#F3EEE3]/50">
+          <p className="mt-2 text-[11px] text-[#F3EEE3]/60">
             Thất bại: mất đan và 5% tu vi vượt ngưỡng cảnh giới hiện tại, không rớt cảnh giới. Lôi kiếp kéo dài 35–50 giây tùy
             cảnh giới và tư chất.
           </p>
@@ -133,7 +133,7 @@ export function CanhGioiScreen() {
             className={`mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${
               canGo
                 ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white shadow-lg'
-                : 'border border-[#F3EEE3]/15 bg-[#14161F] text-[#F3EEE3]/50'
+                : 'border border-[#F3EEE3]/15 bg-[#14161F] text-[#F3EEE3]/60'
             }`}
           >
             {canGo ? <Zap className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}

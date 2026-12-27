@@ -3,7 +3,7 @@ import {balance} from '../config/balance';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {createInitialMockSnapshot} from './mockData';
 import {buildSnapshot, type DbRows} from './supabaseLogic';
-import {ACHIEVEMENTS, achievementViews, claimableCount, historyFromRows, missingPhapTuongRewards, planClaim} from './thanhTuu';
+import {ACHIEVEMENTS, achievementRewardNames, achievementViews, claimableCount, historyFromRows, planClaim} from './thanhTuu';
 
 const T0 = Date.parse('2026-12-01T00:00:00Z');
 const iso = new Date(T0).toISOString();
@@ -104,40 +104,19 @@ describe('Đan lưu dự phòng (CSDL chưa có loại pill)', () => {
   });
 });
 
-describe('D-27 pháp tướng', () => {
-  it('mua pháp tướng ra dòng loại phap-tuong; thành tựu Hóa Thần tặng Thanh Long; Viên Mãn Đạo Quả đếm thành tựu đã nhận', async () => {
-    const {planPurchase} = await import('./shopLogic');
-    expect(planPurchase('pt-kim-o-liet-nhat', [], 10_000, 'luyen-khi', 0)).toMatchObject({
-      ok: true,
-      cost: 6000,
-      newItem: {item_type: 'phap-tuong', meta: {phapTuongId: 'pt-kim-o-liet-nhat'}},
-    });
-    const s = buildSnapshot(rows({character: {...rows().character!, realm: 'hoa-than'}}), T0);
-    expect(planClaim(s, 'hoa-than-van-dao', () => 0)).toMatchObject({ok: true, phapTuong: {item_id: 'pt-thanh-long-ngu-thien'}});
+describe('D-45 thành tựu tặng Nguyên Thần / Pháp bảo (pháp tướng cũ đã gộp vào Nguyên Thần)', () => {
+  it('Hóa Thần Vấn Đạo tặng Thái Sơ Đạo Thai + Thanh Long Ngự Thiên; Tích Tiểu Nhất Niên tặng Tụ Bảo Bồn', () => {
+    expect(achievementRewardNames('hoa-than-van-dao').nguyenThan).toEqual(['Thái Sơ Đạo Thai', 'Thanh Long Ngự Thiên']);
+    expect(achievementRewardNames('tich-tieu-nhat-nien').phapBao).toEqual(['Tụ Bảo Bồn']);
     const inv = ACHIEVEMENTS.filter((a) => a.id !== 'vien-man-dao-qua').map((a) => ({
       item_id: `thanh-tuu-${a.id}`, item_type: 'souvenir', obtained_at: iso, equipped: false, meta: {achievementId: a.id},
     }));
     const all = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
-    expect(planClaim(all, 'vien-man-dao-qua', () => 0)).toMatchObject({ok: true, phapTuong: {item_id: 'pt-hon-don-thien-de'}});
+    expect(planClaim(all, 'vien-man-dao-qua', () => 0)).toMatchObject({ok: true});
   });
-  it('dòng souvenir có meta.phapTuongId đọc lại là pháp tướng', () => {
+  it('dòng pháp tướng cũ (souvenir + meta.phapTuongId) vẫn đọc ra loại phap-tuong để app đổi sang Nguyên Thần', () => {
     const inv = [{item_id: 'pt-kim-o-liet-nhat', item_type: 'souvenir', obtained_at: iso, equipped: true, meta: {phapTuongId: 'pt-kim-o-liet-nhat'}}];
     const s = buildSnapshot(rows({inventory: inv} as Partial<DbRows>), T0);
     expect(s.inventory[0].itemType).toBe('phap-tuong');
-    expect(s.character.equippedPhapTuongId).toBe('pt-kim-o-liet-nhat');
-  });
-});
-
-describe('D-37 Cấp bù pháp tướng thành tựu', () => {
-  it('thành tựu đã nhận trước D-27 mà túi chưa có pháp tướng thì được liệt kê để cấp bù', () => {
-    const claimedAchievements = [
-      {id: 'hoa-than-van-dao', claimedAt: iso},
-      {id: 'nhat-nien-tu-hanh', claimedAt: iso},
-      {id: 'so-nhap-dao-mon', claimedAt: iso},
-    ];
-    expect(missingPhapTuongRewards({claimedAchievements, inventory: []})).toEqual(['pt-thanh-long-ngu-thien', 'pt-cuu-vi-huyen-ho']);
-    const has = [{itemId: 'pt-thanh-long-ngu-thien', itemType: 'phap-tuong', purchasedAt: iso, equipped: false, meta: null}];
-    expect(missingPhapTuongRewards({claimedAchievements, inventory: has as never})).toEqual(['pt-cuu-vi-huyen-ho']);
-    expect(missingPhapTuongRewards({claimedAchievements: [], inventory: []})).toEqual([]);
   });
 });

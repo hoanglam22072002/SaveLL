@@ -87,7 +87,7 @@ export function VongQuayNguyenThan({onClose}: {onClose: () => void}) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-center text-[10px] text-[#F3EEE3]/50">
+            <p className="mt-2 text-center text-[11px] text-[#F3EEE3]/60">
               Mỗi đạo hữu chỉ được quay MIỄN PHÍ 1 lần. Nguyên Thần không quay ra được thì mua hoặc nhận từ thành tựu.
             </p>
             <button

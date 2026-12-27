@@ -2,6 +2,7 @@ import type {AdminAction} from './admin';
 import type {BxhKind, BxhResult} from './bangXepHang';
 import type {AchievementHistory} from './thanhTuu';
 import type {NguyenThanOwned} from './nguyenThan';
+import type {PhapBaoOwned} from './phapBao';
 import type {TichTieuState} from './tichTieu';
 import type {
   BalanceRecord,
@@ -71,6 +72,8 @@ export interface AppSnapshot {
   vienMan?: VienManRecord[];
   /** D-40: Nguyên Thần đang sở hữu (tối đa 1 cái đang dùng). */
   nguyenThan?: NguyenThanOwned[];
+  /** D-45: Pháp bảo đang sở hữu (tối đa 1 món đang đeo; trùng món vẫn giữ). */
+  phapBao?: PhapBaoOwned[];
   /** D-42: Tích Tiểu mỗi ngày (cấu hình + các ngày đã Tích Tiểu). */
   tichTieu?: TichTieuState;
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
@@ -96,6 +99,8 @@ export interface AchievementClaimResult {
   phapTuongName?: string | null;
   /** D-40: tên Nguyên Thần nhận được (nếu có). */
   nguyenThanName?: string | null;
+  /** D-45: tên Pháp bảo nhận được (nếu có). */
+  phapBaoName?: string | null;
 }
 
 export interface Repository {
@@ -148,6 +153,9 @@ export interface Repository {
   spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}>;
   buyNguyenThanMock(id: string): Promise<AppSnapshot>;
   equipNguyenThanMock(id: string | null): Promise<AppSnapshot>;
+  /** D-45: mở Bảo Hạp Pháp Bảo (random crypto, lưu trước khi trả về — INV-04); đeo / gỡ pháp bảo (theo itemId). */
+  openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}>;
+  equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot>;
   /** D-42: bật/tắt Tích Tiểu, Tích Tiểu hôm nay (cộng số dư + CH nhiệm vụ), mua Bùa Giữ Chuỗi. */
   setTichTieuEnabledMock(enabled: boolean): Promise<AppSnapshot>;
   tichTieuMock(amount: number): Promise<AppSnapshot>;

@@ -43,7 +43,7 @@ export function CharacterCard({character, titleId, canBreak, hasNext, onBreak, s
           <button
             type="button"
             onClick={onBreak}
-            className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold ${
+            className={`flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${
               canBreak
                 ? 'animate-pulse bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white shadow'
                 : 'border border-[#F3EEE3]/15 text-[#F3EEE3]/75'
@@ -53,9 +53,9 @@ export function CharacterCard({character, titleId, canBreak, hasNext, onBreak, s
             {hasNext ? 'Đột phá' : 'Cảnh giới'}
           </button>
         </div>
-        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[10.5px] text-[#F3EEE3]/55">
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[11.5px] text-[#F3EEE3]/55">
           <span
-            className={`truncate rounded border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[1px] text-[10px] font-bold ${tc.className}`}
+            className={`truncate rounded border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[1px] text-[11px] font-bold ${tc.className}`}
             style={tc.style as CSSProperties}
           >
             {character.spiritRootName}
@@ -76,12 +76,12 @@ export function CharacterCard({character, titleId, canBreak, hasNext, onBreak, s
         >
           <div className="h-full rounded-full bg-gradient-to-r from-[#3FA38A] to-[#7fd6bf] transition-[width] duration-300" style={{width: `${Math.round(ratio * 100)}%`}} />
         </div>
-        <div className="mt-1 flex justify-between text-[10px] tabular-nums text-[#F3EEE3]/55">
-          <span>
+        <div className="mt-1 flex flex-wrap justify-between gap-x-2 text-[11px] tabular-nums text-[#F3EEE3]/70">
+          <span className="whitespace-nowrap">
             {formatNumber(character.cultivationXp)}
             {next ? ` / ${formatNumber(next.threshold)}` : ''} tu vi
           </span>
-          <span>{next ? `${Math.floor(ratio * 100)}% tới ${next.name}` : 'Viên mãn'}</span>
+          <span className="whitespace-nowrap">{next ? `${Math.floor(ratio * 100)}% tới ${next.name}` : 'Viên mãn'}</span>
         </div>
       </div>
     </section>

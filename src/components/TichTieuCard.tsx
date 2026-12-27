@@ -92,7 +92,7 @@ export function TichTieuCard() {
               placeholder={formatNumber(T.minAmount)}
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#F3EEE3] outline-none"
             />
-            <span className="text-xs text-[#F3EEE3]/50">đ</span>
+            <span className="text-xs text-[#F3EEE3]/60">đ</span>
           </label>
           <button
             type="button"
@@ -118,7 +118,7 @@ export function TichTieuCard() {
             Mua Bùa Giữ Chuỗi ({formatNumber(T.freezePrice)} CH)
           </button>
         ) : (
-          <span className="text-[#F3EEE3]/45">Đủ {T.maxFreezes} Bùa Giữ Chuỗi</span>
+          <span className="text-[#F3EEE3]/60">Đủ {T.maxFreezes} Bùa Giữ Chuỗi</span>
         )}
         {confirmOff ? (
           <span className="flex gap-2">
@@ -130,12 +130,12 @@ export function TichTieuCard() {
             </button>
           </span>
         ) : (
-          <button type="button" onClick={() => setConfirmOff(true)} className="text-[#F3EEE3]/45 underline">
+          <button type="button" onClick={() => setConfirmOff(true)} className="text-[#F3EEE3]/60 underline">
             Tắt
           </button>
         )}
       </div>
-      <p className="mt-1 text-[10px] text-[#F3EEE3]/40">
+      <p className="mt-1 text-[11px] text-[#F3EEE3]/40">
         Tiền Tích Tiểu cộng vào số dư như tiết kiệm thường. Thưởng theo số ngày kiên trì, không theo số tiền; không tính vào Đạo Tâm Bảng.
         +{T.missionMerit} CH mỗi ngày.
       </p>

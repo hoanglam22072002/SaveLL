@@ -35,7 +35,7 @@ function Detail({kind, r}: {kind: BxhKind; r: BxhRow}) {
   return (
     <span className="inline-flex items-center gap-1 text-orange-300">
       <Flame className="h-3 w-3" /> {r.chuoiNgayGui} ngày liên tục
-      <span className="text-[#F3EEE3]/45">· {r.soNgayGui} ngày đã gửi</span>
+      <span className="text-[#F3EEE3]/60">· {r.soNgayGui} ngày đã gửi</span>
     </span>
   );
 }
@@ -58,7 +58,7 @@ function Row({kind, r}: {kind: BxhKind; r: BxhRow}) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-[#F3EEE3]">
           {r.daoName}
-          {r.isMe && <span className="ml-1.5 rounded-full bg-[#3FA38A]/25 px-1.5 py-0.5 text-[9px] font-bold text-[#7FD8BF]">Bạn</span>}
+          {r.isMe && <span className="ml-1.5 rounded-full bg-[#3FA38A]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#7FD8BF]">Bạn</span>}
         </div>
         <div className="truncate text-[11px]">
           <Detail kind={kind} r={r} />
@@ -132,7 +132,7 @@ export function BangXepHang() {
             }`}
           >
             {t.name}
-            <span className="block text-[9px] font-normal opacity-70">{t.chinese}</span>
+            <span className="block text-[10px] font-normal opacity-70">{t.chinese}</span>
           </button>
         ))}
       </div>
@@ -146,7 +146,7 @@ export function BangXepHang() {
           onClick={() => void load(true)}
           disabled={loading}
           aria-label="Tải lại bảng xếp hạng"
-          className="shrink-0 rounded-full p-1.5 text-[#F3EEE3]/55 disabled:opacity-40"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#F3EEE3]/70 disabled:opacity-40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -156,10 +156,10 @@ export function BangXepHang() {
         <p className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 text-center text-xs text-rose-200">{error}</p>
       )}
       {!error && loading && !data && (
-        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/50">Đang mở bảng...</p>
+        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/60">Đang mở bảng...</p>
       )}
       {!error && data && data.rows.length === 0 && (
-        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/50">
+        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/60">
           Chưa có đạo hữu nào trên bảng.
         </p>
       )}
@@ -181,7 +181,7 @@ export function BangXepHang() {
       )}
 
       <div className="flex items-center gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-3">
-        <EyeOff className="h-4 w-4 shrink-0 text-[#F3EEE3]/45" />
+        <EyeOff className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" />
         <p className="flex-1 text-[11px] text-[#F3EEE3]/60">
           {show ? 'Đạo hiệu của bạn đang hiện trên bảng.' : 'Bạn đang ẩn khỏi bảng xếp hạng.'} Bảng không bao giờ hiện số tiền hay số tu
           vi.

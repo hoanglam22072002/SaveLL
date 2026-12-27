@@ -60,9 +60,6 @@ export function planPurchase(
     return {ok: true, cost: item.price, catalogId, newItem: {item_id: id, item_type: 'pill', meta: {pillId: item.id}}, blindBox: false};
   }
   if (owned.some((o) => o.item_id === catalogId)) return {ok: false, error: 'Đạo hữu đã có món này.'};
-  if (item.type === 'phap-tuong') {
-    return {ok: true, cost: item.price, catalogId, newItem: {item_id: item.id, item_type: 'phap-tuong', meta: {phapTuongId: item.id}}, blindBox: false};
-  }
   return {
     ok: true,
     cost: item.price,

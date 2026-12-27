@@ -1,4 +1,4 @@
-import {phapTuongDef} from '../config/phapTuong';
+import {missingAchievementPhapBao, newRow as newPhapBaoRow, phapBaoFromRow, planOpenBox, type PhapBaoOwned} from './phapBao';
 import {equippedFields, planDecompose, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
 import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLuyen';
 import {balance} from '../config/balance';
@@ -8,7 +8,7 @@ import type {BreakthroughResult, RootPillKind, RootPillResult} from './repositor
 import {createInitialMockSnapshot} from './mockData';
 import type {AppSnapshot, Repository} from './repository';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
-import {achievementDef, planClaim} from './thanhTuu';
+import {achievementDef, achievementRewardNames, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {penalty} from '../engine/penalty';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
@@ -331,7 +331,6 @@ export class MockRepository implements Repository {
       inventory: [
         ...this.state.inventory,
         ...plan.pills.map((p) => ({itemId: p.item_id, purchasedAt: iso, equipped: false, itemType: 'pill' as const, meta: p.meta})),
-        ...(plan.phapTuong ? [{itemId: plan.phapTuong.item_id, purchasedAt: iso, equipped: false, itemType: 'phap-tuong' as const, meta: plan.phapTuong.meta}] : []),
       ],
       medals: this.state.medals.map((m) => (plan.medal && m.id === plan.medal.medal_id ? {...m, owned: true, unlockedAt: iso} : m)),
       meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Thưởng thành tựu', createdAt: iso}],
@@ -344,8 +343,8 @@ export class MockRepository implements Repository {
         merit: plan.merit,
         pills: plan.pills.map((p) => shopName(p.meta.pillId)),
         medalName: plan.medal ? def.medal?.name ?? null : null,
-        phapTuongName: plan.phapTuong ? phapTuongDef(plan.phapTuong.item_id)?.name ?? null : null,
-        nguyenThanName: this.grantAchievementNguyenThan().map((d) => d.name).join(', ') || null,
+        nguyenThanName: this.grantAchievementNguyenThan().map((d) => d.name).join(', ') || achievementRewardNames(id).nguyenThan.join(', ') || null,
+        phapBaoName: this.grantAchievementPhapBao().map((d) => d.name).join(', ') || null,
       },
     };
   }
@@ -358,6 +357,36 @@ export class MockRepository implements Repository {
     const add: NguyenThanOwned[] = miss.map((d) => ({...grantMeta(d, Math.random).nguyenThan, equipped: false, obtainedAt: iso}));
     this.state = {...this.state, nguyenThan: [...(this.state.nguyenThan ?? []), ...add]};
     return miss;
+  }
+
+  /** D-45: cấp Pháp bảo thưởng thành tựu còn thiếu (trả về danh sách vừa cấp). */
+  private grantAchievementPhapBao() {
+    const miss = missingAchievementPhapBao(this.state);
+    if (!miss.length) return [];
+    const iso = new Date().toISOString();
+    const add = miss.map((d) => phapBaoFromRow({...newPhapBaoRow(d, 'achievement', Math.random), obtained_at: iso})!);
+    this.state = {...this.state, phapBao: [...(this.state.phapBao ?? []), ...add]};
+    return miss;
+  }
+
+  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}> {
+    const c = this.state.character;
+    const plan = planOpenBox(qty, c.meritPoints, adminFlags().freeShop, Math.random);
+    if (!plan.ok) throw new Error(plan.error);
+    const iso = new Date().toISOString();
+    const add: PhapBaoOwned[] = plan.rows.map((r) => phapBaoFromRow({...r, obtained_at: iso})!);
+    this.state = {
+      ...this.state,
+      character: {...c, meritPoints: c.meritPoints - plan.cost},
+      phapBao: [...(this.state.phapBao ?? []), ...add],
+      meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mở ${plan.rows.length} Bảo Hạp Pháp Bảo (demo)`, createdAt: iso}],
+    };
+    return {snapshot: cloneSnapshot(this.state), ids: plan.rows.map((r) => r.item_id)};
+  }
+
+  async equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot> {
+    this.state = {...this.state, phapBao: (this.state.phapBao ?? []).map((p) => ({...p, equipped: p.itemId === itemId}))};
+    return cloneSnapshot(this.state);
   }
 
   async spinNguyenThanMock(): Promise<{snapshot: AppSnapshot; id: string}> {

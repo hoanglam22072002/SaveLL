@@ -34,12 +34,12 @@ export function NguyenThanCard({
       <div className={`relative mx-auto overflow-hidden rounded-xl bg-black ${big ? 'h-64' : 'h-32'}`}>
         <span className="nt-hao-quang" aria-hidden="true" />
         <img src={nguyenThanImage(def.id)} alt={def.name} className="nt-anh relative h-full w-full object-contain" loading="lazy" />
-        <span className="nt-bac absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold">{tier.name}</span>
-        {owned?.equipped && <span className="absolute right-1.5 top-1.5 rounded-md bg-emerald-500/90 px-1.5 py-0.5 text-[10px] font-bold text-white">Đang dùng</span>}
+        <span className="nt-bac absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold">{tier.name}</span>
+        {owned?.equipped && <span className="absolute right-1.5 top-1.5 rounded-md bg-emerald-500/90 px-1.5 py-0.5 text-[11px] font-bold text-white">Đang dùng</span>}
       </div>
       <div className={`mt-2 ${big ? '' : 'text-center'}`}>
         <p className={`nt-ten font-display font-bold leading-tight ${big ? 'text-base' : 'text-[12px]'}`}>{def.name}</p>
-        {big && <p className="text-[11px] text-[#F3EEE3]/50">{def.chinese} · {def.lore}</p>}
+        {big && <p className="text-[11px] text-[#F3EEE3]/60">{def.chinese} · {def.lore}</p>}
       </div>
       {big && (
         <div className="mt-2 space-y-1.5 text-[11px]">
@@ -59,7 +59,7 @@ export function NguyenThanCard({
                 <li key={l}>{l}</li>
               ))}
             </ul>
-            <p className="mt-1 text-[10px] text-[#F3EEE3]/45">Chiến đấu (sắp mở): {def.combat}</p>
+            <p className="mt-1 text-[11px] text-[#F3EEE3]/60">Chiến đấu (sắp mở): {def.combat}</p>
           </div>
         </div>
       )}

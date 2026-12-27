@@ -68,9 +68,10 @@ describe('D-40 Nguyên Thần', () => {
   it('thành tựu đã nhận → cấp bù Nguyên Thần Độc Nhất còn thiếu', () => {
     const s = at('hoa-than');
     s.claimedAchievements = [{id: 'hoa-than-van-dao', claimedAt: ''}];
-    expect(missingAchievementNguyenThan(s).map((d) => d.id)).toEqual(['nt-thai-so-dao-thai']);
+    // D-45: Hóa Thần Vấn Đạo tặng cả Thanh Long Ngự Thiên (pháp tướng cũ).
+    expect(missingAchievementNguyenThan(s).map((d) => d.id)).toEqual(['nt-thai-so-dao-thai', 'nt-thanh-long-ngu-thien']);
     s.nguyenThan = [{id: 'nt-thai-so-dao-thai', source: 'achievement', rolls: {}, equipped: false, obtainedAt: ''}];
-    expect(missingAchievementNguyenThan(s)).toHaveLength(0);
+    expect(missingAchievementNguyenThan(s).map((d) => d.id)).toEqual(['nt-thanh-long-ngu-thien']);
   });
 
   it('kỹ năng chỉ của Nguyên Thần đang dùng: + tỉ lệ độ kiếp, giảm tu vi mất, không rớt cảnh giới, bớt đạo lôi kiếp', () => {

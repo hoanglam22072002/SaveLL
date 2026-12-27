@@ -1,4 +1,4 @@
-import {phapTuongDef} from '../config/phapTuong';
+import {achievementRewardNames} from '../data/thanhTuu';
 import {DanhHieuBadge} from '../components/DanhHieuBadge';
 import {TITLE_RARITIES, titleRarity} from '../config/danhHieu';
 import {MedalCollection} from './thanhTuu/MedalCollection';
@@ -97,7 +97,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
           <button
             key={id}
             onClick={() => setView(id)}
-            className={`rounded-xl py-2 text-xs font-bold transition ${
+            className={`min-h-[40px] rounded-xl text-xs font-bold transition ${
               view === id ? 'bg-[#D9A441]/20 text-[#E8C46A]' : 'text-[#F3EEE3]/55'
             }`}
           >
@@ -112,7 +112,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3">
             <div className="min-w-0 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-widest text-[#F3EEE3]/50 uppercase">Đang dùng</div>
+              <div className="text-[11px] font-bold tracking-widest text-[#F3EEE3]/60 uppercase">Đang dùng</div>
               {equippedTitle ? (
                 <DanhHieuBadge id={equippedTitle} size="lg" />
               ) : (
@@ -138,7 +138,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
               <div key={r.key}>
                 <div className="mb-2 flex items-baseline justify-between">
                   <span className={`text-xs font-bold dh-nhan-${r.key}`}>{r.name} phẩm</span>
-                  <span className="font-mono text-[10.5px] text-[#F3EEE3]/45">
+                  <span className="font-mono text-[11.5px] text-[#F3EEE3]/60">
                     {owned}/{list.length}
                   </span>
                 </div>
@@ -170,7 +170,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
               </div>
             );
           })}
-          <p className="text-[10.5px] text-[#F3EEE3]/45">
+          <p className="text-[11.5px] text-[#F3EEE3]/60">
             Danh hiệu chỉ để thể hiện, không tăng tu vi. Nhận thưởng thành tựu để khai phá thêm danh hiệu.
           </p>
         </div>
@@ -184,7 +184,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
           <button
             key={c.id}
             onClick={() => setFilter(c.id)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition ${
+            className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition ${
               filter === c.id
                 ? 'border-[#D9A441]/60 bg-[#D9A441]/15 text-[#E8C46A]'
                 : 'border-[#F3EEE3]/10 bg-[#1B1E2A] text-[#F3EEE3]/60'
@@ -196,7 +196,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
       </div>
 
       {shown.length === 0 && (
-        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/50">
+        <p className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 text-center text-xs text-[#F3EEE3]/60">
           Chưa có thành tựu nào ở mục này.
         </p>
       )}
@@ -233,13 +233,13 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[13px] font-semibold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
                     {v.claimed ? (
-                      <span className="block text-[10.5px] text-[#3FA38A]">Đã nhận · +{formatNumber(v.def.merit)} CH</span>
+                      <span className="block text-[11.5px] text-[#3FA38A]">Đã nhận · +{formatNumber(v.def.merit)} CH</span>
                     ) : (
                       <span className="mt-1 flex items-center gap-2">
                         <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#F3EEE3]/10">
                           <span className={`block h-full rounded-full ${ready ? 'bg-[#E8C46A]' : 'bg-[#3FA38A]'}`} style={{width: `${pct}%`}} />
                         </span>
-                        <span className="shrink-0 font-mono text-[10px] text-[#F3EEE3]/55">
+                        <span className="shrink-0 font-mono text-[11px] text-[#F3EEE3]/55">
                           {formatNumber(Math.min(v.progress, v.def.need))}/{formatNumber(v.def.need)}
                         </span>
                       </span>
@@ -251,7 +251,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                   <button
                     onClick={() => void onClaim(v.def.id)}
                     disabled={busy !== null}
-                    className="shrink-0 rounded-lg bg-gradient-to-r from-[#D9A441] to-[#E8C46A] px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-[#14161F]"
+                    className="min-h-[40px] shrink-0 rounded-lg bg-gradient-to-r from-[#D9A441] to-[#E8C46A] px-3 text-xs font-bold whitespace-nowrap text-[#14161F]"
                   >
                     <span className="inline-flex items-center gap-1"><Gift className="h-3 w-3" /> {busy === v.def.id ? '…' : 'Nhận'}</span>
                   </button>
@@ -267,28 +267,34 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                     {text.description} <span className="text-cyan-400/80">{text.chinese}</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-full border px-2 py-[1px] text-[9.5px] font-bold ${cat.classes}`}>{cat.label}</span>
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#D9A441]/30 bg-[#D9A441]/10 px-1.5 py-0.5 text-[10.5px] font-bold text-[#E8C46A]">
+                    <span className={`rounded-full border px-2 py-[1px] text-[10.5px] font-bold ${cat.classes}`}>{cat.label}</span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#D9A441]/30 bg-[#D9A441]/10 px-1.5 py-0.5 text-[11.5px] font-bold text-[#E8C46A]">
                       <img src={ITEM_ICONS.diemCongHien} alt="" className="h-3.5 w-3.5 object-contain" />+{formatNumber(v.def.merit)} CH
                     </span>
                     {v.def.pill && (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-emerald-300">
                         {ITEM_META[v.def.pill]?.image && <img src={ITEM_META[v.def.pill].image} alt="" className="h-3.5 w-3.5 object-contain" />}
                         {pillName(v.def.pill)}
                       </span>
                     )}
                     {v.def.medal && medalRarity && (
-                      <span className={`inline-flex items-center gap-1 rounded-lg border bg-[#14161F] px-1.5 py-0.5 text-[10.5px] font-semibold ${RARITY_COLOR[v.def.medal.rarity]}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-lg border bg-[#14161F] px-1.5 py-0.5 text-[11.5px] font-semibold ${RARITY_COLOR[v.def.medal.rarity]}`}>
                         <MedalIcon className="h-3 w-3" />
                         {v.def.medal.name} +{Math.round(medalRarity.buff * 100)}%
                       </span>
                     )}
-                    {v.def.phapTuong && (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-purple-400/40 bg-purple-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-purple-200">
-                        <Sparkles className="h-3 w-3" /> Pháp tướng {phapTuongDef(v.def.phapTuong)?.name}
+                    {/* D-45: Nguyên Thần (gồm pháp tướng cũ) và Pháp bảo thưởng */}
+                    {achievementRewardNames(v.def.id).nguyenThan.map((n) => (
+                      <span key={n} className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-amber-200">
+                        <Sparkles className="h-3 w-3" /> Nguyên Thần {n}
                       </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 text-[10.5px] text-cyan-300/90">
+                    ))}
+                    {achievementRewardNames(v.def.id).phapBao.map((n) => (
+                      <span key={n} className="inline-flex items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-sky-200">
+                        <Sparkles className="h-3 w-3" /> Pháp bảo {n}
+                      </span>
+                    ))}
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/5 px-1.5 py-0.5 text-[11.5px] text-cyan-300/90">
                       <Award className="h-3 w-3" /> Danh hiệu
                     </span>
                   </div>
@@ -312,7 +318,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
               <Trophy className="h-8 w-8" />
             </div>
             <div>
-              <div className="font-mono text-[10px] tracking-widest text-[#E8C46A] uppercase">Thành Tựu Đạt Thành</div>
+              <div className="font-mono text-[11px] tracking-widest text-[#E8C46A] uppercase">Thành Tựu Đạt Thành</div>
               <div className="font-display mt-1 text-lg text-[#F3EEE3]">{result.title}</div>
             </div>
             <div className="space-y-1.5 text-left text-xs">
@@ -324,9 +330,14 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                   <Gift className="h-4 w-4" /> {p} ×1 (đã vào Túi Đồ)
                 </div>
               ))}
-              {result.phapTuongName && (
-                <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-purple-200">
-                  <Sparkles className="h-4 w-4" /> Pháp tướng: {result.phapTuongName} (đổi ở Túi Đồ)
+              {result.nguyenThanName && (
+                <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-amber-200">
+                  <Sparkles className="h-4 w-4" /> Nguyên Thần: {result.nguyenThanName} (đổi ở Hồ sơ)
+                </div>
+              )}
+              {result.phapBaoName && (
+                <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-sky-200">
+                  <Sparkles className="h-4 w-4" /> Pháp bảo: {result.phapBaoName} (đeo ở Hồ sơ)
                 </div>
               )}
               {result.medalName && (

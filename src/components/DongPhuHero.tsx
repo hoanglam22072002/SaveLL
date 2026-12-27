@@ -1,4 +1,7 @@
-import {phapTuongDef, phapTuongImage} from '../config/phapTuong';
+import {nguyenThanDef, nguyenThanImage, tierInfo} from '../config/nguyenThan';
+import {pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
+import {equippedNguyenThan} from '../data/nguyenThan';
+import {equippedPhapBao} from '../data/phapBao';
 import {TuLuyenAura} from './TuLuyenAura';
 import {balance} from '../config/balance';
 import {
@@ -44,6 +47,7 @@ interface DongPhuHeroProps {
 export function DongPhuHero({character, children}: DongPhuHeroProps) {
   // Xem thử ngoại hình chỉ có ở chế độ demo; đã đăng nhập thì mọi thứ lấy từ dữ liệu thật.
   const isDemo = useAppStore((s) => s.repoKind) === 'mock';
+  const snapshot = useAppStore((s) => s.snapshot);
   const demoGender = useNgoaiHinhDemo((s) => s.gender);
   const demoRealm = useNgoaiHinhDemo((s) => s.realmKey);
   const demoOutfit = useNgoaiHinhDemo((s) => s.outfitId);
@@ -59,7 +63,10 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
   const outfit = meditateImage(outfitId, gender);
   /** Bậc pháp tướng = chỉ số đại cảnh giới (Luyện Khí 0 = chưa có). */
   const phapTuong = Math.max(0, balance.realms.findIndex((r) => r.key === realmKey));
-  const ptRieng = phapTuongDef(character.equippedPhapTuongId);
+  // D-45: Nguyên Thần đang dùng đứng sau lưng (pháp tướng cũ đã gộp vào Nguyên Thần); Pháp bảo lơ lửng bên trái.
+  const ntDef = snapshot ? nguyenThanDef(equippedNguyenThan(snapshot)?.id) : undefined;
+  const ptRieng = ntDef ? {id: ntDef.id, glow: tierInfo(ntDef.tier).color} : undefined;
+  const pbDef = snapshot ? phapBaoDef(equippedPhapBao(snapshot)?.id) : undefined;
   /** D-32 (chỉnh 22/12): pháp tướng mạnh dần theo cảnh giới và Sơ/Trung/Hậu kỳ — cao hơn, sáng hơn từng bậc nhỏ. */
   const subIdx = Math.max(0, balance.subRealms.findIndex((s) => s.name === character.subRealmName));
   const ptStyle = {
@@ -106,7 +113,7 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           {ptRieng && (
             <>
               <span aria-hidden="true" className="phap-tuong-quang" style={{['--pt-glow' as string]: ptRieng.glow}} />
-              <img src={phapTuongImage(ptRieng.id)} alt="" aria-hidden="true" className="phap-tuong-rieng" style={ptStyle} />
+              <img src={nguyenThanImage(ptRieng.id)} alt="" aria-hidden="true" className="phap-tuong-rieng" style={ptStyle} />
             </>
           )}
           {!ptRieng && phapTuong > 0 && (
@@ -121,6 +128,16 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
           {/* D-32 (chỉnh 22/12): có pháp tướng thì khí tràng thu gọn quanh người, pháp tướng lùi lên cao làm nền (không đè nhau) */}
           <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
+          {pbDef && (
+            <div
+              className="pb-bay pointer-events-none absolute bottom-[96px] -left-[76px] z-[2] h-16 w-16"
+              style={{['--pb-color' as string]: pbTierInfo(pbDef.tier).color}}
+              title={pbDef.name}
+            >
+              <span aria-hidden="true" className="pb-quang absolute inset-0 rounded-full" />
+              <img src={phapBaoImage(pbDef.id)} alt={pbDef.name} className="relative h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" />
+            </div>
+          )}
           <img
             src={outfit}
             alt={`${character.daoName} đang ngồi thiền`}

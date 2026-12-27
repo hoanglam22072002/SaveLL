@@ -98,12 +98,12 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
       <img src={ITEM_META[id]?.image} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-[#14161F] object-contain" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-bold text-[#F3EEE3]">{label}</div>
-        <div className="text-[10px] text-[#F3EEE3]/55">
+        <div className="text-[11px] text-[#F3EEE3]/55">
           {required ? 'Bắt buộc' : '+15% tỉ lệ, tùy chọn'} · đang có {count} viên
         </div>
       </div>
       {required ? (
-        <span className="rounded-lg bg-amber-500/20 px-2 py-1 text-[10px] font-bold text-amber-300">Uống</span>
+        <span className="rounded-lg bg-amber-500/20 px-2 py-1 text-[11px] font-bold text-amber-300">Uống</span>
       ) : (
         <input type="checkbox" disabled={!count} checked={hoMach && count > 0} onChange={(e) => setHoMach(e.target.checked)} className="h-5 w-5" />
       )}
@@ -114,21 +114,21 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
       {step === 'prepare' && (
         <div className="w-full max-w-sm space-y-4 rounded-3xl border border-amber-500/40 bg-[#14161F] p-5 text-center shadow-2xl">
-          <div className="font-mono text-[10px] tracking-widest text-amber-300 uppercase">Chuẩn bị độ kiếp</div>
+          <div className="font-mono text-[11px] tracking-widest text-amber-300 uppercase">Chuẩn bị độ kiếp</div>
           <h3 className="text-lg font-bold text-[#F3EEE3]">Uống đan trước khi nghênh lôi kiếp</h3>
           <div className="space-y-2">
             {pill(st.pillId, 1, st.pillName, true)}
             {pill('ho-mach-dan', st.hoMachCount, 'Hộ Mạch Đan', false)}
           </div>
           <div className="rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3">
-            <div className="text-[10px] tracking-wider text-[#F3EEE3]/50 uppercase">Tỉ lệ vượt kiếp</div>
+            <div className="text-[11px] tracking-wider text-[#F3EEE3]/60 uppercase">Tỉ lệ vượt kiếp</div>
             <div className="font-mono text-2xl font-bold text-amber-300">{fmtRate(rate)}</div>
-            <div className="text-[10px] text-[#F3EEE3]/50">
+            <div className="text-[11px] text-[#F3EEE3]/60">
               Gốc {Math.round(st.rawRate * 100)}% × tư chất{st.vienMan ? ` + Viên Mãn ${Math.round(balance.breakthrough.vienMan.rateBonus * 100)}%` : ''}
               {' · '}lôi kiếp ~{tribulationPlan(snapshot).seconds} giây
             </div>
-            <div className="mt-1 space-y-0.5 text-left text-[10px] text-[#F3EEE3]/55">
-              <div className="text-center text-[#F3EEE3]/50">Nếu thất bại (luôn mất đan):</div>
+            <div className="mt-1 space-y-0.5 text-left text-[11px] text-[#F3EEE3]/55">
+              <div className="text-center text-[#F3EEE3]/60">Nếu thất bại (luôn mất đan):</div>
               {balance.breakthrough.failOutcomes.map((o) => (
                 <div key={o.key} className={o.canDrop ? 'font-semibold text-rose-300' : ''}>
                   • {Math.round(o.rate * 100)}% {o.name}: mất{' '}
@@ -196,12 +196,12 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
                   style={{width: `${Math.min(100, (elapsed / plan.seconds) * 100)}%`}}
                 />
               </div>
-              <p className="text-[10px] text-white/60">Vận đan hộ thể... còn {left} giây</p>
+              <p className="text-[11px] text-white/60">Vận đan hộ thể... còn {left} giây</p>
             </div>
             {isAdmin && (
               <button
                 onClick={() => skipRef.current?.()}
-                className="absolute right-3 bottom-3 rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-rose-200"
+                className="absolute right-3 bottom-3 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-rose-200"
               >
                 Admin: tua nhanh
               </button>
@@ -216,7 +216,7 @@ export function DoKiepOverlay({onClose}: {onClose: () => void}) {
             result.success ? 'border-amber-400/60 shadow-amber-500/20' : 'border-rose-500/50'
           }`}
         >
-          <div className={`font-mono text-[10px] tracking-widest uppercase ${result.success ? 'text-amber-300' : 'text-rose-300'}`}>
+          <div className={`font-mono text-[11px] tracking-widest uppercase ${result.success ? 'text-amber-300' : 'text-rose-300'}`}>
             {result.success ? 'Độ Kiếp Thành Công' : 'Độ Kiếp Thất Bại'}
           </div>
           <div className="relative mx-auto flex h-48 w-full items-end justify-center overflow-hidden rounded-2xl">

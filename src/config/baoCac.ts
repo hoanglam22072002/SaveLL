@@ -21,7 +21,7 @@ export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
   {id: 'background', label: '🏞️ Nền Động Phủ'},
   {id: 'outfit', label: '👘 Ngoại Trang'},
   {id: 'souvenir', label: '🏺 Vật Lưu Niệm'},
-  {id: 'phap-tuong', label: '🌌 Pháp Tướng'},
+  {id: 'phap-bao', label: '🔮 Pháp Bảo'},
 ];
 
 export const GEAR_SLOTS: {key: GearSlot; name: string; chinese: string}[] = [

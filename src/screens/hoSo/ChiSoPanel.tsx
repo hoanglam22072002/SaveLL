@@ -4,7 +4,9 @@ import {characterStats, powerMult, tuChatStatMult} from '../../config/chiSo';
 import {classInfo, gradeInfo} from '../../config/linhCan';
 import {realmIdxOf, vienManDoneCount} from '../../data/tuLuyen';
 import {equippedNguyenThan, nguyenThanStatBonus} from '../../data/nguyenThan';
-import {nguyenThanDef} from '../../config/nguyenThan';
+import {nguyenThanDef, type StatKey} from '../../config/nguyenThan';
+import {equippedPhapBao, phapBaoStatBonus} from '../../data/phapBao';
+import {phapBaoDef} from '../../config/phapBao';
 import {formatNumber} from '../../lib/format';
 import {useAppStore} from '../../store/useAppStore';
 
@@ -18,29 +20,38 @@ export function ChiSoPanel() {
   const vmDone = vienManDoneCount(snapshot);
   const ntb = nguyenThanStatBonus(snapshot);
   const ntName = nguyenThanDef(equippedNguyenThan(snapshot)?.id)?.name;
-  const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone, ntb);
+  // D-45: % của Pháp bảo đang đeo cộng chung với Nguyên Thần.
+  const pbb = phapBaoStatBonus(snapshot);
+  const pbName = phapBaoDef(equippedPhapBao(snapshot)?.id)?.name;
+  const bonus: Partial<Record<StatKey, number>> = {...ntb};
+  for (const [k, v] of Object.entries(pbb) as [StatKey, number][]) bonus[k] = (bonus[k] ?? 0) + v;
+  const short = (b: Partial<Record<StatKey, number>>) =>
+    Object.entries(b)
+      .map(([k, v]) => `${k === 'khiHuyet' ? 'KH' : k === 'lucLuong' ? 'LL' : k === 'phongThu' ? 'PT' : k === 'tocDo' ? 'TĐ' : 'CM'} +${((v ?? 0) * 100).toFixed(1).replace('.', ',')}%`)
+      .join(' · ');
+  const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone, bonus);
   const hasNext = realmIdx + 1 < balance.realms.length;
   const nextSt = hasNext ? characterStats(realmIdx + 1, 0, c.qiClass, c.qiGrade, [], vmDone) : null;
   const curBase = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, [], vmDone).total.khiHuyet;
   const gain = nextSt ? Math.round((nextSt.total.khiHuyet / curBase - 1) * 100) : 0;
   const hapThu = classInfo(c.qiClass).multiplier * gradeInfo(c.qiGrade).multiplier;
   const pct = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')}%`;
-  const gear = (n: number) => (n > 0 ? <span className="text-[10px] text-emerald-300/80"> (+{formatNumber(n)} đồ)</span> : null);
+  const gear = (n: number) => (n > 0 ? <span className="text-[11px] text-emerald-300/80"> (+{formatNumber(n)} đồ)</span> : null);
 
   const rows: {label: string; color: string; value: ReactNode; note?: ReactNode}[] = [
     {label: 'Khí Huyết', color: 'text-red-300', value: formatNumber(st.total.khiHuyet), note: gear(st.gear.khiHuyet)},
     {label: 'Lực Lượng', color: 'text-amber-300', value: `${formatNumber(st.total.lucLuong)} cân`, note: gear(st.gear.lucLuong)},
-    {label: 'Phòng Thủ', color: 'text-blue-300', value: formatNumber(st.total.phongThu), note: <span className="text-[10px] text-blue-200/70"> (−{pct(st.phongThuReduction)} sát thương)</span>},
-    {label: 'Tốc Độ', color: 'text-emerald-300', value: formatNumber(st.total.tocDo), note: <span className="text-[10px] text-emerald-200/70"> (×{st.speedMult.toFixed(2).replace('.', ',')} hành động)</span>},
-    {label: 'Chí Mạng', color: 'text-rose-300', value: formatNumber(st.total.chiMang), note: <span className="text-[10px] text-rose-200/70"> ({pct(st.critRate)} bạo kích)</span>},
-    {label: 'Hấp Thu', color: 'text-cyan-300', value: `×${hapThu.toFixed(2).replace('.', ',')}`, note: <span className="text-[10px] text-cyan-200/70"> tốc độ tu luyện</span>},
+    {label: 'Phòng Thủ', color: 'text-blue-300', value: formatNumber(st.total.phongThu), note: <span className="text-[11px] text-blue-200/70"> (−{pct(st.phongThuReduction)} sát thương)</span>},
+    {label: 'Tốc Độ', color: 'text-emerald-300', value: formatNumber(st.total.tocDo), note: <span className="text-[11px] text-emerald-200/70"> (×{st.speedMult.toFixed(2).replace('.', ',')} hành động)</span>},
+    {label: 'Chí Mạng', color: 'text-rose-300', value: formatNumber(st.total.chiMang), note: <span className="text-[11px] text-rose-200/70"> ({pct(st.critRate)} bạo kích)</span>},
+    {label: 'Hấp Thu', color: 'text-cyan-300', value: `×${hapThu.toFixed(2).replace('.', ',')}`, note: <span className="text-[11px] text-cyan-200/70"> tốc độ tu luyện</span>},
   ];
 
   return (
     <section aria-label="Chỉ số" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
       <div className="flex items-baseline justify-between">
         <h3 className="font-display text-sm font-semibold text-[#F3EEE3]">Chỉ Số</h3>
-        <span className="text-[10px] text-[#F3EEE3]/45">Chiến đấu làm sau</span>
+        <span className="text-[11px] text-[#F3EEE3]/60">Chiến đấu làm sau</span>
       </div>
       <ul className="mt-2 divide-y divide-[#F3EEE3]/8">
         {rows.map((r) => (
@@ -55,32 +66,32 @@ export function ChiSoPanel() {
       </ul>
       <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#F3EEE3]/10 pt-2 text-[11px]">
         <div>
-          <div className="text-[10px] text-[#F3EEE3]/50">Hệ số tư chất</div>
+          <div className="text-[11px] text-[#F3EEE3]/60">Hệ số tư chất</div>
           <div className="font-mono font-bold text-[#F3EEE3]">×{tuChatStatMult(c.qiClass, c.qiGrade).toFixed(2).replace('.', ',')}</div>
         </div>
         <div>
-          <div className="text-[10px] text-[#F3EEE3]/50">Hệ số tiến cấp</div>
+          <div className="text-[11px] text-[#F3EEE3]/60">Hệ số tiến cấp</div>
           <div className="font-mono font-bold text-[#F3EEE3]">×{powerMult(c.qiClass, realmIdx, vmDone).toFixed(2).replace('.', ',')}</div>
         </div>
         <div>
-          <div className="text-[10px] text-[#F3EEE3]/50">Viên Mãn đã đạt</div>
+          <div className="text-[11px] text-[#F3EEE3]/60">Viên Mãn đã đạt</div>
           <div className="font-mono font-bold text-amber-200">
             {vmDone} lần{vmDone > 0 ? ` (+${Math.round(balance.breakthrough.vienMan.statBonus * 100 * vmDone)}%)` : ''}
           </div>
         </div>
         <div className="col-span-2">
-          <div className="text-[10px] text-[#F3EEE3]/50">Nguyên Thần</div>
+          <div className="text-[11px] text-[#F3EEE3]/60">Nguyên Thần</div>
           <div className="font-mono font-bold text-amber-200">
-            {ntName
-              ? `${ntName}: ${Object.entries(ntb)
-                  .map(([k, v]) => `${k === 'khiHuyet' ? 'KH' : k === 'lucLuong' ? 'LL' : k === 'phongThu' ? 'PT' : k === 'tocDo' ? 'TĐ' : 'CM'} +${((v ?? 0) * 100).toFixed(1).replace('.', ',')}%`)
-                  .join(' · ')}`
-              : 'Chưa có (mở từ Nguyên Anh)'}
+            {ntName ? `${ntName}: ${short(ntb)}` : 'Chưa có (mở từ Nguyên Anh)'}
           </div>
+        </div>
+        <div className="col-span-2">
+          <div className="text-[11px] text-[#F3EEE3]/60">Pháp bảo</div>
+          <div className="font-mono font-bold text-sky-200">{pbName ? `${pbName}: ${short(pbb)}` : 'Chưa đeo (mở Bảo Hạp ở Tàng Bảo Các)'}</div>
         </div>
         {nextSt && (
           <div>
-            <div className="text-[10px] text-[#F3EEE3]/50">Đột phá {balance.realms[realmIdx + 1].name}</div>
+            <div className="text-[11px] text-[#F3EEE3]/60">Đột phá {balance.realms[realmIdx + 1].name}</div>
             <div className="font-mono font-bold text-emerald-300">+{gain}% chỉ số gốc</div>
           </div>
         )}

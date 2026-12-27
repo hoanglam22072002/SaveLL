@@ -4,6 +4,8 @@
  * thưởng CH ghi merit_ledger (ref `thanh-tuu:<id>`), huân chương ghi bảng medals (from_realm = 'thanh-tuu'), đan dược là dòng pill.
  */
 import {balance} from '../config/balance';
+import {NGUYEN_THAN} from '../config/nguyenThan';
+import {PHAP_BAO} from '../config/phapBao';
 import {realmIndex} from '../config/baoCac';
 import type {AchievementCategory} from '../config/thanhTuu';
 import type {InventoryMeta, MedalRarityKey} from '../types';
@@ -148,21 +150,14 @@ export interface ClaimPlan {
   meritRef: string;
   pills: {item_id: string; item_type: 'pill'; meta: {pillId: string}}[];
   medal: {medal_id: string; rarity: MedalRarityKey} | null;
-  phapTuong: {item_id: string; item_type: 'phap-tuong'; equipped: false; meta: {phapTuongId: string}} | null;
 }
 
-/**
- * D-37: pháp tướng thưởng của những thành tựu ĐÃ NHẬN mà túi đồ chưa có — xảy ra khi đạo hữu nhận thành tựu trước khi
- * D-27 thêm thưởng pháp tướng (bấm "Nhận" không bấm lại được). App tự cấp bù khi tải dữ liệu.
- */
-export function missingPhapTuongRewards(s: Pick<AppSnapshot, 'claimedAchievements' | 'inventory'>): string[] {
-  const claimed = new Set((s.claimedAchievements ?? []).map((c) => c.id));
-  const out: string[] = [];
-  for (const a of ACHIEVEMENTS) {
-    const pt = 'phapTuong' in a ? a.phapTuong : undefined;
-    if (pt && claimed.has(a.id) && !s.inventory.some((i) => i.itemId === pt) && !out.includes(pt)) out.push(pt);
-  }
-  return out;
+/** D-45: tên Nguyên Thần và Pháp bảo mà một thành tựu tặng (cấp khi tải dữ liệu sau khi nhận). */
+export function achievementRewardNames(id: string): {nguyenThan: string[]; phapBao: string[]} {
+  return {
+    nguyenThan: NGUYEN_THAN.filter((n) => n.achievement === id).map((n) => n.name),
+    phapBao: PHAP_BAO.filter((p) => p.achievement === id).map((p) => p.name),
+  };
 }
 
 export function planClaim(
@@ -184,9 +179,5 @@ export function planClaim(
     meritRef: `${ACHIEVEMENT_REF_PREFIX}${def.id}`,
     pills: def.pill ? [{item_id: `pill-${def.pill}-${hex()}`, item_type: 'pill', meta: {pillId: def.pill}}] : [],
     medal: def.medal && !ownsMedal ? {medal_id: def.medal.id, rarity: def.medal.rarity} : null,
-    phapTuong:
-      def.phapTuong && !s.inventory.some((i) => i.itemId === def.phapTuong)
-        ? {item_id: def.phapTuong, item_type: 'phap-tuong', equipped: false, meta: {phapTuongId: def.phapTuong}}
-        : null,
   };
 }

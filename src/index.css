@@ -537,3 +537,13 @@
 .br-loi-dan { animation: brLoiDan 1.2s ease-out both; }
 @keyframes brLoiDan { from { opacity: 0; filter: blur(6px); transform: translateY(8px); letter-spacing: 0.08em; } to { filter: blur(0); transform: none; } }
 @media (prefers-reduced-motion: reduce) { .br-loi-dan { animation: none; } }
+
+/* D-45 — Pháp bảo: lơ lửng bên trái nhân vật ở Động phủ, quầng sáng màu theo bậc, hiện dần khi khai mở */
+.pb-bay { animation: pbBay 3.6s ease-in-out infinite; }
+@keyframes pbBay { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.pb-quang { background: radial-gradient(circle, color-mix(in srgb, var(--pb-color) 55%, transparent) 0%, transparent 70%); filter: blur(6px); animation: pbNhip 2.8s ease-in-out infinite; }
+@keyframes pbNhip { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.15); } }
+.pb-glow { box-shadow: 0 0 14px color-mix(in srgb, var(--pb-color) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--pb-color) 35%, transparent); }
+.pb-hien { animation: pbHien 0.6s ease-out both; }
+@keyframes pbHien { from { opacity: 0; transform: scale(0.6) translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pb-bay, .pb-quang, .pb-hien { animation: none; } }

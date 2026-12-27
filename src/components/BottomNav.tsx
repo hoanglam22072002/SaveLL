@@ -47,7 +47,7 @@ export function BottomNav() {
                   aria-hidden="true"
                 />
                 {badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[9.5px] leading-4 font-bold text-white shadow">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[10.5px] leading-4 font-bold text-white shadow">
                     {badge}
                   </span>
                 )}

@@ -30,7 +30,7 @@ export function NhiemVuScreen() {
               {completedCount}/{totalCount} nhiệm vụ · Chuỗi {character.streakDays} ngày
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <Coins className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
             <span className="tabular-nums text-base font-bold text-[#D9A441]">{formatNumber(character.meritPoints)} CH</span>
           </div>
@@ -49,7 +49,7 @@ export function NhiemVuScreen() {
                     : 'border-[#F3EEE3]/10 text-[#F3EEE3]/40'
               }`}
             >
-              <span className="text-[10px] font-medium">{day.label}</span>
+              <span className="text-[11px] font-medium">{day.label}</span>
               {day.completed ? (
                 <Check className="h-3 w-3 text-[#3FA38A]" aria-label="Đã hoàn thành" />
               ) : (

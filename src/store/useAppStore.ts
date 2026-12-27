@@ -121,6 +121,9 @@ interface AppStoreState {
   buyBuaGiuChuoi: () => Promise<void>;
   buyNguyenThan: (id: string) => Promise<void>;
   equipNguyenThan: (id: string | null) => Promise<void>;
+  /** D-45: mở Bảo Hạp Pháp Bảo (trả về mã các dòng vừa nhận để hiện kết quả); đeo / gỡ Pháp bảo. */
+  openPhapBaoBox: (qty: number) => Promise<string[] | null>;
+  equipPhapBao: (itemId: string | null) => Promise<void>;
   chooseVienMan: (chosen: boolean) => Promise<void>;
   /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
   setLeaderboardVisible: (show: boolean) => Promise<boolean>;
@@ -531,6 +534,24 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   equipNguyenThan: async (id) => {
     try {
       set({snapshot: await repository.equipNguyenThanMock(id)});
+    } catch (e) {
+      get().showToast(errText(e));
+    }
+  },
+  openPhapBaoBox: async (qty) => {
+    try {
+      const r = await repository.openPhapBaoBoxMock(qty);
+      set({snapshot: r.snapshot});
+      return r.ids;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+  equipPhapBao: async (itemId) => {
+    try {
+      set({snapshot: await repository.equipPhapBaoMock(itemId)});
+      get().showToast(itemId ? 'Đã đeo Pháp bảo' : 'Đã gỡ Pháp bảo');
     } catch (e) {
       get().showToast(errText(e));
     }

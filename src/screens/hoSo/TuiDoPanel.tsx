@@ -6,6 +6,8 @@ import {STAT_KEYS, statsOfGear} from '../../config/chiSo';
 import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass} from '../../config/linhCan';
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
 import {useAppStore} from '../../store/useAppStore';
+import {PhapBaoList} from '../../components/PhapBao';
+import {ownedPhapBao} from '../../data/phapBao';
 
 /**
  * D-27 — Túi Đồ theo CharacterView của SIU: chia loại, lưới ô ảnh có số lượng, bấm 1 lần xem chi tiết,
@@ -13,12 +15,12 @@ import {useAppStore} from '../../store/useAppStore';
  * Trang bị chưa mặc: lọc theo ô và Phẩm Cấp, so với món đang mặc (mũi tên mạnh/yếu), khóa, phân rã (hàng loạt) ra CH.
  * Linh Thú không nằm ở đây — xem tab Linh Thú.
  */
-type Section = 'all' | 'pill' | 'gear' | 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir';
+type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'phap-tuong' | 'background' | 'outfit' | 'frame' | 'souvenir';
 const SECTIONS: {id: Section; label: string}[] = [
   {id: 'all', label: 'Tất Cả'},
   {id: 'pill', label: 'Đan Dược'},
   {id: 'gear', label: 'Trang Bị'},
-  {id: 'phap-tuong', label: 'Pháp Tướng'},
+  {id: 'phap-bao', label: 'Pháp Bảo'},
   {id: 'background', label: 'Nền Động Phủ'},
   {id: 'outfit', label: 'Ngoại Trang'},
   {id: 'frame', label: 'Khung'},
@@ -27,6 +29,7 @@ const SECTIONS: {id: Section; label: string}[] = [
 const TITLE: Record<Exclude<Section, 'all'>, string> = {
   pill: 'Đan Dược',
   gear: 'Trang Bị Chưa Mặc',
+  'phap-bao': 'Pháp Bảo',
   'phap-tuong': 'Pháp Tướng',
   background: 'Nền Động Phủ',
   outfit: 'Ngoại Trang',
@@ -42,7 +45,7 @@ const TIER_RING: Record<string, string> = {
 };
 const ROOT_PILLS = ['tien-pham-dan', 'tay-tuy-dan'];
 const chip = (on: boolean) =>
-  `shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+  `min-h-[36px] shrink-0 rounded-lg border px-3 text-xs font-semibold transition ${
     on ? 'border-[#F3EEE3] bg-[#F3EEE3] text-[#14161F]' : 'border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/65'
   }`;
 
@@ -107,7 +110,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   };
 
   const countBadge = (n: number) => (
-    <span className="absolute -right-1.5 -bottom-1.5 rounded-lg border border-[#F3EEE3]/25 bg-[#14161F] px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300">
+    <span className="absolute -right-1.5 -bottom-1.5 rounded-lg border border-[#F3EEE3]/25 bg-[#14161F] px-1.5 py-0.5 font-mono text-[11px] font-bold text-cyan-300">
       x{n}
     </span>
   );
@@ -140,7 +143,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 {img ? (
                   <img src={img} alt="" className={`h-full w-full ${t === 'background' ? 'object-cover' : t === 'phap-tuong' ? 'bg-black object-cover' : 'object-contain p-1.5'}`} />
                 ) : (
-                  <span className="p-1 text-[10px] text-[#F3EEE3]/70">{inventoryName(inv)}</span>
+                  <span className="p-1 text-[11px] text-[#F3EEE3]/70">{inventoryName(inv)}</span>
                 )}
                 {inv.equipped && usingBadge}
               </button>
@@ -187,7 +190,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         <div className={`text-sm font-bold ${st?.className ?? ''}`} style={st?.style as CSSProperties | undefined}>
           {inventoryName(g)}
         </div>
-        <div className="text-[10px] text-[#F3EEE3]/55">
+        <div className="text-[11px] text-[#F3EEE3]/55">
           {GEAR_SLOTS.find((s) => s.key === m.slot)?.name} · {m.qiClass && classInfo(m.qiClass).name} {m.qiGrade && gradeInfo(m.qiGrade).name}
         </div>
         {statLines(g, other)}
@@ -204,9 +207,9 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
           </button>
         ))}
       </div>
-      <p className="text-[10.5px] text-[#F3EEE3]/45">Bấm 1 lần để xem chi tiết · bấm đúp để dùng ngay.</p>
+      <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần để xem chi tiết · bấm đúp để dùng ngay.</p>
 
-      {empty && <p className="text-xs text-[#F3EEE3]/50">Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>}
+      {empty && <p className="text-xs text-[#F3EEE3]/60">Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>}
 
       {show('pill') && pillGroups.length > 0 && (
         <div>
@@ -248,7 +251,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             )}
           </div>
           <div className="no-scrollbar mb-2 flex items-center gap-1.5 overflow-x-auto">
-            <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/50">Loại:</span>
+            <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/60">Loại:</span>
             <button className={chip(slotFilter === 'all')} onClick={() => setSlotFilter('all')}>
               Tất Cả
             </button>
@@ -259,7 +262,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             ))}
           </div>
           <div className="no-scrollbar mb-3 flex items-center gap-1.5 overflow-x-auto">
-            <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/50">Bậc:</span>
+            <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/60">Bậc:</span>
             <button className={chip(tierFilter === 'all')} onClick={() => setTierFilter('all')}>
               Tất Cả
             </button>
@@ -301,7 +304,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
           )}
 
           {looseGear.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[#F3EEE3]/45 italic">Không có trang bị nào khớp bộ lọc.</p>
+            <p className="py-4 text-center text-xs text-[#F3EEE3]/60 italic">Không có trang bị nào khớp bộ lọc.</p>
           ) : (
             <div className={grid}>
               {looseGear.map((g) => {
@@ -359,7 +362,15 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         </div>
       )}
 
-      {(['phap-tuong', 'background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
+      {/* D-45: Pháp bảo (pháp tướng cũ đã thành Nguyên Thần — xem Hồ sơ → ô Nguyên Thần) */}
+      {show('phap-bao') && snapshot && ownedPhapBao(snapshot).length > 0 && (
+        <div className={section === 'all' ? 'border-t border-[#F3EEE3]/10 pt-4' : ''}>
+          <h4 className="mb-2 text-sm font-semibold text-[#F3EEE3]">Pháp Bảo</h4>
+          <PhapBaoList compact />
+        </div>
+      )}
+
+      {(['background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
 
       {/* Chi tiết món đang chọn */}
       {(selPill || sel) && (
@@ -395,7 +406,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
             {sel && sel.itemType === 'gear' && (
               <div className="space-y-4">
                 <div>
-                  <div className="mb-2 text-center text-[10px] font-bold tracking-wide text-cyan-300/80 uppercase">Trong Túi Đồ</div>
+                  <div className="mb-2 text-center text-[11px] font-bold tracking-wide text-cyan-300/80 uppercase">Trong Túi Đồ</div>
                   {gearCard(sel, equippedInSlot(sel.meta?.slot))}
                 </div>
                 <div className="flex gap-2">
@@ -422,13 +433,13 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                   </button>
                 </div>
                 <div className="border-t border-[#F3EEE3]/10 pt-3">
-                  <div className="mb-2 text-center text-[10px] font-bold tracking-wide text-emerald-300/80 uppercase">
+                  <div className="mb-2 text-center text-[11px] font-bold tracking-wide text-emerald-300/80 uppercase">
                     Đang Mặc ({GEAR_SLOTS.find((s) => s.key === sel.meta?.slot)?.name})
                   </div>
                   {equippedInSlot(sel.meta?.slot) ? (
                     gearCard(equippedInSlot(sel.meta?.slot)!, sel)
                   ) : (
-                    <p className="py-4 text-center text-xs text-[#F3EEE3]/45 italic">Trống — vị trí này chưa mặc món nào.</p>
+                    <p className="py-4 text-center text-xs text-[#F3EEE3]/60 italic">Trống — vị trí này chưa mặc món nào.</p>
                   )}
                 </div>
               </div>

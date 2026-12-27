@@ -74,7 +74,7 @@ export function NguyenThanPanel() {
                   locked={!o}
                   onClick={o && !o.equipped ? () => void equip(n.id) : undefined}
                   footer={
-                    <div className="mt-1 text-center text-[10px]">
+                    <div className="mt-1 text-center text-[11px]">
                       {o ? (
                         <span className={o.equipped ? 'text-emerald-300' : 'text-[#F3EEE3]/60'}>{o.equipped ? 'Đang dùng' : 'Bấm để dùng'}</span>
                       ) : n.source === 'shop' ? (
@@ -86,12 +86,12 @@ export function NguyenThanPanel() {
                             await buy(n.id);
                             setBusy(false);
                           }}
-                          className="w-full rounded-md bg-amber-400 px-1 py-1 font-bold text-[#1B1E2A] disabled:bg-[#F3EEE3]/15 disabled:text-[#F3EEE3]/50"
+                          className="w-full rounded-md bg-amber-400 px-1 py-1 font-bold text-[#1B1E2A] disabled:bg-[#F3EEE3]/15 disabled:text-[#F3EEE3]/60"
                         >
                           {shopLocked ? `Mở khi ${realmName(n.unlockRealm)}` : `Mua ${formatNumber(n.price ?? 0)} CH`}
                         </button>
                       ) : (
-                        <span className="text-[#F3EEE3]/45">{how}</span>
+                        <span className="text-[#F3EEE3]/60">{how}</span>
                       )}
                     </div>
                   }
@@ -101,7 +101,7 @@ export function NguyenThanPanel() {
           </div>
         </section>
       ))}
-      <p className="text-[10px] text-[#F3EEE3]/45">
+      <p className="text-[11px] text-[#F3EEE3]/60">
         Chỉ số Nguyên Thần ngẫu nhiên lúc nhận, cộng vào chỉ số gốc. Kỹ năng có tác dụng thật khi độ kiếp (không tăng tốc tu luyện); chỉ Nguyên Thần đang
         dùng có tác dụng. Khi có chiến đấu, mỗi kỹ năng sẽ có thêm tác dụng trong trận.
       </p>

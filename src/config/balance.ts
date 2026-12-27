@@ -134,19 +134,6 @@ export const balance = {
       { id: 'hop-the-dan',    type: 'pill', name: 'Hợp Thể Đan',    price: 4500, unlock: { realm: 'luyen-hu' } },
       { id: 'dai-thua-dan',   type: 'pill', name: 'Đại Thừa Đan',   price: 6000, unlock: { realm: 'hop-the' } },
       { id: 'do-kiep-dan',    type: 'pill', name: 'Độ Kiếp Đan',    price: 8000, unlock: { realm: 'dai-thua' } },
-      // D-27: Pháp tướng (chỉ để ngắm, hiện sau lưng nhân vật ở Động phủ). 3 món nhận từ thành tựu đặc biệt không bán.
-      // D-33: thêm 8 pháp tướng bán, xếp theo giá; món đắt mở bán theo cảnh giới.
-      { id: 'pt-thanh-lien-kiem-tien',   type: 'phap-tuong', name: 'Thanh Liên Kiếm Tiên',   price: 3000,  unlock: null },
-      { id: 'pt-bach-ho-khieu-nguyet',   type: 'phap-tuong', name: 'Bạch Hổ Khiếu Nguyệt',   price: 4000,  unlock: { realm: 'truc-co' } },
-      { id: 'pt-ky-lan-tuong-thuy',      type: 'phap-tuong', name: 'Kỳ Lân Tường Thụy',      price: 5000,  unlock: { realm: 'ket-dan' } },
-      { id: 'pt-kim-o-liet-nhat',        type: 'phap-tuong', name: 'Kim Ô Liệt Nhật',        price: 6000,  unlock: null },
-      { id: 'pt-huyen-vu-tran-hai',      type: 'phap-tuong', name: 'Huyền Vũ Trấn Hải',      price: 7000,  unlock: { realm: 'ket-dan' } },
-      { id: 'pt-than-thu-kien-moc',      type: 'phap-tuong', name: 'Thần Thụ Kiến Mộc',      price: 8000,  unlock: { realm: 'nguyen-anh' } },
-      { id: 'pt-bang-phuong-han-nguyet', type: 'phap-tuong', name: 'Băng Phượng Hàn Nguyệt', price: 10000, unlock: null },
-      { id: 'pt-con-bang-cuu-thien',     type: 'phap-tuong', name: 'Côn Bằng Cửu Thiên',     price: 12000, unlock: { realm: 'nguyen-anh' } },
-      { id: 'pt-loi-de-chan-thien',      type: 'phap-tuong', name: 'Lôi Đế Chấn Thiên',      price: 15000, unlock: { realm: 'hoa-than' } },
-      { id: 'pt-tu-la-huyet-ma',         type: 'phap-tuong', name: 'Tu La Huyết Ma',         price: 15000, unlock: { realm: 'hoa-than' } },
-      { id: 'pt-thai-cuc-dao-to',        type: 'phap-tuong', name: 'Thái Cực Đạo Tổ',        price: 20000, unlock: { realm: 'luyen-hu' } },
       { id: 'ho-mach-dan',    type: 'pill', name: 'Hộ Mạch Đan',    price: 400,  unlock: null },
       { id: 'tien-pham-dan',  type: 'pill', name: 'Tiến Phẩm Đan',  price: 1500, unlock: null },
       { id: 'tay-tuy-dan',    type: 'pill', name: 'Tẩy Tủy Đan',    price: 3000, unlock: null },
@@ -272,7 +259,7 @@ export const balance = {
     { id: 'truc-co-ky-thanh',     cat: 'canh-gioi', stat: 'realm',        need: 1,   merit: 250,  pill: 'ho-mach-dan' },
     { id: 'kim-dan-so-hien',      cat: 'canh-gioi', stat: 'realm',        need: 2,   merit: 500,  medal: { id: 'medal-tt-kim-dan', name: 'Kim Đan Lệnh', rarity: 'linh' } },
     { id: 'nguyen-anh-xuat-khieu',cat: 'canh-gioi', stat: 'realm',        need: 3,   merit: 1000, pill: 'ho-mach-dan' }, // D-40: tư chất khóa từ Nguyên Anh nên thưởng Hộ Mạch thay Tiến Phẩm
-    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'ho-mach-dan', phapTuong: 'pt-thanh-long-ngu-thien', nguyenThan: 'nt-thai-so-dao-thai' },
+    { id: 'hoa-than-van-dao',     cat: 'canh-gioi', stat: 'realm',        need: 4,   merit: 2000, pill: 'ho-mach-dan', nguyenThan: 'nt-thai-so-dao-thai' },
     { id: 'so-nhap-bao-cac',      cat: 'bao-cac',   stat: 'purchases',    need: 1,   merit: 30 },
     { id: 'ngu-thu-chi-su',       cat: 'bao-cac',   stat: 'pets',         need: 5,   merit: 200 },
     { id: 'than-thu-nhan-chu',    cat: 'bao-cac',   stat: 'thanPets',     need: 1,   merit: 500 },
@@ -280,14 +267,14 @@ export const balance = {
     { id: 'huan-cong-hien-hach',  cat: 'bao-cac',   stat: 'medals',       need: 5,   merit: 300 },
     { id: 'nhat-nguyet-dao-linh', cat: 'dao-tam',   stat: 'daoAge',       need: 30,  merit: 100 },
     { id: 'bach-nhat-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 100, merit: 300,  medal: { id: 'medal-tt-bach-nhat', name: 'Bách Nhật Bài', rarity: 'pham' } },
-    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' }, phapTuong: 'pt-cuu-vi-huyen-ho' },
+    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' } },
     // D-42: Tích Tiểu mỗi ngày — xét chuỗi dài nhất từng đạt (đứt chuỗi trước khi bấm nhận vẫn nhận được).
     { id: 'tich-tieu-that-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 7,   merit: 100,  medal: { id: 'medal-tt-tich-tieu-7', name: 'Tích Tiểu Lệnh', rarity: 'pham' } },
     { id: 'tich-tieu-tam-thap',   cat: 'dao-tam',   stat: 'tichTieuBest', need: 30,  merit: 300,  medal: { id: 'medal-tt-tich-tieu-30', name: 'Tích Tiểu Ấn', rarity: 'linh' } },
     { id: 'tich-tieu-bach-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 100, merit: 800,  medal: { id: 'medal-tt-tich-tieu-100', name: 'Tích Tiểu Châu', rarity: 'huyen' } },
     { id: 'tich-tieu-nhat-nien',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 365, merit: 2000, medal: { id: 'medal-tt-tich-tieu-365', name: 'Tích Tiểu Bảo Giám', rarity: 'dia' } },
-    // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu khác → pháp tướng Hỗn Độn Thiên Đế. D-42: 23 thành tựu bất kỳ (Tích Tiểu là tùy chọn).
-    { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, phapTuong: 'pt-hon-don-thien-de', nguyenThan: 'nt-hon-don-ban-co' },
+    // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu. D-42: 23 thành tựu bất kỳ. D-45: thưởng Nguyên Thần Hỗn Độn Bàn Cổ + Hỗn Độn Thiên Đế (pháp tướng cũ).
+    { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, nguyenThan: 'nt-hon-don-ban-co' },
   ],
   /**
    * D-42 — Tích Tiểu mỗi ngày (tùy chọn bật/tắt): mỗi ngày tự nhập một khoản ≥ minAmount, cộng vào số dư như tiết kiệm thường
@@ -332,9 +319,54 @@ export const balance = {
       { id: 'nt-tu-vi-de-tinh',       tier: 'than-thoai', source: 'shop',        price: 80000, unlockRealm: 'hoa-than', skill: { rateBonus: 0.08, vienManBonus: 0.1 } },
       { id: 'nt-thai-so-dao-thai',    tier: 'doc-nhat',   source: 'achievement', achievement: 'hoa-than-van-dao', skill: { rateBonus: 0.1, failLossCut: 0.5, noDrop: true } },
       { id: 'nt-hon-don-ban-co',      tier: 'doc-nhat',   source: 'achievement', achievement: 'vien-man-dao-qua', skill: { rateBonus: 0.12, vienManBonus: 0.15, noDrop: true, boltCut: 3 } },
+      // D-45: 14 pháp tướng cũ (D-27, D-33) thành Nguyên Thần. Món bán không có kỹ năng giảm phạt (INV-10).
+      { id: 'nt-thanh-lien-kiem-tien',   tier: 'thuong',     source: 'shop',        price: 6000,  unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.01, vienManBonus: 0.01 } },
+      { id: 'nt-bach-ho-khieu-nguyet',   tier: 'thuong',     source: 'shop',        price: 6000,  unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.01, boltCut: 1 } },
+      { id: 'nt-ky-lan-tuong-thuy',      tier: 'thuong',     source: 'shop',        price: 6000,  unlockRealm: 'nguyen-anh', skill: { vienManBonus: 0.03 } },
+      { id: 'nt-kim-o-liet-nhat',        tier: 'hiem',       source: 'shop',        price: 15000, unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.03 } },
+      { id: 'nt-huyen-vu-tran-hai',      tier: 'hiem',       source: 'shop',        price: 15000, unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.01, boltCut: 2 } },
+      { id: 'nt-than-thu-kien-moc',      tier: 'hiem',       source: 'shop',        price: 15000, unlockRealm: 'nguyen-anh', skill: { vienManBonus: 0.05 } },
+      { id: 'nt-bang-phuong-han-nguyet', tier: 'hiem',       source: 'shop',        price: 15000, unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.02, vienManBonus: 0.03 } },
+      { id: 'nt-con-bang-cuu-thien',     tier: 'su-thi',     source: 'shop',        price: 30000, unlockRealm: 'nguyen-anh', skill: { rateBonus: 0.04, boltCut: 2 } },
+      { id: 'nt-loi-de-chan-thien',      tier: 'su-thi',     source: 'shop',        price: 30000, unlockRealm: 'hoa-than',   skill: { rateBonus: 0.05, boltCut: 3 } },
+      { id: 'nt-tu-la-huyet-ma',         tier: 'su-thi',     source: 'shop',        price: 30000, unlockRealm: 'hoa-than',   skill: { rateBonus: 0.03, vienManBonus: 0.06 } },
+      { id: 'nt-thai-cuc-dao-to',        tier: 'than-thoai', source: 'shop',        price: 60000, unlockRealm: 'luyen-hu',   skill: { rateBonus: 0.07, vienManBonus: 0.08 } },
+      { id: 'nt-thanh-long-ngu-thien',   tier: 'than-thoai', source: 'achievement', achievement: 'hoa-than-van-dao',  skill: { rateBonus: 0.06, failLossCut: 0.3 } },
+      { id: 'nt-cuu-vi-huyen-ho',        tier: 'su-thi',     source: 'achievement', achievement: 'nhat-nien-tu-hanh', skill: { vienManBonus: 0.08, failLossCut: 0.2 } },
+      { id: 'nt-hon-don-thien-de',       tier: 'doc-nhat',   source: 'achievement', achievement: 'vien-man-dao-qua',  skill: { rateBonus: 0.1, failLossCut: 0.5, noDrop: true } },
     ],
   },
-  /** D-27: toàn bộ pháp tướng. source 'shop' = mua ở Tàng Bảo Các; 'achievement' = thưởng thành tựu đặc biệt. */
+  /**
+   * D-45 — Pháp bảo: đeo 1 món, hiện bên trái nhân vật ở Động phủ. Chỉ số random lúc nhận (statCount × statRange, % cộng vào
+   * chỉ số gốc), chỉ để hiển thị và chiến đấu sau — không đổi tốc độ tu luyện (INV-02). Nhận bằng Bảo Hạp Pháp Bảo (CH, random
+   * crypto, lưu trước hiệu ứng — INV-03/04) hoặc thành tựu. Trùng món vẫn nhận (chỉ số khác nhau).
+   */
+  phapBao: {
+    boxPrice: 1500,
+    maxOpen: 10,
+    tiers: [
+      { key: 'pham',  name: 'Phàm',  rate: 0.6,   statCount: 1, statRange: [0.02, 0.04], color: '#cbd5e1' },
+      { key: 'linh',  name: 'Linh',  rate: 0.28,  statCount: 2, statRange: [0.03, 0.06], color: '#4ade80' },
+      { key: 'huyen', name: 'Huyền', rate: 0.09,  statCount: 2, statRange: [0.05, 0.09], color: '#38bdf8' },
+      { key: 'dia',   name: 'Địa',   rate: 0.027, statCount: 3, statRange: [0.08, 0.12], color: '#a855f7' },
+      { key: 'thien', name: 'Thiên', rate: 0.003, statCount: 4, statRange: [0.10, 0.16], color: '#f59e0b' },
+    ],
+    roster: [
+      { id: 'pb-thanh-dong-kiem',      tier: 'pham',  source: 'box' },
+      { id: 'pb-moc-linh-chau',        tier: 'pham',  source: 'box' },
+      { id: 'pb-tu-kim-ho-lo',         tier: 'linh',  source: 'box' },
+      { id: 'pb-bang-tam-ngoc-boi',    tier: 'linh',  source: 'box' },
+      { id: 'pb-loi-van-phu-an',       tier: 'huyen', source: 'box' },
+      { id: 'pb-huyet-ngoc-linh-dang', tier: 'huyen', source: 'box' },
+      { id: 'pb-that-tinh-bao-kiem',   tier: 'dia',   source: 'box' },
+      { id: 'pb-am-duong-bat-quai-kinh', tier: 'dia', source: 'box' },
+      { id: 'pb-phien-thien-an',       tier: 'thien', source: 'box' },
+      { id: 'pb-dong-hoang-chung',     tier: 'thien', source: 'box' },
+      { id: 'pb-can-khon-dai',         tier: 'huyen', source: 'achievement', achievement: 'tich-tieu-bach-nhat' },
+      { id: 'pb-tu-bao-bon',           tier: 'thien', source: 'achievement', achievement: 'tich-tieu-nhat-nien' },
+    ],
+  },
+  /** D-27: toàn bộ pháp tướng (D-45: chỉ còn dùng để đổi pháp tướng cũ sang Nguyên Thần). source 'shop' = mua ở Tàng Bảo Các; 'achievement' = thưởng thành tựu đặc biệt. */
   phapTuong: [
     { id: 'pt-thanh-lien-kiem-tien',   name: 'Thanh Liên Kiếm Tiên',   chinese: '青莲剑仙', source: 'shop',        glow: '#7cc8ff' },
     { id: 'pt-kim-o-liet-nhat',        name: 'Kim Ô Liệt Nhật',        chinese: '金乌烈日', source: 'shop',        glow: '#ffb347' },

@@ -45,6 +45,21 @@ const TEXT: Record<string, {name: string; chinese: string; lore: string; skillNa
   'nt-tu-vi-de-tinh': {name: 'Tử Vi Đế Tinh', chinese: '紫微帝星', lore: 'Đế tinh chiếu mệnh, vận khí hội tụ.', skillName: 'Đế Tinh Chiếu Mệnh', combat: 'Tăng Chí Mạng cho cả trận.'},
   'nt-thai-so-dao-thai': {name: 'Thái Sơ Đạo Thai', chinese: '太初道胎', lore: 'Đạo thai từ thuở hồng hoang, đạo cơ bất diệt.', skillName: 'Đạo Thai Bất Diệt', combat: 'Một lần mỗi trận: gục thì hồi lại một nửa Khí Huyết.'},
   'nt-hon-don-ban-co': {name: 'Hỗn Độn Bàn Cổ', chinese: '混沌盘古', lore: 'Khai thiên tích địa, vạn kiếp không diệt.', skillName: 'Khai Thiên Tích Địa', combat: 'Đòn cuối mỗi trận chém xuyên mọi Phòng Thủ.'},
+  // D-45: pháp tướng cũ thành Nguyên Thần
+  'nt-thanh-lien-kiem-tien': {name: 'Thanh Liên Kiếm Tiên', chinese: '青莲剑仙', lore: 'Kiếm tiên áo xanh, một kiếm sen nở.', skillName: 'Thanh Liên Kiếm Ý', combat: 'Đòn đầu tiên mỗi trận chém thêm một kiếm khí.'},
+  'nt-bach-ho-khieu-nguyet': {name: 'Bạch Hổ Khiếu Nguyệt', chinese: '白虎啸月', lore: 'Bạch hổ gầm trăng, sát khí trấn tà.', skillName: 'Hổ Khiếu Trấn Lôi', combat: 'Tăng Lực Lượng khi Khí Huyết còn đầy.'},
+  'nt-ky-lan-tuong-thuy': {name: 'Kỳ Lân Tường Thụy', chinese: '麒麟祥瑞', lore: 'Kỳ lân hiện, điềm lành tới.', skillName: 'Tường Thụy Lâm Môn', combat: 'Có tỉ lệ né đòn chí mạng.'},
+  'nt-kim-o-liet-nhat': {name: 'Kim Ô Liệt Nhật', chinese: '金乌烈日', lore: 'Kim Ô mang mặt trời, lửa thiêu vạn dặm.', skillName: 'Liệt Nhật Đương Không', combat: 'Đòn đánh kèm thiêu đốt mạnh.'},
+  'nt-huyen-vu-tran-hai': {name: 'Huyền Vũ Trấn Hải', chinese: '玄武镇海', lore: 'Huyền Vũ trấn biển, vững như bàn thạch.', skillName: 'Huyền Giáp Trấn Kiếp', combat: 'Tăng Phòng Thủ mạnh trong 2 lượt đầu.'},
+  'nt-than-thu-kien-moc': {name: 'Thần Thụ Kiến Mộc', chinese: '神树建木', lore: 'Cây thần nối trời đất, sinh cơ bất tận.', skillName: 'Kiến Mộc Thông Thiên', combat: 'Hồi Khí Huyết mỗi lượt.'},
+  'nt-bang-phuong-han-nguyet': {name: 'Băng Phượng Hàn Nguyệt', chinese: '冰凤寒月', lore: 'Băng phượng múa dưới trăng lạnh.', skillName: 'Hàn Nguyệt Băng Tâm', combat: 'Có tỉ lệ đóng băng đối thủ một lượt.'},
+  'nt-con-bang-cuu-thien': {name: 'Côn Bằng Cửu Thiên', chinese: '鲲鹏九天', lore: 'Côn hóa Bằng, một cánh vượt chín tầng trời.', skillName: 'Cửu Thiên Phá Vân', combat: 'Luôn ra đòn trước ở lượt đầu.'},
+  'nt-loi-de-chan-thien': {name: 'Lôi Đế Chấn Thiên', chinese: '雷帝震天', lore: 'Lôi đế giáng thế, vạn lôi quy phục.', skillName: 'Vạn Lôi Quy Tông', combat: 'Đòn đánh có tỉ lệ gọi sét đánh thêm.'},
+  'nt-tu-la-huyet-ma': {name: 'Tu La Huyết Ma', chinese: '修罗血魔', lore: 'Tu La từ huyết hải bước ra.', skillName: 'Huyết Hải Đốn Ngộ', combat: 'Hút một phần sát thương gây ra thành Khí Huyết.'},
+  'nt-thai-cuc-dao-to': {name: 'Thái Cực Đạo Tổ', chinese: '太极道祖', lore: 'Âm dương hợp nhất, đạo pháp tự nhiên.', skillName: 'Thái Cực Sinh Lưỡng Nghi', combat: 'Phản lại một phần sát thương nhận vào.'},
+  'nt-thanh-long-ngu-thien': {name: 'Thanh Long Ngự Thiên', chinese: '青龙御天', lore: 'Thanh long cưỡi gió, hộ đạo qua kiếp.', skillName: 'Long Ngự Cửu Tiêu', combat: 'Mở đầu trận tăng Tốc Độ và Lực Lượng.'},
+  'nt-cuu-vi-huyen-ho': {name: 'Cửu Vĩ Huyễn Hồ', chinese: '九尾幻狐', lore: 'Chín đuôi huyễn hóa, cơ duyên khó lường.', skillName: 'Cửu Vĩ Huyễn Thuật', combat: 'Có tỉ lệ khiến đối thủ đánh trượt.'},
+  'nt-hon-don-thien-de': {name: 'Hỗn Độn Thiên Đế', chinese: '混沌天帝', lore: 'Thiên đế thuở hỗn độn, đạo cơ vĩnh hằng.', skillName: 'Thiên Đế Lâm Thế', combat: 'Một lần mỗi trận: miễn mọi sát thương một lượt.'},
 };
 
 export const NGUYEN_THAN: readonly NguyenThanDef[] = (balance.nguyenThan.roster as unknown as Omit<NguyenThanDef, keyof (typeof TEXT)[string]>[]).map(

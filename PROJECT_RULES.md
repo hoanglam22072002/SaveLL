@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.35 — 27/12/2026
+> Phiên bản: 0.36 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -21,14 +21,14 @@
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
 - INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) và Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận). Không mua may mắn bằng tiền thật hay quảng cáo.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận) và hộp mù Pháp bảo (D-45, chỉ số lúc nhận). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40, không có kỹ năng giảm phạt), Bùa Giữ Chuỗi Tích Tiểu (D-42, chỉ giữ chuỗi Tích Tiểu, không phải lượt miễn phạt rút tiền); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40; D-45 gộp cả pháp tướng; không có kỹ năng giảm phạt), hộp mù Pháp bảo (D-45; chỉ số chỉ hiển thị, không đổi tu vi), Bùa Giữ Chuỗi Tích Tiểu (D-42, chỉ giữ chuỗi Tích Tiểu, không phải lượt miễn phạt rút tiền); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -264,3 +264,16 @@ Quy tắc khi dùng nhiều AI:
 - Rà soát giao diện bằng skill unslop / ui-ux-pro-max / impeccable (25/12/2026): chữ phụ tối thiểu 12px và đủ sáng (≥ 70–80% độ trắng), nút chữ (Quên mật khẩu, Đăng ký ngay, Gửi lại email, Quay lại, Bỏ qua) cao tối thiểu 44px, tên app ngắt dòng cân ("TÍCH TIỂU / THÀNH TIÊN"). Giữ nguyên chủ ý phong cách tu tiên (chữ in hoa giãn, quầng sáng logo, nút vàng chuyển màu).
 - Không có Supabase (bản dùng thử): nút đổi thành "Vào bản dùng thử", vào thẳng dữ liệu mẫu.
 - Code: `components/BrandHeader.tsx`, `screens/auth/StartScreen.tsx`, `screens/auth/NewPasswordScreen.tsx`; `screens/demo/LoginScreen.tsx` chỉ còn chuyển sang StartScreen; `lib/auth.ts` thêm `requestPasswordReset`, `resendSignupEmail`, `updatePassword`.
+
+### 6y. Pháp Tướng gộp vào Nguyên Thần, thêm Pháp bảo (D-45, Sponsor chốt 27/12/2026, ý tưởng YT-12)
+- Pháp Tướng và Nguyên Thần là một. 14 pháp tướng cũ (D-27, D-33) thành Nguyên Thần, mã `nt-<tên>` (ảnh chép sang `nguyen-than/`), có bậc, chỉ số ngẫu nhiên lúc nhận và kỹ năng như Nguyên Thần D-40. Bỏ mục Pháp Tướng ở Tàng Bảo Các và Túi Đồ; Nguyên Thần mua ở bộ sưu tập Nguyên Thần (Hồ sơ). Thay phần pháp tướng ở 6h, 6m, 6n, 6s.
+  - Bán (không có kỹ năng giảm phạt — INV-10), mở bán từ Nguyên Anh: Thường 6.000 CH (Thanh Liên Kiếm Tiên, Bạch Hổ Khiếu Nguyệt, Kỳ Lân Tường Thụy); Hiếm 15.000 CH (Kim Ô Liệt Nhật, Huyền Vũ Trấn Hải, Thần Thụ Kiến Mộc, Băng Phượng Hàn Nguyệt); Sử Thi 30.000 CH (Côn Bằng Cửu Thiên; Lôi Đế Chấn Thiên và Tu La Huyết Ma từ Hóa Thần); Thần Thoại 60.000 CH (Thái Cực Đạo Tổ, từ Luyện Hư).
+  - Thành tựu: Thanh Long Ngự Thiên (Thần Thoại, "Hóa Thần Vấn Đạo"), Cửu Vĩ Huyễn Hồ (Sử Thi, "Nhất Niên Tu Hành"), Hỗn Độn Thiên Đế (Độc Nhất, "Viên Mãn Đạo Quả").
+  - Pháp tướng người chơi đã có tự chuyển thành Nguyên Thần cùng tên khi tải dữ liệu (chỉ số random lúc chuyển, lưu trước khi hiện). Hiện chỉ Sponsor có pháp tướng.
+- Hiển thị: Nguyên Thần đang dùng đứng sau lưng nhân vật ở Động phủ (thay pháp tướng) và ở Hồ sơ → Nhân vật. Chưa có Nguyên Thần thì Động phủ vẫn hiện pháp tướng mặc định theo cảnh giới (D-24). Hàng ô dưới nhân vật ở Hồ sơ: Nguyên Thần → Pháp bảo → Linh Thú.
+- Pháp bảo (法宝): món đồ có chỉ số, đeo 1 món, hiện lơ lửng bên trái nhân vật ở Động phủ. 5 bậc: Phàm, Linh, Huyền, Địa, Thiên; chỉ số random lúc nhận, cộng % vào chỉ số gốc (Phàm 1 chỉ số +2–4%, Linh 2 × +3–6%, Huyền 2 × +5–9%, Địa 3 × +8–12%, Thiên 4 × +10–16%). Chỉ để hiển thị và chiến đấu sau: không đổi tốc độ tu luyện (INV-02).
+  - Nhận chủ yếu bằng Bảo Hạp Pháp Bảo ở Tàng Bảo Các: 1.500 CH/hộp, mở 1 hoặc 10; tỉ lệ Phàm 60%, Linh 28%, Huyền 9%, Địa 2,7%, Thiên 0,3%; random crypto, lưu trước hiệu ứng (INV-03/04). Trùng món vẫn nhận (chỉ số khác nhau).
+  - 10 pháp bảo trong hộp (2 mỗi bậc) và 2 pháp bảo chỉ có ở thành tựu: Càn Khôn Đại (Huyền, "Tích Tiểu Bách Nhật") và Tụ Bảo Bồn (Thiên, "Tích Tiểu Nhất Niên").
+  - Lưu: dòng inventory `phap-bao-<mã>-<8 ký tự>` (item_type 'souvenir', meta.phapBao = {id, rolls}), `equipped` = đang đeo. Không cần migration.
+- Số liệu ở `balance.nguyenThan.roster` và `balance.phapBao`; ảnh pháp bảo và hộp mù vẽ bằng Gemini.
+- Rà giao diện toàn app bằng skill unslop / ui-ux-pro-max / impeccable (27/12/2026, đo tự động ở 360px): không màn nào tràn ngang; chữ nhỏ nhất nâng 1 bậc (8–9px → 10px, 10px → 11px, 10,5px → 11,5px), chữ mờ /45–/50 → /60 cho đủ tương phản; tab, nút lọc và nút Nhận cao tối thiểu 36–40px; nút biểu tượng (sửa hồ sơ, tải lại bảng xếp hạng) 40×40; thanh tu vi và số CH không còn ngắt chữ giữa chừng. Giữ phong cách tu tiên (chữ in hoa giãn, quầng sáng, nút vàng).

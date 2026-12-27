@@ -120,7 +120,7 @@ export function DongPhuScreen() {
             />
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-[#F3EEE3]/50" aria-hidden="true" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" aria-hidden="true" />
       </button>
 
       {/* Tiến độ kỳ này & quỹ mục tiêu */}

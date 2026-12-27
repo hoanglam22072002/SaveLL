@@ -236,7 +236,7 @@ export function WithdrawScreen() {
             className={`min-h-[48px] w-full rounded-xl border px-4 py-2.5 text-sm font-semibold ${
               canSubmit
                 ? 'border-[#D9A441] bg-[#D9A441] text-[#14161F]'
-                : 'border-[#F3EEE3]/15 bg-[#1B1E2A] text-[#F3EEE3]/50'
+                : 'border-[#F3EEE3]/15 bg-[#1B1E2A] text-[#F3EEE3]/60'
             }`}
           >
             {busy ? 'Đang ghi…' : noPenalty ? 'Xác nhận rút' : meditationDone ? 'Chấp nhận tẩu hỏa' : 'Tịnh tâm xong mới rút được'}

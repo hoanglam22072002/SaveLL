@@ -15,8 +15,7 @@ import {
   SHOP_HEADER_IMAGE,
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
-import {PHAP_TUONG} from '../config/phapTuong';
-import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+import {PhapBaoShop} from '../components/PhapBao';
 import {DEFAULT_GENDER, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
@@ -34,7 +33,7 @@ const surfaceAlt = 'bg-[#1B1E2A]';
 const line = 'border-[#F3EEE3]/10';
 const primary = 'text-[#F3EEE3]';
 const secondary = 'text-[#F3EEE3]/70';
-const muted = 'text-[#F3EEE3]/50';
+const muted = 'text-[#F3EEE3]/60';
 
 const CATEGORY_BADGE: Record<ShopItemType, string> = {
   pill: 'ĐAN DƯỢC',
@@ -45,6 +44,7 @@ const CATEGORY_BADGE: Record<ShopItemType, string> = {
   outfit: 'NGOẠI TRANG',
   souvenir: 'LƯU NIỆM',
   'phap-tuong': 'PHÁP TƯỚNG',
+  'phap-bao': 'PHÁP BẢO',
 };
 
 function lockReason(item: ShopItem, realmKey: string, fullDay7: number): string | null {
@@ -87,7 +87,7 @@ export function TangBaoCacScreen() {
     if (item.type === 'frame') {
       return (
         <div className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border ${line} ${surfaceAlt} p-3`}>
-          <div className={`mb-1 text-[10px] font-bold tracking-widest uppercase ${muted}`}>Xem Trước Khung</div>
+          <div className={`mb-1 text-[11px] font-bold tracking-widest uppercase ${muted}`}>Xem Trước Khung</div>
           <AvatarFrame frameId={item.id} element={character.primaryElement} size={112} outfitItemId={character.equippedOutfitId} />
         </div>
       );
@@ -153,7 +153,7 @@ export function TangBaoCacScreen() {
                 <h3 className={`text-base font-bold ${primary}`}>{item.name}</h3>
                 {meta && <div className="text-xs font-bold text-cyan-400">{meta.chinese}</div>}
               </div>
-              <span className={`rounded-full border ${line} ${surfaceAlt} px-2 py-0.5 font-mono text-[10px] ${secondary}`}>
+              <span className={`rounded-full border ${line} ${surfaceAlt} px-2 py-0.5 font-mono text-[11px] ${secondary}`}>
                 {CATEGORY_BADGE[item.type]}
               </span>
             </div>
@@ -208,7 +208,7 @@ export function TangBaoCacScreen() {
           <div className={`flex items-center justify-between border-t ${line} pt-3`}>
             <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
               <span>🪙 {formatNumber(item.price * qty)} CH</span>
-              {qty > 1 && <span className={`text-[10px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
+              {qty > 1 && <span className={`text-[11px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
             </div>
             <button
               onClick={async () => {
@@ -268,32 +268,7 @@ export function TangBaoCacScreen() {
       </div>
     );
   };
-  const achBody = (p: (typeof PHAP_TUONG)[number]) => {
-    const meta = ITEM_META[p.id];
-    const ach = balance.achievements.find((a) => 'phapTuong' in a && a.phapTuong === p.id);
-    const achTitle = ach ? ACHIEVEMENT_TEXT[ach.id]?.title ?? ach.id : '';
-    const owned = inventory.some((i) => i.itemId === p.id);
-    return (
-      <div className="space-y-3">
-        <div className="mx-auto aspect-[3/4] w-full max-w-[240px] overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-black">
-          <img src={meta?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
-        </div>
-        <div>
-          <h3 className={`text-base font-bold ${primary}`}>{p.name}</h3>
-          <div className="text-xs font-bold text-cyan-400">{p.chinese}</div>
-        </div>
-        {meta && <p className={`text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
-        <div className={`flex items-center justify-between gap-2 border-t ${line} pt-3`}>
-          <span className="text-[11px] font-semibold text-amber-200">Nhận khi đạt “{achTitle}”</span>
-          <span className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold ${owned ? 'bg-emerald-400/15 text-emerald-300' : `border ${line} ${surfaceAlt} ${muted}`}`}>
-            {owned ? 'Đã Sở Hữu ✓' : 'Không Bán'}
-          </span>
-        </div>
-      </div>
-    );
-  };
   const detailItem = detailId ? shopItems.find((i) => i.id === detailId) ?? null : null;
-  const detailAch = detailId && !detailItem ? PHAP_TUONG.find((p) => p.id === detailId && p.source === 'achievement') ?? null : null;
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-8">
@@ -302,14 +277,14 @@ export function TangBaoCacScreen() {
         <img src={SHOP_HEADER_IMAGE} alt="" className={`h-12 w-12 shrink-0 rounded-xl border ${line} object-cover`} />
         <div className="min-w-0 flex-1">
           <h2 className={`text-lg leading-tight font-bold ${primary}`}>Tàng Bảo Các</h2>
-          <p className={`truncate text-[10.5px] ${muted}`}>Đổi bằng Điểm cống hiến</p>
+          <p className={`truncate text-[11.5px] ${muted}`}>Đổi bằng Điểm cống hiến</p>
         </div>
         <div className="shrink-0 text-right">
-          <div className={`text-[9px] font-bold tracking-widest uppercase ${muted}`}>Đang có</div>
+          <div className={`text-[10px] font-bold tracking-widest uppercase ${muted}`}>Đang có</div>
           <div className="font-mono text-base font-bold text-amber-300">🪙 {formatNumber(character.meritPoints)}</div>
         </div>
       </div>
-      {adminFree && <div className="-mt-2 text-center text-[10px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
+      {adminFree && <div className="-mt-2 text-center text-[11px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
 
       {/* Danh mục */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
@@ -317,7 +292,7 @@ export function TangBaoCacScreen() {
           <button
             key={cat.id}
             onClick={() => setCategory(cat.id)}
-            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition ${
+            className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
               category === cat.id ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
             }`}
           >
@@ -326,8 +301,11 @@ export function TangBaoCacScreen() {
         ))}
       </div>
 
+      {/* D-45: Pháp bảo — Bảo Hạp (hộp mù) + danh sách trong hộp */}
+      {category === 'phap-bao' && <PhapBaoShop />}
+
       {/* D-34: lưới 2 cột — bấm một món để xem chi tiết và đổi */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid grid-cols-2 gap-3 ${category === 'phap-bao' ? 'hidden' : ''}`}>
         {items.map((item) => {
           const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);
@@ -344,13 +322,13 @@ export function TangBaoCacScreen() {
               <div className="relative">
                 {renderThumb(item)}
                 {owned && (
-                  <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Đã có</span>
+                  <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-[#14161F]">Đã có</span>
                 )}
                 {pillCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 rounded-full bg-cyan-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">×{pillCount}</span>
+                  <span className="absolute top-1.5 right-1.5 rounded-full bg-cyan-400 px-1.5 py-0.5 text-[10px] font-bold text-[#14161F]">×{pillCount}</span>
                 )}
                 {locked && (
-                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-rose-200">
+                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
                     <Lock className="h-2.5 w-2.5" /> {shortLock(locked)}
                   </span>
                 )}
@@ -362,34 +340,10 @@ export function TangBaoCacScreen() {
             </button>
           );
         })}
-        {category === 'phap-tuong' &&
-          PHAP_TUONG.filter((p) => p.source === 'achievement').map((p) => {
-            const owned = inventory.some((i) => i.itemId === p.id);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setDetailId(p.id)}
-                className={`flex flex-col overflow-hidden rounded-2xl border border-amber-300/30 ${surface} text-left transition active:scale-[0.98]`}
-              >
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
-                  <img src={ITEM_META[p.id]?.image} alt="" className="phap-tuong-xem h-full w-full object-contain" />
-                  <span className="absolute top-1.5 left-1.5 rounded-full bg-amber-300/90 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Thành tựu</span>
-                  {owned && (
-                    <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-bold text-[#14161F]">Đã có</span>
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
-                  <div className={`line-clamp-2 text-[12.5px] leading-snug font-semibold ${primary}`}>{p.name}</div>
-                  <div className="text-[11px] font-semibold text-amber-200">Không bán</div>
-                </div>
-              </button>
-            );
-          })}
       </div>
 
       {/* D-34: bảng chi tiết một món (trượt lên từ đáy) */}
-      {(detailItem || detailAch) && (
+      {detailItem && (
         <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/70 backdrop-blur-sm" onClick={() => setDetailId(null)}>
           <div
             className={`relative max-h-[88vh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl border ${line} ${surface} p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl`}
@@ -398,8 +352,7 @@ export function TangBaoCacScreen() {
             <button onClick={() => setDetailId(null)} aria-label="Đóng" className={`absolute top-3 right-3 z-10 rounded-full bg-black/40 p-1.5 ${secondary}`}>
               <X className="h-4 w-4" />
             </button>
-            {detailItem && detailBody(detailItem)}
-            {detailAch && achBody(detailAch)}
+            {detailBody(detailItem)}
           </div>
         </div>
       )}
@@ -429,11 +382,11 @@ export function TangBaoCacScreen() {
             </div>
             <p className={`text-xs leading-relaxed ${secondary}`}>{ITEM_META[rateItem.id]?.description}</p>
             <div className={`space-y-1 rounded-xl border ${line} ${surfaceAlt} p-3 text-xs ${secondary}`}>
-              <div className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">Tỉ lệ nhận được</div>
+              <div className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">Tỉ lệ nhận được</div>
               {dropRateLines(rateItem.id).map((l) => (
                 <div key={l}>• {l}</div>
               ))}
-              <div className={`pt-1 text-[10px] ${muted}`}>Đồ nhận được chỉ để trang trí, không tăng tu vi (INV-10).</div>
+              <div className={`pt-1 text-[11px] ${muted}`}>Đồ nhận được chỉ để trang trí, không tăng tu vi (INV-10).</div>
             </div>
           </div>
         </div>
@@ -446,7 +399,7 @@ export function TangBaoCacScreen() {
             className={`w-full max-w-xs space-y-4 rounded-3xl border border-amber-500/40 ${surface} p-6 text-center shadow-2xl`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="font-mono text-[10px] tracking-widest text-amber-300 uppercase">
+            <div className="font-mono text-[11px] tracking-widest text-amber-300 uppercase">
               {lastOpened?.itemType === 'pet' ? 'Linh Thú Phá Xác' : 'Khai Mở Thành Công'}
             </div>
             {lastOpenedList.length <= 1 && opened.image && (

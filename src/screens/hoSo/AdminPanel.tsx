@@ -31,7 +31,7 @@ function Toggle({label, hint, on, onChange}: {label: string; hint: string; on: b
     <button onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 text-left">
       <span>
         <span className="block text-xs font-semibold text-[#F3EEE3]">{label}</span>
-        <span className="block text-[10.5px] text-[#F3EEE3]/50">{hint}</span>
+        <span className="block text-[11.5px] text-[#F3EEE3]/60">{hint}</span>
       </span>
       <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-[#3FA38A]' : 'bg-[#F3EEE3]/15'}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
@@ -55,7 +55,7 @@ function OutcomePick({label, value, onChange, withDrop}: {label: string; value: 
           <button
             key={o.v}
             onClick={() => onChange(o.v)}
-            className={`rounded-lg border px-1 py-1.5 text-[10.5px] font-semibold ${
+            className={`rounded-lg border px-1 py-1.5 text-[11.5px] font-semibold ${
               value === o.v ? 'border-[#D9A441]/60 bg-[#D9A441]/15 text-[#E8C46A]' : 'border-[#F3EEE3]/10 text-[#F3EEE3]/60'
             }`}
           >
@@ -219,7 +219,7 @@ export function AdminPanel() {
         >
           <RotateCcw className="h-3.5 w-3.5" /> Đặt lại thành tựu đã nhận
         </button>
-        <p className="text-[10.5px] text-[#F3EEE3]/45">Thưởng đã nhận (CH, đan, huân chương) vẫn giữ; huân chương đã có thì lần sau không cấp lại.</p>
+        <p className="text-[11.5px] text-[#F3EEE3]/60">Thưởng đã nhận (CH, đan, huân chương) vẫn giữ; huân chương đã có thì lần sau không cấp lại.</p>
         <button
           disabled={busy}
           className={`${btn} flex w-full items-center justify-center gap-1.5`}

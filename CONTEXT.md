@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zg. D-45 — Pháp Tướng gộp vào Nguyên Thần, thêm Pháp bảo (27/12/2026)
+- Sponsor chốt 27/12 (YT-12): pháp tướng = Nguyên Thần (14 món thành Nguyên Thần, chỉ Sponsor đang có nên tự chuyển); Pháp bảo có chỉ số, nhận bằng hộp mù + một ít thành tựu, hiện bên trái nhân vật ở Động phủ; ảnh Pháp bảo + hộp mù vẽ bằng Gemini. Số liệu (giá, bậc, tỉ lệ) là Claude đề xuất, Sponsor chỉnh được. PROJECT_RULES 6y.
+
+- Code D-45: `config/phapBao.ts`, `data/phapBao.ts` (+test), `components/PhapBao.tsx` (ô, danh sách, Bảo Hạp + kết quả), repository `openPhapBaoBoxMock`/`equipPhapBaoMock`, tự đổi pháp tướng cũ sang Nguyên Thần khi tải dữ liệu, cấp pháp bảo thành tựu Tích Tiểu; 13 ảnh Gemini ở `public/assets/ngoai-hinh/phap-bao/`. Rà giao diện toàn app (chữ, tương phản, cỡ nút). 152/152 test.
+
 ## 0zf. D-44 — sửa lỗi đột phá lại cảnh giới cũ vẫn nhận huân chương (27/12/2026)
 - `planBreakthrough` không cấp huân chương nếu đã có huân chương `fromRealm` = cảnh giới đích; snapshot đọc thêm `medals.from_realm`. Test mới trong `tuLuyen.test.ts` (147/147). Dữ liệu thật chưa có ai bị trùng. PROJECT_RULES 6k.
 
