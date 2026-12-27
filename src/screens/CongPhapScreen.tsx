@@ -1,7 +1,7 @@
 import {ArrowRightLeft, BookOpen, CalendarPlus, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
-import {CP_COLOR, cpMoTa, sachOf} from '../config/congPhap';
+import {CP_CAPS, CP_COLOR, CP_PHAMS, capIndex, capName, cpLabel, cpMoTa, sachOf, thoiQuenSach} from '../config/congPhap';
 import {
   activeBooks,
   heOf,
@@ -287,6 +287,8 @@ export function CongPhapScreen() {
   const [pickTT, setPickTT] = useState(false);
   const [sheet, setSheet] = useState<{b: CongPhap; tt: boolean} | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'hom-nay' | 'tang-kinh' | 'thong-ke'>('hom-nay');
+  const [loc, setLoc] = useState<string>('all');
   if (!snapshot) return null;
   const today = vnDay(Date.now());
   const books = snapshot.congPhap ?? [];
@@ -298,6 +300,17 @@ export function CongPhapScreen() {
   const wk = weekCompletion(books, today);
   const ranked = active.map((b) => ({b, r: habitStats(b.thoiQuen!, today).rate30})).sort((x, y) => y.r - x.r);
   const ttBound = books.some((b) => b.thoiQuen?.tichTieu);
+  const ring = todayDue ? Math.min(1, todayDone / todayDue) : 0;
+  const tabs = [
+    {id: 'hom-nay' as const, label: 'Hôm nay', n: todayDue - todayDone},
+    {id: 'tang-kinh' as const, label: 'Tàng Kinh', n: idle.length},
+    {id: 'thong-ke' as const, label: 'Thống kê', n: 0},
+  ];
+  // Tàng Kinh: cấp cao lên trước, rồi phẩm cao; lọc theo cấp, tàn thư chưa ngộ là một nhóm riêng.
+  const groupOf = (b: CongPhap) => (b.nguon === 'tan-thu' && !b.ten ? 'tan-thu' : b.cap);
+  const sorted = [...idle].sort((a, b) => capIndex(b.cap) - capIndex(a.cap) || CP_PHAMS.indexOf(b.pham) - CP_PHAMS.indexOf(a.pham));
+  const caps = [...[...CP_CAPS].reverse().filter((c) => sorted.some((b) => groupOf(b) === c)).map((c) => ({k: c as string, label: capName(c).replace(/ Cấp$/i, ''), n: sorted.filter((b) => groupOf(b) === c).length, color: CP_COLOR[c]})), ...(sorted.some((b) => groupOf(b) === 'tan-thu') ? [{k: 'tan-thu', label: 'Tàn thư', n: sorted.filter((b) => groupOf(b) === 'tan-thu').length, color: '#e2c275'}] : [])];
+  const shown = loc === 'all' ? sorted : sorted.filter((b) => groupOf(b) === loc);
 
   const nhapMon = async () => {
     setBusy(true);
@@ -321,103 +334,168 @@ export function CongPhapScreen() {
 
   return (
     <div className="space-y-4 px-4 pt-4 pb-6">
-      <section aria-label="Tóm tắt Công pháp hôm nay" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs text-[#F3EEE3]/60">Hôm nay</p>
-            <p className="tabular-nums mt-0.5 text-sm font-semibold text-[#F3EEE3]">
-              {todayDue ? `${todayDone}/${todayDue} Công pháp` : 'Chưa luyện Công pháp nào'}
-              {wk.total ? ` · tuần này ${pct(wk.done / wk.total)}` : ''}
+      <section aria-label="Tóm tắt Công pháp hôm nay" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="relative h-14 w-14 shrink-0">
+            <svg viewBox="0 0 36 36" className="h-14 w-14 -rotate-90" aria-hidden="true">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#14161F" strokeWidth="4" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#3FA38A" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 97.4} 97.4`} />
+            </svg>
+            <span className="tabular-nums absolute inset-0 flex items-center justify-center text-[13px] font-bold text-[#F3EEE3]">{todayDue ? `${todayDone}/${todayDue}` : '—'}</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[#F3EEE3]">
+              {todayDue ? (todayDone >= todayDue ? 'Đã luyện đủ hôm nay' : `Còn ${todayDue - todayDone} việc hôm nay`) : active.length ? 'Hôm nay nghỉ theo lịch' : 'Chưa luyện cuốn nào'}
+            </p>
+            <p className="mt-0.5 truncate text-[11.5px] text-[#F3EEE3]/60">
+              {wk.total ? `Tuần ${pct(wk.done / wk.total)} · ` : ''}
+              {active.length}/{C.maxActive} cuốn đang luyện
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
             <Coins className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-            <span className="tabular-nums text-base font-bold text-[#D9A441]">{formatNumber(snapshot.character.meritPoints)} CH</span>
+            <span className="tabular-nums text-sm font-bold text-[#D9A441]">{formatNumber(snapshot.character.meritPoints)}</span>
           </div>
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-[#F3EEE3]/60">
-          Mỗi thói quen là một cuốn công pháp. Luyện bản 2 phút vẫn tính; lỡ 1 ngày không sao, đừng lỡ 2 ngày liền. Trung bình khoảng 66 ngày một thói quen mới thành nếp.
-        </p>
       </section>
 
-      {!hasNhapMon && (
-        <section className="relative overflow-hidden rounded-2xl border border-[#D9A441]/50 bg-gradient-to-b from-[#2a2414] to-[#1B1E2A] p-4 text-center">
-          <span aria-hidden="true" className="bac-quet" />
-          <BookOpen className="relative mx-auto h-10 w-10 text-[#E8C46A]" aria-hidden="true" />
-          <p className="relative mt-2 font-display text-base font-bold text-[#E8C46A]">Nhập môn nhận công pháp</p>
-          <p className="relative mt-1 text-xs text-[#F3EEE3]/75">Tông môn tặng {C.nhapMon.count} cuốn công pháp ngẫu nhiên, mỗi cuốn có sẵn một thói quen để luyện. Cao nhất là Huyền cấp, rất hiếm.</p>
-          <button type="button" disabled={busy} onClick={nhapMon} className="relative mt-3 min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-60">
-            Mở {C.nhapMon.count} cuốn công pháp
-          </button>
-        </section>
-      )}
+      {/* D-49: chia 3 mục cho gọn — Hôm nay (luyện), Tàng Kinh (cuốn chưa lĩnh ngộ), Thống kê */}
+      <div className="sticky top-16 z-20 -mx-4 bg-[#0E1017]/95 px-4 py-2 backdrop-blur-md">
+        <div role="tablist" aria-label="Mục Công pháp" className="grid grid-cols-3 gap-1 rounded-full border border-[#F3EEE3]/10 bg-[#1B1E2A] p-1">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex min-h-[40px] items-center justify-center gap-1 rounded-full text-[13px] font-semibold transition-colors ${tab === t.id ? 'bg-[#F3EEE3] text-[#14161F]' : 'text-[#F3EEE3]/70'}`}
+            >
+              {t.label}
+              {t.n > 0 && <span className={`tabular-nums rounded-full px-1.5 text-[11px] leading-[18px] ${tab === t.id ? 'bg-[#14161F]/10' : 'bg-[#F3EEE3]/10'}`}>{t.n}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <TichTieuCard />
-
-      {active.length > 0 && (
-        <section aria-label="Công pháp đang luyện" className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-base font-semibold text-[#F3EEE3]">Đang luyện</h2>
-            <span className="text-[11px] text-[#F3EEE3]/60">
-              {active.length}/{C.maxActive}
-            </span>
-          </div>
+      {tab === 'hom-nay' && (
+        <>
+          {!hasNhapMon && (
+            <section className="relative overflow-hidden rounded-2xl border border-[#D9A441]/50 bg-gradient-to-b from-[#2a2414] to-[#1B1E2A] p-4 text-center">
+              <span aria-hidden="true" className="bac-quet" />
+              <BookOpen className="relative mx-auto h-10 w-10 text-[#E8C46A]" aria-hidden="true" />
+              <p className="relative mt-2 font-display text-base font-bold text-[#E8C46A]">Nhập môn nhận công pháp</p>
+              <p className="relative mt-1 text-xs text-[#F3EEE3]/75">Tông môn tặng {C.nhapMon.count} cuốn công pháp ngẫu nhiên, mỗi cuốn có sẵn một thói quen để luyện. Cao nhất là Huyền cấp, rất hiếm.</p>
+              <button type="button" disabled={busy} onClick={nhapMon} className="relative mt-3 min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-60">
+                Mở {C.nhapMon.count} cuốn công pháp
+              </button>
+            </section>
+          )}
           {active.map((b) => (
             <HabitCard key={b.itemId} b={b} today={today} all={books} />
           ))}
-        </section>
-      )}
-
-      {idle.length > 0 && (
-        <section aria-label="Tàng Kinh — cuốn chưa luyện" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
-          <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">Tàng Kinh · chưa lĩnh ngộ</h2>
-          <div className="mt-2 space-y-2">
-            {idle.map((b) => (
-              <div key={b.itemId} className="rounded-xl bg-[#14161F] p-2.5">
-                <div className="flex items-start gap-3">
-                  <CpBookTile b={b} size={60} />
-                  <CpBookTitle b={b} className="flex-1" moTa />
-                </div>
-                <button type="button" onClick={() => setSheet({b, tt: false})} className="mt-2 min-h-[44px] w-full rounded-full bg-[#3FA38A] text-xs font-bold text-[#0b1a15]">
-                  {b.nguon === 'tan-thu' && !b.ten ? 'Ngộ tàn thư' : 'Lĩnh ngộ'}
-                </button>
-              </div>
-            ))}
-          </div>
-          {!ttBound && <p className="mt-2 text-[11px] text-[#E8C46A]">Gợi ý: muốn Tích Tiểu thành một Công pháp thì mua tàn thư {C.tanThu.price} CH ở Tàng Bảo Các rồi gắn vào.</p>}
-        </section>
-      )}
-
-      {active.length > 0 && (
-        <section aria-label="Thống kê tổng" className="space-y-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
-          <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">Thống kê</h2>
-          <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-[#14161F] p-2.5">
-              <div className="tabular-nums text-lg font-bold text-[#bff0e2]">{wk.total ? pct(wk.done / wk.total) : '—'}</div>
-              <div className="text-[11px] text-[#F3EEE3]/60">Hoàn thành 7 ngày</div>
+          {hasNhapMon && active.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[#F3EEE3]/15 p-5 text-center">
+              <p className="text-sm text-[#F3EEE3]/80">Chưa có công pháp nào đang luyện.</p>
+              <button type="button" onClick={() => setTab('tang-kinh')} className="mt-3 min-h-[44px] rounded-full bg-[#3FA38A] px-5 text-sm font-bold text-[#0b1a15]">
+                Chọn cuốn ở Tàng Kinh
+              </button>
             </div>
-            <div className="rounded-xl bg-[#14161F] p-2.5">
-              <div className="tabular-nums text-lg font-bold text-[#E8C46A]">{active.reduce((s, b) => s + habitStats(b.thoiQuen!, today).doneDays, 0)}</div>
-              <div className="text-[11px] text-[#F3EEE3]/60">Tổng ngày luyện</div>
-            </div>
-          </div>
-          {ranked.length > 1 && ranked[0].r > ranked[ranked.length - 1].r && (
-            <p className="text-[11.5px] text-[#F3EEE3]/75">
-              Vững nhất: <b className="text-[#bff0e2]">{ranked[0].b.thoiQuen!.ten}</b> ({pct(ranked[0].r)} trong 30 ngày). Cần chú ý: <b className="text-rose-200">{ranked[ranked.length - 1].b.thoiQuen!.ten}</b> ({pct(ranked[ranked.length - 1].r)}).
-            </p>
           )}
-          <SavingsChart />
-          <button type="button" onClick={downloadIcs} className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 text-xs font-semibold text-[#F3EEE3]/85">
-            <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Tải lịch nhắc vào điện thoại (.ics)
+          <TichTieuCard />
+        </>
+      )}
+
+      {tab === 'tang-kinh' && (
+        <section aria-label="Tàng Kinh — cuốn chưa lĩnh ngộ" className="space-y-3">
+          {caps.length > 1 && (
+            <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+              {[{k: 'all', label: 'Tất cả', n: idle.length, color: '#F3EEE3'}, ...caps].map((c) => (
+                <button
+                  key={c.k}
+                  type="button"
+                  aria-pressed={loc === c.k}
+                  onClick={() => setLoc(c.k)}
+                  className={`flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold ${loc === c.k ? 'border-transparent bg-[#F3EEE3] text-[#14161F]' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/75'}`}
+                >
+                  {c.k !== 'all' && <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{background: c.color}} />}
+                  {c.label}
+                  <span className="tabular-nums opacity-60">{c.n}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {shown.length > 0 ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              {shown.map((b) => {
+                const tq = sachOf(b.ma) ? thoiQuenSach(b.ma!, b.pham) : null;
+                const tanThu = b.nguon === 'tan-thu' && !b.ten;
+                return (
+                  <button
+                    key={b.itemId}
+                    type="button"
+                    onClick={() => setSheet({b, tt: false})}
+                    className="flex flex-col items-center rounded-2xl border bg-[#1B1E2A] p-2.5 text-center active:scale-[0.98]"
+                    style={{borderColor: `${CP_COLOR[b.cap]}40`}}
+                  >
+                    <CpBookTile b={b} size={76} />
+                    <p className="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight">
+                      <CpName b={b} />
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#F3EEE3]/55">{cpLabel(b.cap, b.pham)}</p>
+                    <p className="mt-1 line-clamp-1 text-[12px] font-semibold text-[#bff0e2]">{tq ? tq.banDu : tanThu ? 'Tự viết thói quen' : (b.ten ?? '')}</p>
+                    <span className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-full bg-[#3FA38A] text-xs font-bold text-[#0b1a15]">{tanThu ? 'Ngộ tàn thư' : 'Lĩnh ngộ'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#F3EEE3]/15 p-5 text-center text-sm text-[#F3EEE3]/75">Tàng Kinh đang trống. Mua thêm tàn thư hoặc mở hộp công pháp ở Tàng Bảo Các.</div>
+          )}
+          {!ttBound && <p className="text-[11px] text-[#E8C46A]">Muốn Tích Tiểu thành một Công pháp: mua tàn thư {C.tanThu.price} CH rồi gắn vào.</p>}
+          <button type="button" onClick={() => setActiveTab('tang-bao-cac')} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] text-sm font-semibold text-[#F3EEE3]/85">
+            <Store className="h-4 w-4 text-[#E8C46A]" aria-hidden="true" /> Mua tàn thư, hộp công pháp
           </button>
         </section>
       )}
 
-      {active.length > 0 && <TuSoiTuan today={today} />}
-
-      <button type="button" onClick={() => setActiveTab('tang-bao-cac')} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] text-sm font-semibold text-[#F3EEE3]/85">
-        <Store className="h-4 w-4 text-[#E8C46A]" aria-hidden="true" /> Tàn thư {C.tanThu.price} CH và hộp công pháp ở Tàng Bảo Các
-      </button>
+      {tab === 'thong-ke' && (
+        <>
+          {active.length > 0 ? (
+            <section aria-label="Thống kê tổng" className="space-y-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-[#14161F] p-2.5">
+                  <div className="tabular-nums text-lg font-bold text-[#bff0e2]">{wk.total ? pct(wk.done / wk.total) : '—'}</div>
+                  <div className="text-[11px] text-[#F3EEE3]/60">7 ngày qua</div>
+                </div>
+                <div className="rounded-xl bg-[#14161F] p-2.5">
+                  <div className="tabular-nums text-lg font-bold text-[#E8C46A]">{active.reduce((s, b) => s + habitStats(b.thoiQuen!, today).doneDays, 0)}</div>
+                  <div className="text-[11px] text-[#F3EEE3]/60">Ngày luyện</div>
+                </div>
+                <div className="rounded-xl bg-[#14161F] p-2.5">
+                  <div className="tabular-nums text-lg font-bold text-[#F3EEE3]">{Math.max(0, ...active.map((b) => habitStats(b.thoiQuen!, today).best))}</div>
+                  <div className="text-[11px] text-[#F3EEE3]/60">Chuỗi dài nhất</div>
+                </div>
+              </div>
+              {ranked.length > 1 && ranked[0].r > ranked[ranked.length - 1].r && (
+                <p className="text-[11.5px] text-[#F3EEE3]/75">
+                  Vững nhất: <b className="text-[#bff0e2]">{ranked[0].b.thoiQuen!.ten}</b> ({pct(ranked[0].r)} trong 30 ngày). Cần chú ý: <b className="text-rose-200">{ranked[ranked.length - 1].b.thoiQuen!.ten}</b> ({pct(ranked[ranked.length - 1].r)}).
+                </p>
+              )}
+              <SavingsChart />
+              <button type="button" onClick={downloadIcs} className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 text-xs font-semibold text-[#F3EEE3]/85">
+                <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Tải lịch nhắc vào điện thoại (.ics)
+              </button>
+            </section>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#F3EEE3]/15 p-5 text-center text-sm text-[#F3EEE3]/75">Luyện ít nhất một công pháp để xem thống kê.</div>
+          )}
+          {active.length > 0 && <TuSoiTuan today={today} />}
+          <p className="px-1 text-[11px] leading-relaxed text-[#F3EEE3]/55">
+            Mỗi thói quen là một cuốn công pháp. Luyện bản 2 phút vẫn tính; lỡ 1 ngày không sao, đừng lỡ 2 ngày liền. Trung bình khoảng 66 ngày một thói quen mới thành nếp.
+          </p>
+        </>
+      )}
 
       {nmIds && !pickTT && (
         <CpRevealModal
