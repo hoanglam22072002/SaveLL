@@ -382,6 +382,8 @@ export const balance = {
       than:  [0.65, 0.24, 0.10, 0.01],
     },
     tanThu: { price: 100, cap: 'hoang' },
+    /** D-49: mua tàn thư / mở hộp Tàng Kinh tối đa bấy nhiêu cuốn một lượt. */
+    maxMua: 10,
     tangKinh: { price: 3000, capRates: { hoang: 0.70, huyen: 0.24, dia: 0.055, thien: 0.005 } },
     reward: { fullMerit: 4, miniMerit: 2, fullTuvi: 6, miniTuvi: 3, tuviMaxPerDay: 150 },
     /** D-48: linh căn có nguyên tố của cuốn thì thưởng luyện ×(1 + elementBonus). */

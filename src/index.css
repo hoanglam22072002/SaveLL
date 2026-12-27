@@ -638,3 +638,17 @@
 }
 @keyframes cpTenChay { to { background-position: -220% 0; } }
 @media (prefers-reduced-motion: reduce) { .cp-ten-thien, .cp-ten-than { animation: none; } }
+
+/* D-49 — Hào quang Pháp bảo (ảnh Gemini, nền đã tách thành trong suốt), xoay chậm, bậc cao to và nhanh hơn */
+.pb-hq { position: absolute; left: 50%; top: 50%; width: 150%; max-width: none; pointer-events: none; transform: translate(-50%, -50%); animation: pbHqXoay 22s linear infinite, pbHqNhip 3.2s ease-in-out infinite; }
+.pb-hq-r1 { width: 135%; opacity: 0.8; }
+.pb-hq-r2 { width: 150%; }
+.pb-hq-r3 { width: 165%; animation-duration: 18s, 3s; }
+.pb-hq-r4 { width: 185%; animation-duration: 15s, 2.8s; }
+.pb-hq-r5 { width: 210%; animation-duration: 12s, 2.4s; }
+.pb-hq-trong { width: 118%; }
+.pb-hq-trong.pb-hq-r1 { width: 110%; }
+.pb-hq-trong.pb-hq-r5 { width: 128%; }
+@keyframes pbHqXoay { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes pbHqNhip { 0%, 100% { filter: brightness(0.9); } 50% { filter: brightness(1.3); } }
+@media (prefers-reduced-motion: reduce) { .pb-hq { animation: none; } }

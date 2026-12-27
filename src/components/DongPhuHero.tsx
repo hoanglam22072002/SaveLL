@@ -1,6 +1,7 @@
 import {nguyenThanDef, nguyenThanImage, tierIndex, tierInfo} from '../config/nguyenThan';
 import {PB_TIERS, pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
 import {BacTruoc, toRung} from './BacFx';
+import {PbHaoQuang} from './PhapBao';
 import {equippedNguyenThan} from '../data/nguyenThan';
 import {equippedPhapBao} from '../data/phapBao';
 import {TuLuyenAura} from './TuLuyenAura';
@@ -137,9 +138,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
               style={{['--pb-color' as string]: pbTierInfo(pbDef.tier).color, ['--bac' as string]: pbTierInfo(pbDef.tier).color}}
               title={pbDef.name}
             >
-              {pbRung >= 4 && <span aria-hidden="true" className={`bac-tia-sang ${pbRung === 5 ? 'bac-tia-sang-5' : ''}`} />}
-              <span aria-hidden="true" className="pb-quang absolute inset-0 rounded-full" style={{scale: String(0.9 + pbRung * 0.12)}} />
-              {pbRung >= 3 && <span aria-hidden="true" className="pb-vong" />}
+              {/* D-49: hào quang vẽ bằng Gemini theo bậc (thay quầng, vòng, tia sáng CSS) */}
+              <PbHaoQuang id={pbDef.id} />
               <img src={phapBaoImage(pbDef.id)} alt={pbDef.name} className="relative h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" />
               {pbRung >= 4 && <BacTruoc rung={pbRung} quet={false} />}
             </div>

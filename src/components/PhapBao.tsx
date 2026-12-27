@@ -4,7 +4,7 @@ import {balance} from '../config/balance';
 import {PHAP_BAO, PHAP_BAO_BOX_IMAGE, PB_TIERS, pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {ownedPhapBao, type PhapBaoOwned} from '../data/phapBao';
-import {BacBung, BacSau, BacTruoc, bacFrame, toRung} from './BacFx';
+import {BacBung, BacTruoc, bacFrame, toRung} from './BacFx';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 
@@ -22,6 +22,16 @@ export function pbRung(id: string) {
   return toRung(def ? PB_TIERS.findIndex((t) => t.key === def.tier) : 0);
 }
 
+/**
+ * D-49: hào quang Pháp bảo vẽ bằng Gemini (5 bậc Phàm → Thiên, nền tách trong suốt), xoay chậm sau vật phẩm.
+ * `trong`: nằm trong ô (nhỏ hơn); không có thì dùng cho Pháp bảo bay cạnh nhân vật ở Động phủ.
+ */
+export function PbHaoQuang({id, trong = false}: {id: string; trong?: boolean}) {
+  const def = phapBaoDef(id);
+  if (!def) return null;
+  return <img src={`/assets/ngoai-hinh/phap-bao/fx/hao-quang-${def.tier}.webp`} alt="" aria-hidden="true" className={`pb-hq pb-hq-r${pbRung(id)} ${trong ? 'pb-hq-trong' : ''}`} />;
+}
+
 /** D-46: ô Pháp bảo mang hiệu ứng theo bậc (BacFx). `glow` giữ cho tương thích, không còn dùng. */
 export function PhapBaoTile({id, size = 64}: {id: string; size?: number; glow?: boolean}) {
   const def = phapBaoDef(id);
@@ -30,7 +40,7 @@ export function PhapBaoTile({id, size = 64}: {id: string; size?: number; glow?: 
   const f = bacFrame(rung, pbTierInfo(def.tier).color);
   return (
     <div className={`${f.className} flex shrink-0 items-center justify-center rounded-xl`} style={{...f.style, width: size, height: size}}>
-      <BacSau rung={rung} />
+      <PbHaoQuang id={id} trong />
       <img src={phapBaoImage(id)} alt={def.name} className="relative z-[1] h-full w-full object-contain p-1" />
       <BacTruoc rung={rung} hat={size >= 56} />
     </div>

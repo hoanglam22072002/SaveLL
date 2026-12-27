@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.40 — 27/12/2026
+> Phiên bản: 0.41 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -325,3 +325,5 @@ Quy tắc khi dùng nhiều AI:
 - **Ngộ đạo** (Viên Mãn, tỉ lệ theo tư chất như cũ): thành công lên **đúng cuốn cùng dòng ở cấp trên** (ví dụ Hít đất Hoàng → Hít đất Huyền), phẩm quay lại, thói quen khó hơn, **luyện lại hành trình 66 ngày** (giữ mốc, ngày luyện, giờ nhắc) nên ngộ đạo tiếp được tới Thần. Không còn tự đặt tên khi ngộ đạo. Thần cấp là đỉnh. Tàn thư ngộ đạo: lên cấp, giữ tên và thói quen tự đặt.
 - Chuyển tu: cuốn hệ thống chỉ chuyển sang cuốn cùng dòng (mức theo cuốn đích); thói quen tự đặt chỉ chuyển sang tàn thư đã đặt tên.
 - Cuốn tạo trước D-49 (không có mã) vẫn chạy như thói quen tự đặt. Tài khoản Sponsor được reset Công pháp để nhận lại nhập môn theo bộ mới (sao lưu JSON trước).
+- (Bổ sung cùng ngày, Sponsor yêu cầu) Shop Công pháp mua nhiều một lượt: tàn thư Mua 1 / Mua 5, hộp Tàng Kinh Mở 1 / Mở 10 (`balance.congPhap.maxMua = 10`), trừ CH một lần, màn kết quả cuộn được.
+- (Bổ sung cùng ngày, Sponsor yêu cầu) Hiệu ứng Pháp bảo vẽ lại bằng Gemini: 5 ảnh hào quang theo bậc (`public/assets/ngoai-hinh/phap-bao/fx/hao-quang-<bậc>.webp`, nền tách trong suốt) — Phàm sương bạc; Linh vòng ngọc lục, lá linh khí; Huyền phù trận lam, nước xoáy; Địa hai vòng phù trận tím, tia sáng, sét; Thiên ba vòng phù trận vàng kim có bát quái, mây lành, tia sáng hai lớp. Xoay chậm sau vật phẩm, bậc cao to và nhanh hơn (`.pb-hq-r1…r5`), thay quầng / vòng / tia sáng CSS ở Pháp bảo bay cạnh nhân vật (Động phủ) và ô Pháp bảo (Hồ sơ, shop, kết quả Bảo Hạp).

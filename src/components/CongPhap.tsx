@@ -340,15 +340,18 @@ export function CpRevealModal({ids, title, footer, onClose}: {ids: string[]; tit
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={onClose}>
       {best >= 3 && top && <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: CP_COLOR[top.cap]}} />}
-      <div className="relative w-full max-w-sm space-y-3 rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center" onClick={(e) => e.stopPropagation()}>
-        <p className="font-display text-sm font-bold text-amber-300">{title}</p>
+      <div className="relative max-h-[90vh] w-full max-w-sm space-y-3 overflow-y-auto rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center" onClick={(e) => e.stopPropagation()}>
+        <p className="font-display text-sm font-bold text-amber-300">
+          {title}
+          {books.length > 3 ? ` · ${books.length} cuốn` : ''}
+        </p>
         <div className={`grid gap-3 ${books.length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
           {books.map((b, i) => (
-            <div key={b.itemId} className="pb-hien flex flex-col items-center gap-1.5" style={{animationDelay: `${i * 350}ms`}}>
+            <div key={b.itemId} className="pb-hien flex flex-col items-center gap-1.5" style={{animationDelay: `${i * (books.length > 3 ? 150 : 350)}ms`}}>
               <div className="relative" style={{['--bac' as string]: CP_COLOR[b.cap]}}>
                 <BacBung rung={cpRung(b)} />
                 <div className="relative z-[1]">
-                  <CpBookTile b={b} size={books.length > 1 ? 72 : 112} />
+                  <CpBookTile b={b} size={books.length > 3 ? 64 : books.length > 1 ? 72 : 112} />
                 </div>
               </div>
               <p className="line-clamp-2 text-xs leading-tight">
@@ -383,9 +386,9 @@ export function CongPhapShop() {
   const [busy, setBusy] = useState(false);
   if (!snapshot) return null;
   const merit = snapshot.character.meritPoints;
-  const buy = async (loai: 'tan-thu' | 'tang-kinh') => {
+  const buy = async (loai: 'tan-thu' | 'tang-kinh', soLuong = 1) => {
     setBusy(true);
-    const r = await congPhap({kind: 'mua', loai});
+    const r = await congPhap({kind: 'mua', loai, soLuong});
     setBusy(false);
     if (r) setIds(r.ids);
   };
@@ -400,9 +403,14 @@ export function CongPhapShop() {
             <p className="mt-0.5 text-xs text-[#F3EEE3]/75">Mang về ngộ: đạo hữu tự ghi thói quen muốn luyện và tự đặt tên công pháp. Luôn ra Hoàng cấp.</p>
           </div>
         </div>
-        <button type="button" disabled={busy || merit < C.tanThu.price} onClick={() => buy('tan-thu')} className="mt-3 min-h-[44px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-50">
-          Mua · {formatNumber(C.tanThu.price)} CH
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" disabled={busy || merit < C.tanThu.price} onClick={() => buy('tan-thu')} className="min-h-[44px] rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-50">
+            Mua 1 · {formatNumber(C.tanThu.price)} CH
+          </button>
+          <button type="button" disabled={busy || merit < C.tanThu.price * 5} onClick={() => buy('tan-thu', 5)} className="min-h-[44px] rounded-full border border-[#D9A441]/60 text-sm font-bold text-[#E8C46A] disabled:opacity-50">
+            Mua 5 · {formatNumber(C.tanThu.price * 5)} CH
+          </button>
+        </div>
       </div>
       <div className="rounded-2xl border border-[#38bdf8]/30 bg-[#1B1E2A] p-4">
         <div className="flex items-start gap-3">
@@ -422,9 +430,14 @@ export function CongPhapShop() {
             </div>
           ))}
         </div>
-        <button type="button" disabled={busy || merit < C.tangKinh.price} onClick={() => buy('tang-kinh')} className="mt-3 min-h-[44px] w-full rounded-full border border-sky-300/60 text-sm font-bold text-sky-100 disabled:opacity-50">
-          Mở · {formatNumber(C.tangKinh.price)} CH
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" disabled={busy || merit < C.tangKinh.price} onClick={() => buy('tang-kinh')} className="min-h-[44px] rounded-full bg-sky-400 text-sm font-bold text-[#0b1622] disabled:opacity-50">
+            Mở 1 · {formatNumber(C.tangKinh.price)} CH
+          </button>
+          <button type="button" disabled={busy || merit < C.tangKinh.price * C.maxMua} onClick={() => buy('tang-kinh', C.maxMua)} className="min-h-[44px] rounded-full border border-sky-300/60 text-sm font-bold text-sky-100 disabled:opacity-50">
+            Mở {C.maxMua} · {formatNumber(C.tangKinh.price * C.maxMua)} CH
+          </button>
+        </div>
       </div>
       <p className="text-center text-[11px] text-[#F3EEE3]/60">Cuốn mới nằm ở tab Công pháp → Tàng Kinh, bấm "Lĩnh ngộ" để gắn thói quen.</p>
       {ids && (

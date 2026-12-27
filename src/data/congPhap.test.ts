@@ -125,6 +125,15 @@ describe('D-47 Công pháp', () => {
     expect(e.updates[0].meta.congPhap.thoiQuen!.moc).toBe(CP_DONG[0].moc);
   });
 
+  it('D-49: mua nhiều cuốn một lượt, trừ CH một lần, tối đa maxMua', () => {
+    const p = ok(planCp(ctx([], {merit: 100_000}), {kind: 'mua', loai: 'tang-kinh', soLuong: 10}, Math.random));
+    expect(p.inserts).toHaveLength(10);
+    expect(p.ids).toHaveLength(10);
+    expect(p.merits).toEqual([{delta: -C.tangKinh.price * 10, reason: 'purchase', ref: 'cong-phap:tang-kinh:x10'}]);
+    expect(ok(planCp(ctx([]), {kind: 'mua', loai: 'tan-thu', soLuong: 99}, Math.random)).inserts).toHaveLength(C.maxMua);
+    expect(planCp(ctx([], {merit: C.tangKinh.price * 3 - 1}), {kind: 'mua', loai: 'tang-kinh', soLuong: 3}, Math.random).ok).toBe(false);
+  });
+
   it('hộp Tàng Kinh Các 3.000 CH, không ra Thần', () => {
     const p = ok(planCp(ctx([]), {kind: 'mua', loai: 'tang-kinh'}, () => 0.99999));
     expect(p.merits[0].delta).toBe(-C.tangKinh.price);

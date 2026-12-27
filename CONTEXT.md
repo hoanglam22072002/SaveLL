@@ -95,6 +95,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 ## 0zk. D-49 — Bộ 50 công pháp hệ thống (27/12/2026)
 - Sponsor: cuốn hệ thống phải có sẵn thói quen; chỉ tàn thư tự đặt tên và thói quen; làm sẵn khoảng 50 cuốn; cấp cao thói quen khó hơn (hít đất Hoàng 10–50, Huyền 100–200…). Chốt: 10 dòng × 5 cấp, phẩm cao mức cao, ngộ đạo lên cuốn cấp trên cùng dòng (không tự đặt tên), reset Công pháp tài khoản Sponsor.
 - Code: `config/congPhap.ts` (CP_DONG, CP_SACH, thoiQuenSach, sachCapTren), `data/congPhap.ts` (ma, pickSach, lĩnh ngộ khóa thói quen, ngộ đạo cùng dòng luyện lại, chuyển tu cùng dòng), `components/CongPhap.tsx` (thẻ thói quen khóa, "Luyện: … mỗi ngày"), `CongPhapScreen.tsx`. 167/167 test.
+- Bổ sung: shop Công pháp mua nhiều một lượt (Mua 5 tàn thư, Mở 10 hộp); hào quang Pháp bảo 5 bậc vẽ bằng Gemini (`phap-bao/fx`). 168/168 test.
 - Chi tiết: PROJECT_RULES.md mục 6ac.
 
 ## 0zj. D-48 — Công pháp nguyên tố, ảnh theo cấp, tên màu, mô tả; Nhiệm vụ gọn; sửa Nguyên Thần Hồ sơ (27/12/2026)

@@ -306,7 +306,7 @@ export interface HabitInput {
 }
 export type CpAction =
   | {kind: 'nhap-mon'}
-  | {kind: 'mua'; loai: 'tan-thu' | 'tang-kinh'}
+  | {kind: 'mua'; loai: 'tan-thu' | 'tang-kinh'; soLuong?: number}
   | {kind: 'linh-ngo'; itemId: string; input: HabitInput}
   | {kind: 'sua'; itemId: string; input: HabitInput}
   | {kind: 'luyen'; itemId: string; level: 1 | 2}
@@ -367,16 +367,21 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       return {ok: true, plan: p};
     }
     case 'mua': {
-      const cost = ctx.free ? 0 : a.loai === 'tan-thu' ? C.tanThu.price : C.tangKinh.price;
+      // D-49: mua nhiều cuốn một lượt (1 – maxMua), trừ CH một lần.
+      const n = Math.max(1, Math.min(C.maxMua, Math.floor(a.soLuong ?? 1)));
+      const cost = ctx.free ? 0 : (a.loai === 'tan-thu' ? C.tanThu.price : C.tangKinh.price) * n;
       if (ctx.merit < cost) return fail('Không đủ Điểm cống hiến.');
-      if (a.loai === 'tan-thu') {
-        const cap = C.tanThu.cap as CpCap;
-        p.inserts.push(newBookRow({ten: null, he: rollHe(rand), cap, pham: rollPham(cap, rand), nguon: 'tan-thu', tuDat: false}, rand));
-      } else {
-        const cap = rollCap(C.tangKinh.capRates, rand);
-        p.inserts.push(sachRow(cap, rollPham(cap, rand), 'tang-kinh', rand, ctx.books.map((b) => b.ma ?? '').filter(Boolean)));
+      const owned = ctx.books.map((b) => b.ma ?? '').filter(Boolean);
+      for (let i = 0; i < n; i += 1) {
+        if (a.loai === 'tan-thu') {
+          const cap = C.tanThu.cap as CpCap;
+          p.inserts.push(newBookRow({ten: null, he: rollHe(rand), cap, pham: rollPham(cap, rand), nguon: 'tan-thu', tuDat: false}, rand));
+        } else {
+          const cap = rollCap(C.tangKinh.capRates, rand);
+          p.inserts.push(sachRow(cap, rollPham(cap, rand), 'tang-kinh', rand, owned));
+        }
       }
-      if (cost > 0) p.merits.push({delta: -cost, reason: 'purchase', ref: `cong-phap:${a.loai}`});
+      if (cost > 0) p.merits.push({delta: -cost, reason: 'purchase', ref: n > 1 ? `cong-phap:${a.loai}:x${n}` : `cong-phap:${a.loai}`});
       p.ids = p.inserts.map((r) => r.item_id);
       return {ok: true, plan: p};
     }
