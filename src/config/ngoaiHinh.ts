@@ -29,7 +29,7 @@ export const OUTFITS = [
   {id: 'xich-diem', name: 'Xích Diễm Phượng Y', fx: {pham: 'huyen', mau: 'hoa', lop: ['lua', 'hat']}},
   // D-56 — 3 bộ ngầu (Gemini 27/12/2026), nam và nữ mỗi bộ một dáng đứng riêng; fx = hiệu ứng theo phẩm cấp (D-56b)
   {id: 'thanh-long', name: 'Thanh Long Kiếm Đế', fx: {pham: 'dia', mau: 'ngoc', lop: ['kiem', 'hat']}},
-  {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', fx: {pham: 'dia', mau: 'tim', lop: ['thuong', 'hat'], nu: {pham: 'dia', mau: 'tim', lop: ['kiem', 'hat']}}},
+  {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', fx: {pham: 'dia', mau: 'tim', lop: ['thuong', 'hat']}},
   {id: 'huyet-sat', name: 'Huyết Sát Ma Tôn', fx: {pham: 'thien', mau: 'do', lop: ['xoay', 'vong', 'hat']}},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
