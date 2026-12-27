@@ -16,20 +16,26 @@ import {ownedPhapBao} from '../../data/phapBao';
  * Trang bị chưa mặc: lọc theo ô và Phẩm Cấp, so với món đang mặc (mũi tên mạnh/yếu), khóa, phân rã (hàng loạt) ra CH.
  * Linh Thú không nằm ở đây — xem tab Linh Thú.
  */
-type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'phap-tuong' | 'background' | 'outfit' | 'frame';
+type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'ngoai-hinh' | 'phap-tuong' | 'background' | 'outfit' | 'frame';
 const SECTIONS: {id: Section; label: string}[] = [
   {id: 'all', label: 'Tất Cả'},
   {id: 'pill', label: 'Đan Dược'},
   {id: 'gear', label: 'Trang Bị'},
   {id: 'phap-bao', label: 'Pháp Bảo'},
-  {id: 'background', label: 'Nền Động Phủ'},
+  {id: 'ngoai-hinh', label: 'Ngoại Hình'},
+];
+/** D-53: Ngoại Hình gồm các mục con Ngoại Trang, Khung Ảnh, Nền Động Phủ. */
+const NGOAI_HINH_SUB: {id: 'all' | 'outfit' | 'frame' | 'background'; label: string}[] = [
+  {id: 'all', label: 'Tất Cả'},
   {id: 'outfit', label: 'Ngoại Trang'},
-  {id: 'frame', label: 'Khung'},
+  {id: 'frame', label: 'Khung Ảnh'},
+  {id: 'background', label: 'Nền'},
 ];
 const TITLE: Record<Exclude<Section, 'all'>, string> = {
   pill: 'Đan Dược',
   gear: 'Trang Bị Chưa Mặc',
   'phap-bao': 'Pháp Bảo',
+  'ngoai-hinh': 'Ngoại Hình',
   'phap-tuong': 'Pháp Tướng',
   background: 'Nền Động Phủ',
   outfit: 'Ngoại Trang',
@@ -68,6 +74,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const lp = useRef<{t: ReturnType<typeof setTimeout> | null; fired: boolean}>({t: null, fired: false});
   const [boBusy, setBoBusy] = useState(false);
   const [section, setSection] = useState<Section>('all');
+  const [nhSub, setNhSub] = useState<(typeof NGOAI_HINH_SUB)[number]['id']>('all');
   const [selected, setSelected] = useState<Selected>(null);
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
   const [tierFilter, setTierFilter] = useState<QiClass | 'all'>('all');
@@ -178,7 +185,8 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     </span>
   );
   const grid = 'grid grid-cols-4 gap-3';
-  const show = (s: Exclude<Section, 'all'>) => section === 'all' || section === s;
+  const show = (s: Exclude<Section, 'all'>) =>
+    section === 'all' || section === s || (section === 'ngoai-hinh' && (s === 'outfit' || s === 'frame' || s === 'background') && (nhSub === 'all' || nhSub === s));
 
   const simpleSection = (t: 'phap-tuong' | 'background' | 'outfit' | 'frame') => {
     const list = ofType(t);
@@ -311,11 +319,26 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     <div className={`tui-nhan space-y-5 ${batch ? 'pb-32' : ''}`}>
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
         {SECTIONS.map((s) => (
-          <button key={s.id} onClick={() => setSection(s.id)} className={chip(section === s.id)}>
+          <button key={s.id} onClick={() => (setSection(s.id), setNhSub('all'))} className={chip(section === s.id)}>
             {s.label}
           </button>
         ))}
       </div>
+      {section === 'ngoai-hinh' && (
+        <div className="-mt-2 flex gap-1.5">
+          {NGOAI_HINH_SUB.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={nhSub === t.id}
+              onClick={() => setNhSub(t.id)}
+              className={`min-h-[34px] flex-1 rounded-lg border px-1 text-[11px] font-semibold ${nhSub === t.id ? 'border-amber-300/60 bg-amber-300/15 text-amber-100' : 'border-[#F3EEE3]/10 text-[#F3EEE3]/65'}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần xem chi tiết · bấm đúp dùng ngay · nhấn giữ để chọn nhiều rồi bỏ hoặc phân rã.</p>
         {!batch && !empty && (

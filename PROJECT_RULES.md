@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.44 — 27/12/2026
+> Phiên bản: 0.45 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -346,3 +346,7 @@ Quy tắc khi dùng nhiều AI:
 ### 6af. Bỏ hẳn vật phẩm lưu niệm (D-52, Sponsor yêu cầu 27/12/2026)
 - Bỏ 3 món lưu niệm (Bình linh trà, Lư hương, Tranh sơn thủy) khỏi `shop.catalog`, bỏ mục "Vật Lưu Niệm" ở Tàng Bảo Các và mục "Vật Phẩm" ở Túi đồ. Món lưu niệm cũ còn trong kho không hiện nữa (dữ liệu giữ nguyên, không ảnh hưởng gì).
 - Loại `souvenir` trong CSDL vẫn giữ vì là kiểu lưu của các dòng ẩn (Công pháp, Pháp bảo, Nguyên Thần, Tích Tiểu…), không đổi schema.
+
+### 6ag. Gộp mục "Ngoại Hình" (D-53, Sponsor yêu cầu 27/12/2026)
+- Tàng Bảo Các: Ngoại Trang, Khung Ảnh, Nền Động Phủ gộp vào một thẻ **"Ngoại Hình"**; bấm vào hiện hàng thẻ con Ngoại Trang / Khung Ảnh / Nền Động Phủ (mặc định Ngoại Trang).
+- Túi đồ: thẻ **"Ngoại Hình"** thay cho 3 thẻ Nền / Ngoại Trang / Khung; thẻ con Tất Cả / Ngoại Trang / Khung Ảnh / Nền.

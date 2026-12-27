@@ -1,5 +1,5 @@
 import {isStackable} from '../data/shopLogic';
-import {Amphora, BookOpen, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Swords, X, type LucideIcon} from 'lucide-react';
+import {Amphora, BookOpen, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Sparkles, Swords, X, type LucideIcon} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {
@@ -48,6 +48,8 @@ const CATEGORY_ICON: Partial<Record<ShopItemType, LucideIcon>> = {
   'phap-bao': Gem,
   'cong-phap': BookOpen,
 };
+/** D-53: Ngoại trang, Khung ảnh, Nền Động phủ gộp chung một mục "Ngoại Hình", bên trong có mục con. */
+const NGOAI_HINH: ShopItemType[] = ['outfit', 'frame', 'background'];
 const CH = <img src={ITEM_ICONS.diemCongHien} alt="" className="inline-block h-[1.1em] w-[1.1em] object-contain align-[-0.18em]" />;
 
 const CATEGORY_BADGE: Record<ShopItemType, string> = {
@@ -304,22 +306,47 @@ export function TangBaoCacScreen() {
 
       {/* Danh mục */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-        {SHOP_CATEGORIES.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => setCategory(cat.id)}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
-              category === cat.id ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
-            }`}
-          >
-            {(() => {
-              const Icon = CATEGORY_ICON[cat.id];
-              return Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null;
-            })()}
-            {cat.label}
-          </button>
-        ))}
+        {SHOP_CATEGORIES.filter((c) => !NGOAI_HINH.includes(c.id) || c.id === NGOAI_HINH.find((k) => SHOP_CATEGORIES.some((x) => x.id === k))).map((cat) => {
+          const nhom = NGOAI_HINH.includes(cat.id);
+          const on = nhom ? NGOAI_HINH.includes(category) : category === cat.id;
+          const Icon = nhom ? Sparkles : CATEGORY_ICON[cat.id];
+          return (
+            <button
+              key={nhom ? 'ngoai-hinh' : cat.id}
+              onClick={() => setCategory(nhom ? 'outfit' : cat.id)}
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
+                on ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
+              }`}
+            >
+              {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              {nhom ? 'Ngoại Hình' : cat.label}
+            </button>
+          );
+        })}
       </div>
+      {NGOAI_HINH.includes(category) && (
+        <div className="-mt-1 flex gap-1.5">
+          {SHOP_CATEGORIES.filter((c) => NGOAI_HINH.includes(c.id))
+            .sort((a, b) => NGOAI_HINH.indexOf(a.id) - NGOAI_HINH.indexOf(b.id))
+            .map((c) => {
+              const Icon = CATEGORY_ICON[c.id];
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCategory(c.id)}
+                  aria-pressed={category === c.id}
+                  className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-1.5 text-[11px] font-semibold transition ${
+                    category === c.id ? 'border-amber-300/60 bg-amber-300/15 text-amber-100' : `${line} ${secondary}`
+                  }`}
+                >
+                  {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                  {c.id === 'frame' ? 'Khung Ảnh' : c.id === 'background' ? 'Nền Động Phủ' : c.label}
+                </button>
+              );
+            })}
+        </div>
+      )}
 
       {/* D-45: Pháp bảo — Bảo Hạp (hộp mù) + danh sách trong hộp */}
       {category === 'phap-bao' && <PhapBaoShop />}
