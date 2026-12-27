@@ -340,7 +340,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         </div>
       )}
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần xem chi tiết · bấm đúp dùng ngay · nhấn giữ để chọn nhiều rồi bỏ hoặc phân rã.</p>
+        <p className="text-[11.5px] text-[#F3EEE3]/60">Chạm: xem · chạm đúp: dùng · giữ: chọn nhiều</p>
         {!batch && !empty && (
           <button type="button" onClick={() => (setBatch(true), setSelected(null))} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-300">
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Bỏ nhanh

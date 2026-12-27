@@ -18,8 +18,8 @@ export function TaiKhoanPanel() {
   const importJsonMock = useAppStore((s) => s.importJsonMock);
   const resetDemoData = useAppStore((s) => s.resetDemoData);
   const showToast = useAppStore((s) => s.showToast);
+  const isDemo = useAppStore((s) => s.repoKind) === 'mock';
 
-  const [jsonPreview, setJsonPreview] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -36,7 +36,6 @@ export function TaiKhoanPanel() {
 
   const handleExport = async () => {
     const raw = await exportJsonMock();
-    setJsonPreview(raw);
     const blob = new Blob([raw], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -44,7 +43,7 @@ export function TaiKhoanPanel() {
     link.download = 'tich-tieu-thanh-tien-sao-luu.json';
     link.click();
     URL.revokeObjectURL(url);
-    showToast('Đã xuất tệp sao lưu JSON');
+    showToast('Đã tải bản sao lưu về máy');
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +52,6 @@ export function TaiKhoanPanel() {
     try {
       const text = await file.text();
       await importJsonMock(text);
-      setJsonPreview(null);
     } catch {
       showToast('Tệp JSON không hợp lệ');
     } finally {
@@ -188,7 +186,7 @@ export function TaiKhoanPanel() {
         className="space-y-2.5 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
       >
         <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-          Ứng dụng & Khởi hành
+          Ứng dụng
         </h2>
         <PWAInstallButton />
         <button
@@ -196,7 +194,7 @@ export function TaiKhoanPanel() {
           onClick={() => openDemoScreen('onboarding-intro')}
           className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-4 py-2.5 text-xs font-medium text-[#F3EEE3]/85 hover:border-[#3FA38A]/45"
         >
-          Xem lại lời dẫn nhập môn (Intro)
+          Xem lại lời dẫn nhập môn
         </button>
       </section>
 
@@ -206,27 +204,30 @@ export function TaiKhoanPanel() {
         className="space-y-2.5 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4"
       >
         <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">
-          Sao lưu & Dữ liệu
+          Sao lưu dữ liệu
         </h2>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* D-54: tài khoản thật chưa có khôi phục / xóa dữ liệu (US-21, US-22) nên chỉ hiện nút tải bản sao lưu */}
+        <div className={`grid gap-2.5 ${isDemo ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <button
             type="button"
             onClick={handleExport}
             className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-3 py-2 text-xs font-medium text-[#F3EEE3] hover:border-[#3FA38A]/45"
           >
             <Download className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span>Sao lưu JSON</span>
+            <span>Tải sao lưu</span>
           </button>
 
+          {isDemo && (
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 bg-[#14161F] px-3 py-2 text-xs font-medium text-[#F3EEE3] hover:border-[#3FA38A]/45"
           >
             <Upload className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span>Khôi phục JSON</span>
+            <span>Khôi phục từ tệp</span>
           </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -236,13 +237,7 @@ export function TaiKhoanPanel() {
           />
         </div>
 
-        {jsonPreview && (
-          <pre className="max-h-36 overflow-auto rounded-xl bg-[#14161F] p-2.5 text-[11px] text-[#F3EEE3]/75">
-            {jsonPreview}
-          </pre>
-        )}
-
-        {!confirmReset ? (
+        {!isDemo ? null : !confirmReset ? (
           <button
             type="button"
             onClick={() => setConfirmReset(true)}

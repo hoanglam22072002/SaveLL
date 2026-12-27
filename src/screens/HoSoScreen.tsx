@@ -311,15 +311,13 @@ export function HoSoScreen() {
                   <p className={`mt-1.5 text-[11px] italic ${muted}`}>{flavorText(character.qiClass, character.qiGrade)}</p>
                 </>
               )}
-              <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-[#F3EEE3]/10 pt-2.5">
-                <div>
-                  <div className={`text-[11px] ${muted}`}>Tốc độ tu luyện</div>
-                  <div className={`font-mono text-sm font-bold ${primaryText}`}>{formatNumber(Math.round(rate * 10) / 10)} / giờ</div>
-                </div>
-                <div>
-                  <div className={`text-[11px] ${muted}`}>Hấp thu (tư chất)</div>
-                  <div className={`font-mono text-sm font-bold ${primaryText}`}>{snapshot.needsSetup ? '—' : `×${multiplier.toFixed(2)}`}</div>
-                </div>
+              {/* D-54: gộp "Hấp thu" vào dòng tốc độ (bảng Chỉ Số bên dưới đã có Hấp Thu) */}
+              <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-[#F3EEE3]/10 pt-2.5">
+                <span className={`text-[11px] ${muted}`}>Tốc độ tu luyện</span>
+                <span className={`tabular-nums text-sm font-bold ${primaryText}`}>
+                  {formatNumber(Math.round(rate * 10) / 10)} / giờ
+                  {!snapshot.needsSetup && <span className={`ml-1.5 text-[11px] font-medium ${muted}`}>×{multiplier.toFixed(2).replace('.', ',')} nhờ tư chất</span>}
+                </span>
               </div>
             </div>
           </div>

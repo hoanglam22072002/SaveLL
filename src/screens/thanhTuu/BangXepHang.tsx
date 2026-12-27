@@ -183,7 +183,7 @@ export function BangXepHang() {
       <div className="flex items-center gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F] p-3">
         <EyeOff className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" />
         <p className="flex-1 text-[11px] text-[#F3EEE3]/60">
-          {show ? 'Đạo hiệu của bạn đang hiện trên bảng.' : 'Bạn đang ẩn khỏi bảng xếp hạng.'} Bảng không bao giờ hiện số tiền hay số tu
+          {show ? 'Đạo hiệu của đạo hữu đang hiện trên bảng.' : 'Đạo hữu đang ẩn khỏi bảng xếp hạng.'} Bảng không bao giờ hiện số tiền hay số tu
           vi.
         </p>
         <button

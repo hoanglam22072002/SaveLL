@@ -1,4 +1,5 @@
-import type {ReactNode} from 'react';
+import {useState, type ReactNode} from 'react';
+import {ChevronDown, ChevronUp} from 'lucide-react';
 import {balance} from '../../config/balance';
 import {characterStats, powerMult, tuChatStatMult} from '../../config/chiSo';
 import {classInfo, gradeInfo} from '../../config/linhCan';
@@ -13,6 +14,7 @@ import {useAppStore} from '../../store/useAppStore';
 /** D-39: bảng Chỉ Số đầy đủ như SIU (Khí Huyết, Lực Lượng, Phòng Thủ, Tốc Độ, Chí Mạng, Hấp Thu) + hệ số tiến cấp. */
 export function ChiSoPanel() {
   const snapshot = useAppStore((s) => s.snapshot);
+  const [nguon, setNguon] = useState(false);
   if (!snapshot) return null;
   const c = snapshot.character;
   const realmIdx = realmIdxOf(snapshot);
@@ -27,7 +29,7 @@ export function ChiSoPanel() {
   for (const [k, v] of Object.entries(pbb) as [StatKey, number][]) bonus[k] = (bonus[k] ?? 0) + v;
   const short = (b: Partial<Record<StatKey, number>>) =>
     Object.entries(b)
-      .map(([k, v]) => `${k === 'khiHuyet' ? 'KH' : k === 'lucLuong' ? 'LL' : k === 'phongThu' ? 'PT' : k === 'tocDo' ? 'TĐ' : 'CM'} +${((v ?? 0) * 100).toFixed(1).replace('.', ',')}%`)
+      .map(([k, v]) => `${k === 'khiHuyet' ? 'Khí Huyết' : k === 'lucLuong' ? 'Lực Lượng' : k === 'phongThu' ? 'Phòng Thủ' : k === 'tocDo' ? 'Tốc Độ' : 'Chí Mạng'} +${((v ?? 0) * 100).toFixed(1).replace('.', ',')}%`)
       .join(' · ');
   const st = characterStats(realmIdx, subIdx, c.qiClass, c.qiGrade, snapshot.inventory, vmDone, bonus);
   const hasNext = realmIdx + 1 < balance.realms.length;
@@ -49,29 +51,31 @@ export function ChiSoPanel() {
 
   return (
     <section aria-label="Chỉ số" className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
-      <div className="flex items-baseline justify-between">
-        <h3 className="font-display text-sm font-semibold text-[#F3EEE3]">Chỉ Số</h3>
-        <span className="text-[11px] text-[#F3EEE3]/60">Chiến đấu làm sau</span>
-      </div>
+      <h3 className="font-display text-sm font-semibold text-[#F3EEE3]">Chỉ Số</h3>
       <ul className="mt-2 divide-y divide-[#F3EEE3]/8">
         {rows.map((r) => (
           <li key={r.label} className="flex items-center justify-between gap-2 py-1.5">
             <span className={`text-xs font-semibold ${r.color}`}>{r.label}</span>
-            <span className="text-right font-mono text-sm font-bold text-[#F3EEE3]">
+            <span className="tabular-nums text-right text-sm font-bold text-[#F3EEE3]">
               {r.value}
               {r.note}
             </span>
           </li>
         ))}
       </ul>
-      <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#F3EEE3]/10 pt-2 text-[11px]">
+      {/* D-54: phần giải thích nguồn chỉ số thu gọn, chạm mới mở */}
+      <button type="button" onClick={() => setNguon((x) => !x)} aria-expanded={nguon} className="mt-1 flex min-h-[40px] w-full items-center justify-center gap-1 border-t border-[#F3EEE3]/10 text-xs font-semibold text-[#F3EEE3]/70">
+        {nguon ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />} Chỉ số đến từ đâu
+      </button>
+      {nguon && (
+      <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
         <div>
           <div className="text-[11px] text-[#F3EEE3]/60">Hệ số tư chất</div>
-          <div className="font-mono font-bold text-[#F3EEE3]">×{tuChatStatMult(c.qiClass, c.qiGrade).toFixed(2).replace('.', ',')}</div>
+          <div className="tabular-nums font-bold text-[#F3EEE3]">×{tuChatStatMult(c.qiClass, c.qiGrade).toFixed(2).replace('.', ',')}</div>
         </div>
         <div>
           <div className="text-[11px] text-[#F3EEE3]/60">Hệ số tiến cấp</div>
-          <div className="font-mono font-bold text-[#F3EEE3]">×{powerMult(c.qiClass, realmIdx, vmDone).toFixed(2).replace('.', ',')}</div>
+          <div className="tabular-nums font-bold text-[#F3EEE3]">×{powerMult(c.qiClass, realmIdx, vmDone).toFixed(2).replace('.', ',')}</div>
         </div>
         <div>
           <div className="text-[11px] text-[#F3EEE3]/60">Viên Mãn đã đạt</div>
@@ -96,6 +100,7 @@ export function ChiSoPanel() {
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }

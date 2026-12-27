@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.45 — 27/12/2026
+> Phiên bản: 0.46 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -350,3 +350,10 @@ Quy tắc khi dùng nhiều AI:
 ### 6ag. Gộp mục "Ngoại Hình" (D-53, Sponsor yêu cầu 27/12/2026)
 - Tàng Bảo Các: Ngoại Trang, Khung Ảnh, Nền Động Phủ gộp vào một thẻ **"Ngoại Hình"**; bấm vào hiện hàng thẻ con Ngoại Trang / Khung Ảnh / Nền Động Phủ (mặc định Ngoại Trang).
 - Túi đồ: thẻ **"Ngoại Hình"** thay cho 3 thẻ Nền / Ngoại Trang / Khung; thẻ con Tất Cả / Ngoại Trang / Khung Ảnh / Nền.
+
+### 6ah. Soát giao diện Hồ sơ, Tàng Bảo Các 3 cột (D-54, Sponsor yêu cầu 27/12/2026)
+- Thẻ danh tính: bỏ ô "Hấp thu (tư chất)" (trùng bảng Chỉ Số), gộp thành một dòng "Tốc độ tu luyện 94 / giờ ×1,54 nhờ tư chất".
+- Bảng Chỉ Số: bỏ chữ "Chiến đấu làm sau"; phần hệ số / Nguyên Thần / Pháp bảo / Viên Mãn / Đột phá thu vào nút "Chỉ số đến từ đâu" (chạm mới mở), viết đủ tên chỉ số thay cho KH, LL, PT, TĐ, CM; bỏ phông chữ máy.
+- Tài khoản: "Ứng dụng & Khởi hành" → "Ứng dụng"; bỏ "(Intro)", "(PWA)" → "Cài app vào điện thoại"; "Sao lưu & Dữ liệu" → "Sao lưu dữ liệu", "Tải sao lưu"; tài khoản thật **ẩn** "Khôi phục" và "Xóa dữ liệu & đặt lại mẫu" (bấm chỉ báo lỗi vì chưa làm US-21/22), chỉ còn ở chế độ demo; bỏ khung hiện mã JSON sau khi tải.
+- Xếp hạng: "của bạn" → "của đạo hữu". Túi đồ: lời hướng dẫn gọn "Chạm: xem · chạm đúp: dùng · giữ: chọn nhiều".
+- Tàng Bảo Các: lưới **3 món một hàng** (trước 2), ô, chữ, nhãn nhỏ lại cho vừa.

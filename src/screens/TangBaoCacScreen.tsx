@@ -265,7 +265,7 @@ export function TangBaoCacScreen() {
     if (item.type === 'frame') {
       return (
         <div className={`flex aspect-square w-full items-center justify-center ${surfaceAlt}`}>
-          <AvatarFrame frameId={item.id} element={character.primaryElement} size={92} outfitItemId={character.equippedOutfitId} />
+          <AvatarFrame frameId={item.id} element={character.primaryElement} size={72} outfitItemId={character.equippedOutfitId} />
         </div>
       );
     }
@@ -282,7 +282,7 @@ export function TangBaoCacScreen() {
     const contain = item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill';
     return (
       <div className={`aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}>
-        {src && <img src={src} alt="" className={`h-full w-full ${contain ? 'object-contain p-2' : 'object-cover'}`} />}
+        {src && <img src={src} alt="" loading="lazy" className={`h-full w-full ${contain ? 'object-contain p-1.5' : 'object-cover'}`} />}
       </div>
     );
   };
@@ -352,8 +352,8 @@ export function TangBaoCacScreen() {
       {category === 'phap-bao' && <PhapBaoShop />}
       {category === 'cong-phap' && <CongPhapShop />}
 
-      {/* D-34: lưới 2 cột — bấm một món để xem chi tiết và đổi */}
-      <div className={`grid grid-cols-2 gap-3 ${category === 'phap-bao' || category === 'cong-phap' ? 'hidden' : ''}`}>
+      {/* D-54: lưới 3 cột (trước 2 cột, ô quá to) — bấm một món để xem chi tiết và đổi */}
+      <div className={`grid grid-cols-3 gap-2 ${category === 'phap-bao' || category === 'cong-phap' ? 'hidden' : ''}`}>
         {items.map((item) => {
           const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);
@@ -365,25 +365,25 @@ export function TangBaoCacScreen() {
               key={item.id}
               type="button"
               onClick={() => setDetailId(item.id)}
-              className={`flex flex-col overflow-hidden rounded-2xl border ${line} ${surface} text-left transition hover:border-[#3FA38A]/50 active:scale-[0.98]`}
+              className={`flex flex-col overflow-hidden rounded-xl border ${line} ${surface} text-left transition hover:border-[#3FA38A]/50 active:scale-[0.98]`}
             >
               <div className="relative">
                 {renderThumb(item)}
                 {owned && (
-                  <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-[#14161F]">Đã có</span>
+                  <span className="absolute top-1 right-1 rounded-full bg-emerald-400 px-1.5 py-px text-[10px] font-bold text-[#14161F]">Đã có</span>
                 )}
                 {pillCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 rounded-full bg-cyan-400 px-1.5 py-0.5 text-[10px] font-bold text-[#14161F]">×{pillCount}</span>
+                  <span className="absolute top-1 right-1 rounded-full bg-cyan-400 px-1.5 py-px text-[10px] font-bold text-[#14161F]">×{pillCount}</span>
                 )}
                 {locked && (
-                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
+                  <span className="absolute bottom-1 left-1 flex max-w-[calc(100%-8px)] items-center gap-0.5 truncate rounded-full bg-black/75 px-1.5 py-px text-[10px] font-semibold text-rose-200">
                     <Lock className="h-2.5 w-2.5" /> {shortLock(locked)}
                   </span>
                 )}
               </div>
-              <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
-                <div className={`line-clamp-2 text-[12.5px] leading-snug font-semibold ${primary}`}>{item.name}</div>
-                <div className="font-mono text-[12px] font-bold text-amber-300">{CH} {formatNumber(item.price)}</div>
+              <div className="flex flex-1 flex-col justify-between gap-1 p-2">
+                <div className={`line-clamp-2 text-[11.5px] leading-tight font-semibold ${primary}`}>{item.name}</div>
+                <div className="tabular-nums text-[11.5px] font-bold text-amber-300">{CH} {formatNumber(item.price)}</div>
               </div>
             </button>
           );

@@ -46,7 +46,7 @@ export function PWAInstallButton({compact = false}: {compact?: boolean} = {}) {
           className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#3FA38A]/45 bg-[#14161F] px-4 py-2.5 text-sm font-medium text-[#3FA38A] hover:bg-[#222635]"
         >
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Thêm vào màn hình chính (PWA)</span>
+          <span>Cài app vào điện thoại</span>
         </button>
       )}
 
