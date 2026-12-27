@@ -48,6 +48,16 @@ describe('D-24 đột phá bằng đan dược', () => {
     expect(p.tuviLoss).toBe(1250);
   });
 
+  it('D-44: đã từng nhận huân chương của cảnh giới đó (rớt rồi đột phá lại) thì không nhận thêm', () => {
+    const s = ready();
+    s.medals = s.medals.map((m, i) => (i === 0 ? {...m, owned: true, fromRealm: 'truc-co'} : m));
+    const p = planBreakthrough(s, false, seq(0.1, 0.0, 0.0));
+    expect(p.ok && p.success).toBe(true);
+    if (!p.ok) return;
+    expect(p.newRealmKey).toBe('truc-co');
+    expect(p.medal).toBeNull();
+  });
+
   it('huân chương không trùng cái đã có', () => {
     const m = rollMedal('thien', ['medal-thien-1'], seq(0, 0));
     expect(m?.medalId).toBe('medal-thien-2');

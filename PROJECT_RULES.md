@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.34 — 25/12/2026
+> Phiên bản: 0.35 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -160,7 +160,7 @@ Quy tắc khi dùng nhiều AI:
 - Màn Chuẩn bị độ kiếp liệt kê đủ 3 mức và tỉ lệ; màn kết quả ghi tên mức thất bại và cảnh giới bị rớt về. Mất tu vi ghi nhật ký `penalty` (INV-06).
 - Phạt rút tiền (US-07) giữ nguyên: không bao giờ rớt đại cảnh giới.
 - Admin có thêm lựa chọn "Bại nặng (rớt cảnh)" để thử.
-- Đã biết: đột phá lại cảnh giới đã từng đạt vẫn nhận huân chương mới (chưa lưu cảnh giới cao nhất từng đạt).
+- Đã sửa (D-44, 27/12/2026): mỗi đại cảnh giới chỉ cho huân chương một lần. Rớt cảnh giới rồi đột phá lại thì không nhận thêm huân chương. App xét theo cột `medals.from_realm` (không cần migration).
 
 ### 6l. Bảng xếp hạng: Phong Thần, Thiên Tài, Đạo Tâm (D-31, Sponsor chốt 22/12/2026, ý tưởng YT-07)
 - Ba bảng trong tab Thành tựu, mục "Xếp Hạng"; tính trên mọi người chơi đang bật hiện, top 50 + hạng của chính mình:

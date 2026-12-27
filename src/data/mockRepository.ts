@@ -245,7 +245,7 @@ export class MockRepository implements Repository {
     const realm = balance.realms[plan.newRealmIdx];
     const tuvi = c.cultivationXp - plan.tuviLoss;
     const medals = this.state.medals.map((m) =>
-      plan.medal && m.id === plan.medal.medalId ? {...m, owned: true, unlockedAt: new Date().toISOString()} : m,
+      plan.medal && m.id === plan.medal.medalId ? {...m, owned: true, unlockedAt: new Date().toISOString(), fromRealm: plan.newRealmKey} : m,
     );
     const vienMan = plan.success && plan.vienManDone
       ? (this.state.vienMan ?? []).map((v) => (v.realmKey === plan.fromRealm ? {...v, done: true} : v))

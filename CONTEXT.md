@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zf. D-44 — sửa lỗi đột phá lại cảnh giới cũ vẫn nhận huân chương (27/12/2026)
+- `planBreakthrough` không cấp huân chương nếu đã có huân chương `fromRealm` = cảnh giới đích; snapshot đọc thêm `medals.from_realm`. Test mới trong `tuLuyen.test.ts` (147/147). Dữ liệu thật chưa có ai bị trùng. PROJECT_RULES 6k.
+
 ## 0ze. Supabase production: đã chạy migration D-31 và D-42 (27/12/2026)
 - Claude chạy trong SQL Editor (Sponsor đồng ý, đăng nhập sẵn trong trình duyệt của app Claude): `20261222120000_bang_xep_hang.sql` rồi `20261225090000_tich_tieu.sql`. Kiểm tra: Bảng xếp hạng trả 2 người chơi; hàm đã lọc 'tich-tieu'; anon không gọi được, authenticated gọi được.
 - Sao lưu trước khi chạy: bảng `sao_luu.truoc_migration_20261227` (schema riêng, đã revoke anon/authenticated, bật RLS) chứa JSON của cả 16 bảng public. Thêm bản file: `Downloads\LamDH_27-12-2026_Sao_luu_truoc_migration_D31_D42.json` trên máy Sponsor (đã kiểm tra đủ 16 bảng).

@@ -79,7 +79,7 @@ export class SupabaseRepository implements Repository {
       this.db.from('goals').select('id', {count: 'exact', head: true}).eq('status', 'done'),
       this.db.from('daily_missions').select('date, mission_key, status').gte('date', since),
       this.db.from('merit_ledger').select('id, at, delta, reason, ref_id').order('at'),
-      this.db.from('medals').select('medal_id, obtained_at'),
+      this.db.from('medals').select('medal_id, obtained_at, from_realm'),
       this.db.from('inventory').select('item_id, item_type, obtained_at, equipped, meta').order('obtained_at'),
     ]);
     for (const r of [ch, fin, src, inc, bal, goal, mis, mer, med, inv]) {

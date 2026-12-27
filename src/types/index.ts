@@ -132,6 +132,8 @@ export interface Medal {
   buffPercent: number;
   owned: boolean;
   unlockedAt: string | null;
+  /** Cảnh giới đột phá đã cho huân chương này (null với huân chương thành tựu / dữ liệu cũ). D-44. */
+  fromRealm?: string | null;
 }
 
 export type ShopUnlockCondition =

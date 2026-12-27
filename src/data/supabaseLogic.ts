@@ -100,6 +100,7 @@ export interface MeritRow {
 export interface MedalRow {
   medal_id: string;
   obtained_at: string;
+  from_realm?: string | null;
 }
 export interface InventoryRow {
   item_id: string;
@@ -388,6 +389,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   }
 
   const ownedMedals = new Map(rows.medals.map((m) => [m.medal_id, m.obtained_at]));
+  const medalRealm = new Map(rows.medals.map((m) => [m.medal_id, m.from_realm ?? null]));
   const medals: Medal[] = medalCatalog().map((m) => ({
     id: m.id,
     name: m.name,
@@ -396,6 +398,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     buffPercent: Math.round(m.buff * 100),
     owned: ownedMedals.has(m.id),
     unlockedAt: ownedMedals.get(m.id) ?? null,
+    fromRealm: medalRealm.get(m.id) ?? null,
   }));
 
   const idle = pendingIdle(rows, now);

@@ -245,6 +245,8 @@ export function planBreakthrough(
   const tuvi = s.character.cultivationXp;
   if (success) {
     const owned = s.medals.filter((m) => m.owned).map((m) => m.id);
+    // D-44: mỗi đại cảnh giới chỉ cho huân chương một lần — rớt cảnh giới (D-30) rồi đột phá lại thì không nhận thêm.
+    const daNhan = s.medals.some((m) => m.owned && m.fromRealm === st.next.key);
     return {
       ok: true,
       success,
@@ -254,7 +256,7 @@ export function planBreakthrough(
       newRealmIdx: idx + 1,
       subIndex: realmInfo(tuvi, idx + 1).subIndex,
       tuviLoss: 0,
-      medal: rollMedal(st.next.medalFloor, owned, rand),
+      medal: daNhan ? null : rollMedal(st.next.medalFloor, owned, rand),
       fromRealm: s.character.realmKey,
       vienManDone: st.vienMan,
       failName: null,
