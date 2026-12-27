@@ -1,5 +1,6 @@
 import {Backpack, BarChart3, Crown, Layers, LogOut, Trophy, User, UserCog} from 'lucide-react';
-import {useState, type CSSProperties} from 'react';
+import {useEffect, useState, type CSSProperties} from 'react';
+import {createPortal} from 'react-dom';
 import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
 import {subRealmLabel} from '../data/tuLuyen';
@@ -29,6 +30,18 @@ export function TopBar({title}: TopBarProps) {
   // Còn dùng dữ liệu giả (chưa đăng nhập) thì luôn hiện nhãn, để không tưởng số liệu đã lưu thật (US-42).
   const isDemoMode = useAppStore((s) => s.repoKind) === 'mock';
   const [open, setOpen] = useState(false);
+
+  // D-48: header có backdrop-blur nên lớp phủ "fixed inset-0" đặt trong header chỉ phủ đúng header — bấm ra ngoài
+  // không đóng menu. Lớp phủ giờ gắn thẳng vào body (dưới header, trên nội dung), thêm phím Esc và đóng khi đổi tab.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+  useEffect(() => setOpen(false), [activeTab]);
 
   const c = snapshot?.character;
   const realmIdx = c ? Math.max(0, balance.realms.findIndex((r) => r.key === c.realmKey)) : 0;
@@ -65,7 +78,7 @@ export function TopBar({title}: TopBarProps) {
             className="flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-[#F3EEE3]/80 transition-colors hover:text-[#3FA38A]"
           >
             <Layers className="h-4 w-4 text-[#3FA38A]" aria-hidden="true" />
-            <span className="text-[11px] font-semibold text-[#3FA38A]">Demo</span>
+            <span className="hidden text-[11px] font-semibold text-[#3FA38A] min-[400px]:inline">Demo</span>
           </button>
         )}
 
@@ -106,7 +119,7 @@ export function TopBar({title}: TopBarProps) {
 
             {open && (
               <>
-                <div className="fixed inset-0 z-[90]" onClick={() => setOpen(false)} />
+                {createPortal(<div className="fixed inset-0 z-[25]" onClick={() => setOpen(false)} />, document.body)}
                 <div className="absolute top-full right-0 z-[100] mt-2 max-h-[80vh] w-64 space-y-3 overflow-y-auto rounded-2xl border border-[#F3EEE3]/15 bg-[#14161F] p-4 text-[#F3EEE3] shadow-2xl">
                   <div className="flex items-center gap-3 border-b border-[#F3EEE3]/10 pb-3">
                     <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={56} outfitItemId={c.equippedOutfitId} />

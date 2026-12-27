@@ -95,6 +95,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 ## 0zj. D-48 — Công pháp nguyên tố, ảnh theo cấp, tên màu, mô tả; Nhiệm vụ gọn; sửa Nguyên Thần Hồ sơ (27/12/2026)
 - Sponsor 19:01–19:09: không chặn thói quen thứ 3 (để 5); giữ Nhiệm vụ nhưng ít đi, không trùng Công pháp; cuốn càng cao càng nhiều thói quen khó; Nguyên Thần ở Hồ sơ ra hình chữ nhật nổi; rà lại UI bằng skill; mỗi nguyên tố một màu, mỗi cấp một kiểu ảnh đẹp hơn, linh căn hợp nguyên tố luyện nhanh hơn, tên màu đẹp hơn khi cấp cao, có mô tả.
 - Code: `config/congPhap.ts` (nguyên tố, tên, mô tả, ảnh, 20 mẫu theo độ khó), `data/congPhap.ts` (he, hopLinhCan, thưởng ×1,15), `components/CongPhap.tsx` (ảnh, CpName, HeChip), MISSION_KEYS còn 3, tab 'cong-phap' mới, BottomNav 5 cột, CSS `.cp-ten-*`, `.ho-so-nt`. 41 ảnh công pháp + icon tab (Gemini). 165/165 test.
+- Rà màn phụ: về đầu trang khi đổi tab, menu tài khoản đóng khi bấm ngoài/Esc/đổi tab, sửa dòng Cảnh giới, Chỉ số bỏ phông máy.
 - Chi tiết: PROJECT_RULES.md mục 6ab.
 
 ## 0zi. D-47 — Công pháp: tu luyện thói quen, tiết kiệm là một phần (27/12/2026)

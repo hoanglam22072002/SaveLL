@@ -173,16 +173,16 @@ export function CanhGioiScreen() {
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <span
-                      className={`text-sm font-semibold ${
+                      className={`text-sm font-semibold whitespace-nowrap ${
                         isCurrent ? 'text-[#3FA38A]' : ''
                       }`}
                     >
                       {index + 1}. {realm.name}
                     </span>
                     {isCurrent && (
-                      <span className="text-xs font-medium text-[#D9A441]">
+                      <span className="text-xs font-medium whitespace-nowrap text-[#D9A441]">
                         · Hiện tại ({subRealmLabel(snapshot)})
                       </span>
                     )}

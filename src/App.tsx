@@ -49,6 +49,11 @@ export default function App() {
     void init();
   }, [init]);
 
+  // D-48: đổi tab thì về đầu trang (trước đây giữ nguyên vị trí cuộn của tab cũ, mở tab mới thấy giữa chừng).
+  useEffect(() => {
+    window.scrollTo({top: 0});
+  }, [activeTab]);
+
   const hasSupabase = supabase !== null;
 
   if (hasSupabase && !authReady) {

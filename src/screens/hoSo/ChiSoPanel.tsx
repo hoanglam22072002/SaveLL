@@ -75,24 +75,24 @@ export function ChiSoPanel() {
         </div>
         <div>
           <div className="text-[11px] text-[#F3EEE3]/60">Viên Mãn đã đạt</div>
-          <div className="font-mono font-bold text-amber-200">
+          <div className="text-[12.5px] leading-snug font-semibold tabular-nums text-amber-200">
             {vmDone} lần{vmDone > 0 ? ` (+${Math.round(balance.breakthrough.vienMan.statBonus * 100 * vmDone)}%)` : ''}
           </div>
         </div>
         <div className="col-span-2">
           <div className="text-[11px] text-[#F3EEE3]/60">Nguyên Thần</div>
-          <div className="font-mono font-bold text-amber-200">
+          <div className="text-[12.5px] leading-snug font-semibold tabular-nums text-amber-200">
             {ntName ? `${ntName}: ${short(ntb)}` : 'Chưa có (mở từ Nguyên Anh)'}
           </div>
         </div>
         <div className="col-span-2">
           <div className="text-[11px] text-[#F3EEE3]/60">Pháp bảo</div>
-          <div className="font-mono font-bold text-sky-200">{pbName ? `${pbName}: ${short(pbb)}` : 'Chưa đeo (mở Bảo Hạp ở Tàng Bảo Các)'}</div>
+          <div className="text-[12.5px] leading-snug font-semibold tabular-nums text-sky-200">{pbName ? `${pbName}: ${short(pbb)}` : 'Chưa đeo (mở Bảo Hạp ở Tàng Bảo Các)'}</div>
         </div>
         {nextSt && (
           <div>
             <div className="text-[11px] text-[#F3EEE3]/60">Đột phá {balance.realms[realmIdx + 1].name}</div>
-            <div className="font-mono font-bold text-emerald-300">+{gain}% chỉ số gốc</div>
+            <div className="text-[12.5px] leading-snug font-semibold tabular-nums text-emerald-300">+{gain}% chỉ số gốc</div>
           </div>
         )}
       </div>
