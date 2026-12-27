@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.49 — 28/12/2026
+> Phiên bản: 0.50 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -380,3 +380,9 @@ Quy tắc khi dùng nhiều AI:
   - Địa: Thanh Long (dải khí ngọc + hạt), Lôi Đình (dải khí tím + hạt).
   - Thiên: Long Hoàng (khí vàng), Huyết Sát (khí đỏ) — cột khí xoắn + dải khí + hạt; chỉ bậc này có nửa dải khí vòng ra trước người.
   - Độ đậm giảm còn khoảng 0,3–0,45; lớp khí đặt dưới hiệu ứng tư chất ở Động phủ và dưới ảnh nhân vật ở Hồ sơ, nên khí tràng / pháp ấn tư chất và Nguyên Thần vẫn nổi rõ.
+- **Chỉnh D-56c (Sponsor yêu cầu 28/12/2026): hiệu ứng theo binh khí / phong cách bộ đồ** — "Phật thì Phật quang, kiếm thì kiếm ý bao quanh, thương thì thương ý tuôn trào". Ảnh mới vẽ bằng Gemini (nền tách trong suốt, nhuộm màu): `khi/kiem-<màu>.webp` (kiếm khí), `khi/thuong-<màu>.webp` (thương khí), `khi/long-hac.webp` (lông hạc).
+  - **Kiếm ý** (lớp `kiem`): các thanh kiếm khí bay vòng elip quanh người — nửa vòng trước đè lên nhân vật, nửa vòng sau khuất sau lưng (ảnh nhân vật z-index 2, kiếm 1 hoặc 3). Kiếm Tiên 3 kiếm băng; Thanh Long 5 kiếm ngọc; Lôi Đình bản nữ 5 kiếm tím.
+  - **Thương ý** (lớp `thuong`): luồng thương khí tím phóng vút lên quanh người rồi tan — Lôi Đình bản nam (cầm kích).
+  - **Lông hạc** (lớp `long`): lông hạc trắng bay lả tả — Bạch Hạc (kèm quầng sáng băng).
+  - Phật Tử giữ Phật quang; Xích Diễm tàn lửa; Băng Ngọc hạt tuyết; Long Hoàng và Huyết Sát giữ khí xoắn (long khí vàng / sát khí đỏ).
+  - Bộ có bản nam / nữ khác binh khí khai báo `fx.nu` (Lôi Đình); `fxOf(id, gender)`.

@@ -339,13 +339,13 @@ export function HoSoScreen() {
                     className="phap-tuong-xem ho-so-nt pointer-events-none absolute bottom-10 left-1/2 h-[380px] w-auto max-w-none -translate-x-1/2"
                   />
                 )}
-                <KhiBayLuon outfit={standingOutfit} lop="sau" className="khi-hs" />
+                <KhiBayLuon outfit={standingOutfit} gender={standingGender} lop="sau" className="khi-hs" />
                 <img
                   src={outfitImage(standingOutfit, standingGender)}
                   alt={`${character.daoName} toàn thân`}
-                  className="animate-dong-phu-tho relative h-[360px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
+                  className="animate-dong-phu-tho relative z-[2] h-[360px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
                 />
-                <KhiBayLuon outfit={standingOutfit} lop="truoc" className="khi-hs" />
+                <KhiBayLuon outfit={standingOutfit} gender={standingGender} lop="truoc" className="khi-hs" />
               </div>
               <div className="relative z-[4] flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
