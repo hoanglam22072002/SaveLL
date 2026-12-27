@@ -324,6 +324,7 @@ export class SupabaseRepository implements Repository {
         qiGrade: snap.character.qiGrade,
         tichTieuToday: (snap.tichTieu?.days ?? []).includes(today),
         tuSoi: snap.cpTuSoi ?? {},
+        elements: snap.character.elements,
       },
       a,
       cryptoRandom,

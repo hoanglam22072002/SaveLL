@@ -401,6 +401,7 @@ export class MockRepository implements Repository {
         qiGrade: c.qiGrade,
         tichTieuToday: (s.tichTieu?.days ?? []).includes(today),
         tuSoi: s.cpTuSoi ?? {},
+        elements: c.elements,
       },
       a,
       cryptoRandom,

@@ -228,7 +228,8 @@ const MISSION_META: Record<DailyMissionKey, {title: string; description: string}
   pushUps: {title: 'Rèn thân – hít đất', description: `Hoàn thành ${balance.mission.pushUps.default} nhịp vận công rèn thể phách`},
   reflection: {title: 'Tự vấn cuối ngày', description: 'Nhìn lại dòng tiền hôm nay trước giờ tý'},
 };
-export const MISSION_KEYS = Object.keys(MISSION_META) as DailyMissionKey[];
+/** D-48: còn 3 nhiệm vụ ngày, không trùng thói quen bên Công pháp (hít đất, tiểu mục tiêu tiết kiệm chuyển sang Công pháp / Tích Tiểu). Dữ liệu cũ giữ nguyên. */
+export const MISSION_KEYS: DailyMissionKey[] = ['checkIn', 'abstain', 'reflection'];
 
 const MERIT_REASON: Record<MeritRow['reason'], string> = {
   mission: 'Hoàn thành nhiệm vụ ngày',

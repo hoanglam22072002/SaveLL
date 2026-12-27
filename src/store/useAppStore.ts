@@ -17,7 +17,7 @@ import {
   type AuthSession,
 } from '../lib/auth';
 
-export type MainTab = 'dong-phu' | 'nhiem-vu' | 'canh-gioi' | 'thanh-tuu' | 'tang-bao-cac' | 'ho-so';
+export type MainTab = 'dong-phu' | 'nhiem-vu' | 'cong-phap' | 'canh-gioi' | 'thanh-tuu' | 'tang-bao-cac' | 'ho-so';
 
 export type DemoOverlayScreen =
   | null

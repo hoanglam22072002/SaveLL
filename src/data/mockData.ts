@@ -137,22 +137,6 @@ export function createInitialMockSnapshot(): AppSnapshot {
         completed: true,
       },
       {
-        id: 'm-minigoal',
-        key: 'miniGoal',
-        title: 'Tiểu mục tiêu tiết kiệm',
-        description: `Để dành tối thiểu ${(balance.mission.miniGoal.default / 1000).toLocaleString('vi-VN')}k vào quỹ dự phòng`,
-        meritReward: balance.mission.rewards.miniGoal,
-        completed: true,
-      },
-      {
-        id: 'm-pushups',
-        key: 'pushUps',
-        title: 'Rèn thân – hít đất',
-        description: `Hoàn thành ${balance.mission.pushUps.default} nhịp vận công rèn thể phách`,
-        meritReward: balance.mission.rewards.pushUps,
-        completed: false,
-      },
-      {
         id: 'm-reflection',
         key: 'reflection',
         title: 'Tự vấn cuối ngày',

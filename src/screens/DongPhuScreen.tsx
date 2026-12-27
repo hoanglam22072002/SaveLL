@@ -25,12 +25,13 @@ export function DongPhuScreen() {
 
   if (!snapshot) return null;
 
-  const {character, currentBalance, goal, idleArray} = snapshot;
-  // D-47: thẻ "Công pháp hôm nay" thay thẻ Nhiệm vụ ngày.
+  const {character, currentBalance, goal, missions, idleArray} = snapshot;
+  const completedMissions = missions.filter((m) => m.completed).length;
+  const totalMissions = missions.length;
+  // D-48: thẻ Công pháp hôm nay đặt cạnh thẻ Nhiệm vụ ngày.
   const cpToday = vnDay(Date.now());
-  const cpActive = activeBooks(snapshot.congPhap ?? []).filter((b) => scheduled(b.thoiQuen!, cpToday));
-  const completedMissions = cpActive.filter((b) => b.thoiQuen!.log[cpToday]).length;
-  const totalMissions = cpActive.length;
+  const cpDue = activeBooks(snapshot.congPhap ?? []).filter((b) => scheduled(b.thoiQuen!, cpToday));
+  const cpDone = cpDue.filter((b) => b.thoiQuen!.log[cpToday]).length;
 
   const status = breakthroughStatus(snapshot);
   const canGo = status ? canBreak(status, adminSkip) : false;
@@ -105,7 +106,7 @@ export function DongPhuScreen() {
       {/* D-42: Tích Tiểu mỗi ngày (tùy chọn) */}
       <TichTieuCard />
 
-      {/* D-47: Công pháp hôm nay (bấm để sang tab Công pháp) */}
+      {/* Nhiệm vụ ngày (bấm để sang tab Nhiệm vụ) */}
       <button
         type="button"
         onClick={() => setActiveTab('nhiem-vu')}
@@ -113,7 +114,7 @@ export function DongPhuScreen() {
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#F3EEE3]">{totalMissions ? 'Công pháp hôm nay' : 'Công pháp — nhận và luyện thói quen'}</span>
+            <span className="font-medium text-[#F3EEE3]">Nhiệm vụ ngày</span>
             <span className="tabular-nums font-semibold text-[#D9A441]">
               {completedMissions}/{totalMissions}
             </span>
@@ -124,6 +125,30 @@ export function DongPhuScreen() {
               style={{width: `${Math.round((completedMissions / Math.max(1, totalMissions)) * 100)}%`}}
             />
           </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" aria-hidden="true" />
+      </button>
+
+      {/* D-48: Công pháp hôm nay (bấm để sang tab Công pháp) */}
+      <button
+        type="button"
+        onClick={() => setActiveTab('cong-phap')}
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-4 py-3 text-left transition-colors hover:border-[#3FA38A]/45"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-[#F3EEE3]">{cpDue.length ? 'Công pháp hôm nay' : 'Công pháp — nhận và luyện thói quen'}</span>
+            {cpDue.length > 0 && (
+              <span className="tabular-nums font-semibold text-[#3FA38A]">
+                {cpDone}/{cpDue.length}
+              </span>
+            )}
+          </div>
+          {cpDue.length > 0 && (
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#14161F]">
+              <div className="h-full rounded-full bg-[#3FA38A] transition-[width] duration-300" style={{width: `${Math.round((cpDone / cpDue.length) * 100)}%`}} />
+            </div>
+          )}
         </div>
         <ChevronRight className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" aria-hidden="true" />
       </button>

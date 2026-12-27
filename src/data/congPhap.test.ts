@@ -159,10 +159,10 @@ describe('D-47 Công pháp', () => {
     expect(s2.heat[83]).toEqual({day: T, s: 'today'});
   });
 
-  it('chỉ mở thêm Công pháp khi cái mới nhất tới Tiểu Thành; tối đa 5; Tích Tiểu không bị chặn', () => {
+  it('D-48: mở tự do tới 5 Công pháp, không chờ chặng', () => {
     const a = book({itemId: 'cong-phap-a', thoiQuen: habit()});
     const b = book({itemId: 'cong-phap-b'});
-    expect(planCp(ctx([a, b]), {kind: 'linh-ngo', itemId: b.itemId, input: input()}, Math.random).ok).toBe(false);
+    expect(planCp(ctx([a, b]), {kind: 'linh-ngo', itemId: b.itemId, input: input()}, Math.random).ok).toBe(true);
     expect(planCp(ctx([a, b]), {kind: 'linh-ngo', itemId: b.itemId, input: input({tichTieu: true, ten: 'Tích Tiểu'})}, Math.random).ok).toBe(true);
     const log = Object.fromEntries(Array.from({length: 22}, (_, i) => [addDays(T, -i - 1), {l: 2 as const, m: 4, t: 6}]));
     const a22 = {...a, thoiQuen: habit({log, batDau: addDays(T, -30)})};

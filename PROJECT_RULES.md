@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.38 — 27/12/2026
+> Phiên bản: 0.39 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -20,7 +20,7 @@
 
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
-- INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần (D-47: luyện Công pháp mỗi cuốn tối đa 1 lần/ngày, tổng tối đa 130 tu vi/ngày). Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
+- INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần (D-47: luyện Công pháp mỗi cuốn tối đa 1 lần/ngày, tổng tối đa 150 tu vi/ngày — D-48). Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
 - INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận) và hộp mù Pháp bảo (D-45, chỉ số lúc nhận), quay công pháp (D-47: nhập môn, phẩm tàn thư, hộp Tàng Kinh Các) và ngộ đạo khi Viên Mãn (D-47). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
@@ -291,8 +291,8 @@ Quy tắc khi dùng nhiều AI:
   - Nhập môn: tặng 3 cuốn, mỗi cuốn Hoàng 98,5% / Huyền 1,5%, tên ghép ngẫu nhiên kiểu tu tiên. Nhận 1 lần.
   - Tàn thư ở Tàng Bảo Các → Công Pháp: 100 CH, luôn Hoàng cấp (phẩm quay), người chơi tự đặt tên công pháp và tự ghi thói quen khi ngộ.
   - Hộp công pháp Tàng Kinh Các: 3.000 CH; Hoàng 70%, Huyền 24%, Địa 5,5%, Thiên 0,5%; Thần không bán.
-  - Mở thêm thói quen (ngoài Tích Tiểu) chỉ khi các thói quen đang luyện đều đã tới Tiểu Thành (22 ngày luyện) — tránh ôm đồm.
-- Luyện 1 chạm mỗi ngày theo lịch: bản 2 phút (CH 2, tu vi 3) hoặc bản đầy đủ (CH 4, tu vi 6), nhân hệ số cấp × phẩm của cuốn (giống tư chất); mỗi cuốn tối đa 1 lần/ngày, tổng tu vi từ Công pháp tối đa 130/ngày (INV-02). Nâng từ bản 2 phút lên đầy đủ chỉ cộng phần chênh; hủy trong ngày trả lại đúng số đã thưởng. Mốc 7 / 21 / 44 / 66 ngày luyện: +20 / 50 / 100 / 300 CH (1 lần).
+  - (D-48 bỏ) Luật chỉ mở thêm thói quen khi các thói quen đang luyện tới Tiểu Thành.
+- Luyện 1 chạm mỗi ngày theo lịch: bản 2 phút (CH 2, tu vi 3) hoặc bản đầy đủ (CH 4, tu vi 6), nhân hệ số cấp × phẩm của cuốn (giống tư chất); mỗi cuốn tối đa 1 lần/ngày, tổng tu vi từ Công pháp tối đa 130/ngày (INV-02; D-48 nâng 150). Nâng từ bản 2 phút lên đầy đủ chỉ cộng phần chênh; hủy trong ngày trả lại đúng số đã thưởng. Mốc 7 / 21 / 44 / 66 ngày luyện: +20 / 50 / 100 / 300 CH (1 lần).
 - Chặng theo số ngày đã luyện: Nhập Môn (0–7), Sơ Thành (8–21), Tiểu Thành (22–44), Đại Thành (45–65), Viên Mãn (từ 66 VÀ tự chấm "đã tự nhiên" từ 4/5, hỏi từ ngày 45).
 - Viên Mãn → 1 lượt **ngộ đạo**: tỉ lệ 2% × hệ số cấp tư chất × hệ số phẩm tư chất. Thành công: cuốn mới cao hơn 1 cấp (Thần chỉ có từ ngộ đạo), người chơi tự đặt tên, thói quen tự chuyển tu sang. Trượt: không quay lại.
 - Chuyển tu: chuyển thói quen sang cuốn khác chưa luyện, giữ nguyên chuỗi ngày, Hỏa hầu, nhật ký. Bỏ thói quen: xóa nhật ký, cuốn về Tàng Kinh.
@@ -302,3 +302,14 @@ Quy tắc khi dùng nhiều AI:
 - 5 nhiệm vụ cố định cũ thành thư viện mẫu (cùng Đọc sách, Học từ vựng, Vận động); dữ liệu bảng daily_missions giữ nguyên, không xóa. Thưởng nhiệm vụ ngày / chuỗi 7 ngày cũ không còn phát (thay bằng thưởng Công pháp và mốc).
 - Chưa làm: Đồng tu (giai đoạn 5, chờ YT-09 kết bạn), bỏ thói quen xấu (Sponsor để sau), danh hiệu và khung khi Viên Mãn (đang thưởng CH mốc 66 ngày).
 - Số liệu ở `balance.congPhap`; tên và thư viện mẫu ở `config/congPhap.ts`; logic `data/congPhap.ts` (+13 test).
+
+### 6ab. Công pháp: nguyên tố, ảnh theo cấp, tên màu, mô tả; Nhiệm vụ gọn lại; sửa Nguyên Thần Hồ sơ (D-48, Sponsor yêu cầu 27/12/2026)
+- Bỏ luật "chỉ mở thêm thói quen khi cái trước tới Tiểu Thành": mở tự do tới 5 Công pháp.
+- Nhiệm vụ quay lại thành tab riêng (5 tab: Động phủ, Nhiệm vụ, Công pháp, Bảo các, Hồ sơ), còn 3 nhiệm vụ không trùng Công pháp: Điểm danh, Nhịn Tâm ma, Tự vấn cuối ngày. Hít đất và Tiểu mục tiêu tiết kiệm bỏ khỏi nhiệm vụ (đã có thói quen Hít đất và Tích Tiểu); thưởng đủ nhiệm vụ ngày và chuỗi 7 ngày chạy lại. Dữ liệu daily_missions cũ giữ nguyên.
+- Thư viện thói quen theo độ khó: 20 mẫu chia Hoàng (dễ) → Thần (rất khó); cuốn cấp X mở mọi mẫu từ Hoàng tới X ("cuốn càng cao càng nhiều thói quen khó"). Bỏ mẫu trùng nhiệm vụ.
+- Mỗi cuốn có **nguyên tố** (8 hệ như linh căn: Kim, Mộc, Thủy, Hỏa, Thổ, Lôi, Băng, Phong), random lúc nhận; cuốn cũ chưa có thì suy cố định từ mã cuốn. Ngộ đạo giữ nguyên tố của cuốn cũ. Tên ngẫu nhiên ghép theo nguyên tố và cấp.
+- **Linh căn hợp nguyên tố** của cuốn: thưởng luyện ×1,15 (CH và tu vi). Trần tu vi Công pháp nâng 130 → 150/ngày cho vừa 5 cuốn Thần Cực phẩm hợp linh căn.
+- **Ảnh công pháp** (Gemini, 41 ảnh `public/assets/ngoai-hinh/cong-phap/<cấp>-<hệ>.webp` + `tan-thu.webp`): màu theo nguyên tố, kiểu theo cấp — Hoàng sách vải cũ; Huyền bìa cứng có đá quý, phù văn; Địa ngọc khắc, nhân nguyên tố, hào quang; Thiên sách mở có cánh, vòng sáng, tia sáng; Thần pháp trận nhiều vòng, tinh hà. Icon đầu trang tab Công pháp `tab/cong-phap.webp`.
+- **Tên công pháp có màu đẹp dần theo cấp** (CSS `.cp-ten-*`): Hoàng vàng đất; Huyền lam có quầng; Địa tím chuyển hồng; Thiên vàng kim lấp lánh chạy; Thần ngũ sắc chạy. Tắt chuyển động khi máy bật giảm chuyển động.
+- **Mô tả** vài dòng mỗi cuốn: 1 câu theo nguyên tố (chọn cố định theo mã cuốn) + 1 câu theo cấp; tàn thư có mô tả riêng. Hiện ở Tàng Kinh, form lĩnh ngộ, thống kê cuốn, kết quả mở hộp, ngộ đạo.
+- Sửa Nguyên Thần sau lưng nhân vật ở Hồ sơ hiện thành khung chữ nhật phát sáng (do drop-shadow trên ảnh chữ nhật nền đen): bỏ drop-shadow, mép ảnh mờ dần (mask hình elip) — cũng bỏ drop-shadow ở Động phủ (D-46). Sửa thanh điều hướng 5 tab, bỏ tiêu đề Tích Tiểu sót ở Nhiệm vụ (Tích Tiểu nằm ở Công pháp).

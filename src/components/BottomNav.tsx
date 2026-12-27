@@ -1,15 +1,16 @@
-import {BookOpen, Mountain, Store, UserRound} from 'lucide-react';
+import {BookOpen, Mountain, ScrollText, Store, UserRound} from 'lucide-react';
 import {claimableCount} from '../data/thanhTuu';
 import {useAppStore, type MainTab} from '../store/useAppStore';
 
 const TABS: {id: MainTab; label: string; icon: typeof Mountain}[] = [
   {id: 'dong-phu', label: 'Động phủ', icon: Mountain},
-  {id: 'nhiem-vu', label: 'Công pháp', icon: BookOpen},
+  {id: 'nhiem-vu', label: 'Nhiệm vụ', icon: ScrollText},
+  {id: 'cong-phap', label: 'Công pháp', icon: BookOpen},
   {id: 'tang-bao-cac', label: 'Bảo các', icon: Store},
   {id: 'ho-so', label: 'Hồ sơ', icon: UserRound},
 ];
 
-/** D-34: còn 4 tab. Cảnh giới mở từ Động phủ, Thành tựu nằm trong Hồ sơ (chấm đỏ phần thưởng chuyển sang Hồ sơ). */
+/** D-34: còn 4 tab; D-48: thêm tab Công pháp (5 tab). Cảnh giới mở từ Động phủ, Thành tựu nằm trong Hồ sơ (chấm đỏ phần thưởng chuyển sang Hồ sơ). */
 const OWNER: Partial<Record<MainTab, MainTab>> = {'canh-gioi': 'dong-phu', 'thanh-tuu': 'ho-so'};
 
 export function BottomNav() {
@@ -22,7 +23,7 @@ export function BottomNav() {
       aria-label="Điều hướng chính"
       className="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-[#F3EEE3]/10 bg-[#14161F]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid h-16 grid-cols-4 items-center">
+      <div className="grid h-16 grid-cols-5 items-center">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = (OWNER[activeTab] ?? activeTab) === tab.id;

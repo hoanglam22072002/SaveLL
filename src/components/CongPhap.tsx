@@ -1,8 +1,8 @@
-import {BookOpen, Check, ScrollText, Sparkles, X} from 'lucide-react';
+import {Check, Sparkles, X} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
-import {CP_COLOR, CP_TEMPLATES, WEEKDAY_SHORT, capIndex, cpLabel, type CpTemplate} from '../config/congPhap';
-import {bookName, ngoDaoChance, type CongPhap, type HabitInput, type HabitStats} from '../data/congPhap';
+import {CP_COLOR, HE_COLOR, WEEKDAY_SHORT, capIndex, capName, cpImage, cpLabel, cpMoTa, templatesFor, type CpTemplate} from '../config/congPhap';
+import {bookName, heOf, hopLinhCan, ngoDaoChance, type CongPhap, type HabitInput, type HabitStats} from '../data/congPhap';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {BacBung, BacSau, BacTruoc, bacFrame, toRung} from './BacFx';
@@ -14,29 +14,57 @@ export function cpRung(b: Pick<CongPhap, 'cap'>) {
   return toRung(capIndex(b.cap));
 }
 
-export function CpBookTile({b, size = 64}: {b: Pick<CongPhap, 'cap' | 'ten' | 'nguon'>; size?: number}) {
+/** D-48: ô sách là ảnh vẽ (màu theo nguyên tố, kiểu theo cấp) trong khung hiệu ứng 5 tầng (D-46). */
+export function CpBookTile({b, size = 64}: {b: Pick<CongPhap, 'cap' | 'ten' | 'nguon' | 'he' | 'itemId'>; size?: number}) {
   const rung = cpRung(b);
   const f = bacFrame(rung, CP_COLOR[b.cap]);
-  const Icon = b.nguon === 'tan-thu' && !b.ten ? ScrollText : BookOpen;
+  const tanThu = b.nguon === 'tan-thu' && !b.ten;
   return (
     <div className={`${f.className} flex shrink-0 items-center justify-center rounded-xl`} style={{...f.style, width: size, height: size}}>
       <BacSau rung={rung} />
-      <Icon className="relative z-[1]" style={{width: size * 0.5, height: size * 0.5, color: CP_COLOR[b.cap]}} aria-hidden="true" />
+      <img src={cpImage(b.cap, heOf(b), tanThu)} alt="" className="relative z-[1] h-full w-full object-contain p-[6%]" loading="lazy" />
       <BacTruoc rung={rung} hat={size >= 56} />
     </div>
   );
 }
 
-export function CpBookTitle({b, className = ''}: {b: CongPhap; className?: string}) {
+/** Tên công pháp: màu đẹp dần theo cấp (CSS .cp-ten-<cấp>). */
+export function CpName({b, className = ''}: {b: Pick<CongPhap, 'cap' | 'ten' | 'nguon'>; className?: string}) {
+  return <span className={`cp-ten cp-ten-${b.cap} font-display font-bold ${className}`}>{bookName(b)}</span>;
+}
+
+export function HeChip({b}: {b: Pick<CongPhap, 'he' | 'itemId'>}) {
+  const snapshot = useAppStore((s) => s.snapshot);
+  const he = heOf(b);
+  const hop = hopLinhCan(b, snapshot?.character.elements ?? []);
+  return (
+    <>
+      <span className="inline-flex items-center whitespace-nowrap rounded-full border px-1.5 py-px text-[11px] font-semibold" style={{borderColor: `${HE_COLOR[he]}66`, color: HE_COLOR[he]}}>
+        Hệ {he}
+      </span>
+      {hop && (
+        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#D9A441]/15 px-1.5 py-px text-[11px] font-semibold text-[#E8C46A]">
+          Hợp linh căn +{Math.round(balance.congPhap.elementBonus * 100)}%
+        </span>
+      )}
+    </>
+  );
+}
+
+export function CpBookTitle({b, className = '', moTa = false}: {b: CongPhap; className?: string; moTa?: boolean}) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <p className="truncate font-display text-sm font-bold" style={{color: CP_COLOR[b.cap]}}>
-        {bookName(b)}
+      <p className="line-clamp-2 text-sm leading-snug">
+        <CpName b={b} />
       </p>
-      <p className="text-[11px] text-[#F3EEE3]/60">
-        {cpLabel(b.cap, b.pham)}
-        {b.tuDat ? ' · tự đặt tên' : ''}
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#F3EEE3]/60">
+        <span>
+          {cpLabel(b.cap, b.pham)}
+          {b.tuDat ? ' · tự đặt tên' : ''}
+        </span>
+        <HeChip b={b} />
       </p>
+      {moTa && <p className="mt-1 line-clamp-3 text-[11.5px] leading-snug text-[#F3EEE3]/65">{cpMoTa(b.itemId, b.cap, heOf(b), b.nguon === 'tan-thu' && !b.ten)}</p>}
     </div>
   );
 }
@@ -68,6 +96,7 @@ export function CpHeatmap({heat}: {heat: HabitStats['heat']}) {
 
 const TICH_TIEU_TPL: CpTemplate = {
   id: 'tich-tieu',
+  cap: 'hoang',
   ten: 'Tích Tiểu',
   danhTinh: 'Ta là người để dành mỗi ngày',
   moc: 'Sau bữa tối',
@@ -125,7 +154,7 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
           <CpBookTile b={book} size={52} />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-[#F3EEE3]/60">{mode === 'linh-ngo' ? 'Lĩnh ngộ — gắn một thói quen vào cuốn này' : 'Sửa thói quen'}</p>
-            <CpBookTitle b={book} />
+            <CpBookTitle b={book} moTa />
           </div>
           <button type="button" aria-label="Đóng" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-[#F3EEE3]/70">
             <X className="h-5 w-5" />
@@ -134,15 +163,23 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
 
         {mode === 'linh-ngo' && (
           <div className="mt-3">
-            <p className="text-[11px] font-semibold text-[#F3EEE3]/70">Chọn mẫu hoặc tự viết</p>
+            <p className="text-[11px] font-semibold text-[#F3EEE3]/70">
+              Chọn mẫu hoặc tự viết · cuốn {capName(book.cap)} mở {templatesFor(book.cap).length} mẫu, cuốn càng cao càng nhiều thói quen khó
+            </p>
             <div className="no-scrollbar -mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4">
               {!ttTaken && (
                 <button type="button" onClick={() => useTpl(TICH_TIEU_TPL, true)} className={`min-h-[40px] shrink-0 rounded-full px-3 text-xs font-bold ${f.tichTieu ? 'bg-[#D9A441] text-[#14161F]' : 'border border-[#D9A441]/50 text-[#E8C46A]'}`}>
                   Tích Tiểu
                 </button>
               )}
-              {CP_TEMPLATES.map((t) => (
-                <button key={t.id} type="button" onClick={() => useTpl(t, false)} className={`min-h-[40px] shrink-0 rounded-full border px-3 text-xs font-semibold ${f.ten === t.ten && !f.tichTieu ? 'border-[#3FA38A] bg-[#3FA38A]/20 text-[#bff0e2]' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}>
+              {templatesFor(book.cap).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => useTpl(t, false)}
+                  className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold ${f.ten === t.ten && !f.tichTieu ? 'border-[#3FA38A] bg-[#3FA38A]/20 text-[#bff0e2]' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}
+                >
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{background: CP_COLOR[t.cap]}} />
                   {t.ten}
                 </button>
               ))}
@@ -252,6 +289,10 @@ export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => voi
             <p className="text-xs font-bold" style={{color: CP_COLOR[nb.cap]}}>
               {cpLabel(nb.cap, nb.pham)}
             </p>
+            <div className="flex justify-center">
+              <HeChip b={nb} />
+            </div>
+            <p className="text-[11.5px] text-[#F3EEE3]/65">{cpMoTa(nb.itemId, nb.cap, heOf(nb))}</p>
             <Field label="Đặt tên công pháp của đạo hữu" value={ten} onChange={setTen} placeholder={nb.ten ?? ''} max={C.nameMax} />
             <button type="button" disabled={busy || ten.trim().length < 2} onClick={name} className="min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-50">
               Khắc tên
@@ -284,10 +325,16 @@ export function CpRevealModal({ids, title, footer, onClose}: {ids: string[]; tit
                   <CpBookTile b={b} size={books.length > 1 ? 72 : 112} />
                 </div>
               </div>
-              <p className="line-clamp-2 text-xs font-bold leading-tight" style={{color: CP_COLOR[b.cap]}}>
-                {bookName(b)}
+              <p className="line-clamp-2 text-xs leading-tight">
+                <CpName b={b} />
               </p>
               <p className="text-[11px] text-[#F3EEE3]/60">{cpLabel(b.cap, b.pham)}</p>
+              {books.length === 1 && (
+                <>
+                  <HeChip b={b} />
+                  <p className="text-[11.5px] leading-snug text-[#F3EEE3]/65">{cpMoTa(b.itemId, b.cap, heOf(b), b.nguon === 'tan-thu' && !b.ten)}</p>
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -321,7 +368,7 @@ export function CongPhapShop() {
     <div className="space-y-3">
       <div className="rounded-2xl border border-[#e2c275]/30 bg-[#1B1E2A] p-4">
         <div className="flex items-start gap-3">
-          <CpBookTile b={{cap: 'hoang', ten: null, nguon: 'tan-thu'}} size={60} />
+          <CpBookTile b={{cap: 'hoang', ten: null, nguon: 'tan-thu', itemId: 'mau-tan-thu'}} size={60} />
           <div className="min-w-0 flex-1">
             <p className="font-display text-base font-bold text-[#e2c275]">Tàn thư</p>
             <p className="mt-0.5 text-xs text-[#F3EEE3]/75">Mang về ngộ: đạo hữu tự ghi thói quen muốn luyện và tự đặt tên công pháp. Luôn ra Hoàng cấp.</p>
@@ -333,7 +380,7 @@ export function CongPhapShop() {
       </div>
       <div className="rounded-2xl border border-[#38bdf8]/30 bg-[#1B1E2A] p-4">
         <div className="flex items-start gap-3">
-          <CpBookTile b={{cap: 'dia', ten: 'x', nguon: 'tang-kinh'}} size={60} />
+          <CpBookTile b={{cap: 'dia', ten: 'x', nguon: 'tang-kinh', he: 'Lôi', itemId: 'mau-tang-kinh'}} size={60} />
           <div className="min-w-0 flex-1">
             <p className="font-display text-base font-bold text-sky-200">Hộp công pháp Tàng Kinh Các</p>
             <p className="mt-0.5 text-xs text-[#F3EEE3]/75">Một cuốn công pháp ngẫu nhiên có tên sẵn. Có cơ hội ra Địa, Thiên cấp. Thần cấp chỉ có từ ngộ đạo.</p>
@@ -368,7 +415,7 @@ export function CongPhapShop() {
                 type="button"
                 onClick={() => {
                   setIds(null);
-                  setActiveTab('nhiem-vu');
+                  setActiveTab('cong-phap');
                 }}
                 className="min-h-[48px] rounded-full bg-[#F3EEE3] text-sm font-bold text-[#14161F]"
               >

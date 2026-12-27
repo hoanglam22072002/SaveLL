@@ -337,8 +337,7 @@ export function HoSoScreen() {
                     src={nguyenThanImage(ntDung.id)}
                     alt=""
                     aria-hidden="true"
-                    className="phap-tuong-xem pointer-events-none absolute bottom-10 left-1/2 h-[380px] w-auto max-w-none -translate-x-1/2 opacity-95"
-                    style={{mixBlendMode: 'screen', filter: `drop-shadow(0 0 18px ${tierInfo(ntDung.tier).color})`}}
+                    className="phap-tuong-xem ho-so-nt pointer-events-none absolute bottom-10 left-1/2 h-[380px] w-auto max-w-none -translate-x-1/2"
                   />
                 )}
                 <img

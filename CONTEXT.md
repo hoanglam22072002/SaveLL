@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zj. D-48 — Công pháp nguyên tố, ảnh theo cấp, tên màu, mô tả; Nhiệm vụ gọn; sửa Nguyên Thần Hồ sơ (27/12/2026)
+- Sponsor 19:01–19:09: không chặn thói quen thứ 3 (để 5); giữ Nhiệm vụ nhưng ít đi, không trùng Công pháp; cuốn càng cao càng nhiều thói quen khó; Nguyên Thần ở Hồ sơ ra hình chữ nhật nổi; rà lại UI bằng skill; mỗi nguyên tố một màu, mỗi cấp một kiểu ảnh đẹp hơn, linh căn hợp nguyên tố luyện nhanh hơn, tên màu đẹp hơn khi cấp cao, có mô tả.
+- Code: `config/congPhap.ts` (nguyên tố, tên, mô tả, ảnh, 20 mẫu theo độ khó), `data/congPhap.ts` (he, hopLinhCan, thưởng ×1,15), `components/CongPhap.tsx` (ảnh, CpName, HeChip), MISSION_KEYS còn 3, tab 'cong-phap' mới, BottomNav 5 cột, CSS `.cp-ten-*`, `.ho-so-nt`. 41 ảnh công pháp + icon tab (Gemini). 165/165 test.
+- Chi tiết: PROJECT_RULES.md mục 6ab.
+
 ## 0zi. D-47 — Công pháp: tu luyện thói quen, tiết kiệm là một phần (27/12/2026)
 - Sponsor chốt YT-13 (18:02–18:34): kết hợp tiết kiệm với tạo thói quen + thống kê; nhập môn 3 cuốn quay ngẫu nhiên (tối đa Huyền, rất khó); tàn thư 100 CH luôn Hoàng, tự đặt tên; hộp Tàng Kinh Các bằng CH; Viên Mãn có cơ hội ngộ đạo ra cuốn cao hơn + tự đặt tên (tư chất cao tăng tỉ lệ); chuyển tu giữ chuỗi; thưởng CH + tu vi có trần; 5 nhiệm vụ cũ thành thư viện mẫu; tối đa 5 Công pháp; bỏ thói quen xấu để sau. "Bắt đầu triển khai làm đi, thực hiện toàn bộ."
 - Code: `config/congPhap.ts`, `data/congPhap.ts` (+test 13), `components/CongPhap.tsx`, `screens/CongPhapScreen.tsx` (thay NhiemVuScreen ở tab 'nhiem-vu'), repository `congPhapMock(CpAction)`, store `congPhap`, Tàng Bảo Các danh mục "Công Pháp", thẻ Động phủ "Công pháp hôm nay". Không migration. 165/165 test.

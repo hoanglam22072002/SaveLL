@@ -61,7 +61,7 @@ describe('US-42 snapshot từ dòng bảng', () => {
     expect(s.character.spiritRootName).toBe('Hoàng Cấp Trung Phẩm');
     // R = 10 × √50 × 1 ≈ 70,71/giờ → 2 giờ ≈ 141
     expect(s.idleArray.pendingCultivationXp).toBe(141);
-    expect(s.missions).toHaveLength(5);
+    expect(s.missions).toHaveLength(3); // D-48: còn 3 nhiệm vụ ngày
   });
 
   it('ảnh đại diện lưu trong túi đồ (chưa có cột avatar_url) được đọc ra và ẩn khỏi túi', () => {

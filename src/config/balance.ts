@@ -383,7 +383,9 @@ export const balance = {
     },
     tanThu: { price: 100, cap: 'hoang' },
     tangKinh: { price: 3000, capRates: { hoang: 0.70, huyen: 0.24, dia: 0.055, thien: 0.005 } },
-    reward: { fullMerit: 4, miniMerit: 2, fullTuvi: 6, miniTuvi: 3, tuviMaxPerDay: 130 },
+    reward: { fullMerit: 4, miniMerit: 2, fullTuvi: 6, miniTuvi: 3, tuviMaxPerDay: 150 },
+    /** D-48: linh căn có nguyên tố của cuốn thì thưởng luyện ×(1 + elementBonus). */
+    elementBonus: 0.15,
     milestones: [
       { days: 7,  merit: 20 },
       { days: 21, merit: 50 },

@@ -1,7 +1,9 @@
 import {balance} from '../config/balance';
 import {
   CP_CAPS,
+  CP_ELEMENTS,
   CP_PHAMS,
+  heFromId,
   cleanCpName,
   cpMultiplier,
   nextCap,
@@ -10,6 +12,7 @@ import {
   type CpPham,
 } from '../config/congPhap';
 import {classInfo, gradeInfo, type QiClass, type QiGrade} from '../config/linhCan';
+import type {ElementName} from '../types';
 
 /**
  * D-47 — Công pháp (YT-13): mỗi thói quen gắn vào một cuốn công pháp.
@@ -46,6 +49,8 @@ export interface ThoiQuen {
 }
 export interface CpBookMeta {
   ten: string | null;
+  /** D-48: nguyên tố của cuốn (cuốn cũ chưa có thì suy từ mã cuốn — heOf). */
+  he?: ElementName;
   cap: CpCap;
   pham: CpPham;
   nguon: CpSource;
@@ -122,7 +127,17 @@ export function tuSoiFromRows(rows: {item_id: string; meta?: unknown}[]): TuSoi 
   return (((r?.meta ?? {}) as {tuSoi?: TuSoi}).tuSoi ?? {}) as TuSoi;
 }
 export function metaOf(b: CongPhap): {congPhap: CpBookMeta} {
-  return {congPhap: {ten: b.ten, cap: b.cap, pham: b.pham, nguon: b.nguon, tuDat: b.tuDat, thoiQuen: b.thoiQuen}};
+  return {congPhap: {ten: b.ten, he: heOf(b), cap: b.cap, pham: b.pham, nguon: b.nguon, tuDat: b.tuDat, thoiQuen: b.thoiQuen}};
+}
+export function heOf(b: Pick<CongPhap, 'he' | 'itemId'>): ElementName {
+  return b.he && CP_ELEMENTS.includes(b.he) ? b.he : heFromId(b.itemId);
+}
+export function rollHe(rand: () => number): ElementName {
+  return CP_ELEMENTS[Math.min(CP_ELEMENTS.length - 1, Math.floor(rand() * CP_ELEMENTS.length))];
+}
+/** D-48: linh căn có nguyên tố của cuốn. */
+export function hopLinhCan(b: Pick<CongPhap, 'he' | 'itemId'>, elements: readonly string[]): boolean {
+  return elements.includes(heOf(b));
 }
 export function bookName(b: Pick<CongPhap, 'ten' | 'nguon'>): string {
   return b.ten ?? (b.nguon === 'tan-thu' ? 'Tàn thư chưa ngộ' : 'Công pháp vô danh');
@@ -235,8 +250,8 @@ export function weekCompletion(list: CongPhap[], today: string): {done: number; 
 }
 
 // ---------- Thưởng ----------
-export function rewardOf(b: Pick<CongPhap, 'cap' | 'pham'>, level: 1 | 2): {m: number; t: number} {
-  const k = cpMultiplier(b.cap, b.pham);
+export function rewardOf(b: Pick<CongPhap, 'cap' | 'pham'>, level: 1 | 2, hop = false): {m: number; t: number} {
+  const k = cpMultiplier(b.cap, b.pham) * (hop ? 1 + C.elementBonus : 1);
   const r = C.reward;
   return {m: Math.max(1, Math.round((level === 2 ? r.fullMerit : r.miniMerit) * k)), t: Math.round((level === 2 ? r.fullTuvi : r.miniTuvi) * k)};
 }
@@ -257,6 +272,8 @@ export interface CpCtx {
   qiGrade: QiGrade;
   tichTieuToday: boolean;
   tuSoi: TuSoi;
+  /** D-48: nguyên tố linh căn của nhân vật (thưởng thêm khi luyện cuốn cùng nguyên tố). */
+  elements?: readonly string[];
 }
 export interface HabitInput {
   ten: string;
@@ -322,7 +339,8 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       if (ctx.books.some((b) => b.nguon === 'nhap-mon')) return fail('Đạo hữu đã nhận công pháp nhập môn.');
       for (let i = 0; i < C.nhapMon.count; i += 1) {
         const cap = rollCap(C.nhapMon.capRates, rand);
-        p.inserts.push(newBookRow({ten: randomCpName(cap, rand), cap, pham: rollPham(cap, rand), nguon: 'nhap-mon', tuDat: false}, rand));
+        const he = rollHe(rand);
+        p.inserts.push(newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'nhap-mon', tuDat: false}, rand));
       }
       p.ids = p.inserts.map((r) => r.item_id);
       return {ok: true, plan: p};
@@ -332,10 +350,11 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       if (ctx.merit < cost) return fail('Không đủ Điểm cống hiến.');
       if (a.loai === 'tan-thu') {
         const cap = C.tanThu.cap as CpCap;
-        p.inserts.push(newBookRow({ten: null, cap, pham: rollPham(cap, rand), nguon: 'tan-thu', tuDat: false}, rand));
+        p.inserts.push(newBookRow({ten: null, he: rollHe(rand), cap, pham: rollPham(cap, rand), nguon: 'tan-thu', tuDat: false}, rand));
       } else {
         const cap = rollCap(C.tangKinh.capRates, rand);
-        p.inserts.push(newBookRow({ten: randomCpName(cap, rand), cap, pham: rollPham(cap, rand), nguon: 'tang-kinh', tuDat: false}, rand));
+        const he = rollHe(rand);
+        p.inserts.push(newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'tang-kinh', tuDat: false}, rand));
       }
       if (cost > 0) p.merits.push({delta: -cost, reason: 'purchase', ref: `cong-phap:${a.loai}`});
       p.ids = p.inserts.map((r) => r.item_id);
@@ -361,10 +380,6 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
         if (b.thoiQuen) return fail('Cuốn này đang luyện một thói quen rồi.');
         const active = activeBooks(ctx.books);
         if (active.length >= C.maxActive) return fail(`Tối đa ${C.maxActive} Công pháp luyện cùng lúc.`);
-        if (!c.h.tichTieu) {
-          const weak = active.filter((x) => !x.thoiQuen!.tichTieu && stageIndex(x.thoiQuen!) < 2);
-          if (weak.length) return fail(`"${weak[0].thoiQuen!.ten}" mới ở chặng ${stageOf(weak[0].thoiQuen!).name}. Luyện tới Tiểu Thành (22 ngày) rồi mở thêm, tránh ôm đồm.`);
-        }
         put({...b, ten, tuDat, thoiQuen: {...c.h, batDau: ctx.today, log: {}, mocNhan: [], tuChay: null, ngoDao: null}});
       } else {
         if (!b.thoiQuen) return fail('Cuốn này chưa luyện thói quen nào.');
@@ -380,7 +395,7 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       if (h.tichTieu && !ctx.tichTieuToday) return fail('Làm Tích Tiểu hôm nay trước rồi ghi nhận.');
       const old = h.log[ctx.today];
       if (old && old.l >= a.level) return fail('Hôm nay đã ghi nhận rồi.');
-      const want = rewardOf(b, a.level);
+      const want = rewardOf(b, a.level, hopLinhCan(b, ctx.elements ?? []));
       const used = tuviUsedToday(ctx.books, ctx.today) - (old?.t ?? 0);
       const t = Math.max(0, Math.min(want.t, C.reward.tuviMaxPerDay - used));
       const dm = want.m - (old?.m ?? 0);
@@ -444,7 +459,8 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
         return {ok: true, plan: p};
       }
       const cap = nextCap(b.cap);
-      const row = newBookRow({ten: randomCpName(cap, rand), cap, pham: rollPham(cap, rand), nguon: 'ngo-dao', tuDat: false}, rand);
+      const he = heOf(b);
+      const row = newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'ngo-dao', tuDat: false}, rand);
       row.meta.congPhap.thoiQuen = {...h, ngoDao: {day: ctx.today, ok: true, itemId: row.item_id}};
       p.inserts.push(row);
       put({...b, thoiQuen: null});

@@ -1,10 +1,11 @@
 import {ArrowRightLeft, BookOpen, CalendarPlus, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
-import {CP_COLOR} from '../config/congPhap';
+import {CP_COLOR, cpMoTa} from '../config/congPhap';
 import {
   activeBooks,
-  bookName,
+  heOf,
+  hopLinhCan,
   habitStats,
   icsFor,
   rewardOf,
@@ -19,7 +20,7 @@ import {vnDay} from '../data/tichTieu';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {TichTieuCard} from '../components/TichTieuCard';
-import {CpBookTile, CpBookTitle, CpHeatmap, CpRevealModal, LinhNgoSheet, NgoDaoModal} from '../components/CongPhap';
+import {CpBookTile, CpBookTitle, CpHeatmap, CpName, CpRevealModal, HeChip, LinhNgoSheet, NgoDaoModal} from '../components/CongPhap';
 
 /**
  * D-47 (YT-13) — tab Công pháp thay tab Nhiệm vụ: luyện thói quen theo Atomic Habits.
@@ -53,15 +54,15 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
     await congPhap(a);
     setBusy(false);
   };
-  const full = rewardOf(b, 2);
+  const full = rewardOf(b, 2, hopLinhCan(b, snapshot?.character.elements ?? []));
   return (
     <article className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3.5" style={{borderColor: `${CP_COLOR[b.cap]}40`}}>
       <div className="flex items-start gap-3">
         <CpBookTile b={b} size={56} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-[#F3EEE3]">{h.ten}</p>
-          <p className="truncate text-[11.5px]" style={{color: CP_COLOR[b.cap]}}>
-            {bookName(b)}
+          <p className="truncate text-[12px]">
+            <CpName b={b} />
           </p>
           <p className="mt-0.5 text-[11.5px] leading-snug text-[#F3EEE3]/70">
             {h.moc}, ta sẽ {h.ban2p.charAt(0).toLowerCase() + h.ban2p.slice(1)}.
@@ -164,6 +165,10 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
               </div>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <HeChip b={b} />
+          </div>
+          <p className="text-[11.5px] leading-snug text-[#F3EEE3]/65">{cpMoTa(b.itemId, b.cap, heOf(b))}</p>
           <p className="text-[11px] text-[#F3EEE3]/60">
             Cứu chuỗi {st.saved} lần (lỡ 1 ngày rồi luyện lại ngay). {h.danhTinh ? `"${h.danhTinh}"` : ''}
           </p>
@@ -319,7 +324,8 @@ export function CongPhapScreen() {
           <div>
             <p className="text-xs text-[#F3EEE3]/60">Hôm nay</p>
             <p className="tabular-nums mt-0.5 text-sm font-semibold text-[#F3EEE3]">
-              {todayDone}/{todayDue} Công pháp · tuần này {wk.total ? pct(wk.done / wk.total) : '—'}
+              {todayDue ? `${todayDone}/${todayDue} Công pháp` : 'Chưa luyện Công pháp nào'}
+              {wk.total ? ` · tuần này ${pct(wk.done / wk.total)}` : ''}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
@@ -365,10 +371,12 @@ export function CongPhapScreen() {
           <h2 className="font-display text-sm font-semibold text-[#F3EEE3]">Tàng Kinh · chưa lĩnh ngộ</h2>
           <div className="mt-2 space-y-2">
             {idle.map((b) => (
-              <div key={b.itemId} className="flex items-center gap-3">
-                <CpBookTile b={b} size={48} />
-                <CpBookTitle b={b} className="flex-1" />
-                <button type="button" onClick={() => setSheet({b, tt: false})} className="min-h-[44px] shrink-0 rounded-full bg-[#3FA38A] px-3.5 text-xs font-bold text-[#0b1a15]">
+              <div key={b.itemId} className="rounded-xl bg-[#14161F] p-2.5">
+                <div className="flex items-start gap-3">
+                  <CpBookTile b={b} size={60} />
+                  <CpBookTitle b={b} className="flex-1" moTa />
+                </div>
+                <button type="button" onClick={() => setSheet({b, tt: false})} className="mt-2 min-h-[44px] w-full rounded-full bg-[#3FA38A] text-xs font-bold text-[#0b1a15]">
                   {b.nguon === 'tan-thu' && !b.ten ? 'Ngộ tàn thư' : 'Lĩnh ngộ'}
                 </button>
               </div>

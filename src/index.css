@@ -604,8 +604,15 @@
 /* Động phủ: Pháp bảo lơ lửng — tầng 3 vòng pháp ấn, tầng 4+ tia sáng và hạt */
 .pb-vong { position: absolute; inset: -10px; border-radius: 9999px; pointer-events: none; border: 1.5px dashed color-mix(in srgb, var(--bac) 75%, transparent); animation: bacXoay 8s linear infinite; }
 .pb-r5 .pb-vong { border-style: solid; border-color: color-mix(in srgb, var(--bac) 85%, white); box-shadow: 0 0 10px var(--bac); animation-duration: 5s; }
-.dp-nt-r4 { filter: saturate(1.15) contrast(1.05) brightness(calc(var(--pt-b, 1) * 1.06)) drop-shadow(0 0 10px color-mix(in srgb, var(--pt-glow) 55%, transparent)); }
-.dp-nt-r5 { filter: saturate(1.25) contrast(1.06) brightness(calc(var(--pt-b, 1) * 1.12)) drop-shadow(0 0 16px color-mix(in srgb, var(--pt-glow) 75%, transparent)); }
+/* D-48: không dùng drop-shadow trên ảnh Nguyên Thần (ảnh chữ nhật nền đen → viền khung phát sáng thành hình chữ nhật). */
+.dp-nt-r4 { filter: saturate(1.15) contrast(1.05) brightness(calc(var(--pt-b, 1) * 1.08)); }
+.dp-nt-r5 { filter: saturate(1.25) contrast(1.06) brightness(calc(var(--pt-b, 1) * 1.15)); }
+/* D-48: Nguyên Thần sau lưng nhân vật ở Hồ sơ — hòa trộn sáng, mép ảnh mờ dần về mọi phía để không lộ khung ảnh. */
+.ho-so-nt {
+  mix-blend-mode: screen; opacity: 0.9; filter: saturate(1.1);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 52%, transparent 100%);
+}
 .dp-q-r3 { width: 260px; height: 260px; }
 .dp-q-r4 { width: 290px; height: 290px; }
 .dp-q-r5 { width: 320px; height: 320px; background: radial-gradient(circle, color-mix(in srgb, var(--pt-glow, #ffe28a) 60%, transparent) 0%, transparent 66%); }
@@ -613,3 +620,21 @@
   .bac-r3, .bac-r4, .bac-r5, .bac-quet, .bac-tia-sang, .bac-no, .bac-chop, .pb-vong { animation: none !important; }
   .bac-hat, .bac-no, .bac-chop { display: none; }
 }
+
+/* D-48 — tên công pháp: màu đẹp dần theo cấp. Hoàng vàng đất; Huyền lam có quầng; Địa tím chuyển hồng; Thiên vàng kim lấp lánh; Thần ngũ sắc chạy. */
+.cp-ten { display: inline; }
+.cp-ten-hoang { color: #e2c275; }
+.cp-ten-huyen { color: #7dd3fc; text-shadow: 0 0 8px rgba(56, 189, 248, 0.45); }
+.cp-ten-dia { background: linear-gradient(90deg, #c084fc, #f0abfc 60%, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cp-ten-thien {
+  background: linear-gradient(100deg, #f59e0b 0%, #fde68a 30%, #fff7d6 45%, #fde68a 60%, #f59e0b 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: cpTenChay 3.2s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45));
+}
+.cp-ten-than {
+  background: linear-gradient(90deg, #f472b6, #f59e0b, #fde68a, #34d399, #38bdf8, #a78bfa, #f472b6) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: cpTenChay 4s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(244, 114, 182, 0.5));
+}
+@keyframes cpTenChay { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .cp-ten-thien, .cp-ten-than { animation: none; } }

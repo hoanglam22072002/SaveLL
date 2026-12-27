@@ -1,13 +1,12 @@
-import {Check, Circle, Coins} from 'lucide-react';
+import {Check, ChevronRight, Circle, Coins} from 'lucide-react';
 import {balance} from '../config/balance';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
-import {stateOf, tichTieuStreak} from '../data/tichTieu';
-import {TichTieuCard} from '../components/TichTieuCard';
 
 export function NhiemVuScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const toggleMissionMock = useAppStore((s) => s.toggleMissionMock);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
 
   if (!snapshot) return null;
 
@@ -102,14 +101,15 @@ export function NhiemVuScreen() {
         ))}
       </section>
 
-      {/* D-42: nhiệm vụ thưởng thêm Tích Tiểu (không bắt buộc để Viên mãn ngày) */}
-      <section aria-label="Nhiệm vụ Tích Tiểu" className="space-y-2">
-        <h3 className="text-xs font-semibold text-[#F3EEE3]/60">
-          Thưởng thêm · Tích Tiểu mỗi ngày
-          {stateOf(snapshot).cfg.enabled && (tichTieuStreak(snapshot).doneToday ? ' · đã xong hôm nay' : ` · +${balance.tichTieu.missionMerit} CH`)}
-        </h3>
-        <TichTieuCard />
-      </section>
+      {/* D-48: Tích Tiểu chuyển sang tab Công pháp (là một Công pháp) */}
+      <button
+        type="button"
+        onClick={() => setActiveTab('cong-phap')}
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-4 text-left text-xs text-[#F3EEE3]/75"
+      >
+        <span>Tích Tiểu và các thói quen luyện ở tab Công pháp</span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#F3EEE3]/60" aria-hidden="true" />
+      </button>
     </div>
   );
 }
