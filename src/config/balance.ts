@@ -115,6 +115,11 @@ export const balance = {
       { id: 'nen-truc-lam-dinh', type: 'background', name: 'Trúc Lâm Đình',             price: 300,  unlock: null },
       { id: 'nen-van-hai-phong', type: 'background', name: 'Vân Hải Phong',             price: 600,  unlock: null },
       { id: 'nen-thien-cung',    type: 'background', name: 'Thiên Cung Vân Điện',       price: 900,  unlock: null },
+      // D-55 — 4 nền Động phủ mới
+      { id: 'nen-dao-hoa-coc',     type: 'background', name: 'Đào Hoa Cốc',          price: 1200, unlock: null },
+      { id: 'nen-bang-tuyet-cung', type: 'background', name: 'Băng Tuyết Cung',      price: 1800, unlock: null },
+      { id: 'nen-liet-hoa-son',    type: 'background', name: 'Liệt Hỏa Phượng Sơn',  price: 2500, unlock: null },
+      { id: 'nen-tinh-ha-dai',     type: 'background', name: 'Tinh Hà Đài',          price: 4000, unlock: null },
       { id: 'ngoai-trang-kim-lan', type: 'outfit',   name: 'Kim Lân Tiên Bào',          price: 800,  unlock: null },
       // D-28 — ngoại trang mới: đẹp → rất đẹp → cực đẹp
       { id: 'ngoai-trang-tu-van',     type: 'outfit', name: 'Tử Vân Tiên Y',        price: 2000,  unlock: null },
@@ -123,6 +128,9 @@ export const balance = {
       // D-29 — chỉ dành cho nam
       { id: 'ngoai-trang-kiem-tien',  type: 'outfit', name: 'Thanh Minh Kiếm Tiên', price: 3500,  unlock: null },
       { id: 'ngoai-trang-phat-tu',    type: 'outfit', name: 'Bồ Đề Phật Tử',        price: 8000,  unlock: null },
+      // D-55 — 2 bộ mới, cả nam và nữ
+      { id: 'ngoai-trang-bang-ngoc',  type: 'outfit', name: 'Băng Ngọc Hàn Y',      price: 4000,  unlock: null },
+      { id: 'ngoai-trang-xich-diem',  type: 'outfit', name: 'Xích Diễm Phượng Y',   price: 6500,  unlock: null },
       // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
       { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
       { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },

@@ -79,3 +79,10 @@ Tổng: 4 nền + 4 ngoại trang + 6 khung + 4 thú cưng + 4 vật phẩm = **
 ## 5. Claude xử lý sau khi có ảnh
 - Tách nền (ngoại trang, thú cưng) trên máy ảo bằng công cụ miễn phí, nén WebP, đặt vào `public/assets/` hoặc `src/assets/images/` theo thẻ việc.
 - Trang bị: lấy từ SIU (`D:\SIU-CHINESE-2.2\src\assets\images`), chỉ chọn và đổi tên, không vẽ mới.
+
+## 6. Lô D-55 (27/12/2026) — nền và ngoại trang thêm
+Vẽ trong Gemini (Nano Banana), chụp ảnh gốc bằng trình duyệt của Claude. Nền: một cuộc trò chuyện, câu đầu tả đủ phong cách, các câu sau "Tiếp cùng phong cách và bố cục: …". Ngoại trang: nam và nữ hai cuộc trò chuyện riêng; mỗi bộ vẽ dáng đứng rồi câu dáng thiền.
+- Nền (câu đầu): `Vẽ ảnh NẰM NGANG tỉ lệ 16:9, phong cách tranh minh họa game tiên hiệp chibi anime, nét mềm, màu tươi, ánh sáng huyền ảo. Đây là NỀN ĐỘNG PHỦ ĐÀO HOA CỐC: thung lũng hoa đào hồng nở rộ lúc hoàng hôn, cánh hoa bay, suối nhỏ, cầu gỗ, đèn lồng. Ở giữa phía dưới là một BỆ ĐÁ TRÒN LỚN để ngồi thiền có vòng phù văn phát sáng vàng nhạt, chiếm khoảng 60% bề ngang. KHÔNG có nhân vật, không có chữ. Phần giữa bệ để trống vì sẽ đặt nhân vật chibi lên.` Ba nền sau đổi phần tả cảnh: cung điện băng + cực quang (Băng Tuyết Cung); núi lửa, dung nham, phượng hoàng lửa (Liệt Hỏa Phượng Sơn); đài ngọc giữa ngân hà, đảo nổi (Tinh Hà Đài).
+- Ngoại trang (câu đầu): khối phong cách chibi mục 2 + câu chung mục 3.2 + tả nhân vật (nam: tóc búi, mắt nâu; nữ: tóc đen dài tới eo, búi nửa đầu) + tả bộ đồ. Bộ: `Xich Diem Phuong Y` — áo đỏ thắm thêu lông phượng vàng, lớp trong kem, đai vàng ngọc đỏ, trâm phượng vàng, tia lửa nhỏ; `Bang Ngoc Han Y` — áo lam băng hoa văn tinh thể sương, cổ và cổ tay lông trắng, đai bạc mặt ngọc bông tuyết, trâm bạc băng tinh, bông tuyết nhỏ.
+- Dáng thiền: `Same character, same face and exactly the same outfit, now sitting cross-legged in meditation (lotus pose), facing the viewer, eyes gently closed, peaceful smile, hands resting on the knees with palms up, whole figure visible with margin, plain flat light-grey background (#BFBFBF), no shadow, portrait 3:4.`
+- Lưu ý: một lần Gemini treo hơn 2 phút ở câu dài; bấm dừng rồi gửi câu ngắn hơn là được.

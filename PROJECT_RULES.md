@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.46 — 27/12/2026
+> Phiên bản: 0.47 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -357,3 +357,10 @@ Quy tắc khi dùng nhiều AI:
 - Tài khoản: "Ứng dụng & Khởi hành" → "Ứng dụng"; bỏ "(Intro)", "(PWA)" → "Cài app vào điện thoại"; "Sao lưu & Dữ liệu" → "Sao lưu dữ liệu", "Tải sao lưu"; tài khoản thật **ẩn** "Khôi phục" và "Xóa dữ liệu & đặt lại mẫu" (bấm chỉ báo lỗi vì chưa làm US-21/22), chỉ còn ở chế độ demo; bỏ khung hiện mã JSON sau khi tải.
 - Xếp hạng: "của bạn" → "của đạo hữu". Túi đồ: lời hướng dẫn gọn "Chạm: xem · chạm đúp: dùng · giữ: chọn nhiều".
 - Tàng Bảo Các: lưới **3 món một hàng** (trước 2), ô, chữ, nhãn nhỏ lại cho vừa.
+
+### 6ai. Thêm nền Động phủ, ngoại trang; menu dưới dùng icon vẽ (D-55, Sponsor yêu cầu 27/12/2026)
+- **4 nền Động phủ mới** (vẽ bằng Gemini, cùng nét chibi và bố cục bệ đá tròn ở giữa như 4 nền cũ): Đào Hoa Cốc 1.200 CH, Băng Tuyết Cung 1.800, Liệt Hỏa Phượng Sơn 2.500, Tinh Hà Đài 4.000. Ảnh `public/assets/ngoai-hinh/nen/{dao-hoa-coc,bang-tuyet-cung,liet-hoa-son,tinh-ha-dai}.webp` (1344×756, đã xóa dấu sao Gemini ở góc phải dưới).
+- **2 bộ ngoại trang mới, có cả nam và nữ**, mỗi bộ có dáng đứng và dáng ngồi thiền: Băng Ngọc Hàn Y 4.000 CH, Xích Diễm Phượng Y 6.500 CH. Ảnh `ngoai-trang/{bang-ngoc,xich-diem}-{nam,nu}.webp` và `thien-…` (tách nền bằng rembg isnet-anime, cao 900 / 720 như bộ cũ).
+- Đồ ngoại hình chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Giá nằm ở `balance.shop.catalog`; tên, chữ Hán, mô tả ở `ITEM_META` (`config/baoCac.ts`); mã bộ đồ ở `OUTFITS` (`config/ngoaiHinh.ts`).
+- **Menu dưới cùng:** bỏ icon nét lucide, dùng 5 ảnh vẽ tay đang làm ảnh tiêu đề tab (`public/assets/ngoai-hinh/tab/<tab>.webp`) cho đồng bộ với TopBar. Tab đang mở: ảnh to hơn chút, quầng sáng ngọc dưới ảnh, vạch vàng-ngọc ở mép trên, chữ đậm màu ngọc; tab khác: ảnh mờ, bớt màu. Chấm đỏ phần thưởng ở Hồ sơ giữ nguyên.
+- Câu lệnh vẽ đã dùng: `docs/art/BO_CAU_LENH_VE.md` mục 6.

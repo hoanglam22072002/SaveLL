@@ -51,6 +51,11 @@ export const BACKGROUND_IMAGE: Record<string, string> = {
   'nen-truc-lam-dinh': `${BASE}/nen/truc-co.webp`,
   'nen-van-hai-phong': `${BASE}/nen/ket-dan.webp`,
   'nen-thien-cung': `${BASE}/nen/nguyen-anh.webp`,
+  // D-55 — 4 nền Động phủ mới (Gemini 27/12/2026)
+  'nen-dao-hoa-coc': `${BASE}/nen/dao-hoa-coc.webp`,
+  'nen-bang-tuyet-cung': `${BASE}/nen/bang-tuyet-cung.webp`,
+  'nen-liet-hoa-son': `${BASE}/nen/liet-hoa-son.webp`,
+  'nen-tinh-ha-dai': `${BASE}/nen/tinh-ha-dai.webp`,
 };
 
 /** Ngoại trang mua được → mã bộ đồ trong ngoaiHinh.OUTFITS. */
@@ -61,6 +66,8 @@ export const OUTFIT_OF_ITEM: Record<string, OutfitId> = {
   'ngoai-trang-long-hoang': 'long-hoang',
   'ngoai-trang-kiem-tien': 'kiem-tien',
   'ngoai-trang-phat-tu': 'phat-tu',
+  'ngoai-trang-bang-ngoc': 'bang-ngoc',
+  'ngoai-trang-xich-diem': 'xich-diem',
 };
 
 interface ItemMeta {
@@ -193,6 +200,12 @@ export const ITEM_META: Record<string, ItemMeta> = {
   'nen-truc-lam-dinh': {chinese: '竹林亭', description: 'Đình trúc bên vách núi lúc hoàng hôn, đèn ngọc và trận tụ linh khắc trên nền đá.'},
   'nen-van-hai-phong': {chinese: '云海峰', description: 'Đỉnh núi lơ lửng trên biển mây dưới trăng tròn, trận pháp kim ngọc tỏa sáng.'},
   'nen-thien-cung': {chinese: '天宫云殿', description: 'Thiên cung mái ngọc viền vàng, thác nước đổ vào mây, mạch linh thạch khổng lồ trong vách đá.'},
+  'nen-dao-hoa-coc': {chinese: '桃花谷', description: 'Thung lũng đào hồng nở rộ lúc hoàng hôn, suối nhỏ, cầu gỗ, đèn lồng và cánh hoa bay quanh đài tu luyện.'},
+  'nen-bang-tuyet-cung': {chinese: '冰雪宫', description: 'Cung điện băng pha lê trên núi tuyết, cực quang xanh tím phủ trời đêm, đài đá băng khắc phù văn lạnh.'},
+  'nen-liet-hoa-son': {chinese: '烈火凤山', description: 'Núi lửa phun trào, dòng dung nham đỏ rực, bóng phượng hoàng lửa bay trên trời hoàng hôn.'},
+  'nen-tinh-ha-dai': {chinese: '星河台', description: 'Đài ngọc lơ lửng giữa ngân hà, sao băng và đảo nổi xa xa, phù văn tinh tú tỏa sáng bạc tím.'},
+  'ngoai-trang-bang-ngoc': {chinese: '冰玉寒衣', description: 'Hàn y lam băng thêu tinh thể sương giá, cổ áo lông trắng, trâm bạc đính băng tinh — tuyết rơi nhẹ quanh thân.'},
+  'ngoai-trang-xich-diem': {chinese: '赤焰凤衣', description: 'Phượng y đỏ thắm thêu lông phượng vàng chảy dọc tay áo, đai vàng ngọc đỏ, trâm phượng hoàng kim — lửa nhỏ bay quanh người.'},
   'ngoai-trang-kim-lan': {chinese: '金鳞仙袍', description: 'Tiên bào lam mực thêu vảy vàng, lớp trong màu ngọc bích, mão kim ngọc — lễ phục của bậc tu sĩ có danh phận.'},
   'ngoai-trang-tu-van': {chinese: '紫云仙衣', description: 'Tiên y tím oải hương thêu mây bạc, áo sa mỏng tay rộng, trâm ngọc tím — nhẹ như mây tía buổi sớm.'},
   'ngoai-trang-bach-hac': {chinese: '白鹤银霜', description: 'Bạch y thêu hạc bay chỉ bạc, áo choàng sa băng lam, mão cánh hạc đính lam ngọc — sương giá lấp lánh quanh thân.'},

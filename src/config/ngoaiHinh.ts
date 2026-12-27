@@ -24,6 +24,9 @@ export const OUTFITS = [
   // D-29 — 2 bộ chỉ dành cho nam, mỗi bộ có dáng đứng riêng
   {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam'},
   {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam'},
+  // D-55 — 2 bộ mới (vẽ bằng Gemini 27/12/2026), có cả nam và nữ
+  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y'},
+  {id: 'xich-diem', name: 'Xích Diễm Phượng Y'},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
