@@ -131,6 +131,10 @@ export const balance = {
       // D-55 — 2 bộ mới, cả nam và nữ
       { id: 'ngoai-trang-bang-ngoc',  type: 'outfit', name: 'Băng Ngọc Hàn Y',      price: 4000,  unlock: null },
       { id: 'ngoai-trang-xich-diem',  type: 'outfit', name: 'Xích Diễm Phượng Y',   price: 6500,  unlock: null },
+      // D-56 — 3 bộ ngầu có khí bay lượn, cả nam và nữ
+      { id: 'ngoai-trang-thanh-long', type: 'outfit', name: 'Thanh Long Kiếm Đế',   price: 8500,  unlock: null },
+      { id: 'ngoai-trang-loi-dinh',   type: 'outfit', name: 'Lôi Đình Chiến Thần',  price: 10000, unlock: null },
+      { id: 'ngoai-trang-huyet-sat',  type: 'outfit', name: 'Huyết Sát Ma Tôn',     price: 15000, unlock: null },
       // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
       { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
       { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },

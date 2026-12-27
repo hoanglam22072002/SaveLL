@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import {useEffect, useState, type CSSProperties, type FormEvent} from 'react';
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
+import {KhiBayLuon} from '../components/KhiBayLuon';
 import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
 import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
@@ -326,7 +327,7 @@ export function HoSoScreen() {
           <div className="relative flex flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] px-3 py-4">
             <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-amber-500/10 blur-[80px]" />
             <div className="relative flex w-full max-w-[400px] items-stretch justify-between gap-1">
-              <div className="flex flex-col justify-between gap-2">{LEFT_COLUMN.map(renderRingSlot)}</div>
+              <div className="relative z-[4] flex flex-col justify-between gap-2">{LEFT_COLUMN.map(renderRingSlot)}</div>
               {/* D-24: nhân vật đứng toàn thân ở giữa (như SIU), ảnh đại diện dời lên góc trên phải */}
               <div className="relative flex min-w-0 flex-1 items-end justify-center">
                 <span aria-hidden="true" className="ho-so-hao-quang" style={{'--aura': tierColor(character.qiClass)} as CSSProperties} />
@@ -338,13 +339,15 @@ export function HoSoScreen() {
                     className="phap-tuong-xem ho-so-nt pointer-events-none absolute bottom-10 left-1/2 h-[380px] w-auto max-w-none -translate-x-1/2"
                   />
                 )}
+                <KhiBayLuon outfit={standingOutfit} lop="sau" className="khi-hs" />
                 <img
                   src={outfitImage(standingOutfit, standingGender)}
                   alt={`${character.daoName} toàn thân`}
                   className="animate-dong-phu-tho relative h-[360px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]"
                 />
+                <KhiBayLuon outfit={standingOutfit} lop="truoc" className="khi-hs" />
               </div>
-              <div className="flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
+              <div className="relative z-[4] flex flex-col justify-between gap-2">{RIGHT_COLUMN.map(renderRingSlot)}</div>
             </div>
             <div className="relative grid w-full max-w-[320px] grid-cols-3 justify-items-center gap-2">
               {/* D-40: ô Nguyên Thần (mở từ Nguyên Anh) */}

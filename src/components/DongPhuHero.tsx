@@ -5,6 +5,7 @@ import {PbHaoQuang} from './PhapBao';
 import {equippedNguyenThan} from '../data/nguyenThan';
 import {equippedPhapBao} from '../data/phapBao';
 import {TuLuyenAura} from './TuLuyenAura';
+import {KhiBayLuon} from './KhiBayLuon';
 import {balance} from '../config/balance';
 import {
   backgroundFor,
@@ -144,6 +145,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
               {pbRung >= 4 && <BacTruoc rung={pbRung} quet={false} />}
             </div>
           )}
+          {/* D-56: khí bay lượn theo ngoại trang (lớp sau lưng + nửa vòng khí phía trước) */}
+          <KhiBayLuon outfit={outfitId} lop="sau" className="khi-dp" />
           <img
             src={outfit}
             alt={`${character.daoName} đang ngồi thiền`}
@@ -151,6 +154,7 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
             height={450}
             className="animate-dong-phu-tho relative h-[200px] w-auto drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]"
           />
+          <KhiBayLuon outfit={outfitId} lop="truoc" className="khi-dp" />
         </div>
       </div>
 

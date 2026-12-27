@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.47 — 27/12/2026
+> Phiên bản: 0.48 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -364,3 +364,12 @@ Quy tắc khi dùng nhiều AI:
 - Đồ ngoại hình chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Giá nằm ở `balance.shop.catalog`; tên, chữ Hán, mô tả ở `ITEM_META` (`config/baoCac.ts`); mã bộ đồ ở `OUTFITS` (`config/ngoaiHinh.ts`).
 - **Menu dưới cùng:** bỏ icon nét lucide, dùng 5 ảnh vẽ tay đang làm ảnh tiêu đề tab (`public/assets/ngoai-hinh/tab/<tab>.webp`) cho đồng bộ với TopBar. Tab đang mở: ảnh to hơn chút, quầng sáng ngọc dưới ảnh, vạch vàng-ngọc ở mép trên, chữ đậm màu ngọc; tab khác: ảnh mờ, bớt màu. Chấm đỏ phần thưởng ở Hồ sơ giữ nguyên.
 - Câu lệnh vẽ đã dùng: `docs/art/BO_CAU_LENH_VE.md` mục 6.
+
+### 6aj. Thêm 3 bộ ngoại trang ngầu, khí bay lượn quanh nhân vật (D-56, Sponsor yêu cầu 27/12/2026)
+- **3 bộ mới, cả nam và nữ, mỗi bộ một dáng đứng riêng** (vẽ bằng Gemini, cùng mặt chibi; có dáng ngồi thiền cho Động phủ):
+  - Thanh Long Kiếm Đế 8.500 CH — bạch bào thêu rồng xanh, dải lụa ngọc; nam rút kiếm sau vai, nữ múa kiếm.
+  - Lôi Đình Chiến Thần 10.000 CH — chiến giáp tím vàng; nam cầm kích sấm, nữ giơ kiếm sấm.
+  - Huyết Sát Ma Tôn 15.000 CH — hắc bào lót đỏ, giáp vai có sừng, áo choàng đỏ; nam đưa tay tụ lực, nữ cầm quạt đen.
+- **Khí bay lượn** (`components/KhiBayLuon.tsx`, CSS `.khi-bl*`): 2 ảnh khí vẽ bằng Gemini (cột khí xoắn và dải khí ôm quanh người, nền tách trong suốt) nhuộm 6 màu ở `public/assets/ngoai-hinh/khi/<màu>-xoay|vong.webp`. Lớp sau lưng: cột khí xoắn hai bản lật đổi nhau (như đang xoáy), dải khí lắc nhẹ, hạt linh quang bay lên; lớp trước: nửa dưới dải khí vòng ra trước người. Tắt chuyển động khi máy bật giảm chuyển động.
+- Bộ có khí (`OUTFITS[].khi`, màu `KHI_MAU`): Thanh Long (ngọc), Lôi Đình (tím), Huyết Sát (đỏ), Xích Diễm (hỏa), Băng Ngọc / Bạch Hạc / Kiếm Tiên (băng), Long Hoàng / Phật Tử (kim). Thanh Sam, Kim Lân, Tử Vân không có khí (bộ rẻ).
+- Hiện ở: Động phủ (nhân vật ngồi thiền), Hồ sơ → Nhân vật (đứng; ô trang bị nằm trên lớp khí), Tàng Bảo Các (ô và bảng chi tiết). Chỉ để ngắm, không đổi tu vi (INV-02, INV-10).

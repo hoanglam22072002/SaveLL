@@ -655,3 +655,82 @@
 
 /* D-50 — Túi đồ: nhấn giữ để chọn nhiều, không bật menu ảnh / bôi chữ của trình duyệt */
 .tui-nhan button, .tui-nhan img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* D-56: khí bay lượn quanh nhân vật (ngoại trang cao cấp). Ảnh có kênh trong suốt, không dùng mix-blend-mode. */
+.khi-bl {
+  position: absolute;
+  left: 50%;
+  bottom: var(--khi-b, -6%);
+  width: var(--khi-w, 140%);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.khi-bl > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.khi-bl-xoay {
+  opacity: 0.75;
+  animation: khi-xoay 5.2s ease-in-out infinite;
+}
+.khi-bl-xoay-2 {
+  transform: scaleX(-1);
+  animation-name: khi-xoay-2;
+}
+.khi-bl-vong {
+  opacity: 0.85;
+  animation: khi-vong 7s ease-in-out infinite;
+}
+.khi-bl-truoc {
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 58%, #000 76%);
+  mask-image: linear-gradient(to bottom, transparent 58%, #000 76%);
+}
+.khi-bl-truoc .khi-bl-vong {
+  opacity: 0.7;
+}
+.khi-bl-hat {
+  position: absolute;
+  bottom: 18%;
+  left: calc(22% + var(--i) * 11%);
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px 2px var(--khi-c), 0 0 12px 4px var(--khi-c);
+  opacity: 0;
+  animation: khi-hat 3.6s ease-out infinite;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+@keyframes khi-xoay {
+  0%, 100% { opacity: 0.8; transform: translateY(0) scale(1); }
+  50% { opacity: 0.3; transform: translateY(-4%) scale(1.04, 1.02); }
+}
+@keyframes khi-xoay-2 {
+  0%, 100% { opacity: 0.3; transform: scaleX(-1) translateY(-4%) scale(1.04, 1.02); }
+  50% { opacity: 0.8; transform: scaleX(-1) translateY(0) scale(1); }
+}
+@keyframes khi-vong {
+  0%, 100% { transform: rotate(-3deg) scale(0.97); }
+  50% { transform: rotate(3deg) scale(1.04); }
+}
+@keyframes khi-hat {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--i) - 2.5) * 6px), var(--khi-hat-y, -90px)) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .khi-bl-xoay, .khi-bl-xoay-2, .khi-bl-vong { animation: none; }
+  .khi-bl-xoay-2, .khi-bl-hat { display: none; }
+}
+/* Kích cỡ theo chỗ hiện */
+.khi-dp { --khi-w: 150%; --khi-b: -8%; }
+.khi-hs { --khi-w: 250px; --khi-b: -3%; --khi-hat-y: -150px; }
+.khi-xem { --khi-w: 108%; --khi-b: -6%; --khi-hat-y: -70px; }
+.khi-the { --khi-w: 118%; --khi-b: -10%; --khi-hat-y: -36px; }
+.khi-the .khi-bl-hat { width: 3px; height: 3px; }

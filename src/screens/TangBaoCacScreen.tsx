@@ -18,6 +18,7 @@ import {rootNameStyle} from '../config/linhCan';
 import {PhapBaoShop} from '../components/PhapBao';
 import {CongPhapShop} from '../components/CongPhap';
 import {DEFAULT_GENDER, ITEM_ICONS, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
+import {KhiBayLuon} from '../components/KhiBayLuon';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -129,13 +130,15 @@ export function TangBaoCacScreen() {
           item.type === 'background' ? 'aspect-video' : 'aspect-square max-w-[220px]'
         } ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}
       >
+        {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} lop="sau" className="khi-xem" />}
         {src && (
           <img
             src={src}
             alt=""
-            className={`h-full w-full ${item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill' ? 'object-contain p-3' : 'object-cover'}`}
+            className={`relative h-full w-full ${item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill' ? 'object-contain p-3' : 'object-cover'}`}
           />
         )}
+        {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} lop="truoc" className="khi-xem" />}
         {blind && (
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/60 py-1.5 text-[11px] font-bold text-white">
             <Search className="h-3.5 w-3.5" /> Xem tỉ lệ nhận được
@@ -281,8 +284,10 @@ export function TangBaoCacScreen() {
     if (item.type === 'outfit' && OUTFIT_OF_ITEM[item.id]) src = outfitImage(OUTFIT_OF_ITEM[item.id], gender);
     const contain = item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill';
     return (
-      <div className={`aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}>
-        {src && <img src={src} alt="" loading="lazy" className={`h-full w-full ${contain ? 'object-contain p-1.5' : 'object-cover'}`} />}
+      <div className={`relative aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}>
+        {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} lop="sau" className="khi-the" />}
+        {src && <img src={src} alt="" loading="lazy" className={`relative h-full w-full ${contain ? 'object-contain p-1.5' : 'object-cover'}`} />}
+        {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} lop="truoc" className="khi-the" />}
       </div>
     );
   };

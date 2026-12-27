@@ -68,6 +68,9 @@ export const OUTFIT_OF_ITEM: Record<string, OutfitId> = {
   'ngoai-trang-phat-tu': 'phat-tu',
   'ngoai-trang-bang-ngoc': 'bang-ngoc',
   'ngoai-trang-xich-diem': 'xich-diem',
+  'ngoai-trang-thanh-long': 'thanh-long',
+  'ngoai-trang-loi-dinh': 'loi-dinh',
+  'ngoai-trang-huyet-sat': 'huyet-sat',
 };
 
 interface ItemMeta {
@@ -206,6 +209,9 @@ export const ITEM_META: Record<string, ItemMeta> = {
   'nen-tinh-ha-dai': {chinese: '星河台', description: 'Đài ngọc lơ lửng giữa ngân hà, sao băng và đảo nổi xa xa, phù văn tinh tú tỏa sáng bạc tím.'},
   'ngoai-trang-bang-ngoc': {chinese: '冰玉寒衣', description: 'Hàn y lam băng thêu tinh thể sương giá, cổ áo lông trắng, trâm bạc đính băng tinh — tuyết rơi nhẹ quanh thân.'},
   'ngoai-trang-xich-diem': {chinese: '赤焰凤衣', description: 'Phượng y đỏ thắm thêu lông phượng vàng chảy dọc tay áo, đai vàng ngọc đỏ, trâm phượng hoàng kim — lửa nhỏ bay quanh người.'},
+  'ngoai-trang-thanh-long': {chinese: '青龙剑帝', description: 'Bạch bào thêu Thanh Long chỉ bạc, áo khoác ngọc bích, dải lụa xanh bay quanh người, kiếm ngọc sau lưng — khí xanh ngọc cuộn quanh thân.'},
+  'ngoai-trang-loi-dinh': {chinese: '雷霆战神', description: 'Chiến giáp tím thêu tia sét vàng, giáp vai hình mây sấm, mão cánh vàng, tay cầm kích / kiếm sấm — lôi khí tím quấn quanh người.'},
+  'ngoai-trang-huyet-sat': {chinese: '血煞魔尊', description: 'Hắc bào lót đỏ thêu mây huyết, giáp vai sơn mài có sừng, áo choàng đỏ tơi tả, mão hắc huyết — sát khí đỏ thẫm cuồn cuộn quanh thân.'},
   'ngoai-trang-kim-lan': {chinese: '金鳞仙袍', description: 'Tiên bào lam mực thêu vảy vàng, lớp trong màu ngọc bích, mão kim ngọc — lễ phục của bậc tu sĩ có danh phận.'},
   'ngoai-trang-tu-van': {chinese: '紫云仙衣', description: 'Tiên y tím oải hương thêu mây bạc, áo sa mỏng tay rộng, trâm ngọc tím — nhẹ như mây tía buổi sớm.'},
   'ngoai-trang-bach-hac': {chinese: '白鹤银霜', description: 'Bạch y thêu hạc bay chỉ bạc, áo choàng sa băng lam, mão cánh hạc đính lam ngọc — sương giá lấp lánh quanh thân.'},

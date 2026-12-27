@@ -19,17 +19,37 @@ export const OUTFITS = [
   {id: 'kim-lan', name: 'Kim Lân Tiên Bào'},
   // D-28 — 3 bộ ngoại trang mới (vẽ bằng Gemini 15/12/2026), đẹp dần theo giá
   {id: 'tu-van', name: 'Tử Vân Tiên Y'},
-  {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương'},
-  {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng'},
+  {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương', khi: 'bang'},
+  {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng', khi: 'kim'},
   // D-29 — 2 bộ chỉ dành cho nam, mỗi bộ có dáng đứng riêng
-  {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam'},
-  {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam'},
+  {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam', khi: 'bang'},
+  {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam', khi: 'kim'},
   // D-55 — 2 bộ mới (vẽ bằng Gemini 27/12/2026), có cả nam và nữ
-  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y'},
-  {id: 'xich-diem', name: 'Xích Diễm Phượng Y'},
+  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y', khi: 'bang'},
+  {id: 'xich-diem', name: 'Xích Diễm Phượng Y', khi: 'hoa'},
+  // D-56 — 3 bộ ngầu (Gemini 27/12/2026), nam và nữ mỗi bộ một dáng đứng riêng, có khí bay lượn
+  {id: 'thanh-long', name: 'Thanh Long Kiếm Đế', khi: 'ngoc'},
+  {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', khi: 'tim'},
+  {id: 'huyet-sat', name: 'Huyết Sát Ma Tôn', khi: 'do'},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
+
+/** D-56: màu khí bay lượn quanh nhân vật (ảnh `khi/<màu>-xoay|vong.webp`); màu hạt linh quang. */
+export type KhiMau = 'do' | 'tim' | 'ngoc' | 'kim' | 'bang' | 'hoa';
+export const KHI_MAU: Record<KhiMau, string> = {
+  do: '#ff2a3a',
+  tim: '#a866ff',
+  ngoc: '#46e6b4',
+  kim: '#ffbe3c',
+  bang: '#78cdff',
+  hoa: '#ff7a28',
+};
+/** Bộ đồ có khí bay lượn không (bộ rẻ không có). */
+export function khiOf(id: OutfitId): KhiMau | undefined {
+  const o = OUTFITS.find((x) => x.id === id);
+  return o && 'khi' in o ? (o.khi as KhiMau) : undefined;
+}
 
 /** Bộ đồ chỉ có ảnh cho một giới (D-29) thì giới kia không mua/không mặc được. */
 export function outfitAvailable(id: OutfitId, gender: Gender): boolean {
