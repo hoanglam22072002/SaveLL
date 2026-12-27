@@ -6,7 +6,7 @@ import {parseRootKey, rootKeyName} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
 import type {BreakthroughResult, RootPillKind, RootPillResult} from './repository';
 import {createInitialMockSnapshot} from './mockData';
-import type {AppSnapshot, Repository} from './repository';
+import type {AppSnapshot, CpResult, Repository} from './repository';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {achievementDef, achievementRewardNames, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
@@ -15,6 +15,8 @@ import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from '.
 import {demoPlayers, rankPlayers, type BxhKind, type BxhResult} from './bangXepHang';
 import {vnDate} from './supabaseLogic';
 import {nguyenThanDef} from '../config/nguyenThan';
+import {cpFromRow, planCp, type CpAction} from './congPhap';
+import {cryptoRandom} from '../config/linhCan';
 import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, stateOf, TICH_TIEU_NOTE, vnDay} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, planBuyNguyenThan, planSpin, type NguyenThanOwned} from './nguyenThan';
 
@@ -382,6 +384,50 @@ export class MockRepository implements Repository {
       meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mở ${plan.rows.length} Bảo Hạp Pháp Bảo (demo)`, createdAt: iso}],
     };
     return {snapshot: cloneSnapshot(this.state), ids: plan.rows.map((r) => r.item_id)};
+  }
+
+  /** D-47: giống bản thật — cùng planCp, random crypto. */
+  async congPhapMock(a: CpAction): Promise<CpResult> {
+    const today = vnDay(Date.now());
+    const s = this.state;
+    const c = s.character;
+    const res = planCp(
+      {
+        books: s.congPhap ?? [],
+        today,
+        merit: c.meritPoints,
+        free: adminFlags().freeShop,
+        qiClass: c.qiClass,
+        qiGrade: c.qiGrade,
+        tichTieuToday: (s.tichTieu?.days ?? []).includes(today),
+        tuSoi: s.cpTuSoi ?? {},
+      },
+      a,
+      cryptoRandom,
+    );
+    if (!res.ok) throw new Error(res.error);
+    const p = res.plan;
+    const iso = new Date().toISOString();
+    const books = (s.congPhap ?? []).map((b) => {
+      const u = p.updates.find((x) => x.itemId === b.itemId);
+      return u ? {...b, ...u.meta.congPhap} : b;
+    });
+    books.push(...p.inserts.map((r) => cpFromRow({...r, obtained_at: iso})!));
+    const dm = p.merits.reduce((x, m) => x + m.delta, 0);
+    let ch = {...c, meritPoints: Math.max(0, c.meritPoints + dm)};
+    if (p.tuvi) {
+      const ri = balance.realms.findIndex((r) => r.key === c.realmKey);
+      const tuvi = Math.max(0, c.cultivationXp + p.tuvi);
+      ch = {...ch, cultivationXp: tuvi, subRealmName: realmInfo(tuvi, ri).subName};
+    }
+    this.state = {
+      ...s,
+      character: ch,
+      congPhap: books,
+      cpTuSoi: p.tuSoi ?? s.cpTuSoi,
+      meritLedger: dm ? [...s.meritLedger, {id: `merit-${Date.now()}`, delta: dm, reason: 'Công pháp (demo)', createdAt: iso}] : s.meritLedger,
+    };
+    return {snapshot: cloneSnapshot(this.state), ids: p.ids, note: p.note, ngoDaoOk: p.ngoDaoOk};
   }
 
   async equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot> {

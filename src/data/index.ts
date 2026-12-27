@@ -48,6 +48,7 @@ export const repository: Repository = {
   equipNguyenThanMock: (id) => current().equipNguyenThanMock(id),
   openPhapBaoBoxMock: (qty) => current().openPhapBaoBoxMock(qty),
   equipPhapBaoMock: (itemId) => current().equipPhapBaoMock(itemId),
+  congPhapMock: (a) => current().congPhapMock(a),
   setTichTieuEnabledMock: (e) => current().setTichTieuEnabledMock(e),
   tichTieuMock: (a) => current().tichTieuMock(a),
   buyBuaGiuChuoiMock: () => current().buyBuaGiuChuoiMock(),

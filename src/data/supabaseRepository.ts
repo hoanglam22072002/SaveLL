@@ -1,10 +1,11 @@
 import {nguyenThanDef} from '../config/nguyenThan';
+import {CP_TU_SOI_ID, planCp, type CpAction} from './congPhap';
 import {missingAchievementPhapBao, newRow as newPhapBaoRow, nguyenThanIdFromPhapTuong, PHAP_BAO_PREFIX, planOpenBox} from './phapBao';
 import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, type TichTieuCfg} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
-import type {AppSnapshot, BreakthroughResult, Repository, RootPillKind, RootPillResult} from './repository';
+import type {AppSnapshot, BreakthroughResult, CpResult, Repository, RootPillKind, RootPillResult} from './repository';
 import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLuyen';
 import {AVATAR_ITEM_ID, dbSubRealm, normalizedType, realmIndexOfKey, VIEN_MAN_PREFIX} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
@@ -303,6 +304,74 @@ export class SupabaseRepository implements Repository {
       if (on.error) fail('Đổi Pháp bảo', on.error);
     }
     return this.getSnapshot();
+  }
+
+  /** D-47: thao tác Công pháp — random crypto, LƯU trước khi giao diện chạy hiệu ứng (INV-04); tu vi ghi cultivation_events 'daily' (INV-06). */
+  async congPhapMock(a: CpAction): Promise<CpResult> {
+    const now = Date.now();
+    const iso = new Date(now).toISOString();
+    const rows = await this.requireCharacter(now);
+    const snap = buildSnapshot(rows, now);
+    const today = vnDate(now);
+    const ad = adminFlags();
+    const res = planCp(
+      {
+        books: snap.congPhap ?? [],
+        today,
+        merit: meritTotal(rows),
+        free: ad.enabled && ad.freeShop,
+        qiClass: snap.character.qiClass,
+        qiGrade: snap.character.qiGrade,
+        tichTieuToday: (snap.tichTieu?.days ?? []).includes(today),
+        tuSoi: snap.cpTuSoi ?? {},
+      },
+      a,
+      cryptoRandom,
+    );
+    if (!res.ok) throw new Error(res.error);
+    const p = res.plan;
+    const buy = p.merits.find((m) => m.reason === 'purchase');
+    if (buy) {
+      const l = await this.db.from('merit_ledger').insert({delta: buy.delta, reason: buy.reason, ref_id: buy.ref});
+      if (l.error) fail('Trừ điểm cống hiến', l.error);
+    }
+    if (p.inserts.length) {
+      const r = await this.db.from('inventory').insert(p.inserts);
+      if (r.error) {
+        if (buy) await this.db.from('merit_ledger').insert({delta: -buy.delta, reason: 'undo', ref_id: buy.ref});
+        fail('Lưu công pháp', r.error);
+      }
+    }
+    for (const u of p.updates) {
+      const r = await this.db.from('inventory').update({meta: u.meta}).eq('item_id', u.itemId);
+      if (r.error) fail('Lưu công pháp', r.error);
+    }
+    if (p.tuSoi) {
+      const has = rows.inventory.some((i) => i.item_id === CP_TU_SOI_ID);
+      const r = has
+        ? await this.db.from('inventory').update({meta: {tuSoi: p.tuSoi}}).eq('item_id', CP_TU_SOI_ID)
+        : await this.db.from('inventory').insert({item_id: CP_TU_SOI_ID, item_type: 'souvenir', equipped: false, meta: {tuSoi: p.tuSoi}});
+      if (r.error) fail('Lưu tự soi', r.error);
+    }
+    for (const m of p.merits.filter((x) => x.reason !== 'purchase')) {
+      const l = await this.db.from('merit_ledger').insert({delta: m.delta, reason: m.reason, ref_id: m.ref});
+      if (l.error) fail('Ghi điểm cống hiến', l.error);
+    }
+    if (p.tuvi !== 0) {
+      const c = rows.character!;
+      const before = Number(c.cultivation ?? 0);
+      const after = Math.max(0, before + p.tuvi);
+      if (after !== before) {
+        const e = await this.db.from('cultivation_events').insert({kind: 'daily', delta: after - before, at: iso});
+        if (e.error) fail('Ghi tu vi', e.error);
+        const u = await this.db
+          .from('characters')
+          .update({cultivation: after, sub_realm: dbSubRealm(realmInfo(after, realmIndexOfKey(c.realm)).subIndex), updated_at: iso})
+          .eq('user_id', c.user_id);
+        if (u.error) fail('Cập nhật tu vi', u.error);
+      }
+    }
+    return {snapshot: await this.getSnapshot(), ids: p.ids, note: p.note, ngoDaoOk: p.ngoDaoOk};
   }
 
   private async requireCharacter(now: number): Promise<DbRows> {

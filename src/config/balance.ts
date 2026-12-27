@@ -366,6 +366,45 @@ export const balance = {
       { id: 'pb-tu-bao-bon',           tier: 'thien', source: 'achievement', achievement: 'tich-tieu-nhat-nien' },
     ],
   },
+  /**
+   * D-47 (YT-13, Sponsor chốt 27/12/2026) — Công pháp: mỗi thói quen gắn vào một cuốn công pháp.
+   * Cấp và phẩm dùng cùng bảng với tư chất (spiritRoot.classes / grades), hệ số thưởng = hệ số cấp × hệ số phẩm.
+   * Thưởng mỗi cuốn tối đa 1 lần/ngày, tổng tu vi từ Công pháp mỗi ngày có trần (INV-02). CH tách khỏi linh thạch (INV-10).
+   */
+  congPhap: {
+    maxActive: 5,
+    nhapMon: { count: 3, capRates: { hoang: 0.985, huyen: 0.015 } },
+    phamRates: {
+      hoang: [0.40, 0.35, 0.20, 0.05],
+      huyen: [0.50, 0.30, 0.17, 0.03],
+      dia:   [0.55, 0.28, 0.14, 0.03],
+      thien: [0.60, 0.26, 0.12, 0.02],
+      than:  [0.65, 0.24, 0.10, 0.01],
+    },
+    tanThu: { price: 100, cap: 'hoang' },
+    tangKinh: { price: 3000, capRates: { hoang: 0.70, huyen: 0.24, dia: 0.055, thien: 0.005 } },
+    reward: { fullMerit: 4, miniMerit: 2, fullTuvi: 6, miniTuvi: 3, tuviMaxPerDay: 130 },
+    milestones: [
+      { days: 7,  merit: 20 },
+      { days: 21, merit: 50 },
+      { days: 44, merit: 100 },
+      { days: 66, merit: 300 },
+    ],
+    stages: [
+      { key: 'nhap-mon',   name: 'Nhập Môn',   fromDays: 0 },
+      { key: 'so-thanh',   name: 'Sơ Thành',   fromDays: 8 },
+      { key: 'tieu-thanh', name: 'Tiểu Thành', fromDays: 22 },
+      { key: 'dai-thanh',  name: 'Đại Thành',  fromDays: 45 },
+      { key: 'vien-man',   name: 'Viên Mãn',   fromDays: 66 },
+    ],
+    /** Viên Mãn cần đủ 66 ngày luyện VÀ tự chấm "đã tự nhiên" từ mức này (thang 1–5). */
+    vienManAuto: 4,
+    /** Ngộ đạo khi Viên Mãn: tỉ lệ = base × hệ số cấp tư chất × hệ số phẩm tư chất. */
+    ngoDao: { base: 0.02 },
+    /** Hỏa hầu (0–1): làm bản đầy đủ / bản 2 phút tăng (1−h)×rate, lỡ 1 ngày theo lịch nhân keep. */
+    hoaHau: { full: 0.045, mini: 0.03, missKeep: 0.97 },
+    nameMax: 40,
+  },
   /** D-27: toàn bộ pháp tướng (D-45: chỉ còn dùng để đổi pháp tướng cũ sang Nguyên Thần). source 'shop' = mua ở Tàng Bảo Các; 'achievement' = thưởng thành tựu đặc biệt. */
   phapTuong: [
     { id: 'pt-thanh-lien-kiem-tien',   name: 'Thanh Liên Kiếm Tiên',   chinese: '青莲剑仙', source: 'shop',        glow: '#7cc8ff' },

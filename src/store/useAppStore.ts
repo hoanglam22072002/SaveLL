@@ -1,3 +1,4 @@
+import type {CpAction} from '../data/congPhap';
 import {create} from 'zustand';
 import {repository, setSignedIn} from '../data';
 import {loadAdminConfig, saveAdminConfig, setAdminState, type AdminAction, type AdminConfig} from '../data/admin';
@@ -123,6 +124,8 @@ interface AppStoreState {
   equipNguyenThan: (id: string | null) => Promise<void>;
   /** D-45: mở Bảo Hạp Pháp Bảo (trả về mã các dòng vừa nhận để hiện kết quả); đeo / gỡ Pháp bảo. */
   openPhapBaoBox: (qty: number) => Promise<string[] | null>;
+  /** D-47: thao tác Công pháp; trả null nếu lỗi (đã báo toast). */
+  congPhap: (a: CpAction) => Promise<{ids: string[]; note: string | null; ngoDaoOk?: boolean} | null>;
   equipPhapBao: (itemId: string | null) => Promise<void>;
   chooseVienMan: (chosen: boolean) => Promise<void>;
   /** D-31: bật/tắt hiện mình trên bảng xếp hạng. */
@@ -543,6 +546,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       const r = await repository.openPhapBaoBoxMock(qty);
       set({snapshot: r.snapshot});
       return r.ids;
+    } catch (e) {
+      get().showToast(errText(e));
+      return null;
+    }
+  },
+  congPhap: async (a) => {
+    try {
+      const r = await repository.congPhapMock(a);
+      set({snapshot: r.snapshot});
+      if (r.note) get().showToast(r.note);
+      return {ids: r.ids, note: r.note, ngoDaoOk: r.ngoDaoOk};
     } catch (e) {
       get().showToast(errText(e));
       return null;

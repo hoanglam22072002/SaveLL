@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.37 — 27/12/2026
+> Phiên bản: 0.38 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -20,15 +20,15 @@
 
 ## 2. Bất biến — không được phá
 - INV-01 Tiền thật không bao giờ đi qua app. Không có trường nhập số tài khoản, mật khẩu hay OTP ngân hàng. Ảnh số dư chỉ lưu trên máy (IndexedDB), không tải lên server.
-- INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần. Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
-- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận) và hộp mù Pháp bảo (D-45, chỉ số lúc nhận). Không mua may mắn bằng tiền thật hay quảng cáo.
+- INV-02 Tu vi chỉ sinh từ số dư được giữ theo thời gian và từ việc hằng ngày có trần (D-47: luyện Công pháp mỗi cuốn tối đa 1 lần/ngày, tổng tối đa 130 tu vi/ngày). Không có hành động nào cho một lượng tu vi lớn ngay lập tức.
+- INV-03 Ngẫu nhiên chỉ có ở linh căn (Khai Linh, đan tư chất), huân chương, hộp mù đồ ngoại hình (D-21), tỉ lệ thành công đột phá (D-24), cảm ngộ Viên Mãn khi tới Đỉnh Phong (D-39) Nguyên Thần (D-40: vòng quay 1 lần, chỉ số lúc nhận) và hộp mù Pháp bảo (D-45, chỉ số lúc nhận), quay công pháp (D-47: nhập môn, phẩm tàn thư, hộp Tàng Kinh Các) và ngộ đạo khi Viên Mãn (D-47). Không mua may mắn bằng tiền thật hay quảng cáo.
 - INV-04 Kết quả random được lưu TRƯỚC khi chạy hiệu ứng; tải lại trang không random lại được. Random dùng crypto.getRandomValues.
 - INV-05 Rút viên mãn không bị phạt. Phạt rút tiền không bao giờ làm rớt đại cảnh giới. Ngoại lệ duy nhất (D-30): độ kiếp thất bại ở mức nặng nhất (Đạo cơ tổn hại) có thể rớt tối đa 1 đại cảnh giới; tỉ lệ các mức thất bại phải hiện cho người chơi trước khi độ kiếp.
 - INV-06 Mọi thay đổi tu vi đều có bản ghi nhật ký; tính lại từ nhật ký phải ra cùng kết quả.
 - INV-07 Mục tiêu % tính trên thu nhập thực nhận trong kỳ.
 - INV-08 Mọi bảng Supabase có cột user_id và bật RLS theo user_id = auth.uid().
 - INV-09 Chi phí 0đ. Không nhập thẻ thanh toán vào Vercel hay Supabase.
-- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40; D-45 gộp cả pháp tướng; không có kỹ năng giảm phạt), hộp mù Pháp bảo (D-45; chỉ số chỉ hiển thị, không đổi tu vi), Bùa Giữ Chuỗi Tích Tiểu (D-42, chỉ giữ chuỗi Tích Tiểu, không phải lượt miễn phạt rút tiền); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
+- INV-10 Điểm cống hiến (CH) tách hẳn khỏi linh thạch (= tiền tiết kiệm) và tu vi, không đổi qua lại được. Ngoại lệ Sponsor chốt (D-47): tàn thư và hộp công pháp mua bằng CH; cuốn phẩm cao nhân thưởng tu vi khi luyện thói quen, vẫn trong trần INV-02 và chỉ khi người chơi tự làm thói quen. CH mua đồ trang trí (khung, vật lưu niệm, ngoại trang, thú cưng, hộp mù đồ ngoại hình — D-21) và đan dược (D-24: đan đột phá, Hộ Mạch, Tiến Phẩm, Tẩy Tủy), Nguyên Thần bán ở bộ sưu tập (D-40; D-45 gộp cả pháp tướng; không có kỹ năng giảm phạt), hộp mù Pháp bảo (D-45; chỉ số chỉ hiển thị, không đổi tu vi), Bùa Giữ Chuỗi Tích Tiểu (D-42, chỉ giữ chuỗi Tích Tiểu, không phải lượt miễn phạt rút tiền); không mua được tu vi trực tiếp, buff tốc độ, hộp mù huân chương hay lượt miễn phạt; không bao giờ đổi được bằng tiền thật hay quảng cáo. Linh thạch không bao giờ bị tiêu trong game.
 
 ## 3. Quy tắc kỹ thuật
 - Stack (đồng bộ với SIU Chinese): Vite + React 19 + TypeScript + Tailwind v4 + Zustand + Supabase (Auth + Postgres); test bằng Vitest. Deploy trên Vercel Hobby.
@@ -284,3 +284,21 @@ Quy tắc khi dùng nhiều AI:
   - Màn mở Bảo Hạp: tầng 3 vòng nổ, tầng 4+ chớp màu toàn màn hình, tầng 5 thêm tia sáng lớn sau vật phẩm. Tắt hết chuyển động khi máy bật "giảm chuyển động".
 - Ảnh Linh Thú bị mất hình do xóa nền theo màu tối: tách lại 12 ảnh từ ảnh gốc 512px của SIU bằng mô hình tách nền (isnet) — Lưu Quang Điệp, Hắc Thủy Miêu, Bạch Kiếp Thần Hổ (2), Chu Tước Niết Bàn (2), Huyền Vũ Trấn Giới (6). Riêng Thần Thú có nền tinh vân thì giữ trọn thân ở giữa, hào quang mờ dần ra mép tròn.
 - Rà UI/UX theo đủ checklist của ui-ux-pro-max (pre-delivery), impeccable (craft floor, polish, animate) và unslop (signs): thay emoji làm icon (thẻ danh mục Tàng Bảo Các dùng icon nét, 🪙 thay bằng icon CH thật, ☯️ thay bằng Thái Cực SVG, ✓ thay bằng icon); nút Đột phá bỏ nhấp nháy và dải cam-hồng-tím, dùng vàng kim + vệt sáng quét (một khoảnh khắc có chủ đích); ô Túi đồ bỏ phóng to khi rê, thêm phản hồi khi chạm; công tắc trượt bằng transform; bỏ nhãn in hoa giãn chữ ở Tàng Bảo Các và Bảo Hạp; bỏ dấu "!" ở nút và băng rôn; dòng chỉ số không còn ngắt giữa chữ. Giữ phong cách tu tiên ở đầu trang và huy hiệu (chủ đích của sản phẩm).
+
+### 6aa. Công pháp — tu luyện thói quen, tiết kiệm là một phần (D-47, Sponsor chốt 27/12/2026, YT-13)
+- Tab "Nhiệm vụ" đổi thành **Công pháp**. Khung phương pháp: Atomic Habits (4 quy luật), kế hoạch "Sau khi… ta sẽ…" (implementation intention), bản 2 phút, "không lỡ hai lần", lộ trình 66 ngày (Lally 2010). Lộ trình đầy đủ ở tab "Lộ trình Thói quen" của bộ tài liệu BA.
+- Mỗi thói quen gắn vào một **cuốn công pháp**. Cuốn có cấp và phẩm như tư chất (Hoàng / Huyền / Địa / Thiên / Thần × Hạ / Trung / Thượng / Cực). Tối đa 5 cuốn luyện cùng lúc. Tích Tiểu là một Công pháp (ghi nhận được sau khi đã Tích Tiểu hôm nay).
+  - Nhập môn: tặng 3 cuốn, mỗi cuốn Hoàng 98,5% / Huyền 1,5%, tên ghép ngẫu nhiên kiểu tu tiên. Nhận 1 lần.
+  - Tàn thư ở Tàng Bảo Các → Công Pháp: 100 CH, luôn Hoàng cấp (phẩm quay), người chơi tự đặt tên công pháp và tự ghi thói quen khi ngộ.
+  - Hộp công pháp Tàng Kinh Các: 3.000 CH; Hoàng 70%, Huyền 24%, Địa 5,5%, Thiên 0,5%; Thần không bán.
+  - Mở thêm thói quen (ngoài Tích Tiểu) chỉ khi các thói quen đang luyện đều đã tới Tiểu Thành (22 ngày luyện) — tránh ôm đồm.
+- Luyện 1 chạm mỗi ngày theo lịch: bản 2 phút (CH 2, tu vi 3) hoặc bản đầy đủ (CH 4, tu vi 6), nhân hệ số cấp × phẩm của cuốn (giống tư chất); mỗi cuốn tối đa 1 lần/ngày, tổng tu vi từ Công pháp tối đa 130/ngày (INV-02). Nâng từ bản 2 phút lên đầy đủ chỉ cộng phần chênh; hủy trong ngày trả lại đúng số đã thưởng. Mốc 7 / 21 / 44 / 66 ngày luyện: +20 / 50 / 100 / 300 CH (1 lần).
+- Chặng theo số ngày đã luyện: Nhập Môn (0–7), Sơ Thành (8–21), Tiểu Thành (22–44), Đại Thành (45–65), Viên Mãn (từ 66 VÀ tự chấm "đã tự nhiên" từ 4/5, hỏi từ ngày 45).
+- Viên Mãn → 1 lượt **ngộ đạo**: tỉ lệ 2% × hệ số cấp tư chất × hệ số phẩm tư chất. Thành công: cuốn mới cao hơn 1 cấp (Thần chỉ có từ ngộ đạo), người chơi tự đặt tên, thói quen tự chuyển tu sang. Trượt: không quay lại.
+- Chuyển tu: chuyển thói quen sang cuốn khác chưa luyện, giữ nguyên chuỗi ngày, Hỏa hầu, nhật ký. Bỏ thói quen: xóa nhật ký, cuốn về Tàng Kinh.
+- Thống kê: chuỗi ngày theo luật "không lỡ hai lần" (lỡ 1 ngày theo lịch giữ chuỗi, tính 1 lần cứu chuỗi; lỡ 2 ngày liền đứt), dài nhất, tỉ lệ 7 / 30 / 90 ngày, Hỏa hầu 0–100 (tăng nhanh lúc đầu rồi bão hòa quanh 66 ngày, lỡ ngày giảm nhẹ), lịch nhiệt 12 tuần; tổng thể: hoàn thành 7 ngày, tổng ngày luyện, vững nhất / cần chú ý, biểu đồ số dư linh thạch.
+- Tự soi tuần (3 câu) lưu theo thứ Hai đầu tuần. Nhắc nhở: xuất lịch .ics (lặp theo ngày luyện, có báo thức) để nhập vào lịch điện thoại — 0đ, không cần máy chủ. Web Push chưa làm (cần máy chủ gửi).
+- Lưu không cần migration: cuốn = dòng inventory `cong-phap-<8 ký tự>` (item_type 'souvenir', meta.congPhap gồm thói quen và nhật ký), tự soi ở dòng ẩn `cp-tu-soi`; CH ghi merit_ledger (reason 'mission' / 'undo' / 'purchase', ref `cp:<mã cuốn>:<ngày>`), tu vi ghi cultivation_events kind 'daily' (INV-06). Random crypto, lưu trước khi hiện (INV-04).
+- 5 nhiệm vụ cố định cũ thành thư viện mẫu (cùng Đọc sách, Học từ vựng, Vận động); dữ liệu bảng daily_missions giữ nguyên, không xóa. Thưởng nhiệm vụ ngày / chuỗi 7 ngày cũ không còn phát (thay bằng thưởng Công pháp và mốc).
+- Chưa làm: Đồng tu (giai đoạn 5, chờ YT-09 kết bạn), bỏ thói quen xấu (Sponsor để sau), danh hiệu và khung khi Viên Mãn (đang thưởng CH mốc 66 ngày).
+- Số liệu ở `balance.congPhap`; tên và thư viện mẫu ở `config/congPhap.ts`; logic `data/congPhap.ts` (+13 test).

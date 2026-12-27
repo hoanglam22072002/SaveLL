@@ -10,7 +10,7 @@ import {CanhGioiScreen} from './screens/CanhGioiScreen';
 import {DongPhuScreen} from './screens/DongPhuScreen';
 import {HoSoScreen} from './screens/HoSoScreen';
 import {KhaiLinhScreen} from './screens/KhaiLinhScreen';
-import {NhiemVuScreen} from './screens/NhiemVuScreen';
+import {CongPhapScreen} from './screens/CongPhapScreen';
 import {TangBaoCacScreen} from './screens/TangBaoCacScreen';
 import {DemoDrawer} from './screens/demo/DemoDrawer';
 import {IncomeReceiveModal} from './screens/demo/IncomeReceiveModal';
@@ -25,7 +25,7 @@ import {useAppStore, type MainTab} from './store/useAppStore';
 
 const TAB_TITLES: Record<MainTab, string> = {
   'dong-phu': 'Động phủ',
-  'nhiem-vu': 'Nhiệm vụ',
+  'nhiem-vu': 'Công pháp',
   'canh-gioi': 'Đột phá',
   'thanh-tuu': 'Thành tựu',
   'tang-bao-cac': 'Tàng Bảo Các',
@@ -101,7 +101,7 @@ export default function App() {
           ) : (
             <>
               {activeTab === 'dong-phu' && <DongPhuScreen />}
-              {activeTab === 'nhiem-vu' && <NhiemVuScreen />}
+              {activeTab === 'nhiem-vu' && <CongPhapScreen />}
               {activeTab === 'canh-gioi' && (
                 <>
                   {/* D-34: Đột phá là màn phụ của Động phủ */}

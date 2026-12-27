@@ -5,7 +5,7 @@ export type {SpiritRootKey, QiClass, QiGrade} from '../config/linhCan';
 import type {QiClass, QiGrade, SpiritRootKey} from '../config/linhCan';
 export type ElementName = (typeof balance.elements)[number];
 export type MedalRarityKey = (typeof balance.medal.rarities)[number]['key'];
-export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit' | 'pill' | 'phap-tuong' | 'phap-bao';
+export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'background' | 'outfit' | 'pill' | 'phap-tuong' | 'phap-bao' | 'cong-phap';
 /** Loại đồ trong túi (bảng inventory.item_type). Hộp mù khi mua ra luôn 'gear' hoặc 'pet'. */
 export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear' | 'pill' | 'phap-tuong';
 export type GearSlot =

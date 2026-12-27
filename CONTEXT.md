@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zi. D-47 — Công pháp: tu luyện thói quen, tiết kiệm là một phần (27/12/2026)
+- Sponsor chốt YT-13 (18:02–18:34): kết hợp tiết kiệm với tạo thói quen + thống kê; nhập môn 3 cuốn quay ngẫu nhiên (tối đa Huyền, rất khó); tàn thư 100 CH luôn Hoàng, tự đặt tên; hộp Tàng Kinh Các bằng CH; Viên Mãn có cơ hội ngộ đạo ra cuốn cao hơn + tự đặt tên (tư chất cao tăng tỉ lệ); chuyển tu giữ chuỗi; thưởng CH + tu vi có trần; 5 nhiệm vụ cũ thành thư viện mẫu; tối đa 5 Công pháp; bỏ thói quen xấu để sau. "Bắt đầu triển khai làm đi, thực hiện toàn bộ."
+- Code: `config/congPhap.ts`, `data/congPhap.ts` (+test 13), `components/CongPhap.tsx`, `screens/CongPhapScreen.tsx` (thay NhiemVuScreen ở tab 'nhiem-vu'), repository `congPhapMock(CpAction)`, store `congPhap`, Tàng Bảo Các danh mục "Công Pháp", thẻ Động phủ "Công pháp hôm nay". Không migration. 165/165 test.
+- Chi tiết: PROJECT_RULES.md mục 6aa. Lộ trình: tab "Lộ trình Thói quen" của bộ tài liệu BA.
+
 ## 0zh. D-46 — hiệu ứng theo bậc, sửa ảnh Linh Thú, rà UI/UX bằng skill (27/12/2026)
 - Sponsor yêu cầu 27/12 17:44: hiệu ứng khác biệt đẹp mắt giữa các bậc Nguyên Thần và Pháp bảo; làm lại ảnh Linh Thú mất hình do xóa nền; rà UI/UX bằng các skill mới.
 - Code: `components/BacFx.tsx` (BacSau, BacTruoc, BacBung, bacFrame, toRung), `components/ThaiCuc.tsx`, CSS `.bac-*`, `.pb-vong`, `.dp-nt-r*`, `.dp-q-r*`; sửa NguyenThanCard, PhapBao, HoSoScreen, DongPhuHero, CharacterCard, TangBaoCacScreen, TuiDoPanel, TichTieuCard, NhiemVu, KhaiLinh, AdminPanel, BangXepHang, baoCac.ts. 12 ảnh `public/assets/ngoai-hinh/linh-thu/`. 152/152 test.

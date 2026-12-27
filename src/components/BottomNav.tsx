@@ -1,10 +1,10 @@
-import {Mountain, ScrollText, Store, UserRound} from 'lucide-react';
+import {BookOpen, Mountain, Store, UserRound} from 'lucide-react';
 import {claimableCount} from '../data/thanhTuu';
 import {useAppStore, type MainTab} from '../store/useAppStore';
 
 const TABS: {id: MainTab; label: string; icon: typeof Mountain}[] = [
   {id: 'dong-phu', label: 'Động phủ', icon: Mountain},
-  {id: 'nhiem-vu', label: 'Nhiệm vụ', icon: ScrollText},
+  {id: 'nhiem-vu', label: 'Công pháp', icon: BookOpen},
   {id: 'tang-bao-cac', label: 'Bảo các', icon: Store},
   {id: 'ho-so', label: 'Hồ sơ', icon: UserRound},
 ];

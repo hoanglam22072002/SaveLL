@@ -1,5 +1,5 @@
 import {isStackable} from '../data/shopLogic';
-import {Amphora, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Swords, X, type LucideIcon} from 'lucide-react';
+import {Amphora, BookOpen, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Swords, X, type LucideIcon} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
 import {PhapBaoShop} from '../components/PhapBao';
+import {CongPhapShop} from '../components/CongPhap';
 import {DEFAULT_GENDER, ITEM_ICONS, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
@@ -45,6 +46,7 @@ const CATEGORY_ICON: Partial<Record<ShopItemType, LucideIcon>> = {
   outfit: Shirt,
   souvenir: Amphora,
   'phap-bao': Gem,
+  'cong-phap': BookOpen,
 };
 const CH = <img src={ITEM_ICONS.diemCongHien} alt="" className="inline-block h-[1.1em] w-[1.1em] object-contain align-[-0.18em]" />;
 
@@ -58,6 +60,7 @@ const CATEGORY_BADGE: Record<ShopItemType, string> = {
   souvenir: 'LƯU NIỆM',
   'phap-tuong': 'PHÁP TƯỚNG',
   'phap-bao': 'PHÁP BẢO',
+  'cong-phap': 'CÔNG PHÁP',
 };
 
 function lockReason(item: ShopItem, realmKey: string, fullDay7: number): string | null {
@@ -320,9 +323,10 @@ export function TangBaoCacScreen() {
 
       {/* D-45: Pháp bảo — Bảo Hạp (hộp mù) + danh sách trong hộp */}
       {category === 'phap-bao' && <PhapBaoShop />}
+      {category === 'cong-phap' && <CongPhapShop />}
 
       {/* D-34: lưới 2 cột — bấm một món để xem chi tiết và đổi */}
-      <div className={`grid grid-cols-2 gap-3 ${category === 'phap-bao' ? 'hidden' : ''}`}>
+      <div className={`grid grid-cols-2 gap-3 ${category === 'phap-bao' || category === 'cong-phap' ? 'hidden' : ''}`}>
         {items.map((item) => {
           const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
           const blind = isGearBox(item.id) || isEgg(item.id);

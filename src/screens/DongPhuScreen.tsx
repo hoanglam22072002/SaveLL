@@ -8,6 +8,8 @@ import {formatNumber, formatPercent, formatVnd} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {NguyenThanBanner} from './canhGioi/NguyenThanBanner';
 import {TichTieuCard} from '../components/TichTieuCard';
+import {activeBooks, scheduled} from '../data/congPhap';
+import {vnDay} from '../data/tichTieu';
 
 /**
  * D-34/D-35 — Động phủ gọn: cảnh tu luyện, thẻ nhân vật gọn (có nút Đột phá),
@@ -23,9 +25,12 @@ export function DongPhuScreen() {
 
   if (!snapshot) return null;
 
-  const {character, currentBalance, goal, missions, idleArray} = snapshot;
-  const completedMissions = missions.filter((m) => m.completed).length;
-  const totalMissions = missions.length;
+  const {character, currentBalance, goal, idleArray} = snapshot;
+  // D-47: thẻ "Công pháp hôm nay" thay thẻ Nhiệm vụ ngày.
+  const cpToday = vnDay(Date.now());
+  const cpActive = activeBooks(snapshot.congPhap ?? []).filter((b) => scheduled(b.thoiQuen!, cpToday));
+  const completedMissions = cpActive.filter((b) => b.thoiQuen!.log[cpToday]).length;
+  const totalMissions = cpActive.length;
 
   const status = breakthroughStatus(snapshot);
   const canGo = status ? canBreak(status, adminSkip) : false;
@@ -100,7 +105,7 @@ export function DongPhuScreen() {
       {/* D-42: Tích Tiểu mỗi ngày (tùy chọn) */}
       <TichTieuCard />
 
-      {/* Nhiệm vụ ngày (bấm để sang tab Nhiệm vụ) */}
+      {/* D-47: Công pháp hôm nay (bấm để sang tab Công pháp) */}
       <button
         type="button"
         onClick={() => setActiveTab('nhiem-vu')}
@@ -108,7 +113,7 @@ export function DongPhuScreen() {
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#F3EEE3]">Nhiệm vụ ngày</span>
+            <span className="font-medium text-[#F3EEE3]">{totalMissions ? 'Công pháp hôm nay' : 'Công pháp — nhận và luyện thói quen'}</span>
             <span className="tabular-nums font-semibold text-[#D9A441]">
               {completedMissions}/{totalMissions}
             </span>

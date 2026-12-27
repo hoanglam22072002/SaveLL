@@ -3,6 +3,7 @@ import type {BxhKind, BxhResult} from './bangXepHang';
 import type {AchievementHistory} from './thanhTuu';
 import type {NguyenThanOwned} from './nguyenThan';
 import type {PhapBaoOwned} from './phapBao';
+import type {CongPhap, CpAction, TuSoi} from './congPhap';
 import type {TichTieuState} from './tichTieu';
 import type {
   BalanceRecord,
@@ -76,10 +77,20 @@ export interface AppSnapshot {
   phapBao?: PhapBaoOwned[];
   /** D-42: Tích Tiểu mỗi ngày (cấu hình + các ngày đã Tích Tiểu). */
   tichTieu?: TichTieuState;
+  /** D-47: các cuốn công pháp (thói quen + nhật ký luyện nằm trong cuốn đang luyện) và tự soi theo tuần. */
+  congPhap?: CongPhap[];
+  cpTuSoi?: TuSoi;
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
   equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */
   achievementHistory?: AchievementHistory;
+}
+
+export interface CpResult {
+  snapshot: AppSnapshot;
+  ids: string[];
+  note: string | null;
+  ngoDaoOk?: boolean;
 }
 
 export interface WithdrawResult {
@@ -156,6 +167,8 @@ export interface Repository {
   /** D-45: mở Bảo Hạp Pháp Bảo (random crypto, lưu trước khi trả về — INV-04); đeo / gỡ pháp bảo (theo itemId). */
   openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}>;
   equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot>;
+  /** D-47: mọi thao tác Công pháp (nhập môn, mua, lĩnh ngộ, luyện, chuyển tu, ngộ đạo…); random crypto, lưu trước khi trả về (INV-04). */
+  congPhapMock(a: CpAction): Promise<CpResult>;
   /** D-42: bật/tắt Tích Tiểu, Tích Tiểu hôm nay (cộng số dư + CH nhiệm vụ), mua Bùa Giữ Chuỗi. */
   setTichTieuEnabledMock(enabled: boolean): Promise<AppSnapshot>;
   tichTieuMock(amount: number): Promise<AppSnapshot>;

@@ -14,6 +14,7 @@ const BASE = '/assets/ngoai-hinh';
 export const SHOP_HEADER_IMAGE = `${BASE}/bao-cac/tang-bao-cac.webp`;
 
 export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
+  {id: 'cong-phap', label: 'Công Pháp'},
   {id: 'pill', label: 'Đan Dược'},
   {id: 'gear-box', label: 'Trang Bị'},
   {id: 'egg', label: 'Trứng Linh Thú'},
