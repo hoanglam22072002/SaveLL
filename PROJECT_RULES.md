@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.51 — 28/12/2026
+> Phiên bản: 0.52 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -387,3 +387,9 @@ Quy tắc khi dùng nhiều AI:
   - Phật Tử giữ Phật quang; Xích Diễm tàn lửa; Băng Ngọc hạt tuyết; Long Hoàng và Huyết Sát giữ khí xoắn (long khí vàng / sát khí đỏ).
   - Bộ có bản nam / nữ khác binh khí khai báo `fx.nu` (Lôi Đình); `fxOf(id, gender)`.
 - **Chỉnh D-56d (Sponsor yêu cầu 28/12/2026):** kiếm ý không quay vòng nữa mà là các thanh kiếm khí **lơ lửng rải quanh người, bay loạn nhẹ** (mỗi thanh nghiêng một kiểu, chao lên xuống lệch nhịp nhau); thương ý không phun lên nữa mà **hiện ra to nhỏ khác nhau rồi tan** tại chỗ. Thêm **hỏa diễm** (ngọn lửa bập bùng dưới chân, ảnh `khi/lua.webp`) cho Xích Diễm và **băng tinh** (tinh thể băng lơ lửng, ảnh `khi/bang-tinh.webp`) cho Băng Ngọc — vẽ bằng Gemini. Kiếm, băng tinh, thương khí, lửa dùng chung lớp "rải quanh người" (`.rai`, vị trí khai báo trong `KhiBayLuon.tsx`; bên trái tránh khoảng giữa thân vì Pháp bảo bay ở đó).
+- **Chỉnh D-56e (Sponsor yêu cầu 28/12/2026 — "kiếm, thương, lửa, băng xấu quá, làm lại hiệu ứng khác"):** bỏ kiểu vật rời rạc rải quanh người của D-56c/d, thay bằng **hào quang sau lưng** (cùng kiểu Phật quang Sponsor đã ưng), ảnh vẽ bằng Gemini `khi/hq-*.webp`:
+  - Kiếm (Kiếm Tiên băng, Thanh Long ngọc, Lôi Đình nữ tím): **kiếm trận** — vòng 12 kiếm khí xòe như nan quạt, có vòng phù văn, xoay rất chậm.
+  - Thương (Lôi Đình nam): **thương ý** — tia thương khí tỏa ra, hiện to nhỏ theo nhịp.
+  - Lửa (Xích Diễm): **vòng lửa phượng hoàng**, bập bùng; giữ tàn lửa bay lên.
+  - Băng (Băng Ngọc): **vòng băng tinh như hoa tuyết**, xoay ngược chậm; giữ hạt tuyết.
+  - Hào quang và mọi lớp khí nằm **dưới Nguyên Thần** (Nguyên Thần hòa trộn sáng nên vẫn hiện rõ) và dưới hiệu ứng tư chất. Ảnh `kiem-*`, `thuong-*`, `lua.webp`, `bang-tinh.webp` của D-56c/d không còn dùng (để lại trong repo, xóa sau cũng được).

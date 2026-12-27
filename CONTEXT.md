@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zv. D-56e — Hào quang theo binh khí (28/12/2026)
+- Kiếm trận (kiếm), thương ý tỏa tia (thương), vòng lửa phượng hoàng (lửa), vòng băng tinh (băng) sau lưng, thay vật bay rời rạc; lớp hiệu ứng nằm dưới Nguyên Thần và tư chất. Chi tiết PROJECT_RULES.md mục 6aj (chỉnh D-56e).
+
 ## 0zu. D-56d — Kiếm bay loạn, thương khí hiện ẩn, hỏa diễm, băng tinh (28/12/2026)
 - Kiếm ý rải quanh người bay loạn nhẹ (không quay vòng), thương ý hiện to nhỏ rồi tan, Xích Diễm có lửa dưới chân, Băng Ngọc có băng tinh lơ lửng. Chi tiết PROJECT_RULES.md mục 6aj (chỉnh D-56d).
 

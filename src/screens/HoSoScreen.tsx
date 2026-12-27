@@ -331,6 +331,7 @@ export function HoSoScreen() {
               {/* D-24: nhân vật đứng toàn thân ở giữa (như SIU), ảnh đại diện dời lên góc trên phải */}
               <div className="relative flex min-w-0 flex-1 items-end justify-center">
                 <span aria-hidden="true" className="ho-so-hao-quang" style={{'--aura': tierColor(character.qiClass)} as CSSProperties} />
+                <KhiBayLuon outfit={standingOutfit} gender={standingGender} lop="sau" className="khi-hs" />
                 {ntDung && (
                   <img
                     src={nguyenThanImage(ntDung.id)}
@@ -339,7 +340,6 @@ export function HoSoScreen() {
                     className="phap-tuong-xem ho-so-nt pointer-events-none absolute bottom-10 left-1/2 h-[380px] w-auto max-w-none -translate-x-1/2"
                   />
                 )}
-                <KhiBayLuon outfit={standingOutfit} gender={standingGender} lop="sau" className="khi-hs" />
                 <img
                   src={outfitImage(standingOutfit, standingGender)}
                   alt={`${character.daoName} toàn thân`}

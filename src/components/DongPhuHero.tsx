@@ -115,6 +115,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
         <div className="relative" style={{'--aura': tierColor(character.qiClass)} as CSSProperties}>
           {/* D-24: Pháp tướng — từ Trúc Cơ trở lên, bóng hư ảnh khổng lồ của chính nhân vật hiện sau lưng, càng lên cao càng rõ */}
           {/* D-27: pháp tướng mua / nhận từ thành tựu thay cho pháp tướng mặc định theo cảnh giới */}
+          {/* D-56b/e: hiệu ứng ngoại trang nằm dưới Nguyên Thần (hòa trộn sáng) và hiệu ứng tư chất, không che chúng */}
+          <KhiBayLuon outfit={outfitId} gender={gender} lop="sau" className="khi-dp" />
           {ptRieng && (
             <>
               <span aria-hidden="true" className={`phap-tuong-quang ${ptRieng.rung >= 3 ? `dp-q-r${ptRieng.rung}` : ''}`} style={{['--pt-glow' as string]: ptRieng.glow}} />
@@ -132,8 +134,6 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           )}
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
           {/* D-32 (chỉnh 22/12): có pháp tướng thì khí tràng thu gọn quanh người, pháp tướng lùi lên cao làm nền (không đè nhau) */}
-          {/* D-56b: hiệu ứng ngoại trang nằm dưới hiệu ứng tư chất để tư chất và Nguyên Thần vẫn nổi rõ */}
-          <KhiBayLuon outfit={outfitId} gender={gender} lop="sau" className="khi-dp" />
           <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
           {pbDef && (
             <div
