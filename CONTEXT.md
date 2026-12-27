@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0ze. Supabase production: đã chạy migration D-31 và D-42 (27/12/2026)
+- Claude chạy trong SQL Editor (Sponsor đồng ý, đăng nhập sẵn trong trình duyệt của app Claude): `20261222120000_bang_xep_hang.sql` rồi `20261225090000_tich_tieu.sql`. Kiểm tra: Bảng xếp hạng trả 2 người chơi; hàm đã lọc 'tich-tieu'; anon không gọi được, authenticated gọi được.
+- Sao lưu trước khi chạy: bảng `sao_luu.truoc_migration_20261227` (schema riêng, đã revoke anon/authenticated, bật RLS) chứa JSON của cả 16 bảng public. Không tải được file JSON về máy vì hộp thoại lưu file cần người bấm.
+- Redirect URLs đã có `https://tich-tieu-thanh-tien.vercel.app/**` và tên miền lam-hoang-s-projects; Site URL là `https://tich-tieu-thanh-tien-lam-hoang-s-projects.vercel.app/`. Code `redirectUrl()` đổi thành `origin + '/'` để khớp mẫu `/**` (không đổi cài đặt Supabase).
+
 ## 0zd. D-43 — màn bắt đầu có logo SIU, châm ngôn; đăng nhập/đăng ký hợp lý hơn (25/12/2026, 08:00)
 - Luật ở PROJECT_RULES 6x. D-43b: trước màn logo có màn lời dẫn hiện chữ từng dòng (7 dòng, chạm để nhanh, Bỏ qua). Màn bắt đầu mới (logo SIU, 9 châm ngôn đổi 7 giây, 3 cam kết) → một màn 2 tab Đăng nhập/Đăng ký (nhớ email cuối, hiện/ẩn mật khẩu, nhập lại mật khẩu) → Kiểm tra hộp thư (gửi lại sau 60 giây) / Quên mật khẩu → Đặt mật khẩu mới.
 - Đã cài 5 skill giao diện (unslop, logo-design, pixelfx, impeccable, ui-ux-pro-max) vào `.claude/skills/` (không lên git, nguồn và chỗ đã gỡ ở `.claude/skills/NGUON_GOC.md`); đã dùng để rà màn bắt đầu: chữ ≥ 12px, nút chạm 44px, tên app ngắt dòng cân.

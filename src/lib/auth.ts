@@ -82,7 +82,8 @@ export async function signUp(email: string, password: string): Promise<SignUpRes
 }
 
 function redirectUrl(): string | undefined {
-  return typeof window !== 'undefined' ? window.location.origin : undefined;
+  // Thêm '/' cuối để khớp mẫu 'https://<app>.vercel.app/**' trong Redirect URLs của Supabase (không khớp thì Supabase quay về Site URL là tên miền khác).
+  return typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
 }
 
 /** D-43: gửi email đặt lại mật khẩu; bấm link trong email sẽ mở app ở chế độ đặt mật khẩu mới. */
