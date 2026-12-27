@@ -1,34 +1,45 @@
 import type {CSSProperties} from 'react';
-import {KHI_MAU, khiOf, type OutfitId} from '../config/ngoaiHinh';
+import {KHI_MAU, fxOf, type OutfitId} from '../config/ngoaiHinh';
 
 const BASE = '/assets/ngoai-hinh/khi';
-const HAT = [0, 1, 2, 3, 4, 5];
 
 /**
- * D-56: khí bay lượn quanh nhân vật mặc ngoại trang cao cấp.
- * Ảnh khí vẽ bằng Gemini (nền tách trong suốt, nhuộm màu theo bộ): lớp "xoay" (cột khí xoắn) và "vòng" (dải khí ôm quanh người).
- * lop="sau" đặt TRƯỚC ảnh nhân vật (nằm sau lưng); lop="truoc" đặt SAU ảnh nhân vật — chỉ hiện nửa dưới của vòng khí,
- * như dải khí vòng ra phía trước. Bộ đồ không có khí thì không vẽ gì. Chỉ để ngắm (INV-02, INV-10).
+ * D-56b: hiệu ứng ngoại trang theo phẩm cấp bộ đồ (bộ rẻ không có gì; bộ càng cao càng nhiều lớp, nhưng vẫn nhẹ).
+ * Các lớp: quang (quầng sáng mờ sau người), phat (Phật quang tỏa sau đầu), hat (hạt bay lên), vong (dải khí ôm quanh),
+ * xoay (cột khí xoắn). lop="sau" đặt TRƯỚC hiệu ứng tư chất / ảnh nhân vật để tư chất và Nguyên Thần vẫn nổi rõ;
+ * lop="truoc" (chỉ bộ có "xoay") là nửa dưới dải khí vòng ra trước người, rất mờ. Chỉ để ngắm (INV-02, INV-10).
  */
 export function KhiBayLuon({outfit, lop, className = ''}: {outfit: OutfitId; lop: 'sau' | 'truoc'; className?: string}) {
-  const khi = khiOf(outfit);
-  if (!khi) return null;
-  const style = {'--khi-c': KHI_MAU[khi]} as CSSProperties;
+  const fx = fxOf(outfit);
+  if (!fx) return null;
+  const has = (k: (typeof fx.lop)[number]) => fx.lop.includes(k);
+  const style = {'--khi-c': KHI_MAU[fx.mau]} as CSSProperties;
   if (lop === 'truoc') {
+    if (!has('xoay')) return null;
     return (
       <span aria-hidden="true" className={`khi-bl khi-bl-truoc ${className}`} style={style}>
-        <img src={`${BASE}/${khi}-vong.webp`} alt="" className="khi-bl-vong" draggable={false} />
+        <img src={`${BASE}/${fx.mau}-vong.webp`} alt="" className="khi-bl-vong" draggable={false} />
       </span>
     );
   }
+  const soHat = has('xoay') ? 5 : has('vong') ? 4 : 3;
   return (
-    <span aria-hidden="true" className={`khi-bl ${className}`} style={style}>
-      <img src={`${BASE}/${khi}-xoay.webp`} alt="" className="khi-bl-xoay" draggable={false} />
-      <img src={`${BASE}/${khi}-xoay.webp`} alt="" className="khi-bl-xoay khi-bl-xoay-2" draggable={false} />
-      <img src={`${BASE}/${khi}-vong.webp`} alt="" className="khi-bl-vong" draggable={false} />
-      {HAT.map((i) => (
-        <i key={i} className="khi-bl-hat" style={{'--i': i} as CSSProperties} />
-      ))}
-    </span>
+    <>
+      {has('phat') && <span aria-hidden="true" className={`khi-phat ${className}`} style={style} />}
+      <span aria-hidden="true" className={`khi-bl ${className}`} style={style}>
+        {has('quang') && <span className="khi-bl-quang" />}
+        {has('xoay') && (
+          <>
+            <img src={`${BASE}/${fx.mau}-xoay.webp`} alt="" className="khi-bl-xoay" draggable={false} />
+            <img src={`${BASE}/${fx.mau}-xoay.webp`} alt="" className="khi-bl-xoay khi-bl-xoay-2" draggable={false} />
+          </>
+        )}
+        {has('vong') && <img src={`${BASE}/${fx.mau}-vong.webp`} alt="" className="khi-bl-vong" draggable={false} />}
+        {has('hat') &&
+          Array.from({length: soHat}, (_, i) => (
+            <i key={i} className="khi-bl-hat" style={{'--i': i, '--n': soHat} as CSSProperties} />
+          ))}
+      </span>
+    </>
   );
 }

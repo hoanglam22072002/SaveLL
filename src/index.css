@@ -656,12 +656,12 @@
 /* D-50 — Túi đồ: nhấn giữ để chọn nhiều, không bật menu ảnh / bôi chữ của trình duyệt */
 .tui-nhan button, .tui-nhan img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
-/* D-56: khí bay lượn quanh nhân vật (ngoại trang cao cấp). Ảnh có kênh trong suốt, không dùng mix-blend-mode. */
+/* D-56b: hiệu ứng ngoại trang theo phẩm cấp — nhẹ, không che hiệu ứng tư chất và Nguyên Thần. Ảnh có kênh trong suốt, không dùng mix-blend-mode. */
 .khi-bl {
   position: absolute;
   left: 50%;
   bottom: var(--khi-b, -6%);
-  width: var(--khi-w, 140%);
+  width: var(--khi-w, 130%);
   aspect-ratio: 1 / 1;
   transform: translateX(-50%);
   pointer-events: none;
@@ -674,63 +674,99 @@
   height: 100%;
   object-fit: contain;
 }
+.khi-bl-quang {
+  position: absolute;
+  inset: 12% 22% 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--khi-c) 55%, transparent) 0%, transparent 68%);
+  opacity: 0.4;
+  animation: khi-tho 4.2s ease-in-out infinite;
+}
 .khi-bl-xoay {
-  opacity: 0.75;
-  animation: khi-xoay 5.2s ease-in-out infinite;
+  opacity: 0.4;
+  animation: khi-xoay 6s ease-in-out infinite;
 }
 .khi-bl-xoay-2 {
   transform: scaleX(-1);
   animation-name: khi-xoay-2;
 }
 .khi-bl-vong {
-  opacity: 0.85;
-  animation: khi-vong 7s ease-in-out infinite;
+  opacity: 0.42;
+  animation: khi-vong 8s ease-in-out infinite;
 }
 .khi-bl-truoc {
   z-index: 3;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 58%, #000 76%);
-  mask-image: linear-gradient(to bottom, transparent 58%, #000 76%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 80%);
+  mask-image: linear-gradient(to bottom, transparent 62%, #000 80%);
 }
 .khi-bl-truoc .khi-bl-vong {
-  opacity: 0.7;
+  opacity: 0.3;
 }
 .khi-bl-hat {
   position: absolute;
-  bottom: 18%;
-  left: calc(22% + var(--i) * 11%);
-  width: 5px;
-  height: 5px;
+  bottom: 16%;
+  left: calc(26% + var(--i) * (48% / var(--n, 4)));
+  width: 4px;
+  height: 4px;
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 0 6px 2px var(--khi-c), 0 0 12px 4px var(--khi-c);
+  box-shadow: 0 0 5px 1px var(--khi-c), 0 0 10px 3px color-mix(in srgb, var(--khi-c) 60%, transparent);
   opacity: 0;
-  animation: khi-hat 3.6s ease-out infinite;
-  animation-delay: calc(var(--i) * -0.6s);
+  animation: khi-hat 4.2s ease-out infinite;
+  animation-delay: calc(var(--i) * -0.85s);
+}
+/* Phật quang: vầng sáng vàng tỏa sau đầu, tia sáng xoay rất chậm */
+.khi-phat {
+  position: absolute;
+  left: 50%;
+  top: var(--phat-top, 22%);
+  width: var(--phat-w, 78%);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle, color-mix(in srgb, #fff6d8 70%, transparent) 0%, color-mix(in srgb, var(--khi-c) 45%, transparent) 30%, transparent 62%),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--khi-c) 30%, transparent) 0deg 4deg, transparent 4deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+  opacity: 0.55;
+  animation: khi-phat 14s linear infinite;
+}
+@keyframes khi-tho {
+  0%, 100% { opacity: 0.3; transform: scale(0.97); }
+  50% { opacity: 0.48; transform: scale(1.04); }
 }
 @keyframes khi-xoay {
-  0%, 100% { opacity: 0.8; transform: translateY(0) scale(1); }
-  50% { opacity: 0.3; transform: translateY(-4%) scale(1.04, 1.02); }
+  0%, 100% { opacity: 0.42; transform: translateY(0) scale(1); }
+  50% { opacity: 0.14; transform: translateY(-4%) scale(1.04, 1.02); }
 }
 @keyframes khi-xoay-2 {
-  0%, 100% { opacity: 0.3; transform: scaleX(-1) translateY(-4%) scale(1.04, 1.02); }
-  50% { opacity: 0.8; transform: scaleX(-1) translateY(0) scale(1); }
+  0%, 100% { opacity: 0.14; transform: scaleX(-1) translateY(-4%) scale(1.04, 1.02); }
+  50% { opacity: 0.42; transform: scaleX(-1) translateY(0) scale(1); }
 }
 @keyframes khi-vong {
-  0%, 100% { transform: rotate(-3deg) scale(0.97); }
-  50% { transform: rotate(3deg) scale(1.04); }
+  0%, 100% { transform: rotate(-2deg) scale(0.98); }
+  50% { transform: rotate(2deg) scale(1.03); }
 }
 @keyframes khi-hat {
   0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc((var(--i) - 2.5) * 6px), var(--khi-hat-y, -90px)) scale(1.1); }
+  20% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(calc((var(--i) - 2) * 5px), var(--khi-hat-y, -90px)) scale(1); }
+}
+@keyframes khi-phat {
+  0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 0.5; }
+  50% { opacity: 0.65; }
+  100% { transform: translate(-50%, -50%) rotate(360deg); opacity: 0.5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .khi-bl-xoay, .khi-bl-xoay-2, .khi-bl-vong { animation: none; }
+  .khi-bl-quang, .khi-bl-xoay, .khi-bl-xoay-2, .khi-bl-vong, .khi-phat { animation: none; }
   .khi-bl-xoay-2, .khi-bl-hat { display: none; }
 }
 /* Kích cỡ theo chỗ hiện */
-.khi-dp { --khi-w: 150%; --khi-b: -8%; }
-.khi-hs { --khi-w: 250px; --khi-b: -3%; --khi-hat-y: -150px; }
-.khi-xem { --khi-w: 108%; --khi-b: -6%; --khi-hat-y: -70px; }
-.khi-the { --khi-w: 118%; --khi-b: -10%; --khi-hat-y: -36px; }
+.khi-dp { --khi-w: 125%; --khi-b: -6%; --phat-top: 20%; --phat-w: 80%; }
+.khi-hs { --khi-w: 230px; --khi-b: -2%; --khi-hat-y: -140px; --phat-top: 21%; --phat-w: 170px; }
+.khi-xem { --khi-w: 100%; --khi-b: -4%; --khi-hat-y: -70px; --phat-top: 27%; --phat-w: 62%; }
+.khi-the { --khi-w: 108%; --khi-b: -8%; --khi-hat-y: -34px; --phat-top: 27%; --phat-w: 66%; }
 .khi-the .khi-bl-hat { width: 3px; height: 3px; }

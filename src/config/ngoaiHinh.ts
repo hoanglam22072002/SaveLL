@@ -19,24 +19,31 @@ export const OUTFITS = [
   {id: 'kim-lan', name: 'Kim Lân Tiên Bào'},
   // D-28 — 3 bộ ngoại trang mới (vẽ bằng Gemini 15/12/2026), đẹp dần theo giá
   {id: 'tu-van', name: 'Tử Vân Tiên Y'},
-  {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương', khi: 'bang'},
-  {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng', khi: 'kim'},
+  {id: 'bach-hac', name: 'Bạch Hạc Ngân Sương', fx: {pham: 'huyen', mau: 'bang', lop: ['quang', 'hat']}},
+  {id: 'long-hoang', name: 'Cửu Thiên Long Hoàng', fx: {pham: 'thien', mau: 'kim', lop: ['xoay', 'vong', 'hat']}},
   // D-29 — 2 bộ chỉ dành cho nam, mỗi bộ có dáng đứng riêng
-  {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam', khi: 'bang'},
-  {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam', khi: 'kim'},
+  {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam', fx: {pham: 'linh', mau: 'bang', lop: ['quang']}},
+  {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam', fx: {pham: 'huyen', mau: 'kim', lop: ['phat']}},
   // D-55 — 2 bộ mới (vẽ bằng Gemini 27/12/2026), có cả nam và nữ
-  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y', khi: 'bang'},
-  {id: 'xich-diem', name: 'Xích Diễm Phượng Y', khi: 'hoa'},
-  // D-56 — 3 bộ ngầu (Gemini 27/12/2026), nam và nữ mỗi bộ một dáng đứng riêng, có khí bay lượn
-  {id: 'thanh-long', name: 'Thanh Long Kiếm Đế', khi: 'ngoc'},
-  {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', khi: 'tim'},
-  {id: 'huyet-sat', name: 'Huyết Sát Ma Tôn', khi: 'do'},
+  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y', fx: {pham: 'linh', mau: 'bang', lop: ['hat']}},
+  {id: 'xich-diem', name: 'Xích Diễm Phượng Y', fx: {pham: 'huyen', mau: 'hoa', lop: ['quang', 'hat']}},
+  // D-56 — 3 bộ ngầu (Gemini 27/12/2026), nam và nữ mỗi bộ một dáng đứng riêng; fx = hiệu ứng theo phẩm cấp (D-56b)
+  {id: 'thanh-long', name: 'Thanh Long Kiếm Đế', fx: {pham: 'dia', mau: 'ngoc', lop: ['vong', 'hat']}},
+  {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', fx: {pham: 'dia', mau: 'tim', lop: ['vong', 'hat']}},
+  {id: 'huyet-sat', name: 'Huyết Sát Ma Tôn', fx: {pham: 'thien', mau: 'do', lop: ['xoay', 'vong', 'hat']}},
 ] as const;
 export type OutfitId = (typeof OUTFITS)[number]['id'];
 export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
 
-/** D-56: màu khí bay lượn quanh nhân vật (ảnh `khi/<màu>-xoay|vong.webp`); màu hạt linh quang. */
+/** D-56b: hiệu ứng ngoại trang theo phẩm cấp bộ đồ (Phàm không có; Linh 1 lớp nhẹ; Huyền 2 lớp hoặc Phật quang;
+ * Địa dải khí + hạt; Thiên thêm cột khí xoắn). Màu: ảnh `khi/<màu>-xoay|vong.webp` và màu hạt / quầng sáng. */
 export type KhiMau = 'do' | 'tim' | 'ngoc' | 'kim' | 'bang' | 'hoa';
+export type FxLop = 'quang' | 'phat' | 'hat' | 'vong' | 'xoay';
+export interface OutfitFx {
+  pham: 'linh' | 'huyen' | 'dia' | 'thien';
+  mau: KhiMau;
+  lop: readonly FxLop[];
+}
 export const KHI_MAU: Record<KhiMau, string> = {
   do: '#ff2a3a',
   tim: '#a866ff',
@@ -45,10 +52,10 @@ export const KHI_MAU: Record<KhiMau, string> = {
   bang: '#78cdff',
   hoa: '#ff7a28',
 };
-/** Bộ đồ có khí bay lượn không (bộ rẻ không có). */
-export function khiOf(id: OutfitId): KhiMau | undefined {
+/** Hiệu ứng của bộ đồ; bộ Phàm (Thanh Sam, Kim Lân, Tử Vân) không có. */
+export function fxOf(id: OutfitId): OutfitFx | undefined {
   const o = OUTFITS.find((x) => x.id === id);
-  return o && 'khi' in o ? (o.khi as KhiMau) : undefined;
+  return o && 'fx' in o ? (o.fx as OutfitFx) : undefined;
 }
 
 /** Bộ đồ chỉ có ảnh cho một giới (D-29) thì giới kia không mua/không mặc được. */

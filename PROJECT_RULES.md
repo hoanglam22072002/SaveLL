@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.48 — 27/12/2026
+> Phiên bản: 0.49 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -373,3 +373,10 @@ Quy tắc khi dùng nhiều AI:
 - **Khí bay lượn** (`components/KhiBayLuon.tsx`, CSS `.khi-bl*`): 2 ảnh khí vẽ bằng Gemini (cột khí xoắn và dải khí ôm quanh người, nền tách trong suốt) nhuộm 6 màu ở `public/assets/ngoai-hinh/khi/<màu>-xoay|vong.webp`. Lớp sau lưng: cột khí xoắn hai bản lật đổi nhau (như đang xoáy), dải khí lắc nhẹ, hạt linh quang bay lên; lớp trước: nửa dưới dải khí vòng ra trước người. Tắt chuyển động khi máy bật giảm chuyển động.
 - Bộ có khí (`OUTFITS[].khi`, màu `KHI_MAU`): Thanh Long (ngọc), Lôi Đình (tím), Huyết Sát (đỏ), Xích Diễm (hỏa), Băng Ngọc / Bạch Hạc / Kiếm Tiên (băng), Long Hoàng / Phật Tử (kim). Thanh Sam, Kim Lân, Tử Vân không có khí (bộ rẻ).
 - Hiện ở: Động phủ (nhân vật ngồi thiền), Hồ sơ → Nhân vật (đứng; ô trang bị nằm trên lớp khí), Tàng Bảo Các (ô và bảng chi tiết). Chỉ để ngắm, không đổi tu vi (INV-02, INV-10).
+- **Chỉnh D-56b (Sponsor yêu cầu 28/12/2026): hiệu ứng nhẹ, theo phẩm cấp bộ đồ, không che tư chất và Nguyên Thần.** Thay cho hai mục khí ở trên. Mỗi bộ có `fx = {pham, mau, lop}` trong `OUTFITS`:
+  - Phàm (Thanh Sam, Kim Lân, Tử Vân): không có hiệu ứng.
+  - Linh: một lớp mờ — Kiếm Tiên quầng sáng băng, Băng Ngọc hạt tuyết bay lên.
+  - Huyền: Bạch Hạc (quầng sáng + hạt băng), Xích Diễm (quầng sáng + tàn lửa), Phật Tử **Phật quang** — vầng sáng vàng tỏa sau đầu, tia sáng xoay rất chậm, không có khí.
+  - Địa: Thanh Long (dải khí ngọc + hạt), Lôi Đình (dải khí tím + hạt).
+  - Thiên: Long Hoàng (khí vàng), Huyết Sát (khí đỏ) — cột khí xoắn + dải khí + hạt; chỉ bậc này có nửa dải khí vòng ra trước người.
+  - Độ đậm giảm còn khoảng 0,3–0,45; lớp khí đặt dưới hiệu ứng tư chất ở Động phủ và dưới ảnh nhân vật ở Hồ sơ, nên khí tràng / pháp ấn tư chất và Nguyên Thần vẫn nổi rõ.

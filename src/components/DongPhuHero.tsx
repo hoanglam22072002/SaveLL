@@ -132,6 +132,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           )}
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
           {/* D-32 (chỉnh 22/12): có pháp tướng thì khí tràng thu gọn quanh người, pháp tướng lùi lên cao làm nền (không đè nhau) */}
+          {/* D-56b: hiệu ứng ngoại trang nằm dưới hiệu ứng tư chất để tư chất và Nguyên Thần vẫn nổi rõ */}
+          <KhiBayLuon outfit={outfitId} lop="sau" className="khi-dp" />
           <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
           {pbDef && (
             <div
@@ -145,8 +147,6 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
               {pbRung >= 4 && <BacTruoc rung={pbRung} quet={false} />}
             </div>
           )}
-          {/* D-56: khí bay lượn theo ngoại trang (lớp sau lưng + nửa vòng khí phía trước) */}
-          <KhiBayLuon outfit={outfitId} lop="sau" className="khi-dp" />
           <img
             src={outfit}
             alt={`${character.daoName} đang ngồi thiền`}
