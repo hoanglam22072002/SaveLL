@@ -94,7 +94,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 
 ## 0ze. Supabase production: đã chạy migration D-31 và D-42 (27/12/2026)
 - Claude chạy trong SQL Editor (Sponsor đồng ý, đăng nhập sẵn trong trình duyệt của app Claude): `20261222120000_bang_xep_hang.sql` rồi `20261225090000_tich_tieu.sql`. Kiểm tra: Bảng xếp hạng trả 2 người chơi; hàm đã lọc 'tich-tieu'; anon không gọi được, authenticated gọi được.
-- Sao lưu trước khi chạy: bảng `sao_luu.truoc_migration_20261227` (schema riêng, đã revoke anon/authenticated, bật RLS) chứa JSON của cả 16 bảng public. Không tải được file JSON về máy vì hộp thoại lưu file cần người bấm.
+- Sao lưu trước khi chạy: bảng `sao_luu.truoc_migration_20261227` (schema riêng, đã revoke anon/authenticated, bật RLS) chứa JSON của cả 16 bảng public. Thêm bản file: `Downloads\LamDH_27-12-2026_Sao_luu_truoc_migration_D31_D42.json` trên máy Sponsor (đã kiểm tra đủ 16 bảng).
 - Redirect URLs đã có `https://tich-tieu-thanh-tien.vercel.app/**` và tên miền lam-hoang-s-projects; Site URL là `https://tich-tieu-thanh-tien-lam-hoang-s-projects.vercel.app/`. Code `redirectUrl()` đổi thành `origin + '/'` để khớp mẫu `/**` (không đổi cài đặt Supabase).
 
 ## 0zd. D-43 — màn bắt đầu có logo SIU, châm ngôn; đăng nhập/đăng ký hợp lý hơn (25/12/2026, 08:00)
