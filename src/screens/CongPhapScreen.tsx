@@ -1,7 +1,7 @@
 import {ArrowRightLeft, BookOpen, CalendarPlus, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
-import {CP_COLOR, cpMoTa} from '../config/congPhap';
+import {CP_COLOR, cpMoTa, sachOf} from '../config/congPhap';
 import {
   activeBooks,
   heOf,
@@ -48,7 +48,9 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
   const sched = scheduled(h, today);
   const ttToday = (snapshot?.tichTieu?.days ?? []).includes(today);
   const blockedTT = h.tichTieu && !ttToday;
-  const targets = all.filter((x) => !x.thoiQuen && x.ten && x.itemId !== b.itemId);
+  // D-49: cuốn hệ thống chỉ chuyển tu sang cuốn cùng dòng; thói quen tự đặt chỉ sang tàn thư đã đặt tên.
+  const dong = sachOf(b.ma)?.dong;
+  const targets = all.filter((x) => !x.thoiQuen && x.ten && x.itemId !== b.itemId && (dong ? sachOf(x.ma)?.dong === dong : !sachOf(x.ma)));
   const act = async (a: Parameters<typeof congPhap>[0]) => {
     setBusy(true);
     await congPhap(a);
@@ -138,7 +140,7 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
           <p className="mt-1 text-[11px] text-[#F3EEE3]/60">Viên Mãn khi đủ 66 ngày và chấm từ {C.vienManAuto} trở lên.</p>
         </div>
       )}
-      {stage.key === 'vien-man' && !h.ngoDao && (
+      {stage.key === 'vien-man' && !h.ngoDao && b.cap !== 'than' && (
         <button type="button" onClick={() => setNgo(true)} className="relative mt-2.5 min-h-[48px] w-full overflow-hidden rounded-xl bg-gradient-to-b from-[#E8C46A] to-[#C98F2E] text-sm font-bold text-[#14161F]">
           <span aria-hidden="true" className="bac-quet" />
           <Sparkles className="relative mr-1 inline h-4 w-4" aria-hidden="true" /> Viên Mãn — Ngộ đạo
@@ -343,7 +345,7 @@ export function CongPhapScreen() {
           <span aria-hidden="true" className="bac-quet" />
           <BookOpen className="relative mx-auto h-10 w-10 text-[#E8C46A]" aria-hidden="true" />
           <p className="relative mt-2 font-display text-base font-bold text-[#E8C46A]">Nhập môn nhận công pháp</p>
-          <p className="relative mt-1 text-xs text-[#F3EEE3]/75">Tông môn tặng {C.nhapMon.count} cuốn công pháp ngẫu nhiên. Phẩm cao nhất là Huyền cấp, rất hiếm.</p>
+          <p className="relative mt-1 text-xs text-[#F3EEE3]/75">Tông môn tặng {C.nhapMon.count} cuốn công pháp ngẫu nhiên, mỗi cuốn có sẵn một thói quen để luyện. Cao nhất là Huyền cấp, rất hiếm.</p>
           <button type="button" disabled={busy} onClick={nhapMon} className="relative mt-3 min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-60">
             Mở {C.nhapMon.count} cuốn công pháp
           </button>
@@ -382,7 +384,7 @@ export function CongPhapScreen() {
               </div>
             ))}
           </div>
-          {!ttBound && <p className="mt-2 text-[11px] text-[#E8C46A]">Gợi ý: gắn Tích Tiểu vào một cuốn để tiết kiệm thành Công pháp đầu tiên.</p>}
+          {!ttBound && <p className="mt-2 text-[11px] text-[#E8C46A]">Gợi ý: muốn Tích Tiểu thành một Công pháp thì mua tàn thư {C.tanThu.price} CH ở Tàng Bảo Các rồi gắn vào.</p>}
         </section>
       )}
 
@@ -424,7 +426,7 @@ export function CongPhapScreen() {
           onClose={() => setNmIds(null)}
           footer={
             <div className="space-y-2">
-              {!ttBound && (
+              {!ttBound && idle.some((x) => !sachOf(x.ma)) && (
                 <button type="button" onClick={() => setPickTT(true)} className="min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F]">
                   Chọn cuốn để luyện Tích Tiểu
                 </button>
@@ -441,7 +443,7 @@ export function CongPhapScreen() {
           <div className="w-full max-w-md space-y-2 rounded-t-3xl bg-[#1B1E2A] p-4 pb-6" onClick={(e) => e.stopPropagation()}>
             <p className="font-display text-sm font-bold text-[#F3EEE3]">Luyện Tích Tiểu bằng cuốn nào?</p>
             <p className="text-[11px] text-[#F3EEE3]/60">Cuốn phẩm cao thưởng nhiều hơn. Sau này đổi được bằng Chuyển tu.</p>
-            {idle.map((b) => (
+            {idle.filter((x) => !sachOf(x.ma)).map((b) => (
               <button
                 key={b.itemId}
                 type="button"

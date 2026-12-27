@@ -5,9 +5,12 @@ import {
   CP_PHAMS,
   heFromId,
   cleanCpName,
+  CP_SACH,
+  sachCapTren,
+  sachOf,
+  thoiQuenSach,
   cpMultiplier,
   nextCap,
-  randomCpName,
   type CpCap,
   type CpPham,
 } from '../config/congPhap';
@@ -49,6 +52,8 @@ export interface ThoiQuen {
 }
 export interface CpBookMeta {
   ten: string | null;
+  /** D-49: mã cuốn hệ thống trong bộ 50 cuốn (`<dòng>-<cấp>`). Tàn thư và cuốn cũ trước D-49 không có. */
+  ma?: string;
   /** D-48: nguyên tố của cuốn (cuốn cũ chưa có thì suy từ mã cuốn — heOf). */
   he?: ElementName;
   cap: CpCap;
@@ -106,6 +111,18 @@ export function rollPham(cap: CpCap, rand: () => number): CpPham {
 export function rollCap(rates: Partial<Record<CpCap, number>>, rand: () => number): CpCap {
   return rollFrom(rates, CP_CAPS, rand);
 }
+/** D-49: rút một cuốn hệ thống ở cấp đã quay, ưu tiên dòng chưa có ở cấp đó. */
+export function pickSach(cap: CpCap, rand: () => number, owned: readonly string[] = []) {
+  const all = CP_SACH.filter((x) => x.cap === cap);
+  const fresh = all.filter((x) => !owned.includes(x.ma));
+  const pool = fresh.length ? fresh : all;
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
+function sachRow(cap: CpCap, pham: CpPham, nguon: CpSource, rand: () => number, owned: string[]): CpRow {
+  const x = pickSach(cap, rand, owned);
+  owned.push(x.ma);
+  return newBookRow({ten: x.ten, ma: x.ma, he: x.he, cap, pham, nguon, tuDat: false}, rand);
+}
 function suffix(rand: () => number): string {
   let s = '';
   for (let i = 0; i < 8; i += 1) s += '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(rand() * 36)];
@@ -127,7 +144,7 @@ export function tuSoiFromRows(rows: {item_id: string; meta?: unknown}[]): TuSoi 
   return (((r?.meta ?? {}) as {tuSoi?: TuSoi}).tuSoi ?? {}) as TuSoi;
 }
 export function metaOf(b: CongPhap): {congPhap: CpBookMeta} {
-  return {congPhap: {ten: b.ten, he: heOf(b), cap: b.cap, pham: b.pham, nguon: b.nguon, tuDat: b.tuDat, thoiQuen: b.thoiQuen}};
+  return {congPhap: {ten: b.ten, ...(b.ma ? {ma: b.ma} : {}), he: heOf(b), cap: b.cap, pham: b.pham, nguon: b.nguon, tuDat: b.tuDat, thoiQuen: b.thoiQuen}};
 }
 export function heOf(b: Pick<CongPhap, 'he' | 'itemId'>): ElementName {
   return b.he && CP_ELEMENTS.includes(b.he) ? b.he : heFromId(b.itemId);
@@ -337,10 +354,14 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
   switch (a.kind) {
     case 'nhap-mon': {
       if (ctx.books.some((b) => b.nguon === 'nhap-mon')) return fail('Đạo hữu đã nhận công pháp nhập môn.');
+      const owned = ctx.books.map((b) => b.ma ?? '').filter(Boolean);
+      const dong: string[] = [];
       for (let i = 0; i < C.nhapMon.count; i += 1) {
         const cap = rollCap(C.nhapMon.capRates, rand);
-        const he = rollHe(rand);
-        p.inserts.push(newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'nhap-mon', tuDat: false}, rand));
+        // 3 cuốn nhập môn khác dòng nhau
+        const row = sachRow(cap, rollPham(cap, rand), 'nhap-mon', rand, [...owned, ...CP_SACH.filter((x) => dong.includes(x.dong)).map((x) => x.ma)]);
+        dong.push(sachOf(row.meta.congPhap.ma)!.dong);
+        p.inserts.push(row);
       }
       p.ids = p.inserts.map((r) => r.item_id);
       return {ok: true, plan: p};
@@ -353,8 +374,7 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
         p.inserts.push(newBookRow({ten: null, he: rollHe(rand), cap, pham: rollPham(cap, rand), nguon: 'tan-thu', tuDat: false}, rand));
       } else {
         const cap = rollCap(C.tangKinh.capRates, rand);
-        const he = rollHe(rand);
-        p.inserts.push(newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'tang-kinh', tuDat: false}, rand));
+        p.inserts.push(sachRow(cap, rollPham(cap, rand), 'tang-kinh', rand, ctx.books.map((b) => b.ma ?? '').filter(Boolean)));
       }
       if (cost > 0) p.merits.push({delta: -cost, reason: 'purchase', ref: `cong-phap:${a.loai}`});
       p.ids = p.inserts.map((r) => r.item_id);
@@ -364,13 +384,18 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
     case 'sua': {
       const b = find(a.itemId);
       if (!b) return fail('Không thấy cuốn công pháp này.');
-      const c = cleanHabit(a.input);
+      // D-49: cuốn hệ thống có sẵn thói quen và mức luyện; chỉ chỉnh danh tính, mốc, ngày luyện, giờ nhắc.
+      const preset = b.ma && sachOf(b.ma) ? thoiQuenSach(b.ma, b.pham) : null;
+      const input: HabitInput = preset
+        ? {...a.input, ten: preset.ten, ban2p: preset.ban2p, banDu: preset.banDu, danhTinh: a.input.danhTinh.trim() || preset.danhTinh, moc: a.input.moc.trim() || preset.moc, tichTieu: false, tenCongPhap: undefined}
+        : a.input;
+      const c = cleanHabit(input);
       if (!c.ok) return fail(c.error);
       if (c.h.tichTieu && ctx.books.some((x) => x.itemId !== b.itemId && x.thoiQuen?.tichTieu)) return fail('Tích Tiểu đã gắn vào một cuốn khác.');
       let ten = b.ten;
       let tuDat = b.tuDat;
-      if (a.input.tenCongPhap !== undefined && a.input.tenCongPhap.trim() && (b.nguon === 'tan-thu' || (b.nguon === 'ngo-dao' && !b.tuDat))) {
-        const n = cleanCpName(a.input.tenCongPhap);
+      if (input.tenCongPhap !== undefined && input.tenCongPhap.trim() && b.nguon === 'tan-thu' && !b.tuDat) {
+        const n = cleanCpName(input.tenCongPhap);
         if (!n) return fail(`Tên công pháp 2–${C.nameMax} ký tự.`);
         ten = n;
         tuDat = true;
@@ -433,7 +458,14 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       if (!from?.thoiQuen || !to || from.itemId === to.itemId) return fail('Chọn cuốn đang luyện và cuốn muốn chuyển sang.');
       if (to.thoiQuen) return fail('Cuốn đích đang luyện thói quen khác.');
       if (!to.ten) return fail('Tàn thư phải ngộ (đặt tên) trước khi chuyển tu sang.');
-      put({...to, thoiQuen: from.thoiQuen});
+      // D-49: cuốn hệ thống có thói quen cố định — chỉ chuyển tu giữa các cuốn cùng dòng (mức theo cuốn đích);
+      // thói quen tự đặt chỉ chuyển sang cuốn không thuộc bộ hệ thống (tàn thư).
+      const sTo = sachOf(to.ma);
+      const sFrom = sachOf(from.ma);
+      if (sTo && sFrom?.dong !== sTo.dong) return fail('Cuốn đích có thói quen riêng — chỉ chuyển tu sang cuốn cùng dòng thói quen.');
+      if (!sTo && sFrom) return fail('Thói quen của cuốn hệ thống không chuyển sang tàn thư được.');
+      const moi = sTo ? thoiQuenSach(sTo.ma, to.pham) : null;
+      put({...to, thoiQuen: moi ? {...from.thoiQuen, ten: moi.ten, ban2p: moi.ban2p, banDu: moi.banDu} : from.thoiQuen});
       put({...from, thoiQuen: null});
       p.note = `Chuyển tu "${from.thoiQuen.ten}" sang ${to.ten}, giữ nguyên chuỗi ngày và Hỏa hầu.`;
       return {ok: true, plan: p};
@@ -452,16 +484,23 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       if (!b || !h) return fail('Cuốn này chưa luyện thói quen nào.');
       if (stageOf(h).key !== 'vien-man') return fail('Chỉ thói quen đã Viên Mãn mới ngộ đạo được.');
       if (h.ngoDao) return fail('Thói quen này đã ngộ đạo một lần.');
+      if (b.cap === CP_CAPS[CP_CAPS.length - 1]) return fail('Thần cấp là đỉnh, không ngộ đạo thêm được.');
       const ok = rand() < ngoDaoChance(ctx.qiClass, ctx.qiGrade);
       if (!ok) {
         put({...b, thoiQuen: {...h, ngoDao: {day: ctx.today, ok: false}}});
         p.ngoDaoOk = false;
         return {ok: true, plan: p};
       }
+      // D-49: lên cuốn cùng dòng ở cấp trên, thói quen khó hơn, luyện lại hành trình 66 ngày (ngộ đạo tiếp được tới Thần).
+      // Tàn thư (thói quen tự đặt): lên cấp, giữ tên và thói quen của đạo hữu.
       const cap = nextCap(b.cap);
-      const he = heOf(b);
-      const row = newBookRow({ten: randomCpName(cap, rand, he), he, cap, pham: rollPham(cap, rand), nguon: 'ngo-dao', tuDat: false}, rand);
-      row.meta.congPhap.thoiQuen = {...h, ngoDao: {day: ctx.today, ok: true, itemId: row.item_id}};
+      const pham = rollPham(cap, rand);
+      const tren = b.ma ? sachCapTren(b.ma) : null;
+      const row = tren
+        ? newBookRow({ten: tren.ten, ma: tren.ma, he: tren.he, cap, pham, nguon: 'ngo-dao', tuDat: false}, rand)
+        : newBookRow({ten: b.ten, he: heOf(b), cap, pham, nguon: 'ngo-dao', tuDat: b.tuDat}, rand);
+      const moi = tren ? thoiQuenSach(tren.ma, pham) : {ten: h.ten, ban2p: h.ban2p, banDu: h.banDu};
+      row.meta.congPhap.thoiQuen = {...h, ten: moi.ten, ban2p: moi.ban2p, banDu: moi.banDu, batDau: ctx.today, log: {}, mocNhan: [], tuChay: null, ngoDao: null};
       p.inserts.push(row);
       put({...b, thoiQuen: null});
       p.ids = [row.item_id];
@@ -470,7 +509,7 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
     }
     case 'dat-ten': {
       const b = find(a.itemId);
-      if (!b || !(b.nguon === 'ngo-dao' || b.nguon === 'tan-thu') || (b.tuDat && b.nguon === 'ngo-dao')) return fail('Cuốn này không tự đặt tên được.');
+      if (!b || b.nguon !== 'tan-thu') return fail('Chỉ tàn thư mới tự đặt tên được.');
       const n = cleanCpName(a.ten);
       if (!n) return fail(`Tên công pháp 2–${C.nameMax} ký tự.`);
       put({...b, ten: n, tuDat: true});

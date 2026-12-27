@@ -1,7 +1,7 @@
 import {Check, Sparkles, X} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
-import {CP_COLOR, HE_COLOR, WEEKDAY_SHORT, capIndex, capName, cpImage, cpLabel, cpMoTa, templatesFor, type CpTemplate} from '../config/congPhap';
+import {CP_COLOR, HE_COLOR, WEEKDAY_SHORT, capIndex, cpImage, cpLabel, cpMoTa, sachOf, templatesFor, thoiQuenSach, type CpTemplate} from '../config/congPhap';
 import {bookName, heOf, hopLinhCan, ngoDaoChance, type CongPhap, type HabitInput, type HabitStats} from '../data/congPhap';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -52,6 +52,7 @@ export function HeChip({b}: {b: Pick<CongPhap, 'he' | 'itemId'>}) {
 }
 
 export function CpBookTitle({b, className = '', moTa = false}: {b: CongPhap; className?: string; moTa?: boolean}) {
+  const tq = !b.thoiQuen && sachOf(b.ma) ? thoiQuenSach(b.ma!, b.pham) : null;
   return (
     <div className={`min-w-0 ${className}`}>
       <p className="line-clamp-2 text-sm leading-snug">
@@ -64,6 +65,11 @@ export function CpBookTitle({b, className = '', moTa = false}: {b: CongPhap; cla
         </span>
         <HeChip b={b} />
       </p>
+      {tq && (
+        <p className="mt-1 text-[12px] font-semibold text-[#bff0e2]">
+          Luyện: {tq.banDu} mỗi ngày
+        </p>
+      )}
       {moTa && <p className="mt-1 line-clamp-3 text-[11.5px] leading-snug text-[#F3EEE3]/65">{cpMoTa(b.itemId, b.cap, heOf(b), b.nguon === 'tan-thu' && !b.ten)}</p>}
     </div>
   );
@@ -124,7 +130,10 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
   const snapshot = useAppStore((s) => s.snapshot);
   const congPhap = useAppStore((s) => s.congPhap);
   const h = book.thoiQuen;
-  const start = h ?? (tichTieuPreset ? {...TICH_TIEU_TPL, ngay: [0, 1, 2, 3, 4, 5, 6], gio: null, tichTieu: true} : null);
+  // D-49: cuốn hệ thống có sẵn thói quen và mức luyện; chỉ tàn thư mới tự viết thói quen.
+  const preset = sachOf(book.ma) ? thoiQuenSach(book.ma!, book.pham) : null;
+  const start =
+    h ?? (preset ? {...preset, ngay: [0, 1, 2, 3, 4, 5, 6], gio: null, tichTieu: false} : tichTieuPreset ? {...TICH_TIEU_TPL, ngay: [0, 1, 2, 3, 4, 5, 6], gio: null, tichTieu: true} : null);
   const [f, setF] = useState<HabitInput>({
     ten: start?.ten ?? '',
     danhTinh: start?.danhTinh ?? '',
@@ -137,7 +146,7 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
     tenCongPhap: '',
   });
   const [busy, setBusy] = useState(false);
-  const needName = book.nguon === 'tan-thu' ? !book.tuDat : book.nguon === 'ngo-dao' && !book.tuDat;
+  const needName = book.nguon === 'tan-thu' && !book.tuDat;
   const ttTaken = (snapshot?.congPhap ?? []).some((x) => x.itemId !== book.itemId && x.thoiQuen?.tichTieu);
   const set = (k: keyof HabitInput, v: HabitInput[keyof HabitInput]) => setF((x) => ({...x, [k]: v}));
   const useTpl = (t: CpTemplate, tt: boolean) => setF((x) => ({...x, ten: t.ten, danhTinh: t.danhTinh, moc: t.moc, ban2p: t.ban2p, banDu: t.banDu, tichTieu: tt}));
@@ -161,18 +170,33 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
           </button>
         </div>
 
-        {mode === 'linh-ngo' && (
+        {preset && (
+          <div className="mt-3 rounded-xl border border-[#3FA38A]/30 bg-[#3FA38A]/10 p-3">
+            <p className="text-[11px] font-semibold text-[#F3EEE3]/70">Thói quen của cuốn này (cấp càng cao càng khó)</p>
+            <p className="mt-1 text-sm font-bold text-[#bff0e2]">{preset.ten}</p>
+            <div className="mt-1.5 grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-lg bg-[#14161F] p-2">
+                <div className="text-[11px] text-[#F3EEE3]/60">Bản đầy đủ</div>
+                <div className="font-semibold text-[#F3EEE3]">{preset.banDu}</div>
+              </div>
+              <div className="rounded-lg bg-[#14161F] p-2">
+                <div className="text-[11px] text-[#F3EEE3]/60">Bản 2 phút (vẫn tính)</div>
+                <div className="font-semibold text-[#F3EEE3]">{preset.ban2p}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {mode === 'linh-ngo' && !preset && (
           <div className="mt-3">
-            <p className="text-[11px] font-semibold text-[#F3EEE3]/70">
-              Chọn mẫu hoặc tự viết · cuốn {capName(book.cap)} mở {templatesFor(book.cap).length} mẫu, cuốn càng cao càng nhiều thói quen khó
-            </p>
+            <p className="text-[11px] font-semibold text-[#F3EEE3]/70">Tàn thư: đạo hữu tự viết thói quen, hoặc chọn một gợi ý</p>
             <div className="no-scrollbar -mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4">
               {!ttTaken && (
                 <button type="button" onClick={() => useTpl(TICH_TIEU_TPL, true)} className={`min-h-[40px] shrink-0 rounded-full px-3 text-xs font-bold ${f.tichTieu ? 'bg-[#D9A441] text-[#14161F]' : 'border border-[#D9A441]/50 text-[#E8C46A]'}`}>
                   Tích Tiểu
                 </button>
               )}
-              {templatesFor(book.cap).map((t) => (
+              {templatesFor('hoang').map((t) => (
                 <button
                   key={t.id}
                   type="button"
@@ -189,11 +213,15 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
 
         <div className="mt-3 space-y-2.5">
           {needName && <Field label="Tên công pháp (đạo hữu tự đặt)" value={f.tenCongPhap ?? ''} onChange={(v) => set('tenCongPhap', v)} placeholder="Ví dụ: Thanh Tâm Dạ Độc Quyết" max={C.nameMax} />}
-          <Field label="Thói quen" value={f.ten} onChange={(v) => set('ten', v)} placeholder="Đọc sách" max={40} />
+          {!preset && <Field label="Thói quen" value={f.ten} onChange={(v) => set('ten', v)} placeholder="Đọc sách" max={40} />}
           <Field label="Ta là người…" value={f.danhTinh} onChange={(v) => set('danhTinh', v)} placeholder="Ta là người đọc sách" />
           <Field label="Mốc: Sau khi…" value={f.moc} onChange={(v) => set('moc', v)} placeholder="Sau khi lên giường" />
-          <Field label="Bản 2 phút (nhỏ nhất vẫn tính là đã luyện)" value={f.ban2p} onChange={(v) => set('ban2p', v)} placeholder="Đọc 1 trang" />
-          <Field label="Bản đầy đủ" value={f.banDu} onChange={(v) => set('banDu', v)} placeholder="Đọc 10 trang" />
+          {!preset && (
+            <>
+              <Field label="Bản 2 phút (nhỏ nhất vẫn tính là đã luyện)" value={f.ban2p} onChange={(v) => set('ban2p', v)} placeholder="Đọc 1 trang" />
+              <Field label="Bản đầy đủ" value={f.banDu} onChange={(v) => set('banDu', v)} placeholder="Đọc 10 trang" />
+            </>
+          )}
           <div>
             <span className="text-[11px] font-semibold text-[#F3EEE3]/70">Ngày luyện</span>
             <div className="mt-1 grid grid-cols-7 gap-1">
@@ -225,13 +253,12 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
   );
 }
 
-/** Ngộ đạo khi Viên Mãn: 1 lượt, tỉ lệ theo tư chất; thành công ra cuốn cao hơn 1 cấp và tự đặt tên. */
+/** Ngộ đạo khi Viên Mãn: 1 lượt, tỉ lệ theo tư chất; D-49: thành công lên cuốn cấp trên cùng dòng, thói quen khó hơn, luyện lại 66 ngày. */
 export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => void}) {
   const snapshot = useAppStore((s) => s.snapshot);
   const congPhap = useAppStore((s) => s.congPhap);
   const [phase, setPhase] = useState<'hoi' | 'thanh' | 'truot'>('hoi');
   const [newId, setNewId] = useState<string | null>(null);
-  const [ten, setTen] = useState('');
   const [busy, setBusy] = useState(false);
   if (!snapshot) return null;
   const chance = ngoDaoChance(snapshot.character.qiClass, snapshot.character.qiGrade);
@@ -246,13 +273,6 @@ export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => voi
       setPhase('thanh');
     } else setPhase('truot');
   };
-  const name = async () => {
-    if (!nb) return;
-    setBusy(true);
-    const r = await congPhap({kind: 'dat-ten', itemId: nb.itemId, ten});
-    setBusy(false);
-    if (r) onClose();
-  };
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={phase === 'thanh' ? undefined : onClose}>
       {phase === 'thanh' && nb && cpRung(nb) >= 4 && <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: CP_COLOR[nb.cap]}} />}
@@ -261,7 +281,7 @@ export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => voi
           <>
             <p className="font-display text-base font-bold text-amber-200">Ngộ đạo</p>
             <p className="text-sm text-[#F3EEE3]/80">
-              "{book.thoiQuen?.ten}" đã Viên Mãn. Đạo hữu có một lần ngộ đạo, tỉ lệ <b className="text-amber-200">{(chance * 100).toFixed(1).replace('.', ',')}%</b> theo tư chất. Thành công sẽ ra cuốn công pháp cao hơn một cấp và tự đặt tên.
+              "{book.thoiQuen?.ten}" đã Viên Mãn. Đạo hữu có một lần ngộ đạo, tỉ lệ <b className="text-amber-200">{(chance * 100).toFixed(1).replace('.', ',')}%</b> theo tư chất. Thành công sẽ lên cuốn cấp trên, thói quen khó hơn và luyện lại hành trình 66 ngày.
             </p>
             <button type="button" disabled={busy} onClick={go} className="min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-60">
               <Sparkles className="mr-1 inline h-4 w-4" aria-hidden="true" /> Ngộ đạo
@@ -292,12 +312,18 @@ export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => voi
             <div className="flex justify-center">
               <HeChip b={nb} />
             </div>
+            <p className="text-sm leading-snug">
+              <CpName b={nb} />
+            </p>
             <p className="text-[11.5px] text-[#F3EEE3]/65">{cpMoTa(nb.itemId, nb.cap, heOf(nb))}</p>
-            <Field label="Đặt tên công pháp của đạo hữu" value={ten} onChange={setTen} placeholder={nb.ten ?? ''} max={C.nameMax} />
-            <button type="button" disabled={busy || ten.trim().length < 2} onClick={name} className="min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-50">
-              Khắc tên
+            {nb.thoiQuen && (
+              <p className="rounded-xl bg-[#3FA38A]/10 px-3 py-2 text-xs text-[#bff0e2]">
+                Thói quen lên cấp: <b>{nb.thoiQuen.banDu}</b> mỗi ngày (bản 2 phút: {nb.thoiQuen.ban2p}). Luyện lại hành trình 66 ngày, Viên Mãn lại thì ngộ đạo tiếp được.
+              </p>
+            )}
+            <button type="button" onClick={onClose} className="min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F]">
+              Nhận và luyện tiếp
             </button>
-            <p className="text-[11px] text-[#F3EEE3]/60">Thói quen đã tự chuyển tu sang cuốn mới, giữ nguyên chuỗi ngày và Hỏa hầu.</p>
           </>
         )}
       </div>

@@ -168,3 +168,130 @@ export function templatesFor(cap: CpCap): CpTemplate[] {
 }
 
 export const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+// ---------- D-49: bộ 50 công pháp hệ thống (10 dòng thói quen × 5 cấp, Sponsor chốt 27/12/2026) ----------
+/**
+ * Cuốn hệ thống (nhập môn, Tàng Kinh Các, ngộ đạo) có sẵn tên, nguyên tố, thói quen và mức luyện; đạo hữu chỉ chọn mốc,
+ * ngày luyện và giờ nhắc. Cấp càng cao mức càng khó; trong một cấp, phẩm cao thì mức cao (Hạ, Trung, Thượng, Cực).
+ * Ngộ đạo lên đúng cuốn cấp trên cùng dòng. Chỉ tàn thư mới tự đặt tên và tự đặt thói quen.
+ */
+export type CpDong = 'hit-dat' | 'squat' | 'plank' | 'chay-bo' | 'di-bo' | 'nhay-day' | 'thien' | 'doc-sach' | 'ngoai-ngu' | 'hoc-sau';
+interface DongDef {
+  id: CpDong;
+  ten: string;
+  he: ElementName;
+  danhTinh: string;
+  moc: string;
+  /** Mức bản đầy đủ theo cấp, mỗi cấp 4 mức theo phẩm Hạ → Cực. */
+  muc: Record<CpCap, [number, number, number, number]>;
+  /** Bước làm tròn và mức nhỏ nhất của bản 2 phút (≈ 1/5 bản đầy đủ). */
+  buoc: number;
+  toiThieu: number;
+  /** Viết câu luyện từ một mức. */
+  cau: (n: number) => string;
+  ten5: Record<CpCap, string>;
+}
+const so = (n: number) => n.toLocaleString('vi-VN', {maximumFractionDigits: 1});
+const thoiLuong = (giay: number) => (giay < 120 ? `${so(giay)} giây` : `${so(giay / 60)} phút`);
+export const CP_DONG: DongDef[] = [
+  {
+    id: 'hit-dat', ten: 'Hít đất', he: 'Kim', danhTinh: 'Ta là người có thân thể cứng cáp', moc: 'Sau khi đánh răng buổi sáng',
+    muc: {hoang: [10, 20, 35, 50], huyen: [100, 130, 160, 200], dia: [250, 300, 350, 400], thien: [500, 570, 630, 700], than: [800, 900, 1000, 1200]},
+    buoc: 1, toiThieu: 2, cau: (n) => `Hít đất ${so(n)} cái`,
+    ten5: {hoang: 'Thiết Cốt Phục Địa Quyết', huyen: 'Huyền Thiết Chưởng Địa Chân Kinh', dia: 'Canh Kim Bách Luyện Thần Công', thien: 'Thái Thượng Kim Thân Thiên Kinh', than: 'Hỗn Độn Kim Cốt Đế Kinh'},
+  },
+  {
+    id: 'squat', ten: 'Squat', he: 'Hỏa', danhTinh: 'Ta là người có đôi chân vững', moc: 'Sau khi đứng dậy khỏi bàn làm việc buổi trưa',
+    muc: {hoang: [15, 30, 45, 60], huyen: [100, 130, 160, 200], dia: [250, 300, 350, 400], thien: [500, 600, 700, 800], than: [1000, 1100, 1200, 1500]},
+    buoc: 1, toiThieu: 3, cau: (n) => `Squat ${so(n)} cái`,
+    ten5: {hoang: 'Xích Dương Trầm Mã Công', huyen: 'Viêm Dương Bàn Thạch Chân Quyết', dia: 'Liệt Hỏa Trấn Địa Đại Pháp', thien: 'Cửu Thiên Chu Hỏa Đạo Điển', than: 'Thái Sơ Viêm Đế Thần Điển'},
+  },
+  {
+    id: 'plank', ten: 'Plank', he: 'Thổ', danhTinh: 'Ta là người có lõi thân vững chắc', moc: 'Trước khi tắm buổi tối',
+    muc: {hoang: [30, 45, 60, 90], huyen: [120, 150, 180, 240], dia: [300, 360, 420, 480], thien: [600, 720, 840, 900], than: [1200, 1500, 1800, 2400]},
+    buoc: 15, toiThieu: 15, cau: (n) => `Plank ${thoiLuong(n)}`,
+    ten5: {hoang: 'Hậu Thổ Định Thân Quyết', huyen: 'Trấn Sơn Bất Động Bí Lục', dia: 'Càn Khôn Định Hải Thần Công', thien: 'Vô Lượng Hậu Thổ Thiên Kinh', than: 'Vạn Cổ Trấn Sơn Đế Kinh'},
+  },
+  {
+    id: 'chay-bo', ten: 'Chạy bộ', he: 'Phong', danhTinh: 'Ta là người chạy bộ', moc: 'Sau khi thức dậy',
+    muc: {hoang: [1, 1.5, 2, 3], huyen: [3, 4, 5, 6], dia: [7, 8, 10, 12], thien: [13, 15, 18, 21], than: [25, 30, 35, 42]},
+    buoc: 0.5, toiThieu: 0.5, cau: (n) => `Chạy ${so(n)} km`,
+    ten5: {hoang: 'Truy Phong Bộ Pháp', huyen: 'Thất Tinh Truy Phong Chân Kinh', dia: 'Thiên Cương Liệt Phong Đại Pháp', thien: 'Hồng Mông Phong Hành Thiên Kinh', than: 'Chư Thiên Vô Ảnh Phong Thánh Pháp'},
+  },
+  {
+    id: 'di-bo', ten: 'Đi bộ', he: 'Mộc', danhTinh: 'Ta là người năng động', moc: 'Sau bữa tối',
+    muc: {hoang: [3000, 4000, 5000, 6000], huyen: [8000, 9000, 10000, 12000], dia: [14000, 16000, 18000, 20000], thien: [22000, 25000, 28000, 30000], than: [35000, 40000, 45000, 50000]},
+    buoc: 500, toiThieu: 500, cau: (n) => `Đi ${so(n)} bước`,
+    ten5: {hoang: 'Thanh Tùng Hành Bộ Công', huyen: 'Lục Hợp Trường Xuân Chân Quyết', dia: 'Vạn Tượng Thanh Đằng Bảo Điển', thien: 'Tạo Hóa Trường Sinh Thiên Kinh', than: 'Thái Sơ Ất Mộc Thần Điển'},
+  },
+  {
+    id: 'nhay-day', ten: 'Nhảy dây', he: 'Lôi', danhTinh: 'Ta là người bền bỉ', moc: 'Sau khi thay đồ tập',
+    muc: {hoang: [100, 200, 300, 500], huyen: [700, 1000, 1200, 1500], dia: [2000, 2500, 3000, 3500], thien: [4000, 5000, 6000, 7000], than: [8000, 9000, 10000, 12000]},
+    buoc: 10, toiThieu: 20, cau: (n) => `Nhảy dây ${so(n)} cái`,
+    ten5: {hoang: 'Kinh Lôi Khiêu Bộ Quyết', huyen: 'Tử Phủ Lôi Đình Chân Kinh', dia: 'Thái Hư Kinh Lôi Thần Công', thien: 'Cửu Thiên Lôi Đình Đạo Điển', than: 'Hỗn Độn Cửu Tiêu Lôi Thánh Pháp'},
+  },
+  {
+    id: 'thien', ten: 'Thiền định', he: 'Băng', danhTinh: 'Ta là người tâm tĩnh', moc: 'Sau khi rửa mặt buổi sáng',
+    muc: {hoang: [3, 5, 7, 10], huyen: [12, 15, 20, 25], dia: [30, 35, 40, 45], thien: [50, 60, 75, 90], than: [100, 120, 150, 180]},
+    buoc: 1, toiThieu: 1, cau: (n) => `Thiền ${so(n)} phút`,
+    ten5: {hoang: 'Hàn Băng Tĩnh Tâm Pháp', huyen: 'Huyền Minh Băng Phách Chân Kinh', dia: 'Thái Hư Tuyết Liên Bảo Điển', thien: 'Thái Thượng Băng Tâm Thiên Kinh', than: 'Vạn Cổ Sương Nguyệt Đế Kinh'},
+  },
+  {
+    id: 'doc-sach', ten: 'Đọc sách', he: 'Thủy', danhTinh: 'Ta là người đọc sách', moc: 'Sau khi lên giường',
+    muc: {hoang: [3, 5, 8, 10], huyen: [15, 20, 25, 30], dia: [35, 40, 50, 60], thien: [70, 80, 90, 100], than: [120, 150, 180, 200]},
+    buoc: 1, toiThieu: 1, cau: (n) => `Đọc ${so(n)} trang`,
+    ten5: {hoang: 'Lưu Thủy Tàng Thư Quyết', huyen: 'Thương Lan Vạn Quyển Chân Kinh', dia: 'Hỗn Nguyên Huyền Thủy Bảo Điển', thien: 'Vô Lượng Bích Ba Đạo Điển', than: 'Chư Thiên Nhâm Thủy Thần Điển'},
+  },
+  {
+    id: 'ngoai-ngu', ten: 'Học ngoại ngữ', he: 'Mộc', danhTinh: 'Ta là người học mỗi ngày', moc: 'Sau khi uống cà phê sáng',
+    muc: {hoang: [3, 5, 7, 10], huyen: [12, 15, 20, 25], dia: [30, 35, 40, 50], thien: [60, 70, 80, 100], than: [120, 150, 180, 200]},
+    buoc: 1, toiThieu: 1, cau: (n) => `Học ${so(n)} từ mới`,
+    ten5: {hoang: 'Bích Mộc Thông Ngữ Quyết', huyen: 'Cửu Chuyển Thanh Đằng Bí Lục', dia: 'Vạn Tượng Thông Ngữ Thần Công', thien: 'Đại Diễn Bách Ngữ Thiên Kinh', than: 'Khai Thiên Vạn Ngữ Đế Kinh'},
+  },
+  {
+    id: 'hoc-sau', ten: 'Học tập trung', he: 'Hỏa', danhTinh: 'Ta là người giỏi nghề', moc: 'Sau khi tắt điện thoại',
+    muc: {hoang: [15, 20, 25, 30], huyen: [40, 45, 50, 60], dia: [75, 90, 100, 120], thien: [150, 180, 200, 240], than: [300, 360, 420, 480]},
+    buoc: 5, toiThieu: 5, cau: (n) => `Học tập trung ${thoiLuongPhut(n)}`,
+    ten5: {hoang: 'Chu Hỏa Ngưng Thần Tâm Pháp', huyen: 'Tử Phủ Ngưng Thần Chân Quyết', dia: 'Càn Khôn Liệt Hỏa Đại Pháp', thien: 'Tạo Hóa Bính Hỏa Chí Tôn Quyết', than: 'Thái Sơ Bất Hủ Thánh Pháp'},
+  },
+];
+function thoiLuongPhut(phut: number): string {
+  if (phut < 60) return `${so(phut)} phút`;
+  const g = Math.floor(phut / 60);
+  const p = phut % 60;
+  return p ? `${g} giờ ${p} phút` : `${g} giờ`;
+}
+export interface CpSach {
+  ma: string;
+  dong: CpDong;
+  cap: CpCap;
+  ten: string;
+  he: ElementName;
+}
+/** 50 cuốn: mã `<dòng>-<cấp>`, ví dụ `hit-dat-huyen`. */
+export const CP_SACH: CpSach[] = CP_DONG.flatMap((d) => CP_CAPS.map((cap) => ({ma: `${d.id}-${cap}`, dong: d.id, cap, ten: d.ten5[cap], he: d.he})));
+export function sachOf(ma: string | undefined | null): CpSach | null {
+  return (ma && CP_SACH.find((s) => s.ma === ma)) || null;
+}
+export function dongOf(id: CpDong): DongDef {
+  return CP_DONG.find((d) => d.id === id)!;
+}
+/** Cuốn cùng dòng ở cấp trên (ngộ đạo); Thần là đỉnh. */
+export function sachCapTren(ma: string): CpSach | null {
+  const s = sachOf(ma);
+  if (!s || s.cap === CP_CAPS[CP_CAPS.length - 1]) return null;
+  return sachOf(`${s.dong}-${nextCap(s.cap)}`);
+}
+/** Mức bản đầy đủ của cuốn theo phẩm. */
+export function mucOf(ma: string, pham: CpPham): number {
+  const s = sachOf(ma)!;
+  return dongOf(s.dong).muc[s.cap][Math.max(0, CP_PHAMS.indexOf(pham))];
+}
+/** Thói quen có sẵn của cuốn hệ thống: tên, bản 2 phút (≈ 1/5), bản đầy đủ. */
+export function thoiQuenSach(ma: string, pham: CpPham): {ten: string; danhTinh: string; moc: string; ban2p: string; banDu: string} {
+  const s = sachOf(ma)!;
+  const d = dongOf(s.dong);
+  const n = mucOf(ma, pham);
+  const nho = Math.max(d.toiThieu, Math.round(n / 5 / d.buoc) * d.buoc);
+  return {ten: d.ten, danhTinh: d.danhTinh, moc: d.moc, ban2p: d.cau(nho), banDu: d.cau(n)};
+}

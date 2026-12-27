@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.39 — 27/12/2026
+> Phiên bản: 0.40 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -314,3 +314,14 @@ Quy tắc khi dùng nhiều AI:
 - **Mô tả** vài dòng mỗi cuốn: 1 câu theo nguyên tố (chọn cố định theo mã cuốn) + 1 câu theo cấp; tàn thư có mô tả riêng. Hiện ở Tàng Kinh, form lĩnh ngộ, thống kê cuốn, kết quả mở hộp, ngộ đạo.
 - Sửa Nguyên Thần sau lưng nhân vật ở Hồ sơ hiện thành khung chữ nhật phát sáng (do drop-shadow trên ảnh chữ nhật nền đen): bỏ drop-shadow, mép ảnh mờ dần (mask hình elip) — cũng bỏ drop-shadow ở Động phủ (D-46). Sửa thanh điều hướng 5 tab, bỏ tiêu đề Tích Tiểu sót ở Nhiệm vụ (Tích Tiểu nằm ở Công pháp).
 - Rà tiếp màn phụ (Túi đồ, Thành tựu, Xếp hạng, Nhân vật, Đột phá, menu tài khoản): đổi tab thì về đầu trang (trước giữ vị trí cuộn của tab cũ); menu tài khoản giờ đóng được khi bấm ra ngoài, phím Esc hoặc đổi tab (lớp phủ cũ nằm trong header có blur nên không phủ được nội dung); danh sách Cửu Đại Cảnh Giới không còn vỡ dòng "Hiện tại"; dòng mô tả Chỉ số (Nguyên Thần, Pháp bảo, Đột phá) bỏ phông chữ máy; nút Demo chỉ còn biểu tượng trên máy hẹp cho tên và cảnh giới đỡ bị cắt.
+
+### 6ac. Bộ 50 công pháp hệ thống có sẵn thói quen; chỉ tàn thư tự đặt (D-49, Sponsor chốt 27/12/2026)
+- Cuốn hệ thống (nhập môn, hộp Tàng Kinh Các, ngộ đạo) lấy từ **bộ 50 cuốn cố định = 10 dòng thói quen × 5 cấp** (`CP_DONG`, `CP_SACH` trong `config/congPhap.ts`, mã `<dòng>-<cấp>`). Mỗi cuốn có sẵn tên, nguyên tố (theo dòng), thói quen và mức luyện. Bỏ tên ghép ngẫu nhiên cho cuốn hệ thống.
+- 10 dòng (nguyên tố): Hít đất (Kim), Squat (Hỏa), Plank (Thổ), Chạy bộ (Phong), Đi bộ (Mộc), Nhảy dây (Lôi), Thiền định (Băng), Đọc sách (Thủy), Học ngoại ngữ (Mộc), Học tập trung (Hỏa).
+- **Cấp càng cao càng khó; trong một cấp, phẩm cao thì mức cao** (4 mức Hạ → Cực). Ví dụ Hít đất: Hoàng 10/20/35/50, Huyền 100/130/160/200, Địa 250–400, Thiên 500–700, Thần 800–1.200 cái/ngày. Bản 2 phút ≈ 1/5 bản đầy đủ (làm tròn theo đơn vị). Bảng đủ 10 dòng ở `CP_DONG`.
+- Lĩnh ngộ cuốn hệ thống: thói quen và mức khóa theo cuốn; đạo hữu chỉ chỉnh "Ta là người…", mốc "Sau khi…", ngày luyện, giờ nhắc. Không gắn Tích Tiểu vào cuốn hệ thống.
+- **Chỉ tàn thư** (100 CH, luôn Hoàng) mới tự đặt tên công pháp và tự viết thói quen (có gợi ý mẫu và Tích Tiểu). Muốn Tích Tiểu thành Công pháp thì dùng tàn thư.
+- Nhập môn: 3 cuốn khác dòng nhau. Hộp Tàng Kinh: ưu tiên dòng chưa có ở cấp đó.
+- **Ngộ đạo** (Viên Mãn, tỉ lệ theo tư chất như cũ): thành công lên **đúng cuốn cùng dòng ở cấp trên** (ví dụ Hít đất Hoàng → Hít đất Huyền), phẩm quay lại, thói quen khó hơn, **luyện lại hành trình 66 ngày** (giữ mốc, ngày luyện, giờ nhắc) nên ngộ đạo tiếp được tới Thần. Không còn tự đặt tên khi ngộ đạo. Thần cấp là đỉnh. Tàn thư ngộ đạo: lên cấp, giữ tên và thói quen tự đặt.
+- Chuyển tu: cuốn hệ thống chỉ chuyển sang cuốn cùng dòng (mức theo cuốn đích); thói quen tự đặt chỉ chuyển sang tàn thư đã đặt tên.
+- Cuốn tạo trước D-49 (không có mã) vẫn chạy như thói quen tự đặt. Tài khoản Sponsor được reset Công pháp để nhận lại nhập môn theo bộ mới (sao lưu JSON trước).

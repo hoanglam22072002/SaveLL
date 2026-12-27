@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zk. D-49 — Bộ 50 công pháp hệ thống (27/12/2026)
+- Sponsor: cuốn hệ thống phải có sẵn thói quen; chỉ tàn thư tự đặt tên và thói quen; làm sẵn khoảng 50 cuốn; cấp cao thói quen khó hơn (hít đất Hoàng 10–50, Huyền 100–200…). Chốt: 10 dòng × 5 cấp, phẩm cao mức cao, ngộ đạo lên cuốn cấp trên cùng dòng (không tự đặt tên), reset Công pháp tài khoản Sponsor.
+- Code: `config/congPhap.ts` (CP_DONG, CP_SACH, thoiQuenSach, sachCapTren), `data/congPhap.ts` (ma, pickSach, lĩnh ngộ khóa thói quen, ngộ đạo cùng dòng luyện lại, chuyển tu cùng dòng), `components/CongPhap.tsx` (thẻ thói quen khóa, "Luyện: … mỗi ngày"), `CongPhapScreen.tsx`. 167/167 test.
+- Chi tiết: PROJECT_RULES.md mục 6ac.
+
 ## 0zj. D-48 — Công pháp nguyên tố, ảnh theo cấp, tên màu, mô tả; Nhiệm vụ gọn; sửa Nguyên Thần Hồ sơ (27/12/2026)
 - Sponsor 19:01–19:09: không chặn thói quen thứ 3 (để 5); giữ Nhiệm vụ nhưng ít đi, không trùng Công pháp; cuốn càng cao càng nhiều thói quen khó; Nguyên Thần ở Hồ sơ ra hình chữ nhật nổi; rà lại UI bằng skill; mỗi nguyên tố một màu, mỗi cấp một kiểu ảnh đẹp hơn, linh căn hợp nguyên tố luyện nhanh hơn, tên màu đẹp hơn khi cấp cao, có mô tả.
 - Code: `config/congPhap.ts` (nguyên tố, tên, mô tả, ảnh, 20 mẫu theo độ khó), `data/congPhap.ts` (he, hopLinhCan, thưởng ×1,15), `components/CongPhap.tsx` (ảnh, CpName, HeChip), MISSION_KEYS còn 3, tab 'cong-phap' mới, BottomNav 5 cột, CSS `.cp-ten-*`, `.ho-so-nt`. 41 ảnh công pháp + icon tab (Gemini). 165/165 test.

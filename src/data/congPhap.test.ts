@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {balance} from '../config/balance';
+import {CP_CAPS, CP_DONG, CP_SACH, mucOf, sachOf, thoiQuenSach} from '../config/congPhap';
 import {
   addDays,
   cpFromRow,
@@ -76,8 +77,10 @@ describe('D-47 Công pháp', () => {
     expect(p.inserts).toHaveLength(C.nhapMon.count);
     for (const b of asBooks(p)) {
       expect(['hoang', 'huyen']).toContain(b.cap);
-      expect(b.ten).toBeTruthy();
+      expect(b.ten).toBe(sachOf(b.ma)!.ten);
+      expect(b.he).toBe(sachOf(b.ma)!.he);
     }
+    expect(new Set(asBooks(p).map((b) => sachOf(b.ma)!.dong)).size).toBe(C.nhapMon.count);
     expect(ok(planCp(ctx([]), {kind: 'nhap-mon'}, () => 0.999)).inserts.every((r) => r.meta.congPhap.cap === 'huyen')).toBe(true);
     expect(planCp(ctx(asBooks(p)), {kind: 'nhap-mon'}, Math.random).ok).toBe(false);
   });
@@ -95,10 +98,38 @@ describe('D-47 Công pháp', () => {
     expect(planCp(ctx([], {merit: 99}), {kind: 'mua', loai: 'tan-thu'}, Math.random).ok).toBe(false);
   });
 
+  it('D-49: bộ 50 cuốn hệ thống — 10 dòng × 5 cấp, tên không trùng, mức tăng theo cấp và theo phẩm', () => {
+    expect(CP_SACH).toHaveLength(50);
+    expect(new Set(CP_SACH.map((x) => x.ten)).size).toBe(50);
+    for (const d of CP_DONG) {
+      const all = CP_CAPS.flatMap((cap) => d.muc[cap]);
+      for (let i = 1; i < all.length; i += 1) expect(all[i]).toBeGreaterThanOrEqual(all[i - 1]);
+      expect(d.muc.huyen[0]).toBeGreaterThan(d.muc.hoang[3] - 1);
+    }
+    expect(mucOf('hit-dat-hoang', 'ha')).toBe(10);
+    expect(mucOf('hit-dat-hoang', 'cuc')).toBe(50);
+    expect(mucOf('hit-dat-huyen', 'ha')).toBe(100);
+    expect(thoiQuenSach('hit-dat-hoang', 'thuong')).toMatchObject({ten: 'Hít đất', banDu: 'Hít đất 35 cái', ban2p: 'Hít đất 7 cái'});
+    expect(thoiQuenSach('plank-huyen', 'trung').banDu).toBe('Plank 2,5 phút');
+    expect(thoiQuenSach('chay-bo-hoang', 'ha').ban2p).toBe('Chạy 0,5 km');
+    expect(thoiQuenSach('di-bo-dia', 'cuc').banDu).toBe('Đi 20.000 bước');
+  });
+
+  it('D-49: lĩnh ngộ cuốn hệ thống dùng thói quen có sẵn, chỉ chỉnh mốc, ngày và giờ', () => {
+    const b = book({ma: 'hit-dat-hoang', ten: sachOf('hit-dat-hoang')!.ten, pham: 'cuc'});
+    const p = ok(planCp(ctx([b]), {kind: 'linh-ngo', itemId: b.itemId, input: input({ten: 'Gian lận', banDu: 'Hít đất 1 cái', moc: 'Sau khi ăn sáng', tichTieu: true, tenCongPhap: 'Tên khác'})}, Math.random));
+    const h = p.updates[0].meta.congPhap.thoiQuen!;
+    expect(h).toMatchObject({ten: 'Hít đất', banDu: 'Hít đất 50 cái', ban2p: 'Hít đất 10 cái', moc: 'Sau khi ăn sáng', tichTieu: false});
+    expect(p.updates[0].meta.congPhap.ten).toBe(b.ten);
+    const e = ok(planCp(ctx([b]), {kind: 'linh-ngo', itemId: b.itemId, input: input({moc: '', danhTinh: ''})}, Math.random));
+    expect(e.updates[0].meta.congPhap.thoiQuen!.moc).toBe(CP_DONG[0].moc);
+  });
+
   it('hộp Tàng Kinh Các 3.000 CH, không ra Thần', () => {
     const p = ok(planCp(ctx([]), {kind: 'mua', loai: 'tang-kinh'}, () => 0.99999));
     expect(p.merits[0].delta).toBe(-C.tangKinh.price);
     expect(asBooks(p)[0].cap).toBe('thien');
+    expect(sachOf(asBooks(p)[0].ma)?.cap).toBe('thien');
   });
 
   it('luyện: thưởng nhân hệ số cấp × phẩm, nâng từ bản 2 phút lên đầy đủ chỉ cộng phần chênh, hủy trả lại đúng số', () => {
@@ -171,25 +202,35 @@ describe('D-47 Công pháp', () => {
     expect(planCp(ctx([...five, b]), {kind: 'linh-ngo', itemId: b.itemId, input: input()}, Math.random).ok).toBe(false);
   });
 
-  it('Viên Mãn cần 66 ngày và tự chấm đã tự nhiên; ngộ đạo thành công ra cuốn cao hơn 1 cấp và chuyển tu', () => {
+  it('Viên Mãn cần 66 ngày và tự chấm đã tự nhiên; D-49: ngộ đạo lên cuốn cùng dòng cấp trên, thói quen khó hơn, luyện lại', () => {
     const log = Object.fromEntries(Array.from({length: 66}, (_, i) => [addDays(T, -i - 1), {l: 2 as const, m: 4, t: 6}]));
     const h = habit({log, batDau: addDays(T, -80)});
     expect(stageOf(h).key).toBe('dai-thanh');
-    const b = book({thoiQuen: {...h, tuChay: 4}});
+    const b = book({ma: 'hit-dat-hoang', ten: sachOf('hit-dat-hoang')!.ten, thoiQuen: {...h, ...thoiQuenSach('hit-dat-hoang', 'trung'), tuChay: 4}});
     expect(stageOf(b.thoiQuen!).key).toBe('vien-man');
     const win = ok(planCp(ctx([b]), {kind: 'ngo-dao', itemId: b.itemId}, () => 0));
     expect(win.ngoDaoOk).toBe(true);
     const nb = asBooks(win)[0];
     expect(nb.cap).toBe('huyen');
+    expect(nb.ma).toBe('hit-dat-huyen');
+    expect(nb.ten).toBe(sachOf('hit-dat-huyen')!.ten);
     expect(nb.nguon).toBe('ngo-dao');
-    expect(Object.keys(nb.thoiQuen!.log)).toHaveLength(66);
+    expect(nb.thoiQuen!.banDu).toBe(`Hít đất ${mucOf('hit-dat-huyen', nb.pham)} cái`);
+    expect(Object.keys(nb.thoiQuen!.log)).toHaveLength(0);
+    expect(nb.thoiQuen!.batDau).toBe(T);
     expect(win.updates[0].meta.congPhap.thoiQuen).toBeNull();
     const lose = ok(planCp(ctx([b]), {kind: 'ngo-dao', itemId: b.itemId}, () => 0.99));
     expect(lose.ngoDaoOk).toBe(false);
     const after = {...b, ...lose.updates[0].meta.congPhap};
     expect(planCp(ctx([after]), {kind: 'ngo-dao', itemId: b.itemId}, () => 0).ok).toBe(false);
-    const named = ok(planCp(ctx([nb]), {kind: 'dat-ten', itemId: nb.itemId, ten: 'Kiên Trì Chân Kinh'}, Math.random));
-    expect(named.updates[0].meta.congPhap).toMatchObject({ten: 'Kiên Trì Chân Kinh', tuDat: true});
+    expect(planCp(ctx([nb]), {kind: 'dat-ten', itemId: nb.itemId, ten: 'Kiên Trì Chân Kinh'}, Math.random).ok).toBe(false);
+    const top = {...b, ma: 'hit-dat-than', cap: 'than' as const};
+    expect(planCp(ctx([top]), {kind: 'ngo-dao', itemId: b.itemId}, () => 0).ok).toBe(false);
+    // tàn thư: lên cấp, giữ tên và thói quen tự đặt
+    const tt = book({nguon: 'tan-thu', ten: 'Dạ Độc Quyết', tuDat: true, thoiQuen: {...h, tuChay: 4}});
+    const tw = asBooks(ok(planCp(ctx([tt]), {kind: 'ngo-dao', itemId: tt.itemId}, () => 0)))[0];
+    expect(tw).toMatchObject({cap: 'huyen', ten: 'Dạ Độc Quyết', tuDat: true});
+    expect(tw.thoiQuen!.banDu).toBe('Đọc 10 trang');
   });
 
   it('tư chất cao tăng tỉ lệ ngộ đạo', () => {
@@ -200,13 +241,17 @@ describe('D-47 Công pháp', () => {
     expect(ok(planCp(ctx([b], {qiClass: 'huyen', qiGrade: 'thuong'}), {kind: 'ngo-dao', itemId: b.itemId}, r)).ngoDaoOk).toBe(true);
   });
 
-  it('chuyển tu giữ nguyên nhật ký', () => {
+  it('chuyển tu giữ nguyên nhật ký; D-49: cuốn hệ thống chỉ chuyển trong cùng dòng, mức theo cuốn đích', () => {
     const l = {[addDays(T, -1)]: {l: 2 as const, m: 4, t: 6}};
-    const a = book({itemId: 'cong-phap-a', thoiQuen: habit({log: l})});
-    const b = book({itemId: 'cong-phap-b', cap: 'dia'});
+    const a = book({itemId: 'cong-phap-a', ma: 'doc-sach-hoang', thoiQuen: habit({log: l, ...thoiQuenSach('doc-sach-hoang', 'trung')})});
+    const b = book({itemId: 'cong-phap-b', ma: 'doc-sach-dia', cap: 'dia', ten: sachOf('doc-sach-dia')!.ten});
     const p = ok(planCp(ctx([a, b]), {kind: 'chuyen-tu', from: a.itemId, to: b.itemId}, Math.random));
-    expect(p.updates.find((u) => u.itemId === b.itemId)!.meta.congPhap.thoiQuen!.log).toEqual(l);
+    const moved = p.updates.find((u) => u.itemId === b.itemId)!.meta.congPhap.thoiQuen!;
+    expect(moved.log).toEqual(l);
+    expect(moved.banDu).toBe('Đọc 40 trang');
     expect(p.updates.find((u) => u.itemId === a.itemId)!.meta.congPhap.thoiQuen).toBeNull();
+    const c = book({itemId: 'cong-phap-c', ma: 'thien-dia', cap: 'dia', ten: sachOf('thien-dia')!.ten});
+    expect(planCp(ctx([a, c]), {kind: 'chuyen-tu', from: a.itemId, to: c.itemId}, Math.random).ok).toBe(false);
   });
 
   it('xuất lịch nhắc .ics và khóa tuần', () => {
