@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.52 — 28/12/2026
+> Phiên bản: 0.53 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -393,3 +393,10 @@ Quy tắc khi dùng nhiều AI:
   - Lửa (Xích Diễm): **vòng lửa phượng hoàng**, bập bùng; giữ tàn lửa bay lên.
   - Băng (Băng Ngọc): **vòng băng tinh như hoa tuyết**, xoay ngược chậm; giữ hạt tuyết.
   - Hào quang và mọi lớp khí nằm **dưới Nguyên Thần** (Nguyên Thần hòa trộn sáng nên vẫn hiện rõ) và dưới hiệu ứng tư chất. Ảnh `kiem-*`, `thuong-*`, `lua.webp`, `bang-tinh.webp` của D-56c/d không còn dùng (để lại trong repo, xóa sau cũng được).
+
+### 6ak. Tiên y: ngoại trang có hiệu ứng bán ×100, cơ duyên Bảo Hạp, thưởng thành tựu khó; dáng đứng khác nhau (D-57, Sponsor yêu cầu 28/12/2026)
+- **Giá ×100** cho 9 bộ có hiệu ứng ("tiên y"): Kiếm Tiên 350.000, Băng Ngọc 400.000, Bạch Hạc 500.000, Xích Diễm 650.000, Phật Tử 800.000, Thanh Long 850.000, Lôi Đình 1.000.000, Long Hoàng 1.200.000, Huyết Sát 1.500.000 CH. Thanh Sam, Kim Lân, Tử Vân giữ giá.
+- **Cơ duyên Bảo Hạp Pháp Bảo:** mỗi hộp có `balance.phapBao.tienYRate` = 0,2% cho thêm một bộ tiên y CHƯA có, mặc được với giới tính nhân vật; trọng số theo phẩm Linh 50 / Huyền 30 / Địa 15 / Thiên 5 (`tienYWeights`). Mỗi lần mở tối đa 1 bộ. Random crypto, lưu trước khi hiện (INV-03/04). Màn kết quả có khung "✦ Cơ duyên hiếm ✦" kèm ảnh bộ đồ và hiệu ứng; trang Bảo Hạp ghi rõ tỉ lệ.
+- **Thưởng thành tựu khó:** "Nhất Niên Tu Hành" (365 ngày tuổi đạo) tặng Thanh Long Kiếm Đế; "Tích Tiểu Nhất Niên" (chuỗi Tích Tiểu 365 ngày) tặng Cửu Thiên Long Hoàng. Cấp khi nhận thưởng và cấp bù khi tải dữ liệu (`missingAchievementOutfits`); danh sách thành tựu hiện chip "Ngoại trang …". Tàng Bảo Các ghi dưới mô tả bộ tiên y: phẩm, cơ duyên Bảo Hạp và thành tựu tặng (nếu có).
+- Chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Code: `data/tienY.ts` (+4 test), `balance.phapBao.tienYRate/tienYWeights`, `achievements[].outfit`, hai repository (`openPhapBaoBoxMock` trả thêm `tienY`), `PhapBao.tsx`, `ThanhTuuScreen.tsx`, `TangBaoCacScreen.tsx`.
+- **Dáng đứng khác nhau:** vẽ lại (Gemini, tiếp trong cuộc trò chuyện cũ để giữ bộ đồ) Xích Diễm nam (chống hông, tay chỉ trời), Băng Ngọc nam (ôm quyền thi lễ), Xích Diễm nữ (xoay múa). Còn treo (Gemini hết lượt vẽ, mở lại 4:16 sáng 28/12): Băng Ngọc nữ, Huyết Sát nữ (đang cầm quạt giống Long Hoàng nữ), Lôi Đình nữ (đang cầm kiếm giống Thanh Long nữ — đổi sang cầm thương cho hợp thương ý).

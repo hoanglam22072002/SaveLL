@@ -289,6 +289,12 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                         <Sparkles className="h-3 w-3" /> Nguyên Thần {n}
                       </span>
                     ))}
+                    {/* D-57: ngoại trang có hiệu ứng thưởng */}
+                    {achievementRewardNames(v.def.id).ngoaiTrang.map((n) => (
+                      <span key={n} className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-400/40 bg-fuchsia-500/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-fuchsia-200">
+                        <Sparkles className="h-3 w-3" /> Ngoại trang {n}
+                      </span>
+                    ))}
                     {achievementRewardNames(v.def.id).phapBao.map((n) => (
                       <span key={n} className="inline-flex items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-sky-200">
                         <Sparkles className="h-3 w-3" /> Pháp bảo {n}
@@ -338,6 +344,11 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
               {result.phapBaoName && (
                 <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-sky-200">
                   <Sparkles className="h-4 w-4" /> Pháp bảo: {result.phapBaoName} (đeo ở Hồ sơ)
+                </div>
+              )}
+              {result.ngoaiTrangName && (
+                <div className="flex items-center gap-2 rounded-xl bg-[#14161F] px-3 py-2 text-fuchsia-200">
+                  <Sparkles className="h-4 w-4" /> Ngoại trang: {result.ngoaiTrangName} (mặc ở Hồ sơ → Túi đồ)
                 </div>
               )}
               {result.medalName && (

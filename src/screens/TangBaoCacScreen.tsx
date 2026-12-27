@@ -19,6 +19,10 @@ import {PhapBaoShop} from '../components/PhapBao';
 import {CongPhapShop} from '../components/CongPhap';
 import {DEFAULT_GENDER, ITEM_ICONS, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {KhiBayLuon} from '../components/KhiBayLuon';
+import {achievementOfOutfit, isTienY, tienYPham} from '../data/tienY';
+import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+
+const PHAM_TEN = {linh: 'Linh', huyen: 'Huyền', dia: 'Địa', thien: 'Thiên'} as const;
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -179,6 +183,14 @@ export function TangBaoCacScreen() {
               </span>
             </div>
             {meta && <p className={`min-h-[40px] text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
+            {/* D-57: tiên y — bộ có hiệu ứng, giá ×100, còn nhận được từ Bảo Hạp Pháp Bảo hoặc thành tựu khó */}
+            {item.type === 'outfit' && isTienY(item.id) && (
+              <p className="text-[11px] leading-relaxed font-semibold text-amber-200/90">
+                ✦ Tiên y phẩm {PHAM_TEN[tienYPham(item.id, gender) ?? 'linh']}: có hiệu ứng riêng. Cũng có cơ duyên nhận từ Bảo Hạp Pháp Bảo (
+                {String(balance.phapBao.tienYRate * 100).replace('.', ',')}% mỗi hộp)
+                {achievementOfOutfit(item.id) ? ` hoặc thành tựu “${ACHIEVEMENT_TEXT[achievementOfOutfit(item.id)!]?.title ?? ''}”` : ''}.
+              </p>
+            )}
             {isPill && <p className="text-[11px] font-semibold text-cyan-300">Đang có: {pillCount} viên</p>}
             {locked && (
               <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-300/90">

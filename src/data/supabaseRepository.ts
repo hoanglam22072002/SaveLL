@@ -10,6 +10,7 @@ import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLu
 import {AVATAR_ITEM_ID, dbSubRealm, normalizedType, realmIndexOfKey, VIEN_MAN_PREFIX} from './supabaseLogic';
 import {starterPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
+import {missingAchievementOutfits, rollTienY} from './tienY';
 import {balance} from '../config/balance';
 import {
   buildSnapshot,
@@ -119,6 +120,7 @@ export class SupabaseRepository implements Repository {
   private ptConvertTried = false;
   private pbGrantFailed = false;
   private ntGrantFailed = false;
+  private outfitGrantFailed = false;
   private freezeFailed = false;
 
   async getSnapshot(): Promise<AppSnapshot> {
@@ -172,6 +174,17 @@ export class SupabaseRepository implements Repository {
       for (const d of pbMiss) {
         const r = await this.db.from('inventory').insert(newPhapBaoRow(d, 'achievement', cryptoRandom));
         if (r.error) this.pbGrantFailed = true;
+        else added += 1;
+      }
+      if (added) return buildSnapshot(await this.loadRows(now), now);
+    }
+    // D-57: ngoại trang thưởng thành tựu khó còn thiếu → cấp.
+    const otMiss = rows.character && !this.outfitGrantFailed ? missingAchievementOutfits(snap) : [];
+    if (otMiss.length) {
+      let added = 0;
+      for (const m of otMiss) {
+        const r = await this.db.from('inventory').insert({item_id: m.itemId, item_type: 'outfit', equipped: false});
+        if (r.error && r.error.code !== '23505') this.outfitGrantFailed = true;
         else added += 1;
       }
       if (added) return buildSnapshot(await this.loadRows(now), now);
@@ -276,7 +289,7 @@ export class SupabaseRepository implements Repository {
   }
 
   /** D-45: mở Bảo Hạp Pháp Bảo — random crypto, LƯU trước khi giao diện chạy hiệu ứng (INV-04). */
-  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}> {
+  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]; tienY?: string | null}> {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
     const a = adminFlags();
@@ -291,7 +304,14 @@ export class SupabaseRepository implements Repository {
         fail('Trừ điểm cống hiến', l.error);
       }
     }
-    return {snapshot: await this.getSnapshot(), ids: plan.rows.map((x) => x.item_id)};
+    // D-57: cơ duyên tiên y — random crypto, lưu trước khi hiện.
+    const ownedOutfits = new Set(rows.inventory.filter((i) => i.item_type === 'outfit').map((i) => i.item_id));
+    let tienY = rollTienY(plan.rows.length, ownedOutfits, rows.character?.gender === 'nu' ? 'nu' : 'nam', cryptoRandom);
+    if (tienY) {
+      const t = await this.db.from('inventory').insert({item_id: tienY, item_type: 'outfit', equipped: false});
+      if (t.error) tienY = null;
+    }
+    return {snapshot: await this.getSnapshot(), ids: plan.rows.map((x) => x.item_id), tienY};
   }
 
   async equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot> {
@@ -810,6 +830,7 @@ export class SupabaseRepository implements Repository {
         medalName: plan.medal ? def.medal?.name ?? null : null,
         nguyenThanName: names.nguyenThan.join(', ') || null,
         phapBaoName: names.phapBao.join(', ') || null,
+        ngoaiTrangName: names.ngoaiTrang.join(', ') || null,
       },
     };
   }

@@ -17,6 +17,7 @@ import {vnDate} from './supabaseLogic';
 import {nguyenThanDef} from '../config/nguyenThan';
 import {cpFromRow, planCp, type CpAction} from './congPhap';
 import {cryptoRandom} from '../config/linhCan';
+import {missingAchievementOutfits, rollTienY} from './tienY';
 import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, stateOf, TICH_TIEU_NOTE, vnDay} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, planBuyNguyenThan, planSpin, type NguyenThanOwned} from './nguyenThan';
 
@@ -347,6 +348,7 @@ export class MockRepository implements Repository {
         medalName: plan.medal ? def.medal?.name ?? null : null,
         nguyenThanName: this.grantAchievementNguyenThan().map((d) => d.name).join(', ') || achievementRewardNames(id).nguyenThan.join(', ') || null,
         phapBaoName: this.grantAchievementPhapBao().map((d) => d.name).join(', ') || null,
+        ngoaiTrangName: this.grantAchievementOutfits().join(', ') || null,
       },
     };
   }
@@ -361,6 +363,18 @@ export class MockRepository implements Repository {
     return miss;
   }
 
+  /** D-57: cấp ngoại trang thưởng thành tựu còn thiếu (trả về tên vừa cấp). */
+  private grantAchievementOutfits() {
+    const miss = missingAchievementOutfits(this.state);
+    if (!miss.length) return [];
+    const iso = new Date().toISOString();
+    this.state = {
+      ...this.state,
+      inventory: [...this.state.inventory, ...miss.map((m) => ({itemId: m.itemId, purchasedAt: iso, equipped: false, itemType: 'outfit' as const, meta: null}))],
+    };
+    return miss.map((m) => shopName(m.itemId));
+  }
+
   /** D-45: cấp Pháp bảo thưởng thành tựu còn thiếu (trả về danh sách vừa cấp). */
   private grantAchievementPhapBao() {
     const miss = missingAchievementPhapBao(this.state);
@@ -371,7 +385,7 @@ export class MockRepository implements Repository {
     return miss;
   }
 
-  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}> {
+  async openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]; tienY?: string | null}> {
     const c = this.state.character;
     const plan = planOpenBox(qty, c.meritPoints, adminFlags().freeShop, Math.random);
     if (!plan.ok) throw new Error(plan.error);
@@ -383,7 +397,11 @@ export class MockRepository implements Repository {
       phapBao: [...(this.state.phapBao ?? []), ...add],
       meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: -plan.cost, reason: `Mở ${plan.rows.length} Bảo Hạp Pháp Bảo (demo)`, createdAt: iso}],
     };
-    return {snapshot: cloneSnapshot(this.state), ids: plan.rows.map((r) => r.item_id)};
+    // D-57: cơ duyên tiên y (giống bản thật).
+    const owned = new Set(this.state.inventory.filter((i) => i.itemType === 'outfit').map((i) => i.itemId));
+    const tienY = rollTienY(plan.rows.length, owned, c.gender === 'nu' ? 'nu' : 'nam', Math.random);
+    if (tienY) this.state = {...this.state, inventory: [...this.state.inventory, {itemId: tienY, purchasedAt: iso, equipped: false, itemType: 'outfit', meta: null}]};
+    return {snapshot: cloneSnapshot(this.state), ids: plan.rows.map((r) => r.item_id), tienY};
   }
 
   /** D-47: giống bản thật — cùng planCp, random crypto. */

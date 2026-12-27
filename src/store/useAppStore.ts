@@ -125,7 +125,7 @@ interface AppStoreState {
   buyNguyenThan: (id: string) => Promise<void>;
   equipNguyenThan: (id: string | null) => Promise<void>;
   /** D-45: mở Bảo Hạp Pháp Bảo (trả về mã các dòng vừa nhận để hiện kết quả); đeo / gỡ Pháp bảo. */
-  openPhapBaoBox: (qty: number) => Promise<string[] | null>;
+  openPhapBaoBox: (qty: number) => Promise<{ids: string[]; tienY: string | null} | null>;
   /** D-47: thao tác Công pháp; trả null nếu lỗi (đã báo toast). */
   congPhap: (a: CpAction) => Promise<{ids: string[]; note: string | null; ngoDaoOk?: boolean} | null>;
   equipPhapBao: (itemId: string | null) => Promise<void>;
@@ -558,7 +558,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     try {
       const r = await repository.openPhapBaoBoxMock(qty);
       set({snapshot: r.snapshot});
-      return r.ids;
+      return {ids: r.ids, tienY: r.tienY ?? null};
     } catch (e) {
       get().showToast(errText(e));
       return null;

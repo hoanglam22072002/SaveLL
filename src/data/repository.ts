@@ -114,6 +114,8 @@ export interface AchievementClaimResult {
   nguyenThanName?: string | null;
   /** D-45: tên Pháp bảo nhận được (nếu có). */
   phapBaoName?: string | null;
+  /** D-57: tên ngoại trang nhận được (nếu có). */
+  ngoaiTrangName?: string | null;
 }
 
 export interface Repository {
@@ -169,7 +171,8 @@ export interface Repository {
   buyNguyenThanMock(id: string): Promise<AppSnapshot>;
   equipNguyenThanMock(id: string | null): Promise<AppSnapshot>;
   /** D-45: mở Bảo Hạp Pháp Bảo (random crypto, lưu trước khi trả về — INV-04); đeo / gỡ pháp bảo (theo itemId). */
-  openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]}>;
+  /** D-57: tienY = mã ngoại trang có hiệu ứng nhận thêm nhờ cơ duyên (nếu có). */
+  openPhapBaoBoxMock(qty: number): Promise<{snapshot: AppSnapshot; ids: string[]; tienY?: string | null}>;
   equipPhapBaoMock(itemId: string | null): Promise<AppSnapshot>;
   /** D-47: mọi thao tác Công pháp (nhập môn, mua, lĩnh ngộ, luyện, chuyển tu, ngộ đạo…); random crypto, lưu trước khi trả về (INV-04). */
   congPhapMock(a: CpAction): Promise<CpResult>;

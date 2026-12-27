@@ -3,6 +3,9 @@ import {useState} from 'react';
 import {balance} from '../config/balance';
 import {PHAP_BAO, PHAP_BAO_BOX_IMAGE, PB_TIERS, pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
+import {OUTFIT_OF_ITEM} from '../config/baoCac';
+import {DEFAULT_GENDER, outfitImage} from '../config/ngoaiHinh';
+import {KhiBayLuon} from './KhiBayLuon';
 import {ownedPhapBao, type PhapBaoOwned} from '../data/phapBao';
 import {BacBung, BacTruoc, bacFrame, toRung} from './BacFx';
 import {formatNumber} from '../lib/format';
@@ -119,16 +122,19 @@ export function PhapBaoShop() {
   const adminFree = useAppStore((s) => s.isAdmin && s.adminCfg.freeShop);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PhapBaoOwned[] | null>(null);
+  /** D-57: ngoại trang có hiệu ứng nhận thêm nhờ cơ duyên. */
+  const [tienY, setTienY] = useState<string | null>(null);
   if (!snapshot) return null;
   const price = balance.phapBao.boxPrice;
   const merit = snapshot.character.meritPoints;
   const onOpen = async (qty: number) => {
     setBusy(true);
-    const ids = await openBox(qty);
+    const r = await openBox(qty);
     setBusy(false);
-    if (!ids) return;
+    if (!r) return;
     const all = ownedPhapBao(useAppStore.getState().snapshot ?? snapshot);
-    setResult(ids.map((id) => all.find((p) => p.itemId === id)).filter((x): x is PhapBaoOwned => Boolean(x)));
+    setTienY(r.tienY);
+    setResult(r.ids.map((id) => all.find((p) => p.itemId === id)).filter((x): x is PhapBaoOwned => Boolean(x)));
   };
   const achList = PHAP_BAO.filter((p) => p.source === 'achievement');
   return (
@@ -175,6 +181,9 @@ export function PhapBaoShop() {
             ))}
           </div>
           <p className="pt-1 text-[11px] text-[#F3EEE3]/60">Chỉ số chỉ để hiển thị và chiến đấu sau, không tăng tu vi (INV-02, INV-10).</p>
+          <p className="text-[11px] font-semibold text-amber-200/90">
+            ✦ Cơ duyên: mỗi hộp có {String(balance.phapBao.tienYRate * 100).replace('.', ',')}% nhận thêm một bộ ngoại trang có hiệu ứng (bộ chưa có).
+          </p>
         </div>
       </div>
 
@@ -211,7 +220,7 @@ export function PhapBaoShop() {
       </button>
 
       {result && (
-        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={() => setResult(null)}>
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={() => { setResult(null); setTienY(null); }}>
           {(() => {
             const best = Math.max(...result.map((p) => pbRung(p.id)));
             const top = result.find((p) => pbRung(p.id) === best);
@@ -219,10 +228,21 @@ export function PhapBaoShop() {
             return best >= 4 && def ? <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: pbTierInfo(def.tier).color}} /> : null;
           })()}
           <div className="relative w-full max-w-sm space-y-3 rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <button type="button" aria-label="Đóng" onClick={() => setResult(null)} className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center text-[#F3EEE3]/70">
+            <button type="button" aria-label="Đóng" onClick={() => { setResult(null); setTienY(null); }} className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center text-[#F3EEE3]/70">
               <X className="h-4 w-4" />
             </button>
             <div className="font-display text-sm font-bold text-amber-300">Khai mở Bảo Hạp</div>
+            {tienY && OUTFIT_OF_ITEM[tienY] && (
+              <div className="pb-hien space-y-1 rounded-2xl border border-amber-300/60 bg-gradient-to-b from-[#3a2a10] to-[#14161F] p-3">
+                <div className="text-xs font-bold tracking-wide text-amber-300">✦ Cơ duyên hiếm ✦</div>
+                <div className="relative mx-auto h-36 w-28">
+                  <KhiBayLuon outfit={OUTFIT_OF_ITEM[tienY]} gender={snapshot.character.gender ?? DEFAULT_GENDER} lop="sau" className="khi-xem" />
+                  <img src={outfitImage(OUTFIT_OF_ITEM[tienY], snapshot.character.gender ?? DEFAULT_GENDER)} alt="" className="relative z-[2] h-full w-full object-contain" />
+                </div>
+                <div className="font-display text-base font-bold text-amber-100">{balance.shop.catalog.find((c) => c.id === tienY)?.name ?? tienY}</div>
+                <div className="text-[11px] text-[#F3EEE3]/70">Ngoại trang có hiệu ứng — mặc ở Hồ sơ → Túi đồ → Ngoại Hình</div>
+              </div>
+            )}
             {result.length === 1 ? (
               (() => {
                 const p = result[0];

@@ -121,20 +121,20 @@ export const balance = {
       { id: 'nen-liet-hoa-son',    type: 'background', name: 'Liệt Hỏa Phượng Sơn',  price: 2500, unlock: null },
       { id: 'nen-tinh-ha-dai',     type: 'background', name: 'Tinh Hà Đài',          price: 4000, unlock: null },
       { id: 'ngoai-trang-kim-lan', type: 'outfit',   name: 'Kim Lân Tiên Bào',          price: 800,  unlock: null },
-      // D-28 — ngoại trang mới: đẹp → rất đẹp → cực đẹp
+      // D-28 — ngoại trang mới: đẹp → rất đẹp → cực đẹp. D-57: bộ có hiệu ứng (tiên y) giá ×100.
       { id: 'ngoai-trang-tu-van',     type: 'outfit', name: 'Tử Vân Tiên Y',        price: 2000,  unlock: null },
-      { id: 'ngoai-trang-bach-hac',   type: 'outfit', name: 'Bạch Hạc Ngân Sương',  price: 5000,  unlock: null },
-      { id: 'ngoai-trang-long-hoang', type: 'outfit', name: 'Cửu Thiên Long Hoàng', price: 12000, unlock: null },
+      { id: 'ngoai-trang-bach-hac',   type: 'outfit', name: 'Bạch Hạc Ngân Sương',  price: 500000,  unlock: null },
+      { id: 'ngoai-trang-long-hoang', type: 'outfit', name: 'Cửu Thiên Long Hoàng', price: 1200000, unlock: null },
       // D-29 — chỉ dành cho nam
-      { id: 'ngoai-trang-kiem-tien',  type: 'outfit', name: 'Thanh Minh Kiếm Tiên', price: 3500,  unlock: null },
-      { id: 'ngoai-trang-phat-tu',    type: 'outfit', name: 'Bồ Đề Phật Tử',        price: 8000,  unlock: null },
+      { id: 'ngoai-trang-kiem-tien',  type: 'outfit', name: 'Thanh Minh Kiếm Tiên', price: 350000,  unlock: null },
+      { id: 'ngoai-trang-phat-tu',    type: 'outfit', name: 'Bồ Đề Phật Tử',        price: 800000,  unlock: null },
       // D-55 — 2 bộ mới, cả nam và nữ
-      { id: 'ngoai-trang-bang-ngoc',  type: 'outfit', name: 'Băng Ngọc Hàn Y',      price: 4000,  unlock: null },
-      { id: 'ngoai-trang-xich-diem',  type: 'outfit', name: 'Xích Diễm Phượng Y',   price: 6500,  unlock: null },
+      { id: 'ngoai-trang-bang-ngoc',  type: 'outfit', name: 'Băng Ngọc Hàn Y',      price: 400000,  unlock: null },
+      { id: 'ngoai-trang-xich-diem',  type: 'outfit', name: 'Xích Diễm Phượng Y',   price: 650000,  unlock: null },
       // D-56 — 3 bộ ngầu có khí bay lượn, cả nam và nữ
-      { id: 'ngoai-trang-thanh-long', type: 'outfit', name: 'Thanh Long Kiếm Đế',   price: 8500,  unlock: null },
-      { id: 'ngoai-trang-loi-dinh',   type: 'outfit', name: 'Lôi Đình Chiến Thần',  price: 10000, unlock: null },
-      { id: 'ngoai-trang-huyet-sat',  type: 'outfit', name: 'Huyết Sát Ma Tôn',     price: 15000, unlock: null },
+      { id: 'ngoai-trang-thanh-long', type: 'outfit', name: 'Thanh Long Kiếm Đế',   price: 850000,  unlock: null },
+      { id: 'ngoai-trang-loi-dinh',   type: 'outfit', name: 'Lôi Đình Chiến Thần',  price: 1000000, unlock: null },
+      { id: 'ngoai-trang-huyet-sat',  type: 'outfit', name: 'Huyết Sát Ma Tôn',     price: 1500000, unlock: null },
       // D-24 — Đan dược (Sponsor chốt 14/12: đột phá cần đan, có tỉ lệ thất bại; tư chất nâng/đổi được nhưng rất khó)
       { id: 'truc-co-dan',    type: 'pill', name: 'Trúc Cơ Đan',    price: 200,  unlock: null },
       { id: 'ket-kim-dan',    type: 'pill', name: 'Kết Kim Đan',    price: 500,  unlock: { realm: 'truc-co' } },
@@ -277,12 +277,12 @@ export const balance = {
     { id: 'huan-cong-hien-hach',  cat: 'bao-cac',   stat: 'medals',       need: 5,   merit: 300 },
     { id: 'nhat-nguyet-dao-linh', cat: 'dao-tam',   stat: 'daoAge',       need: 30,  merit: 100 },
     { id: 'bach-nhat-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 100, merit: 300,  medal: { id: 'medal-tt-bach-nhat', name: 'Bách Nhật Bài', rarity: 'pham' } },
-    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' } },
+    { id: 'nhat-nien-tu-hanh',    cat: 'dao-tam',   stat: 'daoAge',       need: 365, merit: 1000, medal: { id: 'medal-tt-nien-luan', name: 'Niên Luân Bảo Giám', rarity: 'huyen' }, outfit: 'ngoai-trang-thanh-long' }, // D-57
     // D-42: Tích Tiểu mỗi ngày — xét chuỗi dài nhất từng đạt (đứt chuỗi trước khi bấm nhận vẫn nhận được).
     { id: 'tich-tieu-that-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 7,   merit: 100,  medal: { id: 'medal-tt-tich-tieu-7', name: 'Tích Tiểu Lệnh', rarity: 'pham' } },
     { id: 'tich-tieu-tam-thap',   cat: 'dao-tam',   stat: 'tichTieuBest', need: 30,  merit: 300,  medal: { id: 'medal-tt-tich-tieu-30', name: 'Tích Tiểu Ấn', rarity: 'linh' } },
     { id: 'tich-tieu-bach-nhat',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 100, merit: 800,  medal: { id: 'medal-tt-tich-tieu-100', name: 'Tích Tiểu Châu', rarity: 'huyen' } },
-    { id: 'tich-tieu-nhat-nien',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 365, merit: 2000, medal: { id: 'medal-tt-tich-tieu-365', name: 'Tích Tiểu Bảo Giám', rarity: 'dia' } },
+    { id: 'tich-tieu-nhat-nien',  cat: 'dao-tam',   stat: 'tichTieuBest', need: 365, merit: 2000, medal: { id: 'medal-tt-tich-tieu-365', name: 'Tích Tiểu Bảo Giám', rarity: 'dia' }, outfit: 'ngoai-trang-long-hoang' }, // D-57
     // D-27: thành tựu đặc biệt — nhận đủ 23 thành tựu. D-42: 23 thành tựu bất kỳ. D-45: thưởng Nguyên Thần Hỗn Độn Bàn Cổ + Hỗn Độn Thiên Đế (pháp tướng cũ).
     { id: 'vien-man-dao-qua',     cat: 'dao-tam',   stat: 'claimed',      need: 23,  merit: 3000, nguyenThan: 'nt-hon-don-ban-co' },
   ],
@@ -354,6 +354,9 @@ export const balance = {
   phapBao: {
     boxPrice: 1500,
     maxOpen: 10,
+    /** D-57: mỗi Bảo Hạp có cơ duyên này cho thêm 1 bộ ngoại trang có hiệu ứng chưa có (tối đa 1 bộ mỗi lần mở); trọng số theo phẩm. */
+    tienYRate: 0.002,
+    tienYWeights: { linh: 50, huyen: 30, dia: 15, thien: 5 },
     tiers: [
       { key: 'pham',  name: 'Phàm',  rate: 0.6,   statCount: 1, statRange: [0.02, 0.04], color: '#cbd5e1' },
       { key: 'linh',  name: 'Linh',  rate: 0.28,  statCount: 2, statRange: [0.03, 0.06], color: '#4ade80' },

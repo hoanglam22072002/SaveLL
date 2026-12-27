@@ -43,6 +43,8 @@ export interface AchievementDef {
   phapTuong?: string;
   /** D-40: Nguyên Thần thưởng (cấp khi nhận thưởng và cấp bù khi tải dữ liệu). */
   nguyenThan?: string;
+  /** D-57: ngoại trang có hiệu ứng thưởng (mã catalog), cấp khi nhận và cấp bù khi tải dữ liệu. */
+  outfit?: string;
 }
 
 export const ACHIEVEMENTS = balance.achievements as unknown as readonly AchievementDef[];
@@ -153,8 +155,10 @@ export interface ClaimPlan {
 }
 
 /** D-45: tên Nguyên Thần và Pháp bảo mà một thành tựu tặng (cấp khi tải dữ liệu sau khi nhận). */
-export function achievementRewardNames(id: string): {nguyenThan: string[]; phapBao: string[]} {
+export function achievementRewardNames(id: string): {nguyenThan: string[]; phapBao: string[]; ngoaiTrang: string[]} {
+  const outfit = achievementDef(id)?.outfit;
   return {
+    ngoaiTrang: outfit ? [balance.shop.catalog.find((c) => c.id === outfit)?.name ?? outfit] : [],
     nguyenThan: NGUYEN_THAN.filter((n) => n.achievement === id).map((n) => n.name),
     phapBao: PHAP_BAO.filter((p) => p.achievement === id).map((p) => p.name),
   };
