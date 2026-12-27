@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.53 — 28/12/2026
+> Phiên bản: 0.54 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -400,3 +400,8 @@ Quy tắc khi dùng nhiều AI:
 - **Thưởng thành tựu khó:** "Nhất Niên Tu Hành" (365 ngày tuổi đạo) tặng Thanh Long Kiếm Đế; "Tích Tiểu Nhất Niên" (chuỗi Tích Tiểu 365 ngày) tặng Cửu Thiên Long Hoàng. Cấp khi nhận thưởng và cấp bù khi tải dữ liệu (`missingAchievementOutfits`); danh sách thành tựu hiện chip "Ngoại trang …". Tàng Bảo Các ghi dưới mô tả bộ tiên y: phẩm, cơ duyên Bảo Hạp và thành tựu tặng (nếu có).
 - Chỉ để ngắm, không đổi tu vi (INV-02, INV-10). Code: `data/tienY.ts` (+4 test), `balance.phapBao.tienYRate/tienYWeights`, `achievements[].outfit`, hai repository (`openPhapBaoBoxMock` trả thêm `tienY`), `PhapBao.tsx`, `ThanhTuuScreen.tsx`, `TangBaoCacScreen.tsx`.
 - **Dáng đứng khác nhau:** vẽ lại (Gemini, tiếp trong cuộc trò chuyện cũ để giữ bộ đồ) Xích Diễm nam (chống hông, tay chỉ trời), Băng Ngọc nam (ôm quyền thi lễ), Xích Diễm nữ (xoay múa). Còn treo (Gemini hết lượt vẽ, mở lại 4:16 sáng 28/12): Băng Ngọc nữ, Huyết Sát nữ (đang cầm quạt giống Long Hoàng nữ), Lôi Đình nữ (đang cầm kiếm giống Thanh Long nữ — đổi sang cầm thương cho hợp thương ý).
+- **Chỉnh D-57b (Sponsor chốt 28/12/2026): mỗi bộ tiên y chỉ một nguồn.** Bộ quay ra được và bộ thưởng thành tựu thì **không bán**:
+  - Chỉ quay ra từ Bảo Hạp Pháp Bảo (`balance.phapBao.tienYPool`): Lôi Đình Chiến Thần, Huyết Sát Ma Tôn. Cơ duyên giảm còn **0,01% mỗi hộp** (`tienYRate` 0.0001).
+  - Chỉ thưởng thành tựu: Thanh Long Kiếm Đế ("Nhất Niên Tu Hành"), Cửu Thiên Long Hoàng ("Tích Tiểu Nhất Niên").
+  - Bán ×100, không quay ra: Kiếm Tiên, Băng Ngọc, Bạch Hạc, Xích Diễm, Phật Tử.
+  - Tàng Bảo Các vẫn hiện 4 bộ không bán (để biết mà săn): ô ghi "Cơ duyên Bảo Hạp" / "Thưởng thành tựu" thay giá, nút "Không Bán"; `planPurchase` từ chối (`khongBan`). Code: `tienY.ts` (`nguonTienY`, `khongBan`), `shopLogic.ts`.

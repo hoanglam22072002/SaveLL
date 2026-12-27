@@ -182,7 +182,8 @@ export function PhapBaoShop() {
           </div>
           <p className="pt-1 text-[11px] text-[#F3EEE3]/60">Chỉ số chỉ để hiển thị và chiến đấu sau, không tăng tu vi (INV-02, INV-10).</p>
           <p className="text-[11px] font-semibold text-amber-200/90">
-            ✦ Cơ duyên: mỗi hộp có {String(balance.phapBao.tienYRate * 100).replace('.', ',')}% nhận thêm một bộ ngoại trang có hiệu ứng (bộ chưa có).
+            ✦ Cơ duyên: mỗi hộp có {String(balance.phapBao.tienYRate * 100).replace('.', ',')}% nhận thêm một bộ ngoại trang có hiệu ứng không bán —{' '}
+            {(balance.phapBao.tienYPool as readonly string[]).map((id) => balance.shop.catalog.find((c) => c.id === id)?.name ?? id).join(' hoặc ')} (bộ chưa có).
           </p>
         </div>
       </div>

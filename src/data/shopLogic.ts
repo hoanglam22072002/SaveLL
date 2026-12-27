@@ -5,6 +5,7 @@
 import {balance} from '../config/balance';
 import {isEgg, isGearBox, realmIndex, rollGear, rollPet} from '../config/baoCac';
 import {cryptoRandom} from '../config/linhCan';
+import {khongBan} from './tienY';
 import type {Character, InventoryItem, InventoryMeta, InventoryType} from '../types';
 
 export interface OwnedItem {
@@ -35,6 +36,8 @@ export function planPurchase(
 ): PurchasePlan {
   const item = balance.shop.catalog.find((c) => c.id === catalogId);
   if (!item) return {ok: false, error: 'Món đồ không tồn tại.'};
+  // D-57b: tiên y chỉ nhận bằng quay Bảo Hạp hoặc thành tựu thì không bán.
+  if (khongBan(catalogId)) return {ok: false, error: 'Món này không bán, chỉ nhận được bằng cơ duyên hoặc thành tựu.'};
   const unlock = item.unlock as null | {realm?: string; fullDayStreak7?: number};
   if (unlock?.realm && realmIndex(realmKey) < realmIndex(unlock.realm)) {
     const name = balance.realms.find((r) => r.key === unlock.realm)?.name ?? '';

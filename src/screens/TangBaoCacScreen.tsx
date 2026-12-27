@@ -19,7 +19,7 @@ import {PhapBaoShop} from '../components/PhapBao';
 import {CongPhapShop} from '../components/CongPhap';
 import {DEFAULT_GENDER, ITEM_ICONS, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {KhiBayLuon} from '../components/KhiBayLuon';
-import {achievementOfOutfit, isTienY, tienYPham} from '../data/tienY';
+import {achievementOfOutfit, isTienY, khongBan, nguonTienY, tienYPham} from '../data/tienY';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 
 const PHAM_TEN = {linh: 'Linh', huyen: 'Huyền', dia: 'Địa', thien: 'Thiên'} as const;
@@ -71,6 +71,7 @@ const CATEGORY_BADGE: Record<ShopItemType, string> = {
 };
 
 function lockReason(item: ShopItem, realmKey: string, fullDay7: number): string | null {
+  if (khongBan(item.id)) return 'Không bán';
   if (!item.unlock) return null;
   if ('realm' in item.unlock) {
     const req = balance.realms.findIndex((r) => r.key === (item.unlock as {realm: string}).realm);
@@ -160,7 +161,7 @@ export function TangBaoCacScreen() {
 
   const detailBody = (item: ShopItem) => {
     const meta = ITEM_META[item.id];
-    const locked = adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
+    const locked = khongBan(item.id) ? 'Không bán' : adminFree ? null : lockReason(item, character.realmKey, character.fullDayStreak7Count);
     const blind = isGearBox(item.id) || isEgg(item.id);
     const isPill = item.type === 'pill';
     const pillCount = isPill ? inventory.filter((i) => i.itemType === 'pill' && i.meta?.pillId === item.id).length : 0;
@@ -183,16 +184,18 @@ export function TangBaoCacScreen() {
               </span>
             </div>
             {meta && <p className={`min-h-[40px] text-xs leading-relaxed ${secondary}`}>{meta.description}</p>}
-            {/* D-57: tiên y — bộ có hiệu ứng, giá ×100, còn nhận được từ Bảo Hạp Pháp Bảo hoặc thành tựu khó */}
+            {/* D-57/57b: tiên y — mỗi bộ một nguồn: bán (giá ×100), chỉ quay ra từ Bảo Hạp, hoặc chỉ thưởng thành tựu khó */}
             {item.type === 'outfit' && isTienY(item.id) && (
               <p className="text-[11px] leading-relaxed font-semibold text-amber-200/90">
-                ✦ Tiên y phẩm {PHAM_TEN[tienYPham(item.id, gender) ?? 'linh']}: có hiệu ứng riêng. Cũng có cơ duyên nhận từ Bảo Hạp Pháp Bảo (
-                {String(balance.phapBao.tienYRate * 100).replace('.', ',')}% mỗi hộp)
-                {achievementOfOutfit(item.id) ? ` hoặc thành tựu “${ACHIEVEMENT_TEXT[achievementOfOutfit(item.id)!]?.title ?? ''}”` : ''}.
+                ✦ Tiên y phẩm {PHAM_TEN[tienYPham(item.id, gender) ?? 'linh']}: có hiệu ứng riêng.
+                {nguonTienY(item.id) === 'quay' &&
+                  ` Không bán — chỉ có cơ duyên nhận từ Bảo Hạp Pháp Bảo (${String(balance.phapBao.tienYRate * 100).replace('.', ',')}% mỗi hộp).`}
+                {nguonTienY(item.id) === 'thanh-tuu' &&
+                  ` Không bán — chỉ nhận khi đạt thành tựu “${ACHIEVEMENT_TEXT[achievementOfOutfit(item.id)!]?.title ?? ''}”.`}
               </p>
             )}
             {isPill && <p className="text-[11px] font-semibold text-cyan-300">Đang có: {pillCount} viên</p>}
-            {locked && (
+            {locked && locked !== 'Không bán' && (
               <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-300/90">
                 <Lock className="h-3 w-3" /> {locked}
               </p>
@@ -240,7 +243,7 @@ export function TangBaoCacScreen() {
           )}
           <div className={`flex items-center justify-between border-t ${line} pt-3`}>
             <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
-              <span>{CH} {formatNumber(item.price * qty)} CH</span>
+              {khongBan(item.id) ? <span className="font-sans text-xs text-fuchsia-300">Không bán</span> : <span>{CH} {formatNumber(item.price * qty)} CH</span>}
               {qty > 1 && <span className={`text-[11px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
             </div>
             <button
@@ -261,7 +264,9 @@ export function TangBaoCacScreen() {
                 : owned
                   ? 'Đã Sở Hữu'
                   : locked
-                    ? 'Chưa Mở Bán'
+                    ? locked === 'Không bán'
+                      ? 'Không Bán'
+                      : 'Chưa Mở Bán'
                     : !canAfford
                       ? 'Thiếu CH'
                       : blind
@@ -400,7 +405,11 @@ export function TangBaoCacScreen() {
               </div>
               <div className="flex flex-1 flex-col justify-between gap-1 p-2">
                 <div className={`line-clamp-2 text-[11.5px] leading-tight font-semibold ${primary}`}>{item.name}</div>
-                <div className="tabular-nums text-[11.5px] font-bold text-amber-300">{CH} {formatNumber(item.price)}</div>
+                {khongBan(item.id) ? (
+                  <div className="text-[11px] font-bold text-fuchsia-300">{nguonTienY(item.id) === 'quay' ? 'Cơ duyên Bảo Hạp' : 'Thưởng thành tựu'}</div>
+                ) : (
+                  <div className="tabular-nums text-[11.5px] font-bold text-amber-300">{CH} {formatNumber(item.price)}</div>
+                )}
               </div>
             </button>
           );

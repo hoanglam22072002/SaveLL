@@ -354,8 +354,10 @@ export const balance = {
   phapBao: {
     boxPrice: 1500,
     maxOpen: 10,
-    /** D-57: mỗi Bảo Hạp có cơ duyên này cho thêm 1 bộ ngoại trang có hiệu ứng chưa có (tối đa 1 bộ mỗi lần mở); trọng số theo phẩm. */
-    tienYRate: 0.002,
+    /** D-57/57b: mỗi Bảo Hạp có cơ duyên này (0,01%) cho thêm 1 bộ trong tienYPool chưa có (tối đa 1 bộ mỗi lần mở); trọng số theo phẩm.
+     *  Bộ trong tienYPool và bộ thưởng thành tựu (achievements[].outfit) KHÔNG bán ở Tàng Bảo Các. */
+    tienYRate: 0.0001,
+    tienYPool: ['ngoai-trang-loi-dinh', 'ngoai-trang-huyet-sat'],
     tienYWeights: { linh: 50, huyen: 30, dia: 15, thien: 5 },
     tiers: [
       { key: 'pham',  name: 'Phàm',  rate: 0.6,   statCount: 1, statRange: [0.02, 0.04], color: '#cbd5e1' },

@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zx. D-57b — Tiên y mỗi bộ một nguồn, cơ duyên 0,01% (28/12/2026)
+- Lôi Đình, Huyết Sát chỉ quay ra (0,01%/hộp); Thanh Long, Long Hoàng chỉ thưởng thành tựu; 4 bộ này không bán. 5 bộ còn lại bán ×100. 175/175 test. Chi tiết PROJECT_RULES.md mục 6ak.
+
 ## 0zw. D-57 — Tiên y ×100, cơ duyên Bảo Hạp, thưởng thành tựu, dáng mới (28/12/2026)
 - Bộ có hiệu ứng giá ×100; Bảo Hạp Pháp Bảo 0,2%/hộp cho thêm 1 bộ chưa có; Thanh Long (Nhất Niên Tu Hành) và Long Hoàng (Tích Tiểu Nhất Niên) là thưởng thành tựu. Vẽ lại dáng Xích Diễm nam/nữ, Băng Ngọc nam. Còn treo: Băng Ngọc nữ, Huyết Sát nữ, Lôi Đình nữ (Gemini hết lượt, mở lại 4:16). 174/174 test. Chi tiết PROJECT_RULES.md mục 6ak.
 
