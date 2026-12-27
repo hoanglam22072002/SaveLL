@@ -1,6 +1,6 @@
 # BACKLOG — Tích Tiểu Thành Tiên
 
-> Bản xuất từ Sheet gốc "LamDH_09-12-2026_Backlog_Tich_Tieu_Thanh_Tien" (https://claude.ai/artifact/8V2SwZM1Yz5RKzemf2wwhh), ngày 27/12/2026 (tài liệu 0.31).
+> Bản xuất từ Sheet gốc "LamDH_09-12-2026_Backlog_Tich_Tieu_Thanh_Tien" (https://claude.ai/artifact/8V2SwZM1Yz5RKzemf2wwhh), ngày 27/12/2026 (tài liệu 0.34).
 > Không sửa tay file này: sửa ở Sheet gốc, Claude xuất lại khi đóng phiên. Trạng thái mới nhất luôn ở Sheet (tab Tổng quan).
 > Tổng: Must 62 điểm (đã xong 23), Should 41 điểm. Trạng thái: Chưa làm → Đang làm → Chờ review → Chờ Sponsor → Xong.
 
@@ -622,7 +622,7 @@ Là tu sĩ, tôi muốn mọi thao tác trên app (thiết lập, số dư, thu 
 - MoSCoW: Must · SP: 8 · Sprint: S1 · Trạng thái: Xong
 - Truy vết: D-12, NFR-05, INV-04, INV-06, INV-08
 - Nhánh: feat/US-42
-- Ghi chú: Đã gộp main + deploy, mọi thao tác lưu Supabase. Site URL đã đổi sang vercel.app. Còn treo: biến Supabase cho Vercel Preview.
+- Ghi chú: Đã gộp main + deploy, mọi thao tác lưu Supabase. Site URL đã đổi sang vercel.app. 27/12: 3 biến NEXT_PUBLIC_SUPABASE_* đã bật cho cả Preview (Sponsor xác minh email).
 
 ```
 Given đã đăng nhập và hoàn tất Thiết lập
@@ -633,16 +633,16 @@ Và tu vi trong characters bằng tổng cultivation_events; nhãn Chế độ d
 
 ## US-43 — Công pháp
 
-Là tu sĩ, tôi muốn luyện thói quen tốt qua các cuốn Công pháp (nhận khi nhập môn, mua ở Tàng Kinh Các, luyện 1 chạm mỗi ngày, xem thống kê), để tiết kiệm chỉ là một phần của việc tu luyện bản thân
+Là tu sĩ, tôi muốn luyện thói quen tốt qua các cuốn Công pháp có sẵn thói quen (bộ 50 cuốn: 10 dòng × 5 cấp, cấp càng cao càng khó), nhận khi nhập môn hoặc mua ở Tàng Kinh Các, luyện 1 chạm mỗi ngày và xem thống kê; tàn thư thì tự đặt tên và thói quen, để tiết kiệm chỉ là một phần của việc tu luyện bản thân
 
 - MoSCoW: Should · SP: 8 · Sprint: GĐ2 · Trạng thái: Xong
-- Truy vết: YT-13, D-47, D-48, PROJECT_RULES 6aa–6ab
+- Truy vết: YT-13, D-47, D-48, D-49, PROJECT_RULES 6aa–6ac
 - Nhánh: main
-- Ghi chú: D-47 (47904fd) và D-48 (0a8d104, 24706c3). 165/165 test, ảnh 360px. D-48 chờ Sponsor đẩy lên GitHub.
+- Ghi chú: D-47 (47904fd), D-48 (0a8d104, 24706c3), D-49 (0ffa1fc, 1a0224a, dc2dd49) đã lên main. 168/168 test, ảnh 360px. Tài khoản Sponsor đã reset Công pháp 27/12 (sao lưu sao_luu.cong_phap_truoc_reset_20261227).
 
 ```
 Given vừa nhập môn
 When mở tab Công pháp
-Then có 3 cuốn quay ngẫu nhiên (tối đa Huyền cấp), mỗi cuốn có nguyên tố, ảnh và mô tả; luyện 1 chạm được CH + tu vi (trần 150 tu vi/ngày)
-Và linh căn hợp nguyên tố thưởng ×1,15; mở tự do tới 5 cuốn; cuốn cấp cao mở thêm thói quen khó
+Then nhận 3 cuốn khác dòng (tối đa Huyền cấp), mỗi cuốn có sẵn thói quen và mức theo cấp/phẩm (ví dụ Hít đất Hoàng 10–50 cái), chỉ chỉnh mốc, ngày, giờ
+Và luyện 1 chạm được CH + tu vi (trần 150/ngày), hợp linh căn ×1,15; ngộ đạo lên cuốn cùng dòng cấp trên; tàn thư tự đặt tên và thói quen; mua tối đa 10 cuốn một lượt
 ```
