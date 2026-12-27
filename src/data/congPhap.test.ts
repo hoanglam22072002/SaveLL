@@ -134,6 +134,19 @@ describe('D-47 Công pháp', () => {
     expect(planCp(ctx([], {merit: C.tangKinh.price * 3 - 1}), {kind: 'mua', loai: 'tang-kinh', soLuong: 3}, Math.random).ok).toBe(false);
   });
 
+  it('D-51: lãng quên cuốn chưa luyện; cuốn đang luyện phải bỏ luyện trước; lãng quên cuốn nhập môn không nhận lại được', () => {
+    const nm = ok(planCp(ctx([]), {kind: 'nhap-mon'}, Math.random));
+    expect(nm.nhapMonMark).toBe(true);
+    const bs = asBooks(nm);
+    const q = ok(planCp(ctx(bs), {kind: 'lang-quen', itemIds: bs.map((b) => b.itemId)}, Math.random));
+    expect(q.deletes).toHaveLength(3);
+    expect(q.nhapMonMark).toBe(true);
+    expect(planCp(ctx([], {daNhapMon: true}), {kind: 'nhap-mon'}, Math.random).ok).toBe(false);
+    const dang = book({thoiQuen: habit()});
+    expect(planCp(ctx([dang]), {kind: 'lang-quen', itemIds: [dang.itemId]}, Math.random).ok).toBe(false);
+    expect(planCp(ctx([]), {kind: 'lang-quen', itemIds: []}, Math.random).ok).toBe(false);
+  });
+
   it('hộp Tàng Kinh Các 3.000 CH, không ra Thần', () => {
     const p = ok(planCp(ctx([]), {kind: 'mua', loai: 'tang-kinh'}, () => 0.99999));
     expect(p.merits[0].delta).toBe(-C.tangKinh.price);

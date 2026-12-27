@@ -402,6 +402,7 @@ export class MockRepository implements Repository {
         tichTieuToday: (s.tichTieu?.days ?? []).includes(today),
         tuSoi: s.cpTuSoi ?? {},
         elements: c.elements,
+        daNhapMon: s.cpNhapMon,
       },
       a,
       cryptoRandom,
@@ -409,7 +410,7 @@ export class MockRepository implements Repository {
     if (!res.ok) throw new Error(res.error);
     const p = res.plan;
     const iso = new Date().toISOString();
-    const books = (s.congPhap ?? []).map((b) => {
+    const books = (s.congPhap ?? []).filter((b) => !p.deletes.includes(b.itemId)).map((b) => {
       const u = p.updates.find((x) => x.itemId === b.itemId);
       return u ? {...b, ...u.meta.congPhap} : b;
     });
@@ -426,6 +427,7 @@ export class MockRepository implements Repository {
       character: ch,
       congPhap: books,
       cpTuSoi: p.tuSoi ?? s.cpTuSoi,
+      cpNhapMon: Boolean(s.cpNhapMon || p.nhapMonMark),
       meritLedger: dm ? [...s.meritLedger, {id: `merit-${Date.now()}`, delta: dm, reason: 'Công pháp (demo)', createdAt: iso}] : s.meritLedger,
     };
     return {snapshot: cloneSnapshot(this.state), ids: p.ids, note: p.note, ngoDaoOk: p.ngoDaoOk};

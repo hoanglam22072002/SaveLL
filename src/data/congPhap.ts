@@ -25,6 +25,8 @@ import type {ElementName} from '../types';
  */
 export const CP_PREFIX = 'cong-phap-';
 export const CP_TU_SOI_ID = 'cp-tu-soi';
+/** D-51: dấu đã nhận nhập môn (để lãng quên hết cuốn nhập môn cũng không nhận lại được). */
+export const CP_NHAP_MON_ID = 'cp-nhap-mon';
 const C = balance.congPhap;
 
 export type CpSource = 'nhap-mon' | 'tan-thu' | 'tang-kinh' | 'ngo-dao';
@@ -291,6 +293,8 @@ export interface CpCtx {
   tuSoi: TuSoi;
   /** D-48: nguyên tố linh căn của nhân vật (thưởng thêm khi luyện cuốn cùng nguyên tố). */
   elements?: readonly string[];
+  /** D-51: đã từng nhận nhập môn (có dấu cp-nhap-mon). */
+  daNhapMon?: boolean;
 }
 export interface HabitInput {
   ten: string;
@@ -316,7 +320,8 @@ export type CpAction =
   | {kind: 'ngo-dao'; itemId: string}
   | {kind: 'dat-ten'; itemId: string; ten: string}
   | {kind: 'bo'; itemId: string}
-  | {kind: 'tu-soi'; week: string; giu: string; lo: string; doi: string};
+  | {kind: 'tu-soi'; week: string; giu: string; lo: string; doi: string}
+  | {kind: 'lang-quen'; itemIds: string[]};
 export interface CpPlan {
   inserts: CpRow[];
   updates: {itemId: string; meta: {congPhap: CpBookMeta}}[];
@@ -327,9 +332,12 @@ export interface CpPlan {
   ids: string[];
   note: string | null;
   ngoDaoOk?: boolean;
+  /** D-51: mã cuốn bị lãng quên (xóa) và có cần ghi dấu đã nhập môn không. */
+  deletes: string[];
+  nhapMonMark: boolean;
 }
 type Res = {ok: true; plan: CpPlan} | {ok: false; error: string};
-const empty = (): CpPlan => ({inserts: [], updates: [], tuSoi: null, merits: [], tuvi: 0, ids: [], note: null});
+const empty = (): CpPlan => ({inserts: [], updates: [], tuSoi: null, merits: [], tuvi: 0, ids: [], note: null, deletes: [], nhapMonMark: false});
 const fail = (error: string): Res => ({ok: false, error});
 
 function cleanHabit(input: HabitInput): {ok: true; h: Omit<ThoiQuen, 'batDau' | 'log' | 'mocNhan' | 'tuChay' | 'ngoDao'>} | {ok: false; error: string} {
@@ -353,7 +361,8 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
   const put = (b: CongPhap) => p.updates.push({itemId: b.itemId, meta: metaOf(b)});
   switch (a.kind) {
     case 'nhap-mon': {
-      if (ctx.books.some((b) => b.nguon === 'nhap-mon')) return fail('Đạo hữu đã nhận công pháp nhập môn.');
+      if (ctx.daNhapMon || ctx.books.some((b) => b.nguon === 'nhap-mon')) return fail('Đạo hữu đã nhận công pháp nhập môn.');
+      p.nhapMonMark = true;
       const owned = ctx.books.map((b) => b.ma ?? '').filter(Boolean);
       const dong: string[] = [];
       for (let i = 0; i < C.nhapMon.count; i += 1) {
@@ -524,6 +533,20 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       const b = find(a.itemId);
       if (!b?.thoiQuen) return fail('Cuốn này chưa luyện thói quen nào.');
       put({...b, thoiQuen: null});
+      return {ok: true, plan: p};
+    }
+    case 'lang-quen': {
+      // D-51: lãng quên cuốn chưa luyện (mất vĩnh viễn, không hoàn CH). Cuốn đang luyện phải bỏ luyện trước.
+      const ids = [...new Set(a.itemIds)];
+      if (!ids.length) return fail('Chưa chọn cuốn nào.');
+      for (const id of ids) {
+        const b = find(id);
+        if (!b) return fail('Không thấy cuốn công pháp này.');
+        if (b.thoiQuen) return fail(`"${bookName(b)}" đang luyện — bỏ luyện trước rồi mới lãng quên.`);
+      }
+      p.deletes = ids;
+      if (!ctx.daNhapMon && ids.some((id) => find(id)?.nguon === 'nhap-mon')) p.nhapMonMark = true;
+      p.note = `Đã lãng quên ${ids.length} cuốn công pháp`;
       return {ok: true, plan: p};
     }
     case 'tu-soi': {

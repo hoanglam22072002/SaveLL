@@ -5,7 +5,7 @@
 import {balance} from '../config/balance';
 import {NGUYEN_THAN_PREFIX, ownedFromRow} from './nguyenThan';
 import {PHAP_BAO_PREFIX, phapBaoFromRow} from './phapBao';
-import {CP_PREFIX, CP_TU_SOI_ID, cpFromRow, tuSoiFromRows} from './congPhap';
+import {CP_NHAP_MON_ID, CP_PREFIX, CP_TU_SOI_ID, cpFromRow, tuSoiFromRows} from './congPhap';
 import {stateFromRows, TICH_TIEU_CFG_ID, TICH_TIEU_NOTE, TICH_TIEU_REASON, tichTieuBuff} from './tichTieu';
 import {ACHIEVEMENT_ITEM_PREFIX, ACHIEVEMENT_REF_PREFIX, achievementMedals, historyFromRows} from './thanhTuu';
 import {
@@ -334,7 +334,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
   const isHidden = (id: string) =>
-    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX) || id.startsWith(PHAP_BAO_PREFIX) || id.startsWith(CP_PREFIX) || id === CP_TU_SOI_ID || id === TICH_TIEU_CFG_ID;
+    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX) || id.startsWith(PHAP_BAO_PREFIX) || id.startsWith(CP_PREFIX) || id === CP_TU_SOI_ID || id === CP_NHAP_MON_ID || id === TICH_TIEU_CFG_ID;
   const claimedAchievements = rows.inventory
     .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
     .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
@@ -486,6 +486,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
     phapBao: rows.inventory.map((i) => phapBaoFromRow(i)).filter((x): x is NonNullable<typeof x> => x !== null),
     congPhap: rows.inventory.map((i) => cpFromRow(i)).filter((x): x is NonNullable<typeof x> => x !== null),
     cpTuSoi: tuSoiFromRows(rows.inventory),
+    cpNhapMon: rows.inventory.some((i) => i.item_id === CP_NHAP_MON_ID),
     vienMan: rows.inventory
       .filter((i) => i.item_id.startsWith(VIEN_MAN_PREFIX))
       .map((i) => {

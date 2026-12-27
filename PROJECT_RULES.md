@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.42 — 27/12/2026
+> Phiên bản: 0.43 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -336,3 +336,9 @@ Quy tắc khi dùng nhiều AI:
 - **Chọn nhiều bằng nhấn giữ:** nhấn giữ một món (khoảng nửa giây) là vào chế độ tích chọn, chạm thêm món khác để chọn / bỏ chọn; thanh dưới có "Chọn hết" (theo mục đang xem), "Hủy" và nút đỏ. Trang bị được chọn thì phân rã (nhận CH), món khác thì bỏ đi; một hộp xác nhận ghi rõ số trang bị phân rã, khoảng CH nhận và số món bỏ. Món đang dùng, trang bị khóa, Pháp bảo thành tựu không chọn được (báo lý do). Nút "Phân Rã Hàng Loạt" cũ đổi thành "Chọn nhiều".
 - **Bỏ nhanh theo bậc:** nút "Bỏ nhanh" vào thẳng chế độ chọn; thanh dưới có nút theo bậc — Trang bị Hoàng → Thần, Pháp bảo Phàm → Thiên (kèm số món) — chạm là chọn / bỏ chọn hết món bậc đó trong mục đang xem (bỏ qua món đang dùng, khóa, Pháp bảo thành tựu). Sponsor không cần hoàn 9.000 CH sau reset.
 - Code: `planDiscard` (`data/shopLogic.ts`), `discardItemsMock` ở cả hai repository, `discardItems` trong store, `TuiDoPanel.tsx`.
+
+### 6ae. Công pháp: Lãng quên (bỏ nhanh cuốn chưa luyện) (D-51, Sponsor yêu cầu 27/12/2026)
+- Ở mục Tàng Kinh: nút **"Lãng quên"** hoặc nhấn giữ một cuốn để vào chế độ chọn; chạm thẻ để chọn / bỏ chọn; thanh dưới có "Chọn hết", "Hủy", nút **theo cấp** (Thần → Hoàng, Tàn thư, kèm số cuốn) và nút đỏ "Lãng quên (n)". Một hộp xác nhận: "Công pháp đã lãng quên sẽ tan biến khỏi Tàng Kinh, không lấy lại được và không hoàn Điểm cống hiến".
+- Chỉ lãng quên cuốn **chưa luyện**; cuốn đang luyện phải "Bỏ luyện" trước.
+- Chống nhận lại nhập môn: lần nhập môn (và lần đầu lãng quên cuốn nhập môn của tài khoản cũ) ghi dòng ẩn `cp-nhap-mon`; có dòng này thì không hiện / không nhận nhập môn nữa.
+- Code: hành động `lang-quen` trong `planCp` (`deletes`, `nhapMonMark`), `CP_NHAP_MON_ID`, `snapshot.cpNhapMon`, hai repository, `CongPhapScreen.tsx`.

@@ -1,5 +1,5 @@
-import {ArrowRightLeft, BookOpen, CalendarPlus, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2} from 'lucide-react';
-import {useState} from 'react';
+import {ArrowRightLeft, BookOpen, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
+import {useRef, useState} from 'react';
 import {balance} from '../config/balance';
 import {CP_CAPS, CP_COLOR, CP_PHAMS, capIndex, capName, cpLabel, cpMoTa, sachOf, thoiQuenSach} from '../config/congPhap';
 import {
@@ -289,12 +289,17 @@ export function CongPhapScreen() {
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'hom-nay' | 'tang-kinh' | 'thong-ke'>('hom-nay');
   const [loc, setLoc] = useState<string>('all');
+  // D-51: lãng quên (bỏ nhanh) cuốn chưa luyện — nhấn giữ hoặc nút "Lãng quên", chọn theo cấp, một hộp xác nhận.
+  const [quen, setQuen] = useState(false);
+  const [chon, setChon] = useState<Set<string>>(new Set());
+  const [hoiQuen, setHoiQuen] = useState(false);
+  const lp = useRef<{t: ReturnType<typeof setTimeout> | null; fired: boolean}>({t: null, fired: false});
   if (!snapshot) return null;
   const today = vnDay(Date.now());
   const books = snapshot.congPhap ?? [];
   const active = activeBooks(books);
   const idle = books.filter((b) => !b.thoiQuen);
-  const hasNhapMon = books.some((b) => b.nguon === 'nhap-mon');
+  const hasNhapMon = Boolean(snapshot.cpNhapMon) || books.some((b) => b.nguon === 'nhap-mon');
   const todayDone = active.filter((b) => b.thoiQuen!.log[today]).length;
   const todayDue = active.filter((b) => scheduled(b.thoiQuen!, today)).length;
   const wk = weekCompletion(books, today);
@@ -311,6 +316,44 @@ export function CongPhapScreen() {
   const sorted = [...idle].sort((a, b) => capIndex(b.cap) - capIndex(a.cap) || CP_PHAMS.indexOf(b.pham) - CP_PHAMS.indexOf(a.pham));
   const caps = [...[...CP_CAPS].reverse().filter((c) => sorted.some((b) => groupOf(b) === c)).map((c) => ({k: c as string, label: capName(c).replace(/ Cấp$/i, ''), n: sorted.filter((b) => groupOf(b) === c).length, color: CP_COLOR[c]})), ...(sorted.some((b) => groupOf(b) === 'tan-thu') ? [{k: 'tan-thu', label: 'Tàn thư', n: sorted.filter((b) => groupOf(b) === 'tan-thu').length, color: '#e2c275'}] : [])];
   const shown = loc === 'all' ? sorted : sorted.filter((b) => groupOf(b) === loc);
+  const togChon = (ids: string[]) =>
+    setChon((prev) => {
+      const n = new Set(prev);
+      const on = ids.every((id) => n.has(id));
+      for (const id of ids) {
+        if (on) n.delete(id);
+        else n.add(id);
+      }
+      return n;
+    });
+  const nhanGiu = (id: string) => ({
+    onPointerDown: () => {
+      lp.current.fired = false;
+      if (lp.current.t) clearTimeout(lp.current.t);
+      lp.current.t = setTimeout(() => {
+        lp.current.fired = true;
+        setQuen(true);
+        setChon((prev) => new Set([...prev, id]));
+        navigator.vibrate?.(15);
+      }, 450);
+    },
+    onPointerUp: () => lp.current.t && clearTimeout(lp.current.t),
+    onPointerLeave: () => lp.current.t && clearTimeout(lp.current.t),
+    onPointerCancel: () => lp.current.t && clearTimeout(lp.current.t),
+    onContextMenu: (e: {preventDefault: () => void}) => e.preventDefault(),
+  });
+  const capChips = [...caps].map((c) => ({...c, ids: sorted.filter((b) => groupOf(b) === c.k).map((b) => b.itemId)}));
+  const thoatQuen = () => {
+    setQuen(false);
+    setChon(new Set());
+    setHoiQuen(false);
+  };
+  const lamQuen = async () => {
+    setBusy(true);
+    const r = await congPhap({kind: 'lang-quen', itemIds: [...chon]});
+    setBusy(false);
+    if (r) thoatQuen();
+  };
 
   const nhapMon = async () => {
     setBusy(true);
@@ -368,7 +411,10 @@ export function CongPhapScreen() {
               type="button"
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                if (t.id !== 'tang-kinh') thoatQuen();
+              }}
               className={`flex min-h-[40px] items-center justify-center gap-1 rounded-full text-[13px] font-semibold transition-colors ${tab === t.id ? 'bg-[#F3EEE3] text-[#14161F]' : 'text-[#F3EEE3]/70'}`}
             >
               {t.label}
@@ -407,7 +453,17 @@ export function CongPhapScreen() {
       )}
 
       {tab === 'tang-kinh' && (
-        <section aria-label="Tàng Kinh — cuốn chưa lĩnh ngộ" className="space-y-3">
+        <section aria-label="Tàng Kinh — cuốn chưa lĩnh ngộ" className={`space-y-3 ${quen ? 'pb-36' : ''}`}>
+          {idle.length > 0 && (
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11.5px] text-[#F3EEE3]/60">Chạm để lĩnh ngộ · nhấn giữ để chọn nhiều</p>
+              {!quen && (
+                <button type="button" onClick={() => setQuen(true)} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-300">
+                  <Wind className="h-3.5 w-3.5" aria-hidden="true" /> Lãng quên
+                </button>
+              )}
+            </div>
+          )}
           {caps.length > 1 && (
             <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
               {[{k: 'all', label: 'Tất cả', n: idle.length, color: '#F3EEE3'}, ...caps].map((c) => (
@@ -434,17 +490,32 @@ export function CongPhapScreen() {
                   <button
                     key={b.itemId}
                     type="button"
-                    onClick={() => setSheet({b, tt: false})}
-                    className="flex flex-col items-center rounded-2xl border bg-[#1B1E2A] p-2.5 text-center active:scale-[0.98]"
+                    {...nhanGiu(b.itemId)}
+                    onClick={() => {
+                      if (lp.current.fired) {
+                        lp.current.fired = false;
+                        return;
+                      }
+                      if (quen) return togChon([b.itemId]);
+                      setSheet({b, tt: false});
+                    }}
+                    className={`relative flex select-none flex-col items-center rounded-2xl border bg-[#1B1E2A] p-2.5 text-center active:scale-[0.98] [-webkit-touch-callout:none] ${chon.has(b.itemId) ? 'ring-2 ring-rose-400' : ''}`}
                     style={{borderColor: `${CP_COLOR[b.cap]}40`}}
                   >
+                    {quen && (
+                      <span className={`absolute top-2 right-2 z-[2] flex h-6 w-6 items-center justify-center rounded-full border ${chon.has(b.itemId) ? 'border-rose-400 bg-rose-500 text-white' : 'border-[#F3EEE3]/30 bg-[#14161F]/80'}`}>
+                        {chon.has(b.itemId) && <Check className="h-4 w-4" />}
+                      </span>
+                    )}
                     <CpBookTile b={b} size={76} />
                     <p className="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight">
                       <CpName b={b} />
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#F3EEE3]/55">{cpLabel(b.cap, b.pham)}</p>
                     <p className="mt-1 line-clamp-1 text-[12px] font-semibold text-[#bff0e2]">{tq ? tq.banDu : tanThu ? 'Tự viết thói quen' : (b.ten ?? '')}</p>
-                    <span className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-full bg-[#3FA38A] text-xs font-bold text-[#0b1a15]">{tanThu ? 'Ngộ tàn thư' : 'Lĩnh ngộ'}</span>
+                    <span className={`mt-2 flex min-h-[36px] w-full items-center justify-center rounded-full text-xs font-bold ${quen ? (chon.has(b.itemId) ? 'bg-rose-500 text-white' : 'border border-[#F3EEE3]/20 text-[#F3EEE3]/70') : 'bg-[#3FA38A] text-[#0b1a15]'}`}>
+                      {quen ? (chon.has(b.itemId) ? 'Đã chọn' : 'Chọn') : tanThu ? 'Ngộ tàn thư' : 'Lĩnh ngộ'}
+                    </span>
                   </button>
                 );
               })}
@@ -497,6 +568,71 @@ export function CongPhapScreen() {
         </>
       )}
 
+      {quen && tab === 'tang-kinh' && (
+        <div className="fixed inset-x-0 bottom-[76px] z-[45] mx-auto w-full max-w-[480px] px-3">
+          <div className="space-y-2 rounded-2xl border border-rose-500/30 bg-[#1B1E2A]/95 p-3 shadow-2xl backdrop-blur-md">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[#F3EEE3]/75">
+                Đã chọn <b className="text-[#F3EEE3]">{chon.size}</b> cuốn
+              </span>
+              <span className="flex gap-3">
+                <button type="button" onClick={() => setChon(new Set(shown.map((b) => b.itemId)))} className="min-h-[32px] font-semibold text-cyan-300">
+                  Chọn hết
+                </button>
+                <button type="button" onClick={thoatQuen} className="min-h-[32px] font-semibold text-[#F3EEE3]/70">
+                  Hủy
+                </button>
+              </span>
+            </div>
+            {capChips.length > 0 && (
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+                <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/55">Theo cấp:</span>
+                {capChips.map((c) => {
+                  const on = c.ids.every((id) => chon.has(id));
+                  return (
+                    <button
+                      key={c.k}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => togChon(c.ids)}
+                      className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold ${on ? 'border-transparent bg-[#F3EEE3] text-[#14161F]' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}
+                    >
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{background: c.color}} />
+                      {c.label}
+                      <span className="tabular-nums opacity-60">{c.ids.length}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <button
+              type="button"
+              disabled={!chon.size}
+              onClick={() => setHoiQuen(true)}
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-40"
+            >
+              <Wind className="h-4 w-4" aria-hidden="true" /> Lãng quên ({chon.size})
+            </button>
+          </div>
+        </div>
+      )}
+      {hoiQuen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6" onClick={() => !busy && setHoiQuen(false)}>
+          <div role="alertdialog" aria-modal="true" aria-label="Xác nhận lãng quên công pháp" className="w-full max-w-xs space-y-3 rounded-2xl border border-rose-500/30 bg-[#1B1E2A] p-4 text-center" onClick={(e) => e.stopPropagation()}>
+            <Wind className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#F3EEE3]">Lãng quên {chon.size} cuốn công pháp?</p>
+            <p className="text-xs leading-relaxed text-[#F3EEE3]/70">Công pháp đã lãng quên sẽ tan biến khỏi Tàng Kinh, không lấy lại được và không hoàn Điểm cống hiến.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={busy} onClick={() => setHoiQuen(false)} className="min-h-[44px] rounded-xl border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
+                Giữ lại
+              </button>
+              <button type="button" disabled={busy} onClick={lamQuen} className="min-h-[44px] rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-60">
+                Lãng quên
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {nmIds && !pickTT && (
         <CpRevealModal
           ids={nmIds}

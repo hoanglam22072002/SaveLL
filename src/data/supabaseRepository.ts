@@ -1,5 +1,5 @@
 import {nguyenThanDef} from '../config/nguyenThan';
-import {CP_TU_SOI_ID, planCp, type CpAction} from './congPhap';
+import {CP_NHAP_MON_ID, CP_TU_SOI_ID, planCp, type CpAction} from './congPhap';
 import {missingAchievementPhapBao, newRow as newPhapBaoRow, nguyenThanIdFromPhapTuong, PHAP_BAO_PREFIX, planOpenBox} from './phapBao';
 import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, type TichTieuCfg} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
@@ -325,6 +325,7 @@ export class SupabaseRepository implements Repository {
         tichTieuToday: (snap.tichTieu?.days ?? []).includes(today),
         tuSoi: snap.cpTuSoi ?? {},
         elements: snap.character.elements,
+        daNhapMon: snap.cpNhapMon,
       },
       a,
       cryptoRandom,
@@ -346,6 +347,14 @@ export class SupabaseRepository implements Repository {
     for (const u of p.updates) {
       const r = await this.db.from('inventory').update({meta: u.meta}).eq('item_id', u.itemId);
       if (r.error) fail('Lưu công pháp', r.error);
+    }
+    if (p.nhapMonMark && !snap.cpNhapMon) {
+      const r = await this.db.from('inventory').insert({item_id: CP_NHAP_MON_ID, item_type: 'souvenir', equipped: false, meta: {nhapMon: today}});
+      if (r.error && r.error.code !== '23505') fail('Ghi dấu nhập môn', r.error);
+    }
+    if (p.deletes.length) {
+      const r = await this.db.from('inventory').delete().in('item_id', p.deletes);
+      if (r.error) fail('Lãng quên công pháp', r.error);
     }
     if (p.tuSoi) {
       const has = rows.inventory.some((i) => i.item_id === CP_TU_SOI_ID);

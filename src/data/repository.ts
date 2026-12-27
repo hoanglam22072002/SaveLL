@@ -80,6 +80,8 @@ export interface AppSnapshot {
   /** D-47: các cuốn công pháp (thói quen + nhật ký luyện nằm trong cuốn đang luyện) và tự soi theo tuần. */
   congPhap?: CongPhap[];
   cpTuSoi?: TuSoi;
+  /** D-51: đã nhận nhập môn Công pháp. */
+  cpNhapMon?: boolean;
   /** D-36: danh hiệu đang dùng (mã thành tựu đã nhận) — null/undefined = chưa chọn. */
   equippedTitleId?: string | null;
   /** D-25: số liệu lịch sử để xét thành tựu (bản thật đếm từ bảng; bản demo ước lượng). */

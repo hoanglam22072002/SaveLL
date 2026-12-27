@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zm. D-51 — Công pháp: Lãng quên (27/12/2026)
+- Sponsor: bên Công pháp cũng có bỏ nhanh, gọi là "lãng quên". Tàng Kinh có nút Lãng quên / nhấn giữ, chọn theo cấp, một hộp xác nhận; chỉ cuốn chưa luyện. Dấu `cp-nhap-mon` chống nhận lại nhập môn. 170/170 test. Chi tiết PROJECT_RULES.md mục 6ae.
+
 ## 0zl. D-50 — Túi đồ: Pháp bảo ô icon, bỏ đi có xác nhận (27/12/2026)
 - Sponsor: Pháp bảo trong túi phải là icon như các món khác (bấm mới ra thông tin); món gì trong túi cũng bỏ được nhưng qua một bước xác nhận.
 - Code: `planDiscard`, `discardItemsMock`, store `discardItems`, `TuiDoPanel.tsx`. 169/169 test. Chi tiết PROJECT_RULES.md mục 6ad.
