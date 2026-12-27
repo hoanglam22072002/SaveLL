@@ -7,7 +7,7 @@ import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
 import {useAppStore} from '../../store/useAppStore';
 import {PhapBaoTile, statLine} from '../../components/PhapBao';
-import {pbTierInfo, phapBaoDef} from '../../config/phapBao';
+import {PB_TIERS, pbTierInfo, phapBaoDef} from '../../config/phapBao';
 import {ownedPhapBao} from '../../data/phapBao';
 
 /**
@@ -236,6 +236,22 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     ...(show('phap-bao') ? pbList.filter((p) => !pbBlock(p)).map((p) => p.itemId) : []),
     ...(['background', 'outfit', 'frame', 'souvenir'] as const).flatMap((t) => (show(t) ? ofType(t).filter((i) => !i.equipped).map((i) => i.itemId) : [])),
   ];
+  // D-50: bỏ nhanh theo bậc — mỗi bậc một nút, chạm là chọn / bỏ chọn hết món bậc đó (trong mục đang xem).
+  const GEAR_TIER_COLOR: Record<string, string> = {hoang: '#4a7ac8', huyen: '#3ac878', dia: '#a878e8', thien: '#ff9040', than: '#e04040'};
+  const tierGroups = [
+    ...(show('gear')
+      ? [{
+          nhom: 'Trang bị',
+          chips: QI_CLASSES.map((q) => ({key: `g-${q}`, label: classInfo(q).name.replace(/ Cấp$/i, ''), color: GEAR_TIER_COLOR[q], ids: looseGear.filter((g) => !g.meta?.locked && g.meta?.qiClass === q).map((g) => g.itemId)})).filter((c) => c.ids.length),
+        }]
+      : []),
+    ...(show('phap-bao')
+      ? [{
+          nhom: 'Pháp bảo',
+          chips: PB_TIERS.map((t) => ({key: `p-${t.key}`, label: t.name, color: t.color, ids: pbList.filter((p2) => !pbBlock(p2) && phapBaoDef(p2.id)?.tier === t.key).map((p2) => p2.itemId)})).filter((c) => c.ids.length),
+        }]
+      : []),
+  ].filter((g) => g.chips.length);
   const decompRange = () => {
     const r = balance.gearDecompose;
     const cls = (id: string) => (inventory.find((i) => i.itemId === id)?.meta?.qiClass ?? 'hoang') as QiClass;
@@ -301,7 +317,14 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
           </button>
         ))}
       </div>
-      <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần xem chi tiết · bấm đúp dùng ngay · nhấn giữ để chọn nhiều rồi bỏ hoặc phân rã.</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[11.5px] text-[#F3EEE3]/60">Bấm 1 lần xem chi tiết · bấm đúp dùng ngay · nhấn giữ để chọn nhiều rồi bỏ hoặc phân rã.</p>
+        {!batch && !empty && (
+          <button type="button" onClick={() => (setBatch(true), setSelected(null))} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-300">
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Bỏ nhanh
+          </button>
+        )}
+      </div>
 
       {empty && <p className="text-xs text-[#F3EEE3]/60">Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>}
 
@@ -613,6 +636,27 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 </button>
               </span>
             </div>
+            {tierGroups.map((g) => (
+              <div key={g.nhom} className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+                <span className="shrink-0 text-[11px] font-semibold text-[#F3EEE3]/55">{g.nhom}:</span>
+                {g.chips.map((c) => {
+                  const on = c.ids.every((id) => picked.has(id));
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => togglePick(c.ids)}
+                      className={`flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold ${on ? 'border-transparent bg-[#F3EEE3] text-[#14161F]' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}
+                    >
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{background: c.color}} />
+                      {c.label}
+                      <span className="tabular-nums opacity-60">{c.ids.length}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
             <button
               type="button"
               disabled={!picked.size}
