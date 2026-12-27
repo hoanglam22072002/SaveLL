@@ -128,6 +128,8 @@ export interface Repository {
   decomposeGearMock(ids: string[]): Promise<{snapshot: AppSnapshot; merit: number; count: number}>;
   /** D-27: khóa / mở khóa trang bị (chống phân rã nhầm). */
   toggleGearLockMock(itemId: string): Promise<AppSnapshot>;
+  /** D-50: bỏ đi món trong túi (mất vĩnh viễn, không hoàn CH). */
+  discardItemsMock(ids: string[]): Promise<AppSnapshot>;
   updateGoalSettingsMock(payload: {
     daoName?: string;
     payDay: number;

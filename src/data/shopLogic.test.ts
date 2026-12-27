@@ -87,3 +87,17 @@ describe('D-27 mua nhiều + phân rã', () => {
     expect(planDecompose(owned, ['g2', 'g3'])).toMatchObject({ok: false});
   });
 });
+
+describe('D-50 bỏ đi món trong túi', () => {
+  it('chỉ bỏ món có trong túi, không đang dùng, không khóa; không bỏ công pháp', async () => {
+    const {planDiscard} = await import('./shopLogic');
+    const items = [{id: 'a', equipped: false}, {id: 'b', equipped: true}, {id: 'c', equipped: false, locked: true}];
+    expect(planDiscard(items, ['a', 'a'])).toEqual({ok: true, ids: ['a']});
+    expect(planDiscard(items, ['b'])).toMatchObject({ok: false});
+    expect(planDiscard(items, ['c'])).toMatchObject({ok: false});
+    expect(planDiscard(items, ['x'])).toMatchObject({ok: false});
+    expect(planDiscard(items, [])).toMatchObject({ok: false});
+    expect(planDiscard([...items, {id: 'cong-phap-1', equipped: false}], ['cong-phap-1'])).toMatchObject({ok: false});
+    expect(planDiscard([{id: 'pb-x', equipped: false, fixed: true}], ['pb-x'])).toMatchObject({ok: false});
+  });
+});

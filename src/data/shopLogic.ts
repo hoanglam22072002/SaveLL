@@ -139,6 +139,25 @@ export function planPurchaseMany(
   return {ok: true, cost, catalogId, items};
 }
 
+/**
+ * D-50: bỏ đi món trong túi (mất vĩnh viễn, không hoàn CH). Món đang dùng / đang đeo phải gỡ trước,
+ * trang bị đã khóa phải mở khóa trước. Công pháp và dòng tự soi không bỏ qua đây.
+ */
+export function planDiscard(items: readonly {id: string; equipped: boolean; locked?: boolean; fixed?: boolean}[], ids: readonly string[]): {ok: true; ids: string[]} | {ok: false; error: string} {
+  const uniq = [...new Set(ids)];
+  if (!uniq.length) return {ok: false, error: 'Chưa chọn món nào.'};
+  for (const id of uniq) {
+    if (id.startsWith('cong-phap-') || id === 'cp-tu-soi') return {ok: false, error: 'Công pháp không bỏ ở Túi đồ.'};
+    const it = items.find((x) => x.id === id);
+    if (!it) return {ok: false, error: 'Không tìm thấy món này trong túi.'};
+    if (it.equipped) return {ok: false, error: 'Món đang dùng — gỡ ra trước khi bỏ.'};
+    if (it.locked) return {ok: false, error: 'Món đã khóa — mở khóa trước khi bỏ.'};
+    // Pháp bảo thành tựu được cấp bù tự động nên không cho bỏ.
+    if (it.fixed) return {ok: false, error: 'Pháp bảo thành tựu không bỏ được.'};
+  }
+  return {ok: true, ids: uniq};
+}
+
 /** D-27 (theo SIU): phân rã trang bị chưa mặc, chưa khóa → CH random theo Phẩm Cấp. */
 export function planDecompose(owned: readonly OwnedItem[], ids: readonly string[], rand: () => number = cryptoRandom) {
   const pick = owned.filter((o) => ids.includes(o.item_id) && o.item_type === 'gear' && !o.equipped && !o.meta?.locked);

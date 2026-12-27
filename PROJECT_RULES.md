@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.41 — 27/12/2026
+> Phiên bản: 0.42 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -328,3 +328,9 @@ Quy tắc khi dùng nhiều AI:
 - (Bổ sung cùng ngày, Sponsor yêu cầu) Shop Công pháp mua nhiều một lượt: tàn thư Mua 1 / Mua 5, hộp Tàng Kinh Mở 1 / Mở 10 (`balance.congPhap.maxMua = 10`), trừ CH một lần, màn kết quả cuộn được.
 - (Bổ sung cùng ngày, Sponsor yêu cầu) Hiệu ứng Pháp bảo vẽ lại bằng Gemini: 5 ảnh hào quang theo bậc (`public/assets/ngoai-hinh/phap-bao/fx/hao-quang-<bậc>.webp`, nền tách trong suốt) — Phàm sương bạc; Linh vòng ngọc lục, lá linh khí; Huyền phù trận lam, nước xoáy; Địa hai vòng phù trận tím, tia sáng, sét; Thiên ba vòng phù trận vàng kim có bát quái, mây lành, tia sáng hai lớp. Xoay chậm sau vật phẩm, bậc cao to và nhanh hơn (`.pb-hq-r1…r5`), thay quầng / vòng / tia sáng CSS ở Pháp bảo bay cạnh nhân vật (Động phủ) và ô Pháp bảo (Hồ sơ, shop, kết quả Bảo Hạp).
 - (Bổ sung cùng ngày, Sponsor yêu cầu) Màn Công pháp gọn lại: thẻ tóm tắt có vòng tiến độ hôm nay; 3 mục con dính dưới thanh trên — **Hôm nay** (nhập môn, thẻ luyện, Tích Tiểu), **Tàng Kinh** (lưới 2 cột, lọc theo cấp và tàn thư, cấp cao lên trước, chạm thẻ để lĩnh ngộ), **Thống kê** (số liệu, biểu đồ tiết kiệm, lịch nhắc, tự soi tuần, lời giải thích phương pháp). Reset Công pháp tài khoản Sponsor ngày 27/12: xóa 6 cuốn kiểu cũ, giữ 1 cuốn bộ mới, sao lưu ở `sao_luu.cong_phap_truoc_reset_20261227`.
+
+### 6ad. Túi đồ: Pháp bảo dạng ô icon, bỏ đi món nào cũng có xác nhận (D-50, Sponsor yêu cầu 27/12/2026)
+- Pháp bảo trong Túi đồ hiện thành lưới ô icon như các món khác (ô có hào quang theo bậc, dấu tích = đang đeo). Bấm 1 lần xem chi tiết (tên, chữ Hán, bậc, lời dẫn, chỉ số, Đeo / Gỡ), bấm đúp đeo / gỡ.
+- Mọi món trong túi bỏ đi được qua **bước xác nhận** ("Bỏ đi …? Món này sẽ mất vĩnh viễn và không hoàn lại Điểm cống hiến" — Giữ lại / Bỏ đi): đan dược (Bỏ 1 / Bỏ hết), Pháp bảo, nền, ngoại trang, khung, vật phẩm. Trang bị vẫn dùng Phân rã (bỏ đi có nhận CH).
+- Không bỏ được: món đang dùng / đang đeo (gỡ trước), trang bị đã khóa, Pháp bảo thành tựu (được cấp bù tự động). Công pháp bỏ ở tab Công pháp (chưa có).
+- Code: `planDiscard` (`data/shopLogic.ts`), `discardItemsMock` ở cả hai repository, `discardItems` trong store, `TuiDoPanel.tsx`.

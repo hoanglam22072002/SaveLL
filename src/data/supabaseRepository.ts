@@ -31,7 +31,7 @@ import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {ACHIEVEMENT_ITEM_PREFIX, achievementDef, achievementRewardNames, planClaim} from './thanhTuu';
 import type {AchievementClaimResult, WithdrawResult} from './repository';
 import {adminFlags, outcomeRand, pillRows, tuviTarget, type AdminAction} from './admin';
-import {planDecompose, planPurchaseMany} from './shopLogic';
+import {planDecompose, planDiscard, planPurchaseMany} from './shopLogic';
 import {parseRootKey} from '../config/linhCan';
 import {realmInfo} from '../engine/realm';
 import {BXH_LIMIT, fromDbRows, type BxhDbRow, type BxhKind, type BxhResult} from './bangXepHang';
@@ -504,6 +504,21 @@ export class SupabaseRepository implements Repository {
     if (l.error?.code === '23514') l = await this.db.from('merit_ledger').insert({...row, reason: 'undo'});
     if (l.error) fail('Cộng điểm cống hiến', l.error);
     return {snapshot: await this.getSnapshot(), merit: plan.merit, count: plan.ids.length};
+  }
+
+  async discardItemsMock(ids: string[]): Promise<AppSnapshot> {
+    const rows = await this.requireCharacter(Date.now());
+    const plan = planDiscard(
+      rows.inventory.map((r) => {
+        const m = (r.meta ?? {}) as {locked?: boolean; phapBao?: {source?: string}};
+        return {id: r.item_id, equipped: Boolean(r.equipped), locked: Boolean(m.locked), fixed: m.phapBao?.source === 'achievement'};
+      }),
+      ids,
+    );
+    if (!plan.ok) throw new Error(plan.error);
+    const d = await this.db.from('inventory').delete().in('item_id', plan.ids);
+    if (d.error) fail('Bỏ đồ', d.error);
+    return this.getSnapshot();
   }
 
   async toggleGearLockMock(itemId: string): Promise<AppSnapshot> {

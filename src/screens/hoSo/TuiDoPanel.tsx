@@ -1,4 +1,4 @@
-import {ArrowDown, ArrowUp, Check, Lock, Unlock, X} from 'lucide-react';
+import {ArrowDown, ArrowUp, Check, Lock, Trash2, Unlock, X} from 'lucide-react';
 import {useRef, useState, type CSSProperties} from 'react';
 import {balance} from '../../config/balance';
 import {GEAR_SLOTS, ITEM_META, inventoryImage, inventoryName} from '../../config/baoCac';
@@ -6,7 +6,8 @@ import {STAT_KEYS, statsOfGear} from '../../config/chiSo';
 import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass} from '../../config/linhCan';
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
 import {useAppStore} from '../../store/useAppStore';
-import {PhapBaoList} from '../../components/PhapBao';
+import {PhapBaoTile, statLine} from '../../components/PhapBao';
+import {pbTierInfo, phapBaoDef} from '../../config/phapBao';
 import {ownedPhapBao} from '../../data/phapBao';
 
 /**
@@ -52,7 +53,7 @@ const chip = (on: boolean) =>
 const gearRank = (i?: InventoryItem) =>
   i?.meta?.qiClass && i.meta.qiGrade ? QI_CLASSES.indexOf(i.meta.qiClass) * 4 + QI_GRADES.indexOf(i.meta.qiGrade) : -1;
 
-type Selected = {kind: 'pill'; pillId: string} | {kind: 'item'; itemId: string} | null;
+type Selected = {kind: 'pill'; pillId: string} | {kind: 'item'; itemId: string} | {kind: 'pb'; itemId: string} | null;
 
 export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-dan' | 'tay-tuy-dan') => void}) {
   const snapshot = useAppStore((s) => s.snapshot);
@@ -61,6 +62,11 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const showToast = useAppStore((s) => s.showToast);
   const decompose = useAppStore((s) => s.decomposeGear);
   const toggleLock = useAppStore((s) => s.toggleGearLock);
+  const equipPhapBao = useAppStore((s) => s.equipPhapBao);
+  const discardItems = useAppStore((s) => s.discardItems);
+  // D-50: bỏ đi món nào cũng qua một bước xác nhận
+  const [bo, setBo] = useState<{ids: string[]; label: string} | null>(null);
+  const [boBusy, setBoBusy] = useState(false);
   const [section, setSection] = useState<Section>('all');
   const [selected, setSelected] = useState<Selected>(null);
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
@@ -157,6 +163,19 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const empty = inventory.length === 0;
   const sel = selected?.kind === 'item' ? inventory.find((i) => i.itemId === selected.itemId) : undefined;
   const selPill = selected?.kind === 'pill' ? pillGroups.find((g) => g.pillId === selected.pillId) : undefined;
+  const pbList = ownedPhapBao(snapshot);
+  const selPb = selected?.kind === 'pb' ? pbList.find((p) => p.itemId === selected.itemId) : undefined;
+  const selPbDef = selPb ? phapBaoDef(selPb.id) : undefined;
+  const boButton = (ids: string[], label: string, disabled = false, text = 'Bỏ đi') => (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => setBo({ids, label})}
+      className="flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-bold text-rose-300 disabled:opacity-40"
+    >
+      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> {text}
+    </button>
+  );
 
   const statLines = (g: InventoryItem, other?: InventoryItem) => {
     const s = statsOfGear(g);
@@ -363,17 +382,33 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
       )}
 
       {/* D-45: Pháp bảo (pháp tướng cũ đã thành Nguyên Thần — xem Hồ sơ → ô Nguyên Thần) */}
-      {show('phap-bao') && snapshot && ownedPhapBao(snapshot).length > 0 && (
+      {show('phap-bao') && pbList.length > 0 && (
         <div className={section === 'all' ? 'border-t border-[#F3EEE3]/10 pt-4' : ''}>
-          <h4 className="mb-2 text-sm font-semibold text-[#F3EEE3]">Pháp Bảo</h4>
-          <PhapBaoList compact />
+          <h4 className="mb-3 text-sm font-bold text-[#F3EEE3]">Pháp Bảo</h4>
+          {/* D-50: ô icon như các món khác — bấm xem chi tiết, bấm đúp đeo / gỡ */}
+          <div className={grid}>
+            {[...pbList]
+              .sort((a, b) => Number(b.equipped) - Number(a.equipped))
+              .map((p) => (
+                <button
+                  key={p.itemId}
+                  type="button"
+                  title="Bấm để xem chi tiết — bấm đúp để đeo / gỡ"
+                  onClick={() => tap(p.itemId, () => setSelected({kind: 'pb', itemId: p.itemId}), () => void equipPhapBao(p.equipped ? null : p.itemId))}
+                  className="relative flex aspect-square items-center justify-center transition active:scale-[0.97]"
+                >
+                  <PhapBaoTile id={p.id} size={68} />
+                  {p.equipped && usingBadge}
+                </button>
+              ))}
+          </div>
         </div>
       )}
 
       {(['background', 'outfit', 'frame', 'souvenir'] as const).map(simpleSection)}
 
       {/* Chi tiết món đang chọn */}
-      {(selPill || sel) && (
+      {(selPill || sel || selPb) && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={() => setSelected(null)}>
           <div
             className="relative max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-5 shadow-2xl"
@@ -400,6 +435,54 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 >
                   {ROOT_PILLS.includes(selPill.pillId) ? 'Sử Dụng' : 'Tới Độ Kiếp (tab Cảnh giới)'}
                 </button>
+                <div className="flex gap-2">
+                  {boButton([selPill.inv.itemId], `1 ${inventoryName(selPill.inv)}`, false, 'Bỏ 1')}
+                  {selPill.count > 1 &&
+                    boButton(
+                      ofType('pill').filter((i) => (i.meta?.pillId ?? i.itemId) === selPill.pillId).map((i) => i.itemId),
+                      `${selPill.count} ${inventoryName(selPill.inv)}`,
+                      false,
+                      `Bỏ hết (x${selPill.count})`,
+                    )}
+                </div>
+              </div>
+            )}
+
+            {selPb && selPbDef && (
+              <div className="space-y-3 text-center">
+                <div className="flex justify-center">
+                  <PhapBaoTile id={selPb.id} size={112} />
+                </div>
+                <div>
+                  <div className="text-sm font-bold" style={{color: pbTierInfo(selPbDef.tier).color}}>
+                    {selPbDef.name}
+                  </div>
+                  <div className="text-xs font-bold text-amber-300/80">{selPbDef.chinese}</div>
+                  <div className="mt-0.5 text-[11px] text-[#F3EEE3]/60">
+                    Bậc {pbTierInfo(selPbDef.tier).name}
+                    {selPb.source === 'achievement' ? ' · từ thành tựu' : ''}
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-[#F3EEE3]/70">{selPbDef.lore}</p>
+                <p className="rounded-xl border border-[#F3EEE3]/10 bg-[#14161F] p-2.5 text-[11.5px] font-semibold text-[#bff0e2]">{statLine(selPb.rolls) || 'Chưa có chỉ số'}</p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void equipPhapBao(selPb.equipped ? null : selPb.itemId);
+                      setSelected(null);
+                    }}
+                    className="min-h-[40px] flex-1 rounded-xl bg-[#F3EEE3] text-xs font-bold text-[#14161F]"
+                  >
+                    {selPb.equipped ? 'Gỡ ra' : 'Đeo'}
+                  </button>
+                  {boButton([selPb.itemId], selPbDef.name, selPb.equipped || selPb.source === 'achievement')}
+                </div>
+                {selPb.source === 'achievement' ? (
+                  <p className="text-[11px] text-[#F3EEE3]/55">Pháp bảo thành tựu không bỏ được.</p>
+                ) : (
+                  selPb.equipped && <p className="text-[11px] text-[#F3EEE3]/55">Đang đeo — gỡ ra trước nếu muốn bỏ.</p>
+                )}
               </div>
             )}
 
@@ -456,11 +539,46 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 </div>
                 <div className="text-sm font-bold text-[#F3EEE3]">{inventoryName(sel)}</div>
                 {ITEM_META[sel.itemId] && <p className="text-xs leading-relaxed text-[#F3EEE3]/70">{ITEM_META[sel.itemId].description}</p>}
-                <button onClick={() => void useItem(sel)} className="w-full rounded-xl bg-[#F3EEE3] py-2 text-xs font-bold text-[#14161F]">
-                  {sel.equipped ? 'Gỡ Ra' : sel.itemType === 'souvenir' ? 'Bày Ra' : 'Sử Dụng'}
-                </button>
+                <div className="flex gap-2">
+                  <button onClick={() => void useItem(sel)} className="min-h-[40px] flex-1 rounded-xl bg-[#F3EEE3] text-xs font-bold text-[#14161F]">
+                    {sel.equipped ? 'Gỡ Ra' : sel.itemType === 'souvenir' ? 'Bày Ra' : 'Sử Dụng'}
+                  </button>
+                  {boButton([sel.itemId], inventoryName(sel), sel.equipped)}
+                </div>
+                {sel.equipped && <p className="text-[11px] text-[#F3EEE3]/55">Đang dùng — gỡ ra trước nếu muốn bỏ.</p>}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {bo && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6" onClick={() => !boBusy && setBo(null)}>
+          <div role="alertdialog" aria-modal="true" aria-label="Xác nhận bỏ đồ" className="w-full max-w-xs space-y-3 rounded-2xl border border-rose-500/30 bg-[#1B1E2A] p-4 text-center" onClick={(e) => e.stopPropagation()}>
+            <Trash2 className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#F3EEE3]">Bỏ đi {bo.label}?</p>
+            <p className="text-xs leading-relaxed text-[#F3EEE3]/70">Món này sẽ mất vĩnh viễn và không hoàn lại Điểm cống hiến.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={boBusy} onClick={() => setBo(null)} className="min-h-[44px] rounded-xl border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
+                Giữ lại
+              </button>
+              <button
+                type="button"
+                disabled={boBusy}
+                onClick={async () => {
+                  setBoBusy(true);
+                  const ok = await discardItems(bo.ids, bo.label);
+                  setBoBusy(false);
+                  if (ok) {
+                    setBo(null);
+                    setSelected(null);
+                  }
+                }}
+                className="min-h-[44px] rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-60"
+              >
+                Bỏ đi
+              </button>
+            </div>
           </div>
         </div>
       )}

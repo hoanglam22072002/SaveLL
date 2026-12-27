@@ -33,6 +33,7 @@ export const repository: Repository = {
   buyItemMock: (id, qty) => current().buyItemMock(id, qty),
   decomposeGearMock: (ids) => current().decomposeGearMock(ids),
   toggleGearLockMock: (id) => current().toggleGearLockMock(id),
+  discardItemsMock: (ids) => current().discardItemsMock(ids),
   updateGoalSettingsMock: (payload) => current().updateGoalSettingsMock(payload),
   receiveIncomeMock: (amount) => current().receiveIncomeMock(amount),
   updateProfileMock: (p) => current().updateProfileMock(p),

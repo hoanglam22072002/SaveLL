@@ -1,5 +1,5 @@
 import {missingAchievementPhapBao, newRow as newPhapBaoRow, phapBaoFromRow, planOpenBox, type PhapBaoOwned} from './phapBao';
-import {equippedFields, planDecompose, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
+import {equippedFields, planDecompose, planDiscard, planEquipToggle, planPurchaseMany, toOwned} from './shopLogic';
 import {planBreakthrough, planRootPill, planVienManRoll, vienManOf} from './tuLuyen';
 import {balance} from '../config/balance';
 import {parseRootKey, rootKeyName} from '../config/linhCan';
@@ -591,6 +591,21 @@ export class MockRepository implements Repository {
       meritLedger: [...this.state.meritLedger, {id: `merit-${Date.now()}`, delta: plan.merit, reason: 'Phân rã trang bị', createdAt: new Date().toISOString()}],
     };
     return {snapshot: cloneSnapshot(this.state), merit: plan.merit, count: plan.ids.length};
+  }
+
+  async discardItemsMock(ids: string[]): Promise<AppSnapshot> {
+    const items = [
+      ...this.state.inventory.map((i) => ({id: i.itemId, equipped: i.equipped, locked: Boolean(i.meta?.locked)})),
+      ...(this.state.phapBao ?? []).map((p) => ({id: p.itemId, equipped: p.equipped, fixed: p.source === 'achievement'})),
+    ];
+    const plan = planDiscard(items, ids);
+    if (!plan.ok) throw new Error(plan.error);
+    this.state = {
+      ...this.state,
+      inventory: this.state.inventory.filter((i) => !plan.ids.includes(i.itemId)),
+      phapBao: (this.state.phapBao ?? []).filter((p) => !plan.ids.includes(p.itemId)),
+    };
+    return cloneSnapshot(this.state);
   }
 
   async toggleGearLockMock(itemId: string): Promise<AppSnapshot> {

@@ -86,6 +86,8 @@ interface AppStoreState {
   /** D-27: phân rã / khóa trang bị trong Túi Đồ. */
   decomposeGear: (ids: string[]) => Promise<boolean>;
   toggleGearLock: (itemId: string) => Promise<void>;
+  /** D-50: bỏ đi món trong túi (đã qua bước xác nhận ở giao diện). */
+  discardItems: (ids: string[], label: string) => Promise<boolean>;
   /** D-27: các món vừa khai mở khi mua nhiều hộp mù / trứng một lần. */
   lastOpenedList: InventoryItem[];
   updateGoalSettingsMock: (payload: {
@@ -475,6 +477,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       const {snapshot, merit, count} = await repository.decomposeGearMock(ids);
       set({snapshot});
       get().showToast(`Đã phân rã ${count} trang bị, nhận ${merit} CH`);
+      return true;
+    } catch (e) {
+      get().showToast(errText(e));
+      return false;
+    }
+  },
+
+  discardItems: async (ids, label) => {
+    try {
+      set({snapshot: await repository.discardItemsMock(ids)});
+      get().showToast(`Đã bỏ ${label}`);
       return true;
     } catch (e) {
       get().showToast(errText(e));
