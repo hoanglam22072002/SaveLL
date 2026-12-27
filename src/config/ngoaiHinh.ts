@@ -25,8 +25,8 @@ export const OUTFITS = [
   {id: 'kiem-tien', name: 'Thanh Minh Kiếm Tiên', onlyGender: 'nam', fx: {pham: 'linh', mau: 'bang', lop: ['kiem'], so: 3}},
   {id: 'phat-tu', name: 'Bồ Đề Phật Tử', onlyGender: 'nam', fx: {pham: 'huyen', mau: 'kim', lop: ['phat']}},
   // D-55 — 2 bộ mới (vẽ bằng Gemini 27/12/2026), có cả nam và nữ
-  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y', fx: {pham: 'linh', mau: 'bang', lop: ['hat']}},
-  {id: 'xich-diem', name: 'Xích Diễm Phượng Y', fx: {pham: 'huyen', mau: 'hoa', lop: ['quang', 'hat']}},
+  {id: 'bang-ngoc', name: 'Băng Ngọc Hàn Y', fx: {pham: 'linh', mau: 'bang', lop: ['bang', 'hat'], so: 2}},
+  {id: 'xich-diem', name: 'Xích Diễm Phượng Y', fx: {pham: 'huyen', mau: 'hoa', lop: ['quang', 'lua', 'hat']}},
   // D-56 — 3 bộ ngầu (Gemini 27/12/2026), nam và nữ mỗi bộ một dáng đứng riêng; fx = hiệu ứng theo phẩm cấp (D-56b)
   {id: 'thanh-long', name: 'Thanh Long Kiếm Đế', fx: {pham: 'dia', mau: 'ngoc', lop: ['kiem', 'hat']}},
   {id: 'loi-dinh', name: 'Lôi Đình Chiến Thần', fx: {pham: 'dia', mau: 'tim', lop: ['thuong', 'hat'], nu: {pham: 'dia', mau: 'tim', lop: ['kiem', 'hat']}}},
@@ -38,13 +38,14 @@ export const DEFAULT_OUTFIT_ID: OutfitId = 'thanh-sam';
 /** D-56b: hiệu ứng ngoại trang theo phẩm cấp bộ đồ (Phàm không có; Linh 1 lớp nhẹ; Huyền 2 lớp hoặc Phật quang;
  * Địa dải khí + hạt; Thiên thêm cột khí xoắn). Màu: ảnh `khi/<màu>-xoay|vong.webp` và màu hạt / quầng sáng. */
 export type KhiMau = 'do' | 'tim' | 'ngoc' | 'kim' | 'bang' | 'hoa';
-/** D-56c: kiem = kiếm ý (kiếm khí bay quanh), thuong = thương ý (thương khí phóng lên), long = lông hạc bay. */
-export type FxLop = 'quang' | 'phat' | 'hat' | 'vong' | 'xoay' | 'kiem' | 'thuong' | 'long';
+/** D-56c/d: kiem = kiếm ý (kiếm khí lơ lửng bay loạn nhẹ), thuong = thương ý (hiện to nhỏ rồi tan), lua = hỏa diễm,
+ * bang = băng tinh lơ lửng, long = lông hạc bay. */
+export type FxLop = 'quang' | 'phat' | 'hat' | 'vong' | 'xoay' | 'kiem' | 'thuong' | 'long' | 'lua' | 'bang';
 export interface OutfitFx {
   pham: 'linh' | 'huyen' | 'dia' | 'thien';
   mau: KhiMau;
   lop: readonly FxLop[];
-  /** Số kiếm bay quanh (kiếm ý), mặc định 5. */
+  /** Số kiếm / băng tinh bay quanh (mặc định hết các vị trí). */
   so?: number;
   /** Bản nữ khác bản nam (vd Lôi Đình: nam cầm thương, nữ cầm kiếm). */
   nu?: Omit<OutfitFx, 'nu'>;
