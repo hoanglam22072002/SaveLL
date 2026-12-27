@@ -4,6 +4,7 @@ import {balance} from '../config/balance';
 import {PHAP_BAO, PHAP_BAO_BOX_IMAGE, PB_TIERS, pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
 import {ACHIEVEMENT_TEXT} from '../config/thanhTuu';
 import {ownedPhapBao, type PhapBaoOwned} from '../data/phapBao';
+import {BacBung, BacSau, BacTruoc, bacFrame, toRung} from './BacFx';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 
@@ -16,16 +17,22 @@ export function statLine(rolls: PhapBaoOwned['rolls']): string {
     .join(' · ');
 }
 
-export function PhapBaoTile({id, size = 64, glow = false}: {id: string; size?: number; glow?: boolean}) {
+export function pbRung(id: string) {
+  const def = phapBaoDef(id);
+  return toRung(def ? PB_TIERS.findIndex((t) => t.key === def.tier) : 0);
+}
+
+/** D-46: ô Pháp bảo mang hiệu ứng theo bậc (BacFx). `glow` giữ cho tương thích, không còn dùng. */
+export function PhapBaoTile({id, size = 64}: {id: string; size?: number; glow?: boolean}) {
   const def = phapBaoDef(id);
   if (!def) return null;
-  const color = pbTierInfo(def.tier).color;
+  const rung = pbRung(id);
+  const f = bacFrame(rung, pbTierInfo(def.tier).color);
   return (
-    <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-[#0E1017] ${glow ? 'pb-glow' : ''}`}
-      style={{width: size, height: size, borderColor: color, ['--pb-color' as string]: color}}
-    >
-      <img src={phapBaoImage(id)} alt={def.name} className="h-full w-full object-contain p-1" />
+    <div className={`${f.className} flex shrink-0 items-center justify-center rounded-xl`} style={{...f.style, width: size, height: size}}>
+      <BacSau rung={rung} />
+      <img src={phapBaoImage(id)} alt={def.name} className="relative z-[1] h-full w-full object-contain p-1" />
+      <BacTruoc rung={rung} hat={size >= 56} />
     </div>
   );
 }
@@ -146,7 +153,7 @@ export function PhapBaoShop() {
           </button>
         </div>
         <div className="space-y-1 border-t border-amber-300/15 p-3">
-          <div className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">Tỉ lệ</div>
+          <div className="text-xs font-semibold text-amber-300">Tỉ lệ</div>
           <div className="grid grid-cols-5 gap-1 text-center">
             {PB_TIERS.map((t) => (
               <div key={t.key} className="rounded-lg bg-black/30 px-1 py-1.5">
@@ -195,11 +202,17 @@ export function PhapBaoShop() {
 
       {result && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={() => setResult(null)}>
+          {(() => {
+            const best = Math.max(...result.map((p) => pbRung(p.id)));
+            const top = result.find((p) => pbRung(p.id) === best);
+            const def = top ? phapBaoDef(top.id) : undefined;
+            return best >= 4 && def ? <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: pbTierInfo(def.tier).color}} /> : null;
+          })()}
           <div className="relative w-full max-w-sm space-y-3 rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <button type="button" aria-label="Đóng" onClick={() => setResult(null)} className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center text-[#F3EEE3]/70">
               <X className="h-4 w-4" />
             </button>
-            <div className="text-xs font-bold tracking-[0.3em] text-amber-300">KHAI MỞ BẢO HẠP</div>
+            <div className="font-display text-sm font-bold text-amber-300">Khai mở Bảo Hạp</div>
             {result.length === 1 ? (
               (() => {
                 const p = result[0];
@@ -207,14 +220,28 @@ export function PhapBaoShop() {
                 const t = pbTierInfo(def.tier);
                 return (
                   <div className="pb-hien space-y-2">
-                    <div className="mx-auto w-fit">
-                      <PhapBaoTile id={p.id} size={128} glow />
+                    <div className="relative mx-auto w-fit" style={{['--bac' as string]: t.color}}>
+                      <BacBung rung={pbRung(p.id)} />
+                      <div className="relative z-[1]">
+                        <PhapBaoTile id={p.id} size={128} />
+                      </div>
+                    </div>
+                    <div className="text-[11px] font-bold" style={{color: t.color}}>
+                      Bậc {t.name}
                     </div>
                     <div className="font-display text-lg font-bold" style={{color: t.color}}>
                       {def.name}
                     </div>
                     <div className="text-xs text-[#F3EEE3]/70">{def.lore}</div>
-                    <div className="text-sm text-sky-200">{statLine(p.rolls)}</div>
+                    <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-0.5 text-sm text-sky-200">
+                      {statLine(p.rolls)
+                        .split(' · ')
+                        .map((x) => (
+                          <span key={x} className="whitespace-nowrap">
+                            {x}
+                          </span>
+                        ))}
+                    </div>
                   </div>
                 );
               })()
@@ -224,7 +251,7 @@ export function PhapBaoShop() {
                   const def = phapBaoDef(p.id)!;
                   return (
                     <div key={p.itemId} className="pb-hien flex flex-col items-center gap-1 rounded-xl bg-[#1B1E2A] p-2" style={{animationDelay: `${i * 80}ms`}}>
-                      <PhapBaoTile id={p.id} size={64} glow={PB_TIERS.findIndex((t) => t.key === def.tier) >= 2} />
+                      <PhapBaoTile id={p.id} size={64} />
                       <div className="text-xs font-semibold" style={{color: pbTierInfo(def.tier).color}}>
                         {def.name}
                       </div>

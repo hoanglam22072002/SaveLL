@@ -92,6 +92,11 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zh. D-46 — hiệu ứng theo bậc, sửa ảnh Linh Thú, rà UI/UX bằng skill (27/12/2026)
+- Sponsor yêu cầu 27/12 17:44: hiệu ứng khác biệt đẹp mắt giữa các bậc Nguyên Thần và Pháp bảo; làm lại ảnh Linh Thú mất hình do xóa nền; rà UI/UX bằng các skill mới.
+- Code: `components/BacFx.tsx` (BacSau, BacTruoc, BacBung, bacFrame, toRung), `components/ThaiCuc.tsx`, CSS `.bac-*`, `.pb-vong`, `.dp-nt-r*`, `.dp-q-r*`; sửa NguyenThanCard, PhapBao, HoSoScreen, DongPhuHero, CharacterCard, TangBaoCacScreen, TuiDoPanel, TichTieuCard, NhiemVu, KhaiLinh, AdminPanel, BangXepHang, baoCac.ts. 12 ảnh `public/assets/ngoai-hinh/linh-thu/`. 152/152 test.
+- Chi tiết: PROJECT_RULES.md mục 6z.
+
 ## 0zg. D-45 — Pháp Tướng gộp vào Nguyên Thần, thêm Pháp bảo (27/12/2026)
 - Sponsor chốt 27/12 (YT-12): pháp tướng = Nguyên Thần (14 món thành Nguyên Thần, chỉ Sponsor đang có nên tự chuyển); Pháp bảo có chỉ số, nhận bằng hộp mù + một ít thành tựu, hiện bên trái nhân vật ở Động phủ; ảnh Pháp bảo + hộp mù vẽ bằng Gemini. Số liệu (giá, bậc, tỉ lệ) là Claude đề xuất, Sponsor chỉnh được. PROJECT_RULES 6y.
 

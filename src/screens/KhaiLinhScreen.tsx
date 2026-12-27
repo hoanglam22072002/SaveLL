@@ -4,6 +4,7 @@ import {balance} from '../config/balance';
 import {classInfo, flavorText, gradeInfo, rootNameStyle} from '../config/linhCan';
 import {useAppStore} from '../store/useAppStore';
 import {SIU_LOGO} from '../components/BrandHeader';
+import {ThaiCuc} from '../components/ThaiCuc';
 
 /**
  * Khai Linh lần đầu (US-42 + D-22): nhập thiết lập, rồi đốt hương làm nghi thức Khai Linh
@@ -199,11 +200,11 @@ export function KhaiLinhScreen() {
 
                 {spinning ? (
                   <div className="space-y-3 py-8">
-                    <div className="mx-auto flex h-20 w-20 animate-spin items-center justify-center rounded-full border-4 border-blue-500 border-t-transparent text-2xl">
-                      ☯️
+                    <div className="mx-auto flex h-20 w-20 animate-spin items-center justify-center rounded-full border-4 border-blue-500 border-t-transparent">
+                      <ThaiCuc className="h-9 w-9 text-sky-200" />
                     </div>
                     <p className="animate-pulse text-xs font-semibold text-cyan-300">
-                      Đang ngưng tụ tinh hoa thiên địa... Khai mở Linh Căn!
+                      Đang ngưng tụ tinh hoa thiên địa... Khai mở Linh Căn
                     </p>
                   </div>
                 ) : done && character && style ? (

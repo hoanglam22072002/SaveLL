@@ -62,7 +62,7 @@ export function NhiemVuScreen() {
         <p className="mt-2.5 text-[11px] text-[#F3EEE3]/60">
           Đủ {totalCount} nhiệm vụ:{' '}
           <span className={`font-semibold ${allCompleted ? 'text-[#E8C46A]' : 'text-[#D9A441]'}`}>
-            +{balance.mission.rewards.fullDay} CH{allCompleted ? ' ✓' : ''}
+            +{balance.mission.rewards.fullDay} CH{allCompleted && <Check className="ml-0.5 inline h-3 w-3 align-[-0.1em]" aria-label="đã đủ" />}
           </span>
           {' · '}Mốc 7 ngày: <span className="font-semibold text-[#D9A441]">+{balance.mission.rewards.streak7} CH</span>
         </p>

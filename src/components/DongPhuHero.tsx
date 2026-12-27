@@ -1,5 +1,6 @@
-import {nguyenThanDef, nguyenThanImage, tierInfo} from '../config/nguyenThan';
-import {pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
+import {nguyenThanDef, nguyenThanImage, tierIndex, tierInfo} from '../config/nguyenThan';
+import {PB_TIERS, pbTierInfo, phapBaoDef, phapBaoImage} from '../config/phapBao';
+import {BacTruoc, toRung} from './BacFx';
 import {equippedNguyenThan} from '../data/nguyenThan';
 import {equippedPhapBao} from '../data/phapBao';
 import {TuLuyenAura} from './TuLuyenAura';
@@ -65,8 +66,10 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
   const phapTuong = Math.max(0, balance.realms.findIndex((r) => r.key === realmKey));
   // D-45: Nguyên Thần đang dùng đứng sau lưng (pháp tướng cũ đã gộp vào Nguyên Thần); Pháp bảo lơ lửng bên trái.
   const ntDef = snapshot ? nguyenThanDef(equippedNguyenThan(snapshot)?.id) : undefined;
-  const ptRieng = ntDef ? {id: ntDef.id, glow: tierInfo(ntDef.tier).color} : undefined;
+  const ptRieng = ntDef ? {id: ntDef.id, glow: tierInfo(ntDef.tier).color, rung: toRung(tierIndex(ntDef.tier))} : undefined;
   const pbDef = snapshot ? phapBaoDef(equippedPhapBao(snapshot)?.id) : undefined;
+  // D-46: Pháp bảo bậc càng cao càng nhiều lớp hiệu ứng (vòng pháp ấn, tia sáng, hạt linh quang).
+  const pbRung = pbDef ? toRung(PB_TIERS.findIndex((t) => t.key === pbDef.tier)) : 1;
   /** D-32 (chỉnh 22/12): pháp tướng mạnh dần theo cảnh giới và Sơ/Trung/Hậu kỳ — cao hơn, sáng hơn từng bậc nhỏ. */
   const subIdx = Math.max(0, balance.subRealms.findIndex((s) => s.name === character.subRealmName));
   const ptStyle = {
@@ -112,8 +115,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           {/* D-27: pháp tướng mua / nhận từ thành tựu thay cho pháp tướng mặc định theo cảnh giới */}
           {ptRieng && (
             <>
-              <span aria-hidden="true" className="phap-tuong-quang" style={{['--pt-glow' as string]: ptRieng.glow}} />
-              <img src={nguyenThanImage(ptRieng.id)} alt="" aria-hidden="true" className="phap-tuong-rieng" style={ptStyle} />
+              <span aria-hidden="true" className={`phap-tuong-quang ${ptRieng.rung >= 3 ? `dp-q-r${ptRieng.rung}` : ''}`} style={{['--pt-glow' as string]: ptRieng.glow}} />
+              <img src={nguyenThanImage(ptRieng.id)} alt="" aria-hidden="true" className={`phap-tuong-rieng ${ptRieng.rung >= 4 ? `dp-nt-r${ptRieng.rung}` : ''}`} style={ptStyle} />
             </>
           )}
           {!ptRieng && phapTuong > 0 && (
@@ -130,12 +133,15 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
           <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
           {pbDef && (
             <div
-              className="pb-bay pointer-events-none absolute bottom-[96px] -left-[76px] z-[2] h-16 w-16"
-              style={{['--pb-color' as string]: pbTierInfo(pbDef.tier).color}}
+              className={`pb-bay pb-r${pbRung} pointer-events-none absolute bottom-[96px] -left-[76px] z-[2] h-16 w-16`}
+              style={{['--pb-color' as string]: pbTierInfo(pbDef.tier).color, ['--bac' as string]: pbTierInfo(pbDef.tier).color}}
               title={pbDef.name}
             >
-              <span aria-hidden="true" className="pb-quang absolute inset-0 rounded-full" />
+              {pbRung >= 4 && <span aria-hidden="true" className={`bac-tia-sang ${pbRung === 5 ? 'bac-tia-sang-5' : ''}`} />}
+              <span aria-hidden="true" className="pb-quang absolute inset-0 rounded-full" style={{scale: String(0.9 + pbRung * 0.12)}} />
+              {pbRung >= 3 && <span aria-hidden="true" className="pb-vong" />}
               <img src={phapBaoImage(pbDef.id)} alt={pbDef.name} className="relative h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" />
+              {pbRung >= 4 && <BacTruoc rung={pbRung} quet={false} />}
             </div>
           )}
           <img

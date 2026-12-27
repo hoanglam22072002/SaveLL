@@ -1,4 +1,4 @@
-import {Coins, Flame, Shield} from 'lucide-react';
+import {Check, Coins, Flame, Shield} from 'lucide-react';
 import {useState} from 'react';
 import {balance} from '../config/balance';
 import {stateOf, tichTieuBuff, tichTieuStreak} from '../data/tichTieu';
@@ -78,8 +78,8 @@ export function TichTieuCard() {
       </div>
 
       {sk.doneToday ? (
-        <p className="mt-3 rounded-lg bg-emerald-500/15 px-3 py-2 text-center text-sm font-semibold text-emerald-300">
-          ✓ Hôm nay đã Tích Tiểu
+        <p className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-300">
+          <Check className="h-4 w-4" aria-hidden="true" /> Hôm nay đã Tích Tiểu
         </p>
       ) : (
         <div className="mt-3 flex gap-2">

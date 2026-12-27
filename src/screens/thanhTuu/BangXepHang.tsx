@@ -194,7 +194,7 @@ export function BangXepHang() {
           aria-label="Hiện đạo hiệu trên bảng xếp hạng"
           className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${show ? 'bg-[#3FA38A]' : 'bg-[#F3EEE3]/20'}`}
         >
-          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${show ? 'left-[22px]' : 'left-0.5'}`} />
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform left-0.5 ${show ? 'translate-x-5' : 'translate-x-0'}`} />
         </button>
       </div>
     </div>

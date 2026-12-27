@@ -19,7 +19,7 @@ export function NguyenThanBanner() {
         >
           <Sparkles className="h-6 w-6 shrink-0 text-amber-300" />
           <span>
-            <span className="block text-sm font-bold text-amber-200">Nguyên Thần xuất khiếu!</span>
+            <span className="block text-sm font-bold text-amber-200">Nguyên Thần xuất khiếu</span>
             <span className="block text-[11px] text-[#F3EEE3]/70">Đã thành Nguyên Anh — quay miễn phí 1 lần để ngưng tụ Nguyên Thần.</span>
           </span>
         </button>

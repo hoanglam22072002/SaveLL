@@ -1,11 +1,13 @@
 import {phapBaoDef} from '../config/phapBao';
 import {equippedPhapBao} from '../data/phapBao';
 import {PhapBaoList, PhapBaoTile} from '../components/PhapBao';
+import {BacSau, BacTruoc, bacFrame, toRung} from '../components/BacFx';
 import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
 import {TuiDoPanel} from './hoSo/TuiDoPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
 import {ThanhTuuScreen} from './ThanhTuuScreen';
 import {DanhHieuBadge} from '../components/DanhHieuBadge';
+import {ThaiCuc} from '../components/ThaiCuc';
 import {BangXepHang} from './thanhTuu/BangXepHang';
 import {claimableCount} from '../data/thanhTuu';
 import {
@@ -36,7 +38,7 @@ import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
 import {STAT_KEYS, statsOfGear} from '../config/chiSo';
 import {ChiSoPanel} from './hoSo/ChiSoPanel';
 import {NguyenThanPanel} from './hoSo/NguyenThanPanel';
-import {nguyenThanDef, nguyenThanImage, tierInfo} from '../config/nguyenThan';
+import {nguyenThanDef, nguyenThanImage, tierIndex, tierInfo} from '../config/nguyenThan';
 import {canSpin, equippedNguyenThan} from '../data/nguyenThan';
 import {subRealmLabel} from '../data/tuLuyen';
 import type {RootPillResult} from '../data/repository';
@@ -202,7 +204,7 @@ export function HoSoScreen() {
     );
   };
 
-  const equipButton = (inv: InventoryItem, onLabel = 'Đang Dùng ✓', offLabel = 'Trang Bị') => (
+  const equipButton = (inv: InventoryItem, onLabel = 'Đang Dùng', offLabel = 'Trang Bị') => (
     <button
       onClick={() => void toggleEquip(inv.itemId)}
       className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
@@ -351,19 +353,22 @@ export function HoSoScreen() {
               {/* D-40: ô Nguyên Thần (mở từ Nguyên Anh) */}
               {(() => {
                 const nt = nguyenThanDef(equippedNguyenThan(snapshot)?.id);
+                const ntRung = nt ? toRung(tierIndex(nt.tier)) : 1;
+                const ntF = bacFrame(ntRung, nt ? tierInfo(nt.tier).color : 'rgba(251,191,36,0.35)', '#000');
                 return (
                   <button type="button" onClick={() => setTab('nguyen-than')} className="flex flex-col items-center gap-1.5" title="Nguyên Thần">
-                    <div
-                      className={`relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 bg-black ${canSpin(snapshot) ? 'nt-moi' : ''}`}
-                      style={{borderColor: nt ? tierInfo(nt.tier).color : 'rgba(251,191,36,0.35)'}}
-                    >
+                    <div className={`${ntF.className} flex h-20 w-20 items-center justify-center rounded-2xl ${canSpin(snapshot) && !nt ? 'nt-moi' : ''}`} style={ntF.style}>
                       {nt ? (
-                        <img src={nguyenThanImage(nt.id)} alt="" className="h-full w-full object-cover" style={{mixBlendMode: 'screen'}} />
+                        <>
+                          <BacSau rung={ntRung} />
+                          <img src={nguyenThanImage(nt.id)} alt="" className="relative z-[1] h-full w-full object-cover" style={{mixBlendMode: 'screen'}} />
+                          <BacTruoc rung={ntRung} />
+                        </>
                       ) : (
                         <Sparkles className="h-7 w-7 text-amber-300/50" />
                       )}
                     </div>
-                    <span className="max-w-[6rem] truncate text-[11px] text-amber-200">{nt ? nt.name : canSpin(snapshot) ? 'Quay Nguyên Thần!' : 'Nguyên Thần'}</span>
+                    <span className="max-w-[6rem] truncate text-[11px] text-amber-200">{nt ? nt.name : canSpin(snapshot) ? 'Quay Nguyên Thần' : 'Nguyên Thần'}</span>
                   </button>
                 );
               })()}
@@ -438,7 +443,7 @@ export function HoSoScreen() {
           <div className="w-full max-w-xs space-y-4 rounded-3xl border border-purple-500/40 bg-[#14161F] p-6 text-center shadow-2xl">
             {pillPhase === 'running' ? (
               <div className="space-y-3 py-6">
-                <div className="mx-auto flex h-20 w-20 animate-spin items-center justify-center rounded-full border-4 border-purple-500 border-t-transparent text-2xl">☯️</div>
+                <div className="mx-auto flex h-20 w-20 animate-spin items-center justify-center rounded-full border-4 border-purple-500 border-t-transparent"><ThaiCuc className="h-9 w-9 text-purple-200" /></div>
                 <p className="animate-pulse text-xs font-semibold text-purple-300">Dược lực thẩm thấu kinh mạch...</p>
               </div>
             ) : (

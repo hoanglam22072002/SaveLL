@@ -1,5 +1,5 @@
 import {isStackable} from '../data/shopLogic';
-import {Lock, Search, X} from 'lucide-react';
+import {Amphora, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Swords, X, type LucideIcon} from 'lucide-react';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {
@@ -16,7 +16,7 @@ import {
 } from '../config/baoCac';
 import {rootNameStyle} from '../config/linhCan';
 import {PhapBaoShop} from '../components/PhapBao';
-import {DEFAULT_GENDER, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
+import {DEFAULT_GENDER, ITEM_ICONS, outfitAvailable, outfitImage} from '../config/ngoaiHinh';
 import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
@@ -34,6 +34,19 @@ const line = 'border-[#F3EEE3]/10';
 const primary = 'text-[#F3EEE3]';
 const secondary = 'text-[#F3EEE3]/70';
 const muted = 'text-[#F3EEE3]/60';
+
+/** D-46: icon nét (lucide) cho thẻ danh mục, thay emoji. */
+const CATEGORY_ICON: Partial<Record<ShopItemType, LucideIcon>> = {
+  pill: FlaskConical,
+  'gear-box': Swords,
+  egg: Egg,
+  frame: Frame,
+  background: Mountain,
+  outfit: Shirt,
+  souvenir: Amphora,
+  'phap-bao': Gem,
+};
+const CH = <img src={ITEM_ICONS.diemCongHien} alt="" className="inline-block h-[1.1em] w-[1.1em] object-contain align-[-0.18em]" />;
 
 const CATEGORY_BADGE: Record<ShopItemType, string> = {
   pill: 'ĐAN DƯỢC',
@@ -87,7 +100,7 @@ export function TangBaoCacScreen() {
     if (item.type === 'frame') {
       return (
         <div className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border ${line} ${surfaceAlt} p-3`}>
-          <div className={`mb-1 text-[11px] font-bold tracking-widest uppercase ${muted}`}>Xem Trước Khung</div>
+          <div className={`mb-1 text-xs font-semibold ${muted}`}>Xem trước khung</div>
           <AvatarFrame frameId={item.id} element={character.primaryElement} size={112} outfitItemId={character.equippedOutfitId} />
         </div>
       );
@@ -207,7 +220,7 @@ export function TangBaoCacScreen() {
           )}
           <div className={`flex items-center justify-between border-t ${line} pt-3`}>
             <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
-              <span>🪙 {formatNumber(item.price * qty)} CH</span>
+              <span>{CH} {formatNumber(item.price * qty)} CH</span>
               {qty > 1 && <span className={`text-[11px] font-normal ${muted}`}>{formatNumber(item.price)} CH × {qty}</span>}
             </div>
             <button
@@ -226,7 +239,7 @@ export function TangBaoCacScreen() {
               {buying === item.id
                 ? 'Đang khai mở...'
                 : owned
-                  ? 'Đã Sở Hữu ✓'
+                  ? 'Đã Sở Hữu'
                   : locked
                     ? 'Chưa Mở Bán'
                     : !canAfford
@@ -280,8 +293,8 @@ export function TangBaoCacScreen() {
           <p className={`truncate text-[11.5px] ${muted}`}>Đổi bằng Điểm cống hiến</p>
         </div>
         <div className="shrink-0 text-right">
-          <div className={`text-[10px] font-bold tracking-widest uppercase ${muted}`}>Đang có</div>
-          <div className="font-mono text-base font-bold text-amber-300">🪙 {formatNumber(character.meritPoints)}</div>
+          <div className={`text-[11px] font-semibold ${muted}`}>Đang có</div>
+          <div className="font-mono text-base font-bold text-amber-300">{CH} {formatNumber(character.meritPoints)}</div>
         </div>
       </div>
       {adminFree && <div className="-mt-2 text-center text-[11px] font-bold text-rose-300">Admin: mua miễn phí, bỏ khóa mở bán</div>}
@@ -292,10 +305,14 @@ export function TangBaoCacScreen() {
           <button
             key={cat.id}
             onClick={() => setCategory(cat.id)}
-            className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
               category === cat.id ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
             }`}
           >
+            {(() => {
+              const Icon = CATEGORY_ICON[cat.id];
+              return Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null;
+            })()}
             {cat.label}
           </button>
         ))}
@@ -335,7 +352,7 @@ export function TangBaoCacScreen() {
               </div>
               <div className="flex flex-1 flex-col justify-between gap-1 p-2.5">
                 <div className={`line-clamp-2 text-[12.5px] leading-snug font-semibold ${primary}`}>{item.name}</div>
-                <div className="font-mono text-[12px] font-bold text-amber-300">🪙 {formatNumber(item.price)}</div>
+                <div className="font-mono text-[12px] font-bold text-amber-300">{CH} {formatNumber(item.price)}</div>
               </div>
             </button>
           );
@@ -382,7 +399,7 @@ export function TangBaoCacScreen() {
             </div>
             <p className={`text-xs leading-relaxed ${secondary}`}>{ITEM_META[rateItem.id]?.description}</p>
             <div className={`space-y-1 rounded-xl border ${line} ${surfaceAlt} p-3 text-xs ${secondary}`}>
-              <div className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">Tỉ lệ nhận được</div>
+              <div className="text-xs font-semibold text-amber-300">Tỉ lệ nhận được</div>
               {dropRateLines(rateItem.id).map((l) => (
                 <div key={l}>• {l}</div>
               ))}

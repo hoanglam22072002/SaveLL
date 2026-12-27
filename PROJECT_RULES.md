@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.36 — 27/12/2026
+> Phiên bản: 0.37 — 27/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -277,3 +277,10 @@ Quy tắc khi dùng nhiều AI:
   - Lưu: dòng inventory `phap-bao-<mã>-<8 ký tự>` (item_type 'souvenir', meta.phapBao = {id, rolls}), `equipped` = đang đeo. Không cần migration.
 - Số liệu ở `balance.nguyenThan.roster` và `balance.phapBao`; ảnh pháp bảo và hộp mù vẽ bằng Gemini.
 - Rà giao diện toàn app bằng skill unslop / ui-ux-pro-max / impeccable (27/12/2026, đo tự động ở 360px): không màn nào tràn ngang; chữ nhỏ nhất nâng 1 bậc (8–9px → 10px, 10px → 11px, 10,5px → 11,5px), chữ mờ /45–/50 → /60 cho đủ tương phản; tab, nút lọc và nút Nhận cao tối thiểu 36–40px; nút biểu tượng (sửa hồ sơ, tải lại bảng xếp hạng) 40×40; thanh tu vi và số CH không còn ngắt chữ giữa chừng. Giữ phong cách tu tiên (chữ in hoa giãn, quầng sáng, nút vàng).
+
+### 6z. Hiệu ứng theo bậc, sửa ảnh Linh Thú, rà UI/UX bằng skill (D-46, Sponsor yêu cầu 27/12/2026)
+- Một hệ hiệu ứng 5 tầng dùng chung cho Nguyên Thần và Pháp bảo (`components/BacFx.tsx`, CSS `.bac-*` trong `index.css`): tầng 1 Thường/Phàm viền tĩnh; tầng 2 Hiếm/Linh viền sáng + vệt sáng quét; tầng 3 Sử Thi/Huyền viền xoay; tầng 4 Thần Thoại/Địa thêm tia sáng xoay sau vật phẩm, hạt linh quang bay lên, nhịp sáng; tầng 5 Độc Nhất/Thiên viền vàng trắng (Độc Nhất cầu vồng) xoay nhanh, tia sáng hai lớp, nhiều hạt hơn.
+  - Có ở: thẻ Nguyên Thần, ô Pháp bảo (danh sách, cửa hàng, Hồ sơ), ô Nguyên Thần ở Hồ sơ, Động phủ (Pháp bảo tầng 3 có vòng pháp ấn, tầng 4+ tia sáng và hạt; Nguyên Thần tầng 3+ quầng lớn dần, tầng 4+ phát sáng viền).
+  - Màn mở Bảo Hạp: tầng 3 vòng nổ, tầng 4+ chớp màu toàn màn hình, tầng 5 thêm tia sáng lớn sau vật phẩm. Tắt hết chuyển động khi máy bật "giảm chuyển động".
+- Ảnh Linh Thú bị mất hình do xóa nền theo màu tối: tách lại 12 ảnh từ ảnh gốc 512px của SIU bằng mô hình tách nền (isnet) — Lưu Quang Điệp, Hắc Thủy Miêu, Bạch Kiếp Thần Hổ (2), Chu Tước Niết Bàn (2), Huyền Vũ Trấn Giới (6). Riêng Thần Thú có nền tinh vân thì giữ trọn thân ở giữa, hào quang mờ dần ra mép tròn.
+- Rà UI/UX theo đủ checklist của ui-ux-pro-max (pre-delivery), impeccable (craft floor, polish, animate) và unslop (signs): thay emoji làm icon (thẻ danh mục Tàng Bảo Các dùng icon nét, 🪙 thay bằng icon CH thật, ☯️ thay bằng Thái Cực SVG, ✓ thay bằng icon); nút Đột phá bỏ nhấp nháy và dải cam-hồng-tím, dùng vàng kim + vệt sáng quét (một khoảnh khắc có chủ đích); ô Túi đồ bỏ phóng to khi rê, thêm phản hồi khi chạm; công tắc trượt bằng transform; bỏ nhãn in hoa giãn chữ ở Tàng Bảo Các và Bảo Hạp; bỏ dấu "!" ở nút và băng rôn; dòng chỉ số không còn ngắt giữa chữ. Giữ phong cách tu tiên ở đầu trang và huy hiệu (chủ đích của sản phẩm).

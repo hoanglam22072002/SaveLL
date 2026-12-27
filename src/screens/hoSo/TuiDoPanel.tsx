@@ -136,7 +136,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 key={inv.itemId}
                 title="Bấm để xem chi tiết — bấm đúp để dùng / gỡ"
                 onClick={() => tap(inv.itemId, () => setSelected({kind: 'item', itemId: inv.itemId}), () => void useItem(inv))}
-                className={`relative aspect-square overflow-hidden rounded-2xl border bg-[#14161F] transition hover:scale-105 ${
+                className={`relative aspect-square overflow-hidden rounded-2xl border bg-[#14161F] transition active:scale-[0.97] ${
                   inv.equipped ? 'border-[#3FA38A]' : 'border-[#F3EEE3]/10'
                 }`}
               >
@@ -220,7 +220,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 key={g.pillId}
                 title="Bấm để xem chi tiết — bấm đúp để dùng ngay"
                 onClick={() => tap(g.pillId, () => setSelected({kind: 'pill', pillId: g.pillId}), () => usePill(g.pillId))}
-                className="relative aspect-square rounded-2xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-1.5 transition hover:scale-105 hover:border-amber-400/50"
+                className="relative aspect-square rounded-2xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-1.5 transition active:scale-[0.97] hover:border-amber-400/50"
               >
                 <img src={ITEM_META[g.pillId]?.image ?? inventoryImage(g.inv)} alt="" className="h-full w-full object-contain" />
                 {countBadge(g.count)}
@@ -325,7 +325,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                         }
                         tap(g.itemId, () => setSelected({kind: 'item', itemId: g.itemId}), () => void useItem(g));
                       }}
-                      className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition hover:scale-105 ${
+                      className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition active:scale-[0.97] ${
                         TIER_RING[g.meta?.qiClass ?? 'hoang']
                       } ${on ? 'scale-95 ring-2 ring-rose-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
                     >

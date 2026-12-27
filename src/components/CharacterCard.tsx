@@ -43,13 +43,14 @@ export function CharacterCard({character, titleId, canBreak, hasNext, onBreak, s
           <button
             type="button"
             onClick={onBreak}
-            className={`flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${
+            className={`relative flex min-h-[36px] shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2.5 text-xs font-bold ${
               canBreak
-                ? 'animate-pulse bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white shadow'
+                ? 'bg-gradient-to-b from-[#E8C46A] to-[#C98F2E] text-[#14161F] shadow-[0_2px_10px_rgba(217,164,65,0.45)] active:scale-[0.97]'
                 : 'border border-[#F3EEE3]/15 text-[#F3EEE3]/75'
             }`}
           >
-            <Zap className="h-3 w-3" aria-hidden="true" />
+            {canBreak && <span aria-hidden="true" className="bac-quet" />}
+            <Zap className="relative h-3 w-3" aria-hidden="true" />
             {hasNext ? 'Đột phá' : 'Cảnh giới'}
           </button>
         </div>

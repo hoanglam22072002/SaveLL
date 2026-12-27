@@ -14,14 +14,14 @@ const BASE = '/assets/ngoai-hinh';
 export const SHOP_HEADER_IMAGE = `${BASE}/bao-cac/tang-bao-cac.webp`;
 
 export const SHOP_CATEGORIES: {id: ShopItemType; label: string}[] = [
-  {id: 'pill', label: '🧪 Đan Dược'},
-  {id: 'gear-box', label: '⚔️ Trang Bị'},
-  {id: 'egg', label: '🥚 Trứng Linh Thú'},
-  {id: 'frame', label: '👑 Khung Ảnh Đại Diện'},
-  {id: 'background', label: '🏞️ Nền Động Phủ'},
-  {id: 'outfit', label: '👘 Ngoại Trang'},
-  {id: 'souvenir', label: '🏺 Vật Lưu Niệm'},
-  {id: 'phap-bao', label: '🔮 Pháp Bảo'},
+  {id: 'pill', label: 'Đan Dược'},
+  {id: 'gear-box', label: 'Trang Bị'},
+  {id: 'egg', label: 'Trứng Linh Thú'},
+  {id: 'frame', label: 'Khung Ảnh Đại Diện'},
+  {id: 'background', label: 'Nền Động Phủ'},
+  {id: 'outfit', label: 'Ngoại Trang'},
+  {id: 'souvenir', label: 'Vật Lưu Niệm'},
+  {id: 'phap-bao', label: 'Pháp Bảo'},
 ];
 
 export const GEAR_SLOTS: {key: GearSlot; name: string; chinese: string}[] = [

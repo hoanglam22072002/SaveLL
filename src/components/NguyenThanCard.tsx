@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 import {STAT_KEYS} from '../config/chiSo';
-import {nguyenThanImage, skillLines, tierInfo, type NguyenThanDef} from '../config/nguyenThan';
+import {nguyenThanImage, skillLines, tierIndex, tierInfo, type NguyenThanDef} from '../config/nguyenThan';
+import {BacSau, BacTruoc, toRung} from './BacFx';
 import type {NguyenThanOwned} from '../data/nguyenThan';
 
 /**
@@ -24,18 +25,21 @@ export function NguyenThanCard({
 }) {
   const tier = tierInfo(def.tier);
   const big = size === 'lg';
+  const rung = toRung(tierIndex(def.tier));
   return (
     <div
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       className={`nt-card nt-${def.tier} ${locked ? 'nt-locked' : ''} ${owned?.equipped ? 'nt-equipped' : ''} relative overflow-hidden rounded-2xl ${big ? 'p-3' : 'p-2'}`}
-      style={{'--nt': tier.color} as CSSProperties}
+      style={{'--nt': tier.color, '--bac': tier.color} as CSSProperties}
     >
       <div className={`relative mx-auto overflow-hidden rounded-xl bg-black ${big ? 'h-64' : 'h-32'}`}>
         <span className="nt-hao-quang" aria-hidden="true" />
-        <img src={nguyenThanImage(def.id)} alt={def.name} className="nt-anh relative h-full w-full object-contain" loading="lazy" />
-        <span className="nt-bac absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold">{tier.name}</span>
-        {owned?.equipped && <span className="absolute right-1.5 top-1.5 rounded-md bg-emerald-500/90 px-1.5 py-0.5 text-[11px] font-bold text-white">Đang dùng</span>}
+        {rung >= 4 && !locked && <BacSau rung={rung} />}
+        <img src={nguyenThanImage(def.id)} alt={def.name} className="nt-anh relative z-[1] h-full w-full object-contain" loading="lazy" />
+        {!locked && <BacTruoc rung={rung} hat={big} />}
+        <span className="nt-bac absolute left-1.5 top-1.5 z-[4] rounded-md px-1.5 py-0.5 text-[11px] font-bold">{tier.name}</span>
+        {owned?.equipped && <span className="absolute right-1.5 top-1.5 z-[4] rounded-md bg-emerald-500/90 px-1.5 py-0.5 text-[11px] font-bold text-white">Đang dùng</span>}
       </div>
       <div className={`mt-2 ${big ? '' : 'text-center'}`}>
         <p className={`nt-ten font-display font-bold leading-tight ${big ? 'text-base' : 'text-[12px]'}`}>{def.name}</p>
