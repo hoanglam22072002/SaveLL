@@ -24,8 +24,8 @@ describe('D-57 tiên y (ngoại trang có hiệu ứng)', () => {
     expect(planPurchase('ngoai-trang-kiem-tien', [], 99_999_999, 'do-kiep', 99).ok).toBe(true);
   });
 
-  it('cơ duyên 0,01% mỗi hộp; không trúng thì không ra gì', () => {
-    expect(balance.phapBao.tienYRate).toBe(0.0001);
+  it('cơ duyên 0,05% mỗi hộp; không trúng thì không ra gì', () => {
+    expect(balance.phapBao.tienYRate).toBe(0.0005);
     expect(rollTienY(10, new Set(), 'nam', () => 0.999)).toBeNull();
   });
 

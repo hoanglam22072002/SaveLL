@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.55 — 28/12/2026
+> Phiên bản: 0.56 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -405,3 +405,4 @@ Quy tắc khi dùng nhiều AI:
   - Chỉ thưởng thành tựu: Thanh Long Kiếm Đế ("Nhất Niên Tu Hành"), Cửu Thiên Long Hoàng ("Tích Tiểu Nhất Niên").
   - Bán ×100, không quay ra: Kiếm Tiên, Băng Ngọc, Bạch Hạc, Xích Diễm, Phật Tử.
   - Tàng Bảo Các vẫn hiện 4 bộ không bán (để biết mà săn): ô ghi "Cơ duyên Bảo Hạp" / "Thưởng thành tựu" thay giá, nút "Không Bán"; `planPurchase` từ chối (`khongBan`). Code: `tienY.ts` (`nguonTienY`, `khongBan`), `shopLogic.ts`.
+- **Chỉnh D-57d (Sponsor chốt 28/12/2026):** cơ duyên tiên y nâng lên **0,05% mỗi hộp** (`tienYRate` 0.0005; trung bình khoảng 2.000 hộp ≈ 3 triệu CH cho một bộ). Xóa ảnh hiệu ứng không dùng của D-56c/d (`khi/kiem-*`, `khi/thuong-*`, `khi/lua.webp`, `khi/bang-tinh.webp`). GDD có mục "Ngoại hình: nền Động phủ, ngoại trang, tiên y" và SRS có "Bổ sung D-50 → D-57d".

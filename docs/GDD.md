@@ -1,4 +1,4 @@
-> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien ngày 22/12/2026, bộ tài liệu phiên bản 0.15. Không sửa tay — sửa ở bản gốc rồi xuất lại.
+> Bản xuất tab "GDD – Kinh tế game" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#47fc97b0-0be9) ngày 28/12/2026, bộ tài liệu phiên bản 0.48. Không sửa tay — sửa bản gốc rồi xuất lại.
 
 # GDD — Kinh tế game Tích Tiểu Thành Tiên
 
@@ -7,6 +7,16 @@ Mọi con số dưới đây là tham số cấu hình, mô phỏng sơ bộ, s�
 ## Vòng lặp lõi
 
 *Diagram: Tiền giữ càng lâu, tu vi càng nhiều, mỗi tháng lặp lại một vòng (vòng lặp lõi · 7 bước, lặp mỗi kỳ lương)*
+
+Ngày Phát Bổng · nhập số tiền thực nhận\
+Nạp vào Túi Càn Khôn · chuyển khoản ở ngân hàng\
+Cập nhật số dư · chỉ nhập 1 con số\
+Tụ Linh Trận · số dư sinh tu vi mỗi giờ\
+Đủ điều kiện độ kiếp · tu vi, tuổi đạo, kỷ luật\
+Đột phá cảnh giới · mở huân chương hộp mù\
+Việc hằng ngày · 5 nhiệm vụ, dưới 2 phút\
+tháng sau\
+tối đa 60 tu vi/ngày
 
 Nguồn tu vi chính là số dư được giữ trong Túi Càn Khôn. Việc hằng ngày chỉ góp phần nhỏ và giữ thói quen mở app. Khi số dư giảm, app chuyển sang luồng rút tiền (mục Rút tiền).
 
@@ -285,8 +295,8 @@ Ba bảng xếp hạng toàn bộ người chơi đang bật hiện, mỗi bản
 | Thiên Tài Bảng (天才榜) | Phẩm Cấp tư chất, rồi Phẩm Chất | Tu vi nhiều hơn | Đạo hiệu, tư chất |
 | Đạo Tâm Bảng (道心榜) | Chuỗi ngày gửi linh thạch liên tục hiện tại | Tổng số ngày có gửi | Đạo hiệu, chuỗi ngày, tổng số ngày |
 
-- Chuỗi ngày gửi: đếm lùi từng ngày (giờ Việt Nam) có ít nhất một lần gửi (balance_records type deposit), bắt đầu từ hôm nay; hôm nay chưa gửi thì bắt đầu từ hôm qua. Số tiền mỗi lần gửi không ảnh hưởng.
-- Không bao giờ hiện số tiền, số tu vi hay ảnh đại diện. Người chơi tắt "hiện trên bảng" thì biến mất khỏi cả ba bảng.
+- Chuỗi ngày gửi: đếm lùi từng ngày (giờ Việt Nam) có ít nhất một lần gửi (balance\_records type deposit), bắt đầu từ hôm nay; hôm nay chưa gửi thì bắt đầu từ hôm qua. Số tiền mỗi lần gửi không ảnh hưởng.
+- Không bao giờ hiện số tiền, số tu vi hay ảnh đại diện. Người chơi tắt “hiện trên bảng” thì biến mất khỏi cả ba bảng.
 - Tham số: `BXH_LIMIT` = 50 dòng (`src/data/bangXepHang.ts`), ứng dụng giữ kết quả 5 phút; hàm SQL nhận tối đa 100 dòng.
 
 ## Khung avatar (D-32, 22/12/2026)
@@ -343,3 +353,187 @@ Mỗi thành tựu đã nhận cho một danh hiệu; người chơi chọn mộ
 | Thiên | > 1.000 | 2 |
 
 Tham số: `balance.title.rarityByMerit`.
+
+## D-39 — Đỉnh Phong, Viên Mãn, độ kiếp theo tư chất (23/12/2026)
+
+Tiểu cảnh giới 4 bậc: Sơ kỳ 0% · Trung kỳ 33% · Hậu kỳ 66% · Đỉnh Phong 100% tu vi tới ngưỡng kế. Chỉ Đỉnh Phong mới đột phá được.
+
+| Tư chất | Hệ số tỉ lệ độ kiếp | Cơ duyên Viên Mãn | Tiến cấp chỉ số mỗi đại cảnh giới |
+| --- | --- | --- | --- |
+| Hoàng | ×1 | 5% | +0% |
+| Huyền | ×0,7 | 12% | +3% |
+| Địa | ×0,4 | 25% | +6% |
+| Thiên | ×0,12 | 45% | +10% |
+| Thần | ×0,02 (khó hơn Hoàng 98%) | 75% | +18% |
+
+- Phẩm chất: tỉ lệ độ kiếp Hạ ×1,05 · Trung ×1 · Thượng ×0,95 · Cực ×0,9; cơ duyên Viên Mãn Hạ +0 · Trung +2 · Thượng +5 · Cực +10 điểm %.
+- Tỉ lệ tối thiểu 0,5% khi không có Hộ Mạch Đan (kể cả bước Độ Kiếp cuối); Hộ Mạch Đan +15%, trần 95%.
+- Viên Mãn (người chơi tự chọn): cần thêm 25% khoảng tu vi cảnh giới; tỉ lệ +10 điểm %, lôi kiếp thêm 3 đạo, chỉ số gốc vĩnh viễn +5% mỗi lần.
+- Lôi kiếp 35–50 giây: 55% theo cảnh giới đích, 45% theo tư chất; \~3,2 giây một đạo, đánh từ trên, chéo, ngang và hội tụ. Kết quả lưu ngay khi bấm (INV-04).
+- Bảng Chỉ Số (Hồ sơ): Khí Huyết, Lực Lượng (cân), Phòng Thủ (−% = p/(p+k)), Tốc Độ (×1 + t/(t+k)), Chí Mạng (% = c/(c+k)), Hấp Thu; k = 4 × chỉ số gốc theo mốc. Số liệu: `balance.breakthrough` và `balance.stats.realmBonus`.
+
+## D-40 — Lộ trình cày, khóa tư chất, Nguyên Thần (23/12/2026)
+
+Không khóa tuổi đạo: đủ tu vi + đan + vật phẩm là được độ kiếp. Ngưỡng tu vi mới (mốc tham chiếu số dư \~50 triệu, tư chất Hoàng ≈ 5.400 tu vi/ngày):
+
+| Cảnh giới | Ngưỡng cũ | Ngưỡng mới | ≈ thời gian cày |
+| --- | --- | --- | --- |
+| Trúc Cơ | 20.000 | 25.000 | \~5 ngày |
+| Kết Đan | 100.000 | 135.000 | \~25 ngày |
+| Nguyên Anh | 400.000 | 480.000 | \~3 tháng |
+| Hóa Thần | 1.200.000 | 2.000.000 | \~1 năm |
+| Luyện Hư | 3.000.000 | 4.500.000 | \~2,3 năm |
+| Hợp Thể | 7.000.000 | 8.000.000 | \~4 năm |
+| Đại Thừa | 15.000.000 | 15.000.000 | \~7,5 năm |
+| Độ Kiếp | 30.000.000 | 30.000.000 | \~15 năm |
+
+Từ Nguyên Anh tư chất khóa chặt, không đan nào đổi được.
+
+Nguyên Thần — quay miễn phí 1 lần khi lên Nguyên Anh; còn lại chỉ mua (CH) hoặc thành tựu:
+
+| Bậc | Tỉ lệ quay | Chỉ số ngẫu nhiên | Nguyên Thần |
+| --- | --- | --- | --- |
+| Thường | 78% | 2 chỉ số +3–6% | Thanh Mộc, Huyền Thủy, Xích Hỏa |
+| Hiếm | 18% | 3 chỉ số +5–10% | Lôi Đình Kiếm Hồn, Băng Phách Tiên Hồn |
+| Sử Thi | 3,5% | 4 chỉ số +8–15% | Kim Bằng Chiến Hồn; Huyết Ma Chiến Hồn (mua 30.000 CH từ Nguyên Anh) |
+| Thần Thoại | 0,5% | 5 chỉ số +12–22% | Thái Ất Kim Tiên; Tử Vi Đế Tinh (mua 80.000 CH từ Hóa Thần) |
+| Độc Nhất | không quay ra | 5 chỉ số +20–30% | Thái Sơ Đạo Thai (thành tựu Hóa Thần Vấn Đạo), Hỗn Độn Bàn Cổ (Viên Mãn Đạo Quả) |
+
+- Kỹ năng (chỉ Nguyên Thần đang dùng): + tỉ lệ độ kiếp 1–12 điểm %, + cơ duyên Viên Mãn 2–15 điểm %, giảm tu vi mất khi bại 10–50%, bớt 2–3 đạo lôi kiếp, 2 Độc Nhất: Đạo cơ tổn hại không rớt cảnh giới. Không tăng tốc tu luyện. Mỗi kỹ năng có sẵn tác dụng chiến đấu (bật khi có chiến đấu).
+- Số liệu: `balance.nguyenThan`, `balance.realms`.
+
+## D-41 — Tư chất cao cày nhanh hơn nhiều (23/12/2026)
+
+Lộ trình D-40 là mốc cho tư chất Hoàng. H\_lc = Phẩm Cấp × Phẩm Chất (từ 0,95 tới 4,32; trước là 0,95–1,87). Ước tính với số dư \~50 triệu, Trung phẩm, độ kiếp không bại:
+
+| Phẩm Cấp | Hệ số | Lên Nguyên Anh | Lên Hóa Thần |
+| --- | --- | --- | --- |
+| Hoàng | ×1 | \~90 ngày | \~12 tháng |
+| Huyền | ×1,4 | \~64 ngày | \~9 tháng |
+| Địa | ×2 | \~45 ngày | \~6 tháng |
+| Thiên | ×2,8 | \~32 ngày | \~4,5 tháng |
+| Thần | ×3,6 | \~25 ngày | \~3,5 tháng |
+
+Phẩm Chất: Hạ ×0,95 · Trung ×1 · Thượng ×1,1 · Cực ×1,2. Bù lại tư chất cao độ kiếp khó hơn (D-39), bại thì mất đan và 5–70% tu vi. Số liệu: `balance.spiritRoot`.
+
+## D-42 — Tích Tiểu mỗi ngày (25/12/2026)
+
+Tùy chọn bật/tắt (mặc định tắt). Mỗi ngày tự nhập một khoản, tối thiểu 5.000đ, cộng vào số dư như tiết kiệm thường. Thưởng theo số ngày kiên trì, không theo số tiền.
+
+| Tham số | Giá trị |
+| --- | --- |
+| Tiền tối thiểu mỗi ngày | 5.000đ |
+| CH nhiệm vụ mỗi ngày | +10 CH (thưởng thêm, không bắt buộc để Viên mãn ngày) |
+| Tăng tốc tu luyện | +1% mỗi 7 ngày liên tục, tối đa +10%, chung trần 30% với huân chương |
+| Bùa Giữ Chuỗi | giữ tối đa 2, tặng 2 lần đầu bật, 300 CH/bùa; lỡ ngày tự dùng 1 bùa/ngày, thiếu bùa thì đứt chuỗi |
+| Mốc thành tựu | 7 ngày — Tích Tiểu Lệnh (Phàm) · 30 — Tích Tiểu Ấn (Linh) · 100 — Tích Tiểu Châu (Huyền) · 365 — Tích Tiểu Bảo Giám (Địa) |
+
+- Ngày dùng bùa nối chuỗi nhưng không cộng độ dài. Tắt tính năng thì mất chuỗi hiện tại.
+- Không tính vào Đạo Tâm Bảng, điều kiện Thiên kiếp “nạp N lần” và thành tựu đếm lần gửi.
+- Số liệu: `balance.tichTieu`.
+
+## Màn bắt đầu và Đăng nhập/Đăng ký (D-43, 25/12/2026)
+
+Thứ tự: màn lời dẫn (7 dòng chữ hiện lần lượt mỗi 1,7 giây trên nền tối, dòng cuối là slogan tô vàng; chạm để hiện hết, chạm lần nữa để sang tiếp, có nút Bỏ qua) → màn logo SIU + châm ngôn → Đăng nhập/Đăng ký.
+
+- Màn bắt đầu: logo công ty SIU (Senior Intern Universe) có quầng sáng, tên app, dòng "積小成仙 · Tu tiên bằng tiết kiệm", châm ngôn đổi mỗi 7 giây (câu Hán Việt cổ + nghĩa, câu cuối là slogan “Không có tiền tu cái gì tiên.”), 3 cam kết: không liên kết ngân hàng, tiền vẫn ở tài khoản của bạn, giữ tiền càng lâu tu vi càng cao. Nút “Bước Vào Tiên Môn”.
+- Đăng nhập / Đăng ký chung một màn, 2 tab; máy đã từng đăng nhập mở sẵn tab Đăng nhập và điền email; mật khẩu hiện/ẩn; đăng ký nhập lại mật khẩu, tối thiểu 6 ký tự.
+- Sau đăng ký: màn Kiểm tra hộp thư, gửi lại email sau 60 giây, nút “Đã xác nhận — Đăng nhập”.
+- Quên mật khẩu → email có link → màn Đặt mật khẩu mới.
+- Logo SIU cũng hiện ở màn chờ tải và nghi thức Khai Linh.
+
+## Nguyên Thần gộp Pháp Tướng, Pháp bảo (D-45, 27/12/2026)
+
+Pháp Tướng và Nguyên Thần là một: 14 pháp tướng cũ thành Nguyên Thần có bậc, chỉ số ngẫu nhiên và kỹ năng; Nguyên Thần đang dùng đứng sau lưng nhân vật ở Động phủ và Hồ sơ.
+
+| Nhóm | Món | Giá / cách nhận |
+| --- | --- | --- |
+| Nguyên Thần Thường | Thanh Liên Kiếm Tiên, Bạch Hổ Khiếu Nguyệt, Kỳ Lân Tường Thụy | 6.000 CH, từ Nguyên Anh |
+| Nguyên Thần Hiếm | Kim Ô Liệt Nhật, Huyền Vũ Trấn Hải, Thần Thụ Kiến Mộc, Băng Phượng Hàn Nguyệt | 15.000 CH, từ Nguyên Anh |
+| Nguyên Thần Sử Thi | Côn Bằng Cửu Thiên; Lôi Đế Chấn Thiên, Tu La Huyết Ma (từ Hóa Thần) | 30.000 CH |
+| Nguyên Thần Thần Thoại | Thái Cực Đạo Tổ | 60.000 CH, từ Luyện Hư |
+| Nguyên Thần thành tựu | Thanh Long Ngự Thiên, Cửu Vĩ Huyễn Hồ, Hỗn Độn Thiên Đế | Hóa Thần Vấn Đạo, Nhất Niên Tu Hành, Viên Mãn Đạo Quả |
+
+Pháp bảo: đeo 1 món, lơ lửng bên trái nhân vật ở Động phủ; 5 bậc Phàm / Linh / Huyền / Địa / Thiên, chỉ số % random lúc nhận (chỉ hiển thị, chiến đấu sau).
+
+| Nguồn | Chi tiết |
+| --- | --- |
+| Bảo Hạp Pháp Bảo | 1.500 CH/hộp, mở 1 hoặc 10; tỉ lệ 60% / 28% / 9% / 2,7% / 0,3%; 10 món (2 mỗi bậc) |
+| Thành tựu | Càn Khôn Đại (Huyền, Tích Tiểu Bách Nhật), Tụ Bảo Bồn (Thiên, Tích Tiểu Nhất Niên) |
+
+Hồ sơ → Nhân vật: hàng ô Nguyên Thần → Pháp bảo → Linh Thú.
+
+## Công pháp — kinh tế thói quen (D-47, 27/12/2026)
+
+Mỗi thói quen gắn vào một cuốn công pháp; hệ số thưởng của cuốn = hệ số cấp × hệ số phẩm (giống tư chất: Hoàng ×1,0, Huyền ×1,4, Địa ×2,0, Thiên ×2,8, Thần ×3,6; Hạ ×0,95, Trung ×1,0, Thượng ×1,1, Cực ×1,2).
+
+| Hạng mục | Số liệu |
+| --- | --- |
+| Nhập môn | 3 cuốn, mỗi cuốn Hoàng 98,5% / Huyền 1,5% |
+| Phẩm trong cấp (Hạ/Trung/Thượng/Cực) | Hoàng 40/35/20/5%; Huyền 50/30/17/3%; Địa 55/28/14/3%; Thiên 60/26/12/2%; Thần 65/24/10/1% |
+| Tàn thư | 100 CH, luôn Hoàng cấp, tự đặt tên |
+| Hộp Tàng Kinh Các | 3.000 CH; Hoàng 70%, Huyền 24%, Địa 5,5%, Thiên 0,5% |
+| Luyện bản 2 phút | 2 CH, 3 tu vi × hệ số cuốn |
+| Luyện bản đầy đủ | 4 CH, 6 tu vi × hệ số cuốn |
+| Trần | Mỗi cuốn 1 lần/ngày; tổng tu vi từ Công pháp tối đa 130/ngày; tối đa 5 cuốn luyện cùng lúc |
+| Mốc ngày luyện | 7 / 21 / 44 / 66 ngày: +20 / 50 / 100 / 300 CH (1 lần mỗi thói quen) |
+| Chặng | Nhập Môn 0–7, Sơ Thành 8–21, Tiểu Thành 22–44, Đại Thành 45–65, Viên Mãn từ 66 + tự chấm ≥ 4/5 |
+| Ngộ đạo khi Viên Mãn | 2% × hệ số cấp tư chất × hệ số phẩm tư chất; thành công ra cuốn cao hơn 1 cấp, tự đặt tên |
+| Hỏa hầu | Bản đủ +4,5% phần còn lại, bản 2 phút +3%, lỡ 1 ngày theo lịch ×0,97 |
+
+### Bổ sung D-48 (27/12/2026)
+
+| Hạng mục | Số liệu |
+| --- | --- |
+| Nguyên tố cuốn | 8 hệ như linh căn, random đều lúc nhận; ngộ đạo giữ hệ cũ |
+| Hợp linh căn | Thưởng luyện ×1,15 (CH và tu vi) |
+| Trần tu vi Công pháp | 150/ngày (trước 130) |
+| Mở Công pháp | Tự do tới 5 cuốn đang luyện |
+| Nhiệm vụ ngày | 3 nhiệm vụ: Điểm danh +5, Nhịn Tâm ma +10, Tự vấn cuối ngày +5 CH; đủ 3 +15 CH; mốc 7 ngày +100 CH |
+| Thư viện thói quen | 20 mẫu: Hoàng 5, Huyền 4, Địa 4, Thiên 4, Thần 3; cuốn cấp X mở mẫu từ Hoàng tới X |
+
+### Bổ sung D-49, D-50 (27/12/2026)
+
+Bộ 50 công pháp hệ thống = 10 dòng × 5 cấp. Mức bản đầy đủ mỗi ngày theo phẩm Hạ / Trung / Thượng / Cực; bản 2 phút ≈ 1/5.
+
+| Dòng (nguyên tố) | Hoàng | Huyền | Địa | Thiên | Thần |
+| --- | --- | --- | --- | --- | --- |
+| Hít đất, cái (Kim) | 10/20/35/50 | 100/130/160/200 | 250/300/350/400 | 500/570/630/700 | 800/900/1.000/1.200 |
+| Squat, cái (Hỏa) | 15/30/45/60 | 100/130/160/200 | 250/300/350/400 | 500/600/700/800 | 1.000/1.100/1.200/1.500 |
+| Plank, giây (Thổ) | 30/45/60/90 | 120/150/180/240 | 300/360/420/480 | 600/720/840/900 | 1.200/1.500/1.800/2.400 |
+| Chạy bộ, km (Phong) | 1/1,5/2/3 | 3/4/5/6 | 7/8/10/12 | 13/15/18/21 | 25/30/35/42 |
+| Đi bộ, bước (Mộc) | 3.000–6.000 | 8.000–12.000 | 14.000–20.000 | 22.000–30.000 | 35.000–50.000 |
+| Nhảy dây, cái (Lôi) | 100/200/300/500 | 700/1.000/1.200/1.500 | 2.000–3.500 | 4.000–7.000 | 8.000–12.000 |
+| Thiền, phút (Băng) | 3/5/7/10 | 12/15/20/25 | 30/35/40/45 | 50/60/75/90 | 100/120/150/180 |
+| Đọc sách, trang (Thủy) | 3/5/8/10 | 15/20/25/30 | 35/40/50/60 | 70/80/90/100 | 120/150/180/200 |
+| Ngoại ngữ, từ (Mộc) | 3/5/7/10 | 12/15/20/25 | 30/35/40/50 | 60/70/80/100 | 120/150/180/200 |
+| Học tập trung, phút (Hỏa) | 15/20/25/30 | 40/45/50/60 | 75/90/100/120 | 150/180/200/240 | 300/360/420/480 |
+
+| Hạng mục | Số liệu |
+| --- | --- |
+| Mua nhiều một lượt | Tàn thư Mua 1 / Mua 5; hộp Tàng Kinh Mở 1 / Mở 10 (maxMua 10), trừ CH một lần |
+| Ngộ đạo | Lên cuốn cùng dòng cấp trên, phẩm quay lại, luyện lại 66 ngày; Thần là đỉnh |
+| Bỏ đồ trong túi | Mất vĩnh viễn, không hoàn CH; trang bị dùng Phân rã (có CH) |
+
+## Ngoại hình: nền Động phủ, ngoại trang, tiên y (D-52 → D-57d)
+
+Đồ ngoại hình chỉ để ngắm, không đổi tu vi hay tốc độ tu luyện (INV-02, INV-10). D-52 bỏ vật phẩm lưu niệm khỏi Tàng Bảo Các. Giá ở `balance.shop.catalog`.
+
+**Nền Động phủ** (D-55 thêm 4 nền cuối): Trúc Lâm Đình 300 CH · Vân Hải Phong 600 · Thiên Cung Vân Điện 900 · Đào Hoa Cốc 1.200 · Băng Tuyết Cung 1.800 · Liệt Hỏa Phượng Sơn 2.500 · Tinh Hà Đài 4.000.
+
+**Ngoại trang.** Bộ có hiệu ứng gọi là tiên y. Hiệu ứng theo phẩm, nằm dưới hiệu ứng tư chất và Nguyên Thần (D-56b → D-56e). Giá tiên y ×100 (D-57). Mỗi bộ tiên y chỉ một nguồn (D-57b).
+
+| Bộ | Phẩm | Hiệu ứng | Nguồn |
+| --- | --- | --- | --- |
+| Thanh Sam (mặc định), Kim Lân Tiên Bào 800 CH, Tử Vân Tiên Y 2.000 CH | Phàm | Không | Bán |
+| Thanh Minh Kiếm Tiên (chỉ nam) | Linh | Kiếm trận băng | Bán 350.000 CH |
+| Băng Ngọc Hàn Y | Linh | Vòng băng tinh, hạt tuyết | Bán 400.000 CH |
+| Bạch Hạc Ngân Sương | Huyền | Quầng sáng, lông hạc bay | Bán 500.000 CH |
+| Xích Diễm Phượng Y | Huyền | Vòng lửa phượng hoàng, tàn lửa | Bán 650.000 CH |
+| Bồ Đề Phật Tử (chỉ nam) | Huyền | Phật quang | Bán 800.000 CH |
+| Thanh Long Kiếm Đế | Địa | Kiếm trận ngọc, hạt | Thành tựu “Nhất Niên Tu Hành” (không bán) |
+| Cửu Thiên Long Hoàng | Thiên | Long khí vàng xoắn | Thành tựu “Tích Tiểu Nhất Niên” (không bán) |
+| Lôi Đình Chiến Thần | Địa | Thương ý tím (cả nam và nữ, D-57c) | Cơ duyên Bảo Hạp (không bán) |
+| Huyết Sát Ma Tôn | Thiên | Sát khí đỏ xoắn | Cơ duyên Bảo Hạp (không bán) |
+
+**Cơ duyên Bảo Hạp Pháp Bảo** (D-57d, Sponsor chốt 28/12/2026): mỗi hộp có `balance.phapBao.tienYRate` = 0,05% (trước 0,01%) cho thêm một bộ trong `tienYPool` (Lôi Đình, Huyết Sát) chưa có, mặc được với giới tính nhân vật; trọng số `tienYWeights` Linh 50 / Huyền 30 / Địa 15 / Thiên 5; tối đa 1 bộ mỗi lần mở. Trung bình khoảng 2.000 hộp (≈ 3 triệu CH) cho một bộ. Random crypto, lưu trước khi hiện (INV-03/04). Thanh Long và Long Hoàng cấp khi nhận thưởng thành tựu, thiếu thì cấp bù khi tải dữ liệu.

@@ -1,5 +1,4 @@
-> Bản xuất từ tab "SRS + Use case" của bộ tài liệu gốc LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#72476855-3542), ngày 22/12/2026, phiên bản 0.14.
-> Không sửa tay file này: sửa ở bản gốc rồi Claude xuất lại khi đóng phiên (NT-06). Khi lệch nhau, bản gốc thắng.
+> Bản xuất tab "SRS + Use case" từ bộ tài liệu LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP#72476855-3542) ngày 28/12/2026, bộ tài liệu phiên bản 0.48. Không sửa tay — sửa bản gốc rồi xuất lại.
 
 # SRS — Tích Tiểu Thành Tiên (MVP)
 
@@ -229,13 +228,31 @@ Trong Postgres, tên bảng và cột viết kiểu snake\_case (characters, bal
 
 ## Bảng xếp hạng (D-31, 22/12/2026)
 
-Tab Thành tựu có mục "Xếp Hạng" với ba bảng Phong Thần, Thiên Tài, Đạo Tâm (luật xếp ở GDD, mục Bảng xếp hạng).
+Tab Thành tựu có mục “Xếp Hạng” với ba bảng Phong Thần, Thiên Tài, Đạo Tâm (luật xếp ở GDD, mục Bảng xếp hạng).
 
 | Mã | Yêu cầu |
 | --- | --- |
 | BXH-01 | Mở mục Xếp Hạng: hiện bảng Phong Thần mặc định, chuyển được sang Thiên Tài và Đạo Tâm; mỗi bảng hiện câu luật xếp và số đạo hữu đang có mặt. |
-| BXH-02 | Mỗi dòng: hạng (1–3 có màu vàng, bạc, đồng), ảnh chibi theo giới tính, đạo hiệu, và cảnh giới / tư chất / chuỗi ngày gửi tùy bảng. Dòng của mình tô nổi, có nhãn "Bạn". |
+| BXH-02 | Mỗi dòng: hạng (1–3 có màu vàng, bạc, đồng), ảnh chibi theo giới tính, đạo hiệu, và cảnh giới / tư chất / chuỗi ngày gửi tùy bảng. Dòng của mình tô nổi, có nhãn “Bạn”. |
 | BXH-03 | Mình ngoài top 50 thì dòng của mình hiện riêng ở cuối danh sách với hạng thật. |
-| BXH-04 | Công tắc "Hiện đạo hiệu trên bảng" (mặc định bật). Tắt thì lưu ngay (characters.show_on_leaderboard = false), mình biến khỏi cả ba bảng, có thông báo. |
+| BXH-04 | Công tắc “Hiện đạo hiệu trên bảng” (mặc định bật). Tắt thì lưu ngay (characters.show\_on\_leaderboard = false), mình biến khỏi cả ba bảng, có thông báo. |
 | BXH-05 | Không bao giờ trả về hay hiện số tiền, số tu vi, ảnh đại diện của người khác. Chỉ người đã đăng nhập xem được; người chưa đăng nhập ở chế độ demo thấy 12 đạo hữu mẫu. |
-| BXH-06 | Kết quả giữ 5 phút; nút tải lại lấy mới ngay. Supabase chưa chạy migration D-31 thì hiện "Bảng xếp hạng chưa mở", các màn khác vẫn chạy. |
+| BXH-06 | Kết quả giữ 5 phút; nút tải lại lấy mới ngay. Supabase chưa chạy migration D-31 thì hiện “Bảng xếp hạng chưa mở”, các màn khác vẫn chạy. |
+
+### Bổ sung D-49, D-50 (27/12/2026)
+
+- **Công pháp hệ thống (D-49):** cuốn nhận từ nhập môn, hộp Tàng Kinh Các hoặc ngộ đạo có sẵn tên, nguyên tố, thói quen và mức luyện theo cấp và phẩm. Khi lĩnh ngộ, người dùng chỉ đổi được danh tính, mốc “Sau khi…”, ngày luyện và giờ nhắc; hệ thống bỏ qua mọi tên hay thói quen gửi lên khác. Chỉ tàn thư cho tự đặt tên và tự viết thói quen.
+- **Ngộ đạo (D-49):** thành công thì tạo cuốn cùng dòng ở cấp trên, quay phẩm mới, thói quen bắt đầu lại từ ngày hôm đó; cuốn cũ thôi luyện. Thần cấp báo “là đỉnh”. Chuyển tu chỉ sang cuốn cùng dòng.
+- **Mua nhiều (D-49):** hành động mua nhận số lượng 1–10, kiểm tra đủ CH cho cả lượt, ghi một dòng trừ CH.
+- **Bỏ đồ trong túi (D-50):** chọn món → bấm Bỏ đi → hộp xác nhận (Giữ lại / Bỏ đi) → xóa dòng trong kho, không hoàn CH. Từ chối nếu món đang dùng, trang bị đã khóa, Pháp bảo thành tựu, hoặc là công pháp. Đan dược bỏ được 1 viên hoặc cả nhóm.
+
+### Bổ sung D-50 → D-57d (27–28/12/2026)
+
+- **Chọn nhiều trong Túi đồ (D-50):** nhấn giữ một món để vào chế độ chọn; thanh dưới có Chọn hết, Hủy, nút theo bậc (Bỏ nhanh) và nút đỏ. Trang bị được chọn thì phân rã (nhận CH), món khác thì bỏ đi; một hộp xác nhận ghi số món và khoảng CH nhận.
+- **Lãng quên công pháp (D-51):** ở Tàng Kinh, chọn các cuốn chưa luyện → xác nhận → xóa, không hoàn CH. Cuốn đang luyện phải Bỏ luyện trước. Dòng ẩn `cp-nhap-mon` chặn nhận lại quà nhập môn.
+- **Ngoại Hình gộp (D-53):** Tàng Bảo Các và Túi đồ có một thẻ Ngoại Hình với thẻ con Ngoại Trang / Khung Ảnh / Nền. Tàng Bảo Các 3 món một hàng (D-54).
+- **Menu dưới (D-55):** 5 tab dùng ảnh vẽ; tab đang mở ảnh to hơn, có quầng sáng và vạch sáng mép trên.
+- **Hiệu ứng ngoại trang (D-56 → D-56e):** hiển thị theo `OUTFITS[].fx` ở Động phủ, Hồ sơ → Nhân vật, Tàng Bảo Các. Lớp hiệu ứng luôn nằm dưới hiệu ứng tư chất và Nguyên Thần; tắt chuyển động khi máy bật giảm chuyển động.
+- **Tiên y không bán (D-57b):** Tàng Bảo Các vẫn hiện bộ không bán, thay giá bằng “Cơ duyên Bảo Hạp” hoặc “Thưởng thành tựu”, nút “Không Bán”; hệ thống từ chối mọi lệnh mua bộ đó (`planPurchase`).
+- **Mở Bảo Hạp có cơ duyên (D-57, D-57d):** mỗi hộp gieo thêm một lần với tỉ lệ `tienYRate` (0,05%); trúng thì thêm 1 bộ tiên y chưa có vào kho cùng lượt lưu kết quả, rồi màn kết quả hiện khung “✦ Cơ duyên hiếm ✦”. Trang Bảo Hạp ghi rõ tỉ lệ.
+- **Thưởng ngoại trang từ thành tựu (D-57):** nhận thưởng “Nhất Niên Tu Hành” / “Tích Tiểu Nhất Niên” thì thêm bộ Thanh Long / Long Hoàng vào kho; thành tựu đã nhận mà kho thiếu bộ thì cấp bù khi tải dữ liệu.
