@@ -1,4 +1,4 @@
-import {Backpack, BarChart3, Crown, Layers, LogOut, Trophy, User, UserCog} from 'lucide-react';
+import {Backpack, BarChart3, Crown, Layers, LogOut, PawPrint, Trophy, User, UserCog} from 'lucide-react';
 import {useEffect, useState, type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import {balance} from '../config/balance';
@@ -158,6 +158,11 @@ export function TopBar({title}: TopBarProps) {
                     </button>
                     <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
                       <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> Xếp hạng
+                    </button>
+                    {/* D-59: lối vào màn Linh Thú (sau mở rộng nuôi Linh Thú) */}
+                    <button onClick={go(() => openHoSoTab('pets'))} className={`${item} col-span-2`}>
+                      <PawPrint className="h-3.5 w-3.5 shrink-0 text-emerald-300" /> Linh Thú
+                      <span className="ml-auto text-[11px] font-medium text-amber-200/80">Nuôi dưỡng sắp mở</span>
                     </button>
                   </div>
                   <div className="space-y-1.5 border-t border-[#F3EEE3]/10 pt-2">

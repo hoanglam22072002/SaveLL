@@ -98,3 +98,10 @@ Vẽ trong Gemini (Nano Banana), chụp ảnh gốc bằng trình duyệt của 
 ## 8. Lô D-57/57c (28/12/2026) — đổi dáng cho khỏi trùng
 
 Vẽ tiếp trong chính cuộc trò chuyện Gemini đã vẽ bộ đồ (để giữ nguyên bộ đồ và mặt), câu mẫu: `Please redraw the <mô tả bộ đồ> from this chat (exactly the same outfit, same face), standing with a completely NEW pose: <dáng>. Plain flat light-grey background (#BFBFBF), no effects, no shadow, whole figure visible with margin, portrait 3:4.` Dáng đã dùng: Băng Ngọc nữ ôm viên ngọc hoa tuyết trước cằm, nghiêng đầu; Huyết Sát nữ khoanh tay, roi lụa đỏ cuộn ở eo (không cầm quạt); Lôi Đình nữ cầm kích sấm vàng chống đất, tay kia chống hông (không cầm kiếm). Dáng thiền nữ: `sitting peacefully in a meditation pose with her legs folded and fully covered by her long skirt…` (câu "cross-legged" bị Gemini từ chối).
+
+## 9. Lô D-59 (28/12/2026) — hào quang Linh Thú
+
+Vẽ trong một cuộc trò chuyện Gemini mới, ảnh vuông 1024, nền đen; Claude xóa dấu sao, đổi nền đen thành trong suốt (alpha theo độ sáng), thu 384px.
+- Linh: `Generate an image: a game VFX sprite for a JADE-GREEN spirit-beast aura (Chinese xianxia style, soft painterly anime game art)… a flat elliptical jade cloud platform at the bottom with small lotus leaves and curling auspicious clouds; rising from it, two translucent green wind ribbons spiral upward in a loose open arc around an EMPTY centre… PURE SOLID BLACK background, no text, no creature, no frame, square 1:1.`
+- Huyền: `…same size and layout, but for a higher rank: a DEEP BLUE and VIOLET mystic aura… an elliptical glowing magic array circle on the ground… a large thin crescent-moon arc of starlight… crystal shards and twinkling four-point stars…`
+- Phàm: `Now the LOWEST rank… a warm EARTHY amber-gold aura… a small flat ellipse of soft glowing dust and a few grass tufts and pebbles… a faint, thin, low circle of drifting golden dust motes…`

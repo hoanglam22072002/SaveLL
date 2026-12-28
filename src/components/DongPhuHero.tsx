@@ -163,9 +163,8 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
       {beast && (
         <div className={`absolute right-6 ${children ? 'bottom-[62px]' : 'bottom-4'} thu-bac-${beast.tier}`}>
           {/* D-32 (chỉnh 22/12): hào quang Linh Thú vẽ bằng Gemini theo bậc (Linh lục, Huyền lam tím, Thần vàng thất sắc) */}
-          {beast.tier !== 'pham' && (
-            <img src={`/assets/ngoai-hinh/linh-thu-fx/hao-quang-${beast.tier}.webp`} alt="" aria-hidden="true" className="thu-hao-quang" />
-          )}
+          {/* D-59: hào quang Phàm / Linh / Huyền vẽ lại bằng Gemini (Phàm thêm mới), Thần giữ nguyên */}
+          <img src={`/assets/ngoai-hinh/linh-thu-fx/hao-quang-${beast.tier}.webp`} alt="" aria-hidden="true" className="thu-hao-quang" />
           {beast.tier === 'than' && (
             <>
               {KHI.slice(0, 5).map((k, i) => (

@@ -10,7 +10,7 @@ import type {SpiritBeastId} from '../config/ngoaiHinh';
 const TIER = {
   pham: {border: 'border-2 border-slate-300/40', glow: '', ring: null as null | [string, string], name: 'Phàm Thú'},
   linh: {border: 'border-2 border-emerald-400/50', glow: '0 0 8px rgba(52,211,153,0.45)', ring: null, name: 'Linh Thú'},
-  huyen: {border: 'border-2 border-blue-400/50', glow: '0 0 14px rgba(96,165,250,0.6)', ring: ['#93C5FD', '#1E3A8A'] as [string, string], name: 'Huyền Thú'},
+  huyen: {border: 'border-2 border-blue-400/50', glow: '0 0 14px rgba(96,165,250,0.6)', ring: null, name: 'Huyền Thú'},
   than: {border: 'border-4 border-yellow-300/60 lt-divine-frame', glow: '', ring: null, name: 'Thần Thú'},
 } as const;
 

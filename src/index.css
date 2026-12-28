@@ -463,7 +463,15 @@
   position: absolute; left: 50%; bottom: -20px; width: 136px; max-width: none; pointer-events: none;
   transform: translateX(-50%); mix-blend-mode: screen; animation: thuHaoQuang 3s ease-in-out infinite;
 }
-.thu-bac-linh .thu-hao-quang { width: 124px; opacity: 0.85; }
+.thu-bac-pham .thu-hao-quang { width: 116px; opacity: 0.7; bottom: -16px; }
+.thu-bac-linh .thu-hao-quang { width: 128px; opacity: 0.85; }
+/* D-59: màn Linh Thú — hào quang lớn sau thú đồng hành */
+.lt-hero-hq {
+  position: absolute; left: 50%; bottom: -14px; width: 230px; max-width: none; pointer-events: none;
+  transform: translateX(-50%); mix-blend-mode: screen; animation: thuHaoQuang 3s ease-in-out infinite;
+}
+.thu-bac-pham .lt-hero-hq { width: 200px; opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .lt-hero-hq { animation: none; } }
 .thu-bac-than .thu-hao-quang { width: 150px; bottom: -24px; }
 @keyframes thuHaoQuang { 0%, 100% { filter: brightness(0.95); } 50% { filter: brightness(1.25); } }
 @media (prefers-reduced-motion: reduce) { .tc-cuc-quang, .thu-hao-quang { animation: none; } }

@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzb. D-59 — Hiệu ứng Linh Thú mới, cắt lại ảnh, màn Linh Thú (28/12/2026)
+- Hào quang Phàm/Linh/Huyền vẽ lại bằng Gemini; ô Hồ sơ có hào quang sẵn; cắt lại 15 ảnh Linh/Huyền bị mất góc; menu ảnh đại diện có "Linh Thú" mở màn đồng hành + Nuôi Dưỡng (sắp mở) + Bộ sưu tập. YT-14 nuôi Linh Thú chờ làm. Chi tiết PROJECT_RULES.md mục 6am.
+
 ## 0zza. D-58 — Tốc độ tu luyện 0 có lý do, ảnh Linh Thú hết nền trắng (28/12/2026)
 - Hồ sơ: tốc độ 0 thay bằng lý do + nút Động phủ. 16 ảnh Linh Thú Linh/Huyền nền tối theo bậc; Thanh Thiên Tổ Long làm lại. 175/175 test. Chi tiết PROJECT_RULES.md mục 6al.
 

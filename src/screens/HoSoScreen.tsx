@@ -4,6 +4,7 @@ import {PhapBaoList, PhapBaoTile} from '../components/PhapBao';
 import {BacSau, BacTruoc, bacFrame, toRung} from '../components/BacFx';
 import {LinhThuIcon, LINH_THU_TIER_NAME} from '../components/LinhThuIcon';
 import {TuiDoPanel} from './hoSo/TuiDoPanel';
+import {LinhThuPanel} from './hoSo/LinhThuPanel';
 import {AdminPanel} from './hoSo/AdminPanel';
 import {ThanhTuuScreen} from './ThanhTuuScreen';
 import {DanhHieuBadge} from '../components/DanhHieuBadge';
@@ -19,7 +20,6 @@ import {
   Gem,
   Hand,
   Link,
-  PawPrint,
   Pencil,
   Save,
   Shirt,
@@ -506,41 +506,8 @@ export function HoSoScreen() {
         </section>
       )}
 
-      {tab === 'pets' && (
-        <div className="space-y-3">
-          <h4 className={`flex items-center gap-2 text-sm font-bold ${primaryText}`}>
-            <PawPrint className="h-4 w-4 text-emerald-400" /> Linh Thú Đồng Hành
-          </h4>
-          {ofType('pet').length === 0 ? (
-            <p className={`text-xs ${muted}`}>Chưa có Linh Thú — mua Trứng Linh Thú ở Tàng Bảo Các.</p>
-          ) : (
-            <div className="grid grid-cols-3 gap-3">
-              {ofType('pet').map((inv) => {
-                const pid = inv.meta?.petId ?? inv.itemId.replace(/^pet-/, '');
-                return (
-                  <button
-                    key={inv.itemId}
-                    onClick={() => void toggleEquip(inv.itemId)}
-                    title={inv.equipped ? 'Đang đồng hành' : 'Bấm để chọn đồng hành'}
-                    className="flex flex-col items-center gap-1.5"
-                  >
-                    <div className="relative">
-                      <LinhThuIcon petId={pid} size={92} />
-                      {inv.equipped && (
-                        <span className="absolute -top-1.5 -right-1.5 z-30 rounded-full bg-[#3FA38A] px-1.5 py-0.5 text-[10px] font-bold text-[#14161F]">
-                          Đồng hành
-                        </span>
-                      )}
-                    </div>
-                    <span className="max-w-full truncate text-[11px] font-semibold text-[#F3EEE3]">{inventoryName(inv)}</span>
-                    <span className={`text-[10.5px] ${muted}`}>{LINH_THU_TIER_NAME[pid.split('-')[0]]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+      {/* D-59: màn Linh Thú riêng (đồng hành, nuôi dưỡng sắp mở, bộ sưu tập) */}
+      {tab === 'pets' && <LinhThuPanel />}
 
       {tab === 'thanh-tuu' && <ThanhTuuScreen embedded />}
       {tab === 'xep-hang' && <BangXepHang />}
