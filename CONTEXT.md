@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zza. D-58 — Tốc độ tu luyện 0 có lý do, ảnh Linh Thú hết nền trắng (28/12/2026)
+- Hồ sơ: tốc độ 0 thay bằng lý do + nút Động phủ. 16 ảnh Linh Thú Linh/Huyền nền tối theo bậc; Thanh Thiên Tổ Long làm lại. 175/175 test. Chi tiết PROJECT_RULES.md mục 6al.
+
 ## 0zz. D-57d — Cơ duyên tiên y 0,05%, dọn ảnh cũ, đồng bộ tài liệu (28/12/2026)
 - `tienYRate` 0,01% → 0,05%. Xóa ảnh khí cũ không dùng và file khóa git cũ. GDD thêm mục Ngoại hình, SRS thêm Bổ sung D-50 → D-57d, Backlog có Nhật ký phiên D-51 → D-57d. 175/175 test.
 - Việc Sponsor tự làm: bật 2FA Vercel trước 20/1/2027.

@@ -313,13 +313,29 @@ export function HoSoScreen() {
                 </>
               )}
               {/* D-54: gộp "Hấp thu" vào dòng tốc độ (bảng Chỉ Số bên dưới đã có Hấp Thu) */}
-              <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-[#F3EEE3]/10 pt-2.5">
-                <span className={`text-[11px] ${muted}`}>Tốc độ tu luyện</span>
-                <span className={`tabular-nums text-sm font-bold ${primaryText}`}>
-                  {formatNumber(Math.round(rate * 10) / 10)} / giờ
-                  {!snapshot.needsSetup && <span className={`ml-1.5 text-[11px] font-medium ${muted}`}>×{multiplier.toFixed(2).replace('.', ',')} nhờ tư chất</span>}
-                </span>
-              </div>
+              {/* D-58: tốc độ 0 không có nghĩa gì — thay bằng lý do và lối đi tiếp */}
+              {!snapshot.needsSetup && rate < 0.05 ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dong-phu')}
+                  className="mt-2.5 flex min-h-[40px] w-full items-center justify-between gap-2 border-t border-[#F3EEE3]/10 pt-2.5 text-left"
+                >
+                  <span className={`text-[11px] ${muted}`}>
+                    {snapshot.currentBalance > 0
+                      ? 'Chưa sinh tu vi: số dư tính tu luyện bị chặn theo thu nhập đã ghi (đang quá thấp). Ghi lại khoản lương gần nhất ở Động phủ.'
+                      : 'Túi Càn Khôn đang trống nên chưa sinh tu vi. Cập nhật số dư ở Động phủ để bắt đầu tu luyện.'}
+                  </span>
+                  <span className="shrink-0 text-xs font-bold text-amber-300">Động phủ ›</span>
+                </button>
+              ) : (
+                <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-[#F3EEE3]/10 pt-2.5">
+                  <span className={`shrink-0 whitespace-nowrap text-[11px] ${muted}`}>Tốc độ tu luyện</span>
+                  <span className={`tabular-nums text-sm font-bold ${primaryText}`}>
+                    {formatNumber(Math.round(rate * 10) / 10)} / giờ
+                    {!snapshot.needsSetup && <span className={`ml-1.5 text-[11px] font-medium ${muted}`}>×{multiplier.toFixed(2).replace('.', ',')} nhờ tư chất</span>}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 

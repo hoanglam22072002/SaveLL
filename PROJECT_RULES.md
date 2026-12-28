@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.56 — 28/12/2026
+> Phiên bản: 0.57 — 28/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -406,3 +406,8 @@ Quy tắc khi dùng nhiều AI:
   - Bán ×100, không quay ra: Kiếm Tiên, Băng Ngọc, Bạch Hạc, Xích Diễm, Phật Tử.
   - Tàng Bảo Các vẫn hiện 4 bộ không bán (để biết mà săn): ô ghi "Cơ duyên Bảo Hạp" / "Thưởng thành tựu" thay giá, nút "Không Bán"; `planPurchase` từ chối (`khongBan`). Code: `tienY.ts` (`nguonTienY`, `khongBan`), `shopLogic.ts`.
 - **Chỉnh D-57d (Sponsor chốt 28/12/2026):** cơ duyên tiên y nâng lên **0,05% mỗi hộp** (`tienYRate` 0.0005; trung bình khoảng 2.000 hộp ≈ 3 triệu CH cho một bộ). Xóa ảnh hiệu ứng không dùng của D-56c/d (`khi/kiem-*`, `khi/thuong-*`, `khi/lua.webp`, `khi/bang-tinh.webp`). GDD có mục "Ngoại hình: nền Động phủ, ngoại trang, tiên y" và SRS có "Bổ sung D-50 → D-57d".
+
+### 6al. Dòng tốc độ tu luyện có ích, ảnh Linh Thú hết nền trắng (D-58, Sponsor yêu cầu 28/12/2026)
+- Hồ sơ → thẻ danh tính: tốc độ dưới 0,05 tu vi/giờ (số dư 0, hoặc trần số dư theo thu nhập quá thấp) thì không hiện "0 / giờ ×… nhờ tư chất" nữa mà hiện lý do và nút "Động phủ ›": Túi Càn Khôn trống → cập nhật số dư; có số dư nhưng bị chặn → ghi lại khoản lương gần nhất. Tốc độ > 0 giữ dòng cũ (chữ "Tốc độ tu luyện" không xuống dòng).
+- 16 ảnh Linh Thú bậc Linh và Huyền ở Hồ sơ (`linh-thu-nen/`) bỏ nền trắng của SIU: dựng lại từ ảnh đã tách nền trên nền tối theo bậc (Linh lục, Huyền lam), có quầng sáng và bóng dưới chân, khử viền trắng ở mép.
+- Thanh Thiên Tổ Long (ảnh tách nền ở Động phủ bị cắt mất đầu và thân): làm lại từ ảnh gốc 512px của SIU, giữ trọn thân, mép tròn mờ dần như các Thần Thú khác.
