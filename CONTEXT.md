@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzi. D-65 — Vẽ lại 3 bảo hộp trang bị đồng bộ (29/12/2026)
+- Ảnh mới `bao-cac/bao-hop-<so|trung|cao>-cap.webp`; ITEM_META hộp trung cấp đổi sang ảnh mới. Chi tiết PROJECT_RULES.md mục 6aq.
+
 ## 0zzh. D-64 — Lửa ở ảnh đại diện không hiện số (29/12/2026)
 - Bỏ số trong chân lửa ở TopBar; màu vẫn theo `luaBac(n)` như menu và Thống kê. Chi tiết PROJECT_RULES.md mục 6an.
 

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.63 — 29/12/2026
+> Phiên bản: 0.64 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -441,3 +441,10 @@ Quy tắc khi dùng nhiều AI:
   - Mở nhiều món một lượt thì hiện món bậc cao nhất, ghi "và N món … phẩm khác". Mỗi lượt mở chỉ hiện một lần.
 - D-63: thẻ thói quen ở tab Hôm nay gọn lại. Hàng đầu: sách 48px, tên thói quen + chuỗi lửa, tên công pháp, cảnh giới luyện + thanh tiến độ + "x/y ngày". Đã luyện thì bên phải có nút tròn ✓ "+CH" (bấm để xem phần thưởng, Lên bản đủ, Hủy); chưa luyện thì thêm một hàng 2 nút Bản 2 phút / Đầy đủ; ngày nghỉ theo lịch hiện chip "Nghỉ". Chạm vào thẻ để mở mốc "Sau khi…", số ngày tới cảnh giới sau, Hỏa hầu, heatmap, thống kê, Sửa / Chuyển tu / Bỏ. Nền thẻ ánh màu theo cấp công pháp.
 - D-63: nút "Sắp xếp" trên danh sách (khi có từ 2 thói quen): bấm mũi tên lên/xuống để đổi chỗ, "Xong" để lưu. Thứ tự lưu trong thói quen (trường `thuTu`, hành động `sap-xep`), đồng bộ giữa các máy; thói quen mới lĩnh ngộ đứng cuối. Thẻ Tích Tiểu vẫn ở cuối tab.
+
+### 6aq. Vẽ lại 3 bảo hộp trang bị cho đồng bộ (D-65, Sponsor yêu cầu 29/12/2026)
+- 3 hộp ở Tàng Bảo Các → Trang Bị vẽ lại bằng Gemini trong cùng một cuộc trò chuyện: cùng nét vẽ, góc nhìn, cỡ hộp, bệ đá tròn có vòng phù văn, nền xanh đen. Hộp càng cao càng đẹp:
+  - Sơ cấp: hộp gỗ đàn hương, góc đồng, khóa đồng hạt ngọc, tua đỏ, khí lục nhạt, phù văn bệ sáng mờ.
+  - Trung cấp: hộp bạch ngọc vân lam, góc bạc chạm mây, khóa bạc ngọc lam, phù văn lam phát sáng, khí lam sáng hơn.
+  - Cao cấp: hộp hoàng kim sơn tím đen, rồng vàng cuộn quanh, đá quý ở góc, nắp hé ánh vàng tỏa lên, khí vàng tím, bệ viền vàng rực.
+- Ảnh `public/assets/ngoai-hinh/bao-cac/bao-hop-<so|trung|cao>-cap.webp` (384px). Hộp trung cấp trước dùng tạm ảnh rương gỗ `vat-pham/hop-mu-dong.webp`. Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 11.

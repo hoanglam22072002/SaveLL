@@ -161,7 +161,7 @@ export const ITEM_META: Record<string, ItemMeta> = {
     chinese: '中级装备宝盒',
     description:
       'Bảo hộp bạch ngọc khắc đầy linh văn cổ xưa, bên trong phong ấn dư uy của những pháp khí từng theo chân các bậc kỳ tài Kết Đan chinh chiến. Mở ra ngẫu nhiên nhận một trang bị.',
-    image: `${BASE}/vat-pham/hop-mu-dong.webp`,
+    image: `${BASE}/bao-cac/bao-hop-trung-cap.webp`,
   },
   'bao-hop-cao-cap': {
     chinese: '高级装备宝盒',
