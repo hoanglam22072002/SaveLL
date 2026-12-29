@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.69 — 29/12/2026
+> Phiên bản: 0.70 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -483,3 +483,4 @@ Quy tắc khi dùng nhiều AI:
 ### 6au. Túi đồ xếp phẩm cao lên trên; nút +5 / +10 ở Tàng Bảo Các cộng dồn (D-70, Sponsor yêu cầu 29/12/2026)
 - Túi đồ: **Pháp bảo** xếp theo bậc Thiên → Phàm, cùng bậc thì tổng chỉ số cao trước (trước chỉ đưa món đang đeo lên đầu); **đan dược** xếp theo giá cao → thấp; **ngoại trang, khung, nền** món đang dùng trước rồi giá cao → thấp (món không bán, vd thưởng thành tựu, xếp đầu). Trang bị chưa mặc vẫn xếp Thần → Hoàng, Cực → Hạ như trước.
 - Tàng Bảo Các, chọn số lượng: nút "×5 / ×10" đổi thành **"+5 / +10"**, mỗi lần bấm cộng thêm (đang 1 thì thành 5 / 10, bấm tiếp 20, 30…; tối đa `shopMaxQty` = 99, đủ rồi thì nút mờ). Trước bấm lần hai vẫn giữ nguyên 10.
+- **Sửa lỗi D-70c (Sponsor báo 29/12/2026: mở 99 hộp chỉ hiện 5 món):** Supabase trả tối đa 1.000 dòng mỗi lần đọc. Túi đồ của tài khoản đã quá 1.000 dòng nên món mới nhất không được tải (vẫn nằm trong CSDL, không mất), màn kết quả chỉ thấy vài món. Sửa: đọc lần lượt từng trang 1.000 dòng cho tới hết (`allRows` trong `supabaseRepository.ts`) cho túi đồ, sổ CH, huân chương, lịch sử số dư, khoản lương; bản sao lưu JSON cũng đọc đủ mọi dòng. Sổ CH quá 1.000 dòng trước đây có thể làm số CH hiện thiếu — nay tính đủ.

@@ -69,6 +69,23 @@ export class SupabaseRepository implements Repository {
     return id;
   }
 
+  /**
+   * D-70c: Supabase chỉ trả tối đa 1.000 dòng mỗi lần đọc. Túi đồ, sổ CH… vượt 1.000 dòng thì phần mới nhất bị
+   * bỏ sót (mở 99 hộp chỉ thấy vài món, CH tính thiếu). Đọc lần lượt từng trang 1.000 dòng cho tới hết.
+   */
+  private async allRows<T, E>(page: (from: number, to: number) => PromiseLike<{data: T[] | null; error: E | null}>): Promise<{data: T[]; error: E | null}> {
+    const SIZE = 1000;
+    const out: T[] = [];
+    for (let from = 0; from < 200_000; from += SIZE) {
+      const r = await page(from, from + SIZE - 1);
+      if (r.error) return {data: out, error: r.error};
+      const rows = r.data ?? [];
+      out.push(...rows);
+      if (rows.length < SIZE) break;
+    }
+    return {data: out, error: null};
+  }
+
   private async loadRows(now: number): Promise<DbRows> {
     await this.userId();
     const since = vnDate(now - 7 * DAY_MS);
@@ -76,14 +93,14 @@ export class SupabaseRepository implements Repository {
       this.db.from('characters').select('*').maybeSingle(),
       this.db.from('finance_settings').select('target_percent, primary_source_id').maybeSingle(),
       this.db.from('income_sources').select('id, name, day_of_month, is_primary, active').order('created_at'),
-      this.db.from('income_events').select('id, source_id, period, at, amount, status').order('at'),
-      this.db.from('balance_records').select('id, at, amount, prev_amount, type, reason, penalty').order('at'),
+      this.allRows((a, b) => this.db.from('income_events').select('id, source_id, period, at, amount, status').order('at').order('id').range(a, b)),
+      this.allRows((a, b) => this.db.from('balance_records').select('id, at, amount, prev_amount, type, reason, penalty').order('at').order('id').range(a, b)),
       this.db.from('goals').select('id, name, amount, status').eq('status', 'active').maybeSingle(),
       this.db.from('goals').select('id', {count: 'exact', head: true}).eq('status', 'done'),
       this.db.from('daily_missions').select('date, mission_key, status').gte('date', since),
-      this.db.from('merit_ledger').select('id, at, delta, reason, ref_id').order('at'),
-      this.db.from('medals').select('medal_id, obtained_at, from_realm'),
-      this.db.from('inventory').select('item_id, item_type, obtained_at, equipped, meta').order('obtained_at'),
+      this.allRows((a, b) => this.db.from('merit_ledger').select('id, at, delta, reason, ref_id').order('at').order('id').range(a, b)),
+      this.allRows((a, b) => this.db.from('medals').select('medal_id, obtained_at, from_realm').order('obtained_at').order('medal_id').range(a, b)),
+      this.allRows((a, b) => this.db.from('inventory').select('item_id, item_type, obtained_at, equipped, meta').order('obtained_at').order('item_id').range(a, b)),
     ]);
     for (const r of [ch, fin, src, inc, bal, goal, mis, mer, med, inv]) {
       if (r.error) fail('Tải dữ liệu', r.error);
@@ -777,8 +794,13 @@ export class SupabaseRepository implements Repository {
       'daily_missions', 'merit_ledger', 'inventory',
     ];
     const out: Record<string, unknown> = {schemaVersion: 1, exportedAt: new Date().toISOString()};
+    // D-70c: đọc đủ mọi dòng (quá 1.000 dòng thì đọc nhiều trang), sắp theo khóa để không trùng / sót giữa các trang.
+    const KEY: Record<string, string[]> = {
+      characters: ['user_id'], finance_settings: ['user_id'], inventory: ['item_id'], medals: ['medal_id'], daily_missions: ['date', 'mission_key'], daily_quests: ['date'], reconciles: ['month'],
+    };
     for (const t of tables) {
-      const r = await this.db.from(t).select('*');
+      const keys = KEY[t] ?? ['id'];
+      const r = await this.allRows((a, b) => keys.reduce((q, k) => q.order(k), this.db.from(t).select('*')).range(a, b));
       if (r.error) fail(`Xuất bảng ${t}`, r.error);
       out[t] = r.data;
     }

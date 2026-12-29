@@ -92,7 +92,8 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
-## 0zzn. D-70 — Túi đồ phẩm cao lên trên; +5/+10 cộng dồn (29/12/2026)
+## 0zzn. D-70 — Túi đồ phẩm cao lên trên; +5/+10 cộng dồn; đọc quá 1.000 dòng (29/12/2026)
+- D-70c: `allRows` đọc phân trang 1.000 dòng cho inventory, merit_ledger, medals, balance_records, income_events và bản sao lưu (trước bị cắt ở 1.000 dòng).
 - TuiDoPanel: `giaOf`, `pbRank` để sắp xếp; TangBaoCacScreen: nút +5/+10 cộng dồn. Chi tiết PROJECT_RULES.md mục 6au.
 
 ## 0zzm. D-69 — Huân chương, biểu tượng thành tựu vẽ lại (29/12/2026)
