@@ -10,6 +10,7 @@ import {ownedPhapBao, type PhapBaoOwned} from '../data/phapBao';
 import {BacBung, BacTruoc, bacFrame, toRung} from './BacFx';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
+import {ThanKhaiMo, useKhaiMo} from './ThanKhaiMo';
 
 /** D-45 — Pháp bảo: ô ảnh có viền màu theo bậc, danh sách đã có (đeo / gỡ), cửa hàng Bảo Hạp + kết quả khai mở. */
 const STAT_SHORT: Record<string, string> = {khiHuyet: 'Khí Huyết', lucLuong: 'Lực Lượng', phongThu: 'Phòng Thủ', tocDo: 'Tốc Độ', chiMang: 'Chí Mạng'};
@@ -122,6 +123,9 @@ export function PhapBaoShop() {
   const adminFree = useAppStore((s) => s.isAdmin && s.adminCfg.freeShop);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PhapBaoOwned[] | null>(null);
+  // D-62: mở ra Pháp bảo bậc Thiên (cao nhất) → màn khai mở Thiên phẩm.
+  const pbThien = result?.filter((p) => phapBaoDef(p.id)?.tier === 'thien') ?? [];
+  const khaiMo = useKhaiMo(pbThien.length ? result : null);
   /** D-57: ngoại trang có hiệu ứng nhận thêm nhờ cơ duyên. */
   const [tienY, setTienY] = useState<string | null>(null);
   /** D-61: số hộp vừa mở để "Mở tiếp" đúng số đó. */
@@ -223,6 +227,16 @@ export function PhapBaoShop() {
         <Sparkles className="h-4 w-4 text-amber-300" /> Nguyên Thần (gồm pháp tướng cũ) mua ở Hồ sơ
       </button>
 
+      {khaiMo.show && pbThien[0] && (
+        <ThanKhaiMo
+          bac="thien"
+          visual={<PhapBaoTile id={pbThien[0].id} size={140} />}
+          name={phapBaoDef(pbThien[0].id)?.name ?? ''}
+          label="Pháp bảo · Bậc Thiên"
+          more={pbThien.length - 1}
+          onDone={khaiMo.dismiss}
+        />
+      )}
       {result && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={() => { setResult(null); setTienY(null); }}>
           {(() => {

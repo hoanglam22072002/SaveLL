@@ -27,6 +27,8 @@ import {AvatarFrame} from '../components/AvatarFrame';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
+import {ThanKhaiMo, useKhaiMo} from '../components/ThanKhaiMo';
+import {classInfo, gradeInfo} from '../config/linhCan';
 import type {ShopItem, ShopItemType} from '../types';
 
 /**
@@ -102,6 +104,13 @@ export function TangBaoCacScreen() {
   /** D-61: hộp mù / trứng vừa mở để "Mở tiếp" cùng số lượng. */
   const [lastBuy, setLastBuy] = useState<{id: string; qty: number} | null>(null);
   const lastOpenedList = useAppStore((s) => s.lastOpenedList);
+  // D-62: đồ Thiên/Thần vừa khai mở (trang bị Thiên/Thần Cấp, Linh Thú Thần) → màn khai mở riêng.
+  const moList = lastOpenedList.length ? lastOpenedList : lastOpened ? [lastOpened] : [];
+  const bacMo = (it: (typeof moList)[number]): 0 | 1 | 2 =>
+    it.itemType === 'gear' ? (it.meta?.qiClass === 'than' ? 2 : it.meta?.qiClass === 'thien' ? 1 : 0) : it.itemType === 'pet' && it.meta?.petId?.startsWith('than-') ? 2 : 0;
+  const moBest = moList.reduce((m, it) => Math.max(m, bacMo(it)), 0);
+  const moTop = moBest ? moList.find((it) => bacMo(it) === moBest) : undefined;
+  const khaiMo = useKhaiMo(moTop ? moList : null);
 
   if (!snapshot) return null;
   const {character, shopItems, inventory} = snapshot;
@@ -469,6 +478,20 @@ export function TangBaoCacScreen() {
         </div>
       )}
 
+      {khaiMo.show && moTop && (
+        <ThanKhaiMo
+          bac={moBest === 2 ? 'than' : 'thien'}
+          visual={<img src={inventoryImage(moTop)} alt="" className="h-36 w-36 object-contain" />}
+          name={inventoryName(moTop)}
+          label={
+            moTop.itemType === 'pet'
+              ? 'Thần Thú phá xác'
+              : `Trang bị · ${moTop.meta?.qiClass ? classInfo(moTop.meta.qiClass).name : ''}${moTop.meta?.qiGrade ? ' ' + gradeInfo(moTop.meta.qiGrade).name : ''}`
+          }
+          more={moList.filter((it) => bacMo(it) === moBest).length - 1}
+          onDone={khaiMo.dismiss}
+        />
+      )}
       {/* Kết quả khai mở hộp mù / nở trứng */}
       {opened && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={clearLastOpened}>

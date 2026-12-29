@@ -92,6 +92,10 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzg. D-62/63 — Màn khai mở Thiên/Thần phẩm; thẻ thói quen gọn, tự sắp xếp (29/12/2026)
+- D-62: component `ThanKhaiMo` (bac `thien`/`than`, hook `useKhaiMo`) gắn ở Tàng Bảo Các (trang bị, trứng), Bảo Hạp Pháp Bảo, công pháp (CpRevealModal, NgoDaoModal), vòng quay Nguyên Thần. Ảnh Gemini ở public/assets/ngoai-hinh/than-pham/.
+- D-63: HabitCard gọn (nút ✓ tròn khi đã luyện, chạm thẻ mở chi tiết); nút Sắp xếp + hành động `sap-xep` (trường `thuTu`). Chi tiết PROJECT_RULES.md mục 6ap.
+
 ## 0zzf. D-61b/c — Lửa đạo tâm ở góc dưới phải ảnh đại diện (29/12/2026)
 - Bỏ khung nền; lửa 28px ở góc dưới phải (ngoài khung tròn), số ngày nằm trong chân lửa. Chi tiết PROJECT_RULES.md mục 6an.
 

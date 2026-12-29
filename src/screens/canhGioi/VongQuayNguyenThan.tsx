@@ -3,6 +3,7 @@ import {useState} from 'react';
 import {NguyenThanCard} from '../../components/NguyenThanCard';
 import {NGUYEN_THAN, nguyenThanDef, nguyenThanImage, NT_TIERS, tierInfo} from '../../config/nguyenThan';
 import {useAppStore} from '../../store/useAppStore';
+import {ThanKhaiMo, useKhaiMo} from '../../components/ThanKhaiMo';
 
 /** D-40 — các ô trên vòng quay: Nguyên Thần có thể quay ra (xếp xen kẽ bậc cho đẹp). */
 const SLOTS = NGUYEN_THAN.filter((n) => n.source === 'wheel');
@@ -33,6 +34,9 @@ export function VongQuayNguyenThan({onClose}: {onClose: () => void}) {
 
   const def = nguyenThanDef(resultId);
   const owned = snapshot?.nguyenThan?.find((n) => n.id === resultId);
+  // D-62: quay ra Nguyên Thần Thần Thoại / Độc Nhất → màn khai mở Thần phẩm.
+  const ntThan = phase === 'done' && def && (def.tier === 'than-thoai' || def.tier === 'doc-nhat');
+  const khaiMo = useKhaiMo(ntThan ? resultId : null);
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/85 p-4">
@@ -100,6 +104,15 @@ export function VongQuayNguyenThan({onClose}: {onClose: () => void}) {
           </>
         )}
 
+        {khaiMo.show && def && (
+          <ThanKhaiMo
+            bac="than"
+            visual={<img src={nguyenThanImage(def.id)} alt="" className="h-40 w-40 object-contain" />}
+            name={def.name}
+            label={`Nguyên Thần · ${tierInfo(def.tier).name}`}
+            onDone={khaiMo.dismiss}
+          />
+        )}
         {phase === 'done' && def && (
           <div className={`nt-ra nt-ra-${def.tier} mt-3`}>
             <p className="mb-2 text-center text-sm font-bold" style={{color: tierInfo(def.tier).color}}>

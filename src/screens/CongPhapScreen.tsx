@@ -1,4 +1,4 @@
-import {ArrowRightLeft, BookOpen, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
+import {ArrowDown, ArrowRightLeft, ArrowUp, ArrowUpDown, BookOpen, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
 import {useRef, useState} from 'react';
 import {balance} from '../config/balance';
 import {CP_CAPS, CP_COLOR, CP_PHAMS, capIndex, capName, cpLabel, cpMoTa, sachOf, thoiQuenSach} from '../config/congPhap';
@@ -38,6 +38,7 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
   const [move, setMove] = useState(false);
   const [ngo, setNgo] = useState(false);
   const [sureBo, setSureBo] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [busy, setBusy] = useState(false);
   const h = b.thoiQuen!;
   const st = habitStats(h, today);
@@ -58,78 +59,101 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
     setBusy(false);
   };
   const full = rewardOf(b, 2, hopLinhCan(b, snapshot?.character.elements ?? []));
+  // D-63: thẻ gọn — 1 hàng đầu (sách, tên, chuỗi, cảnh giới luyện + thanh tiến độ, nút đã luyện); chưa luyện thì thêm hàng nút luyện.
+  // Chạm vào thẻ để mở thống kê và tùy chỉnh (mốc "Sau khi…", heatmap, sửa, chuyển tu, bỏ).
   return (
-    <article className="rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-3.5" style={{borderColor: `${CP_COLOR[b.cap]}40`}}>
-      <div className="flex items-start gap-3">
-        <CpBookTile b={b} size={56} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-[#F3EEE3]">{h.ten}</p>
-          <p className="truncate text-[12px]">
-            <CpName b={b} />
-          </p>
-          <p className="mt-0.5 text-[11.5px] leading-snug text-[#F3EEE3]/70">
-            {h.moc}, ta sẽ {h.ban2p.charAt(0).toLowerCase() + h.ban2p.slice(1)}.
-          </p>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="flex items-center justify-end gap-1 text-sm font-bold text-[#E8C46A]">
-            <Flame className="h-4 w-4" aria-hidden="true" />
-            {st.streak}
-          </div>
-          <div className="text-[11px] text-[#F3EEE3]/60">chuỗi ngày</div>
-        </div>
-      </div>
-
-      <div className="mt-2.5">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold text-[#bff0e2]">
-            {stage.name} · {st.doneDays} ngày luyện
+    <article
+      className="overflow-hidden rounded-2xl border bg-[#1B1E2A]"
+      style={{borderColor: `${CP_COLOR[b.cap]}40`, backgroundImage: `linear-gradient(100deg, ${CP_COLOR[b.cap]}1c, transparent 48%)`}}
+    >
+      <div className="flex items-center gap-2 p-3">
+        <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <CpBookTile b={b} size={48} />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <span className="truncate text-[15px] font-semibold text-[#F3EEE3]">{h.ten}</span>
+              {st.streak > 0 && (
+                <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-[#E8C46A]/12 px-1.5 text-[11px] leading-[18px] font-bold text-[#E8C46A]" aria-label={`Chuỗi ${st.streak} ngày`}>
+                  <Flame className="h-3 w-3" aria-hidden="true" />
+                  {st.streak}
+                </span>
+              )}
+            </span>
+            <span className="block truncate text-[12px]">
+              <CpName b={b} />
+            </span>
+            <span className="mt-1 flex items-center gap-2 text-[11px]">
+              <span className="shrink-0 font-semibold text-[#bff0e2]">{stage.name}</span>
+              <span className="h-1 min-w-[24px] flex-1 overflow-hidden rounded-full bg-[#14161F]">
+                <span className="block h-full rounded-full bg-[#3FA38A]" style={{width: `${Math.round(prog * 100)}%`}} />
+              </span>
+              <span className="shrink-0 tabular-nums text-[#F3EEE3]/60">{next ? `${st.doneDays}/${next.fromDays} ngày` : `${st.doneDays} ngày`}</span>
+            </span>
           </span>
-          <span className="text-[#F3EEE3]/60">Hỏa hầu {st.hoaHau}/100</span>
-        </div>
-        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#14161F]">
-          <div className="h-full rounded-full bg-[#3FA38A]" style={{width: `${Math.round(prog * 100)}%`}} />
-        </div>
-        {next && <p className="mt-0.5 text-[11px] text-[#F3EEE3]/60">Còn {Math.max(0, next.fromDays - st.doneDays)} ngày tới {next.name}</p>}
+          {open ? <ChevronUp className="h-4 w-4 shrink-0 text-[#F3EEE3]/45" aria-hidden="true" /> : <ChevronDown className="h-4 w-4 shrink-0 text-[#F3EEE3]/45" aria-hidden="true" />}
+        </button>
+        {sched && lg ? (
+          <button
+            type="button"
+            onClick={() => setMenu((x) => !x)}
+            aria-expanded={menu}
+            aria-label={`Đã luyện hôm nay, +${lg.m} CH. Mở tùy chọn`}
+            className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full bg-[#3FA38A] text-[#0b1a15] shadow-[0_0_14px_rgba(63,163,138,0.55)]"
+          >
+            <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+            <span className="text-[10px] leading-none font-bold">+{lg.m}</span>
+          </button>
+        ) : !sched ? (
+          <span className="shrink-0 rounded-full bg-[#14161F] px-2.5 py-1 text-[11px] text-[#F3EEE3]/55">Nghỉ</span>
+        ) : null}
       </div>
 
-      {st.brokenRisk && <p className="mt-2 rounded-lg bg-rose-500/12 px-2.5 py-1.5 text-[11.5px] text-rose-200">Hôm qua đã lỡ. Lỡ một lần là bình thường, đừng để lỡ lần hai: làm bản 2 phút cũng được.</p>}
+      {sched && !lg && st.brokenRisk && <p className="mx-3 mb-2 rounded-lg bg-rose-500/12 px-2.5 py-1.5 text-[11px] text-rose-200">Hôm qua đã lỡ. Đừng lỡ lần hai: bản 2 phút cũng được.</p>}
 
-      <div className="mt-2.5">
-        {!sched ? (
-          <p className="rounded-xl bg-[#14161F] px-3 py-2.5 text-center text-xs text-[#F3EEE3]/60">Hôm nay nghỉ theo lịch</p>
-        ) : lg ? (
-          <div className="flex items-center gap-2">
-            <p className="flex-1 rounded-xl bg-[#3FA38A]/15 px-3 py-2.5 text-xs font-semibold text-[#bff0e2]">
-              Đã luyện {lg.l === 2 ? 'bản đầy đủ' : 'bản 2 phút'} · +{lg.m} CH{lg.t ? ` · +${lg.t} tu vi` : ''}
-            </p>
-            {lg.l === 1 && (
-              <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 2})} className="min-h-[44px] shrink-0 rounded-xl border border-[#3FA38A]/60 px-3 text-xs font-bold text-[#bff0e2]">
-                Lên bản đủ
+      {sched && lg && menu && (
+        <div className="flex items-center gap-2 px-3 pb-3">
+          <p className="flex-1 rounded-xl bg-[#3FA38A]/15 px-3 py-2 text-xs font-semibold text-[#bff0e2]">
+            {lg.l === 2 ? 'Bản đầy đủ' : 'Bản 2 phút'} · +{lg.m} CH{lg.t ? ` · +${lg.t} tu vi` : ''}
+          </p>
+          {lg.l === 1 && (
+            <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 2})} className="min-h-[44px] shrink-0 rounded-xl border border-[#3FA38A]/60 px-3 text-xs font-bold text-[#bff0e2]">
+              Lên bản đủ
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              await act({kind: 'huy-luyen', itemId: b.itemId});
+              setMenu(false);
+            }}
+            className="min-h-[44px] shrink-0 rounded-xl px-2.5 text-xs text-[#F3EEE3]/60"
+          >
+            Hủy
+          </button>
+        </div>
+      )}
+      {sched && !lg && (
+        <div className="px-3 pb-3">
+          {blockedTT ? (
+            <p className="rounded-xl bg-[#D9A441]/10 px-3 py-2 text-center text-xs text-[#E8C46A]">Tích Tiểu hôm nay ở thẻ phía dưới rồi quay lại ghi nhận</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 1})} className="min-h-[44px] min-w-0 rounded-xl border border-[#3FA38A]/60 px-2 py-1.5 text-xs font-bold text-[#bff0e2] active:scale-[0.97]">
+                Bản 2 phút
+                <span className="block truncate text-[11px] font-normal text-[#F3EEE3]/60">{h.ban2p}</span>
               </button>
-            )}
-            <button type="button" disabled={busy} onClick={() => act({kind: 'huy-luyen', itemId: b.itemId})} className="min-h-[44px] shrink-0 rounded-xl px-2.5 text-xs text-[#F3EEE3]/60">
-              Hủy
-            </button>
-          </div>
-        ) : blockedTT ? (
-          <p className="rounded-xl bg-[#D9A441]/10 px-3 py-2.5 text-center text-xs text-[#E8C46A]">Tích Tiểu hôm nay ở thẻ phía trên rồi quay lại ghi nhận</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 1})} className="min-h-[48px] rounded-xl border border-[#3FA38A]/60 px-2 text-xs font-bold text-[#bff0e2] active:scale-[0.97]">
-              Bản 2 phút
-              <span className="block text-[11px] font-normal text-[#F3EEE3]/60">{h.ban2p}</span>
-            </button>
-            <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 2})} className="min-h-[48px] rounded-xl bg-[#3FA38A] px-2 text-xs font-bold text-[#0b1a15] active:scale-[0.97]">
-              Bản đầy đủ · +{full.m} CH
-              <span className="block text-[11px] font-normal text-[#0b1a15]/70">{h.banDu}</span>
-            </button>
-          </div>
-        )}
-      </div>
+              <button type="button" disabled={busy} onClick={() => act({kind: 'luyen', itemId: b.itemId, level: 2})} className="min-h-[44px] min-w-0 rounded-xl bg-[#3FA38A] px-2 py-1.5 text-xs font-bold text-[#0b1a15] active:scale-[0.97]">
+                Đầy đủ · +{full.m} CH
+                <span className="block truncate text-[11px] font-normal text-[#0b1a15]/70">{h.banDu}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {st.doneDays >= 45 && !h.ngoDao && (
-        <div className="mt-2.5 rounded-xl bg-[#14161F] p-2.5">
+        <div className="mx-3 mb-3 rounded-xl bg-[#14161F] p-2.5">
           <p className="text-[11.5px] text-[#F3EEE3]/80">Việc này đã tự nhiên chưa (không cần nghĩ vẫn làm)?</p>
           <div className="mt-1.5 grid grid-cols-5 gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -142,18 +166,23 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
         </div>
       )}
       {stage.key === 'vien-man' && !h.ngoDao && b.cap !== 'than' && (
-        <button type="button" onClick={() => setNgo(true)} className="relative mt-2.5 min-h-[48px] w-full overflow-hidden rounded-xl bg-gradient-to-b from-[#E8C46A] to-[#C98F2E] text-sm font-bold text-[#14161F]">
-          <span aria-hidden="true" className="bac-quet" />
-          <Sparkles className="relative mr-1 inline h-4 w-4" aria-hidden="true" /> Viên Mãn — Ngộ đạo
-        </button>
+        <div className="px-3 pb-3">
+          <button type="button" onClick={() => setNgo(true)} className="relative min-h-[48px] w-full overflow-hidden rounded-xl bg-gradient-to-b from-[#E8C46A] to-[#C98F2E] text-sm font-bold text-[#14161F]">
+            <span aria-hidden="true" className="bac-quet" />
+            <Sparkles className="relative mr-1 inline h-4 w-4" aria-hidden="true" /> Viên Mãn — Ngộ đạo
+          </button>
+        </div>
       )}
-      {h.ngoDao && <p className="mt-2 text-center text-[11px] text-[#F3EEE3]/60">{h.ngoDao.ok ? 'Đã ngộ đạo thành công' : 'Đã thử ngộ đạo'} ngày {h.ngoDao.day.split('-').reverse().join('/')}</p>}
 
-      <button type="button" onClick={() => setOpen((x) => !x)} className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-1 text-xs font-semibold text-[#F3EEE3]/70">
-        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />} Thống kê và tùy chỉnh
-      </button>
       {open && (
-        <div className="space-y-2.5 border-t border-[#F3EEE3]/10 pt-2.5">
+        <div className="mx-3 space-y-2.5 border-t border-[#F3EEE3]/10 pt-2.5 pb-3">
+          <p className="text-[12px] leading-snug text-[#F3EEE3]/80">
+            {h.moc}, ta sẽ {h.ban2p.charAt(0).toLowerCase() + h.ban2p.slice(1)}.
+          </p>
+          <p className="text-[11px] text-[#F3EEE3]/60">
+            {next ? `Còn ${Math.max(0, next.fromDays - st.doneDays)} ngày tới ${next.name} · ` : ''}Hỏa hầu {st.hoaHau}/100
+          </p>
+          {h.ngoDao && <p className="text-[11px] text-[#F3EEE3]/60">{h.ngoDao.ok ? 'Đã ngộ đạo thành công' : 'Đã thử ngộ đạo'} ngày {h.ngoDao.day.split('-').reverse().join('/')}</p>}
           <CpHeatmap heat={st.heat} />
           <div className="grid grid-cols-4 gap-1.5 text-center">
             {[
@@ -296,6 +325,7 @@ export function CongPhapScreen() {
   const [chon, setChon] = useState<Set<string>>(new Set());
   const [hoiQuen, setHoiQuen] = useState(false);
   const lp = useRef<{t: ReturnType<typeof setTimeout> | null; fired: boolean}>({t: null, fired: false});
+  const [xep, setXep] = useState<string[] | null>(null);
   if (!snapshot) return null;
   const today = vnDay(Date.now());
   const books = snapshot.congPhap ?? [];
@@ -439,9 +469,58 @@ export function CongPhapScreen() {
               </button>
             </section>
           )}
-          {active.map((b) => (
-            <HabitCard key={b.itemId} b={b} today={today} all={books} />
-          ))}
+          {active.length > 1 && (
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[12px] text-[#F3EEE3]/60">
+                {xep ? 'Bấm mũi tên để đổi chỗ' : todayDue ? `Hôm nay ${todayDone}/${todayDue} đã luyện` : 'Hôm nay nghỉ theo lịch'}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  if (!xep) return setXep(active.map((b) => b.itemId));
+                  setBusy(true);
+                  await congPhap({kind: 'sap-xep', itemIds: xep});
+                  setBusy(false);
+                  setXep(null);
+                }}
+                className={`flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-semibold ${xep ? 'bg-[#3FA38A] text-[#0b1a15]' : 'border border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}
+              >
+                {xep ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />}
+                {xep ? 'Xong' : 'Sắp xếp'}
+              </button>
+            </div>
+          )}
+          {xep
+            ? xep.map((id, i) => {
+                const b = active.find((x) => x.itemId === id);
+                if (!b) return null;
+                const doi = (d: -1 | 1) =>
+                  setXep((o) => {
+                    if (!o) return o;
+                    const n = [...o];
+                    [n[i], n[i + d]] = [n[i + d], n[i]];
+                    return n;
+                  });
+                return (
+                  <div key={id} className="flex items-center gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-2 pl-3">
+                    <CpBookTile b={b} size={36} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#F3EEE3]">{b.thoiQuen!.ten}</p>
+                      <p className="truncate text-[11px]">
+                        <CpName b={b} />
+                      </p>
+                    </div>
+                    <button type="button" aria-label={`Đưa ${b.thoiQuen!.ten} lên`} disabled={i === 0} onClick={() => doi(-1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F3EEE3]/15 text-[#F3EEE3]/85 disabled:opacity-30">
+                      <ArrowUp className="h-4 w-4" />
+                    </button>
+                    <button type="button" aria-label={`Đưa ${b.thoiQuen!.ten} xuống`} disabled={i === xep.length - 1} onClick={() => doi(1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F3EEE3]/15 text-[#F3EEE3]/85 disabled:opacity-30">
+                      <ArrowDown className="h-4 w-4" />
+                    </button>
+                  </div>
+                );
+              })
+            : active.map((b) => <HabitCard key={b.itemId} b={b} today={today} all={books} />)}
           {hasNhapMon && active.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[#F3EEE3]/15 p-5 text-center">
               <p className="text-sm text-[#F3EEE3]/80">Chưa có công pháp nào đang luyện.</p>

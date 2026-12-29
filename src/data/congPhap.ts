@@ -51,6 +51,8 @@ export interface ThoiQuen {
   mocNhan: number[];
   tuChay: number | null;
   ngoDao: {day: string; ok: boolean; itemId?: string} | null;
+  /** D-63: vị trí do người dùng tự xếp ở tab Hôm nay (nhỏ lên trước; chưa xếp thì đứng sau). */
+  thuTu?: number;
 }
 export interface CpBookMeta {
   ten: string | null;
@@ -250,7 +252,12 @@ export function habitStats(h: ThoiQuen, today: string): HabitStats {
   };
 }
 export function activeBooks(list: CongPhap[]): CongPhap[] {
-  return list.filter((b) => b.thoiQuen);
+  // D-63: theo thứ tự người dùng tự xếp; cuốn chưa xếp giữ thứ tự cũ ở cuối.
+  return list
+    .filter((b) => b.thoiQuen)
+    .map((b, i) => ({b, k: b.thoiQuen!.thuTu ?? 10_000 + i}))
+    .sort((x, y) => x.k - y.k)
+    .map((x) => x.b);
 }
 /** Tỉ lệ hoàn thành 7 ngày gần nhất của tất cả Công pháp đang luyện. */
 export function weekCompletion(list: CongPhap[], today: string): {done: number; total: number} {
@@ -423,7 +430,8 @@ export type CpAction =
   | {kind: 'dat-ten'; itemId: string; ten: string}
   | {kind: 'bo'; itemId: string}
   | {kind: 'tu-soi'; week: string; giu: string; lo: string; doi: string}
-  | {kind: 'lang-quen'; itemIds: string[]};
+  | {kind: 'lang-quen'; itemIds: string[]}
+  | {kind: 'sap-xep'; itemIds: string[]};
 export interface CpPlan {
   inserts: CpRow[];
   updates: {itemId: string; meta: {congPhap: CpBookMeta}}[];
@@ -629,6 +637,15 @@ export function planCp(ctx: CpCtx, a: CpAction, rand: () => number): Res {
       const n = cleanCpName(a.ten);
       if (!n) return fail(`Tên công pháp 2–${C.nameMax} ký tự.`);
       put({...b, ten: n, tuDat: true});
+      return {ok: true, plan: p};
+    }
+    case 'sap-xep': {
+      // D-63: người dùng tự xếp thứ tự thói quen ở tab Hôm nay. Chỉ ghi cuốn đổi vị trí.
+      const ids = [...new Set(a.itemIds)];
+      ids.forEach((id, i) => {
+        const b = find(id);
+        if (b?.thoiQuen && b.thoiQuen.thuTu !== i) put({...b, thoiQuen: {...b.thoiQuen, thuTu: i}});
+      });
       return {ok: true, plan: p};
     }
     case 'bo': {

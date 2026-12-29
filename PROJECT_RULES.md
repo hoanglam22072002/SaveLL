@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.61 — 29/12/2026
+> Phiên bản: 0.62 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -433,3 +433,11 @@ Quy tắc khi dùng nhiều AI:
 
 ### 6ao. Mở tiếp ngay sau khi mở hộp (D-61, Sponsor yêu cầu 29/12/2026)
 - Màn kết quả sau khi mở hộp có 2 nút **Đóng** và **Mở tiếp N** (đúng loại và số lượng vừa mở, ghi giá CH; thiếu CH thì nút mờ). Bấm Mở tiếp là mở luôn, kết quả mới thay vào cùng màn. Áp dụng cho: Bảo Hạp Pháp Bảo (Mở 1 / Mở 10), Tàng Kinh Các (tàn thư Mua 1 / Mua 5 → "Mua tiếp", hộp công pháp Mở 1 / Mở 10; thêm nút nhỏ "Tới Công pháp để lĩnh ngộ"), bảo hộp trang bị và trứng Linh Thú ở Tàng Bảo Các ("Mở tiếp" / "Ấp tiếp" theo số lượng đã chọn). Thay các nút cũ "Nhận Pháp bảo", "Nhận Bảo Vật", "Mua tiếp" (chỉ đóng). Mỗi lần mở vẫn random crypto và lưu trước khi hiện (INV-03/04).
+
+### 6ap. Màn khai mở đồ Thiên, Thần; thẻ thói quen gọn, tự sắp xếp (D-62, D-63, Sponsor yêu cầu 29/12/2026)
+- D-62: mở ra đồ bậc cao thì hiện màn khai mở riêng đè lên màn kết quả (chạm để tiếp tục sau 1,5 giây, tự đóng sau 6,5 giây; máy bật "giảm chuyển động" thì chỉ hiện khung tĩnh). Ảnh hiệu ứng vẽ bằng Gemini, ở `public/assets/ngoai-hinh/than-pham/` (câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 10).
+  - Thiên phẩm ("✦ THIÊN PHẨM HIỆN THẾ ✦", tông vàng): cột sáng vàng giáng xuống, chớp trắng, pháp trận vàng xoay, tia sáng vàng. Áp dụng: trang bị Thiên Cấp, công pháp Thiên Cấp (mua, nhập môn, ngộ đạo), Pháp bảo bậc Thiên.
+  - Thần phẩm ("✦ THẦN PHẨM GIÁNG THẾ ✦", cầu vồng thất sắc): màn rung, cột sáng đổi bảy màu, chớp cầu vồng, 2 vòng sóng xung kích, tinh vân Hỗn Độn xoay cùng song long cầu vồng xoay ngược, bụi sao bảy màu. Áp dụng: trang bị Thần Cấp, công pháp Thần Cấp, Linh Thú Thần (nở trứng), Nguyên Thần Thần Thoại / Độc Nhất (vòng quay).
+  - Mở nhiều món một lượt thì hiện món bậc cao nhất, ghi "và N món … phẩm khác". Mỗi lượt mở chỉ hiện một lần.
+- D-63: thẻ thói quen ở tab Hôm nay gọn lại. Hàng đầu: sách 48px, tên thói quen + chuỗi lửa, tên công pháp, cảnh giới luyện + thanh tiến độ + "x/y ngày". Đã luyện thì bên phải có nút tròn ✓ "+CH" (bấm để xem phần thưởng, Lên bản đủ, Hủy); chưa luyện thì thêm một hàng 2 nút Bản 2 phút / Đầy đủ; ngày nghỉ theo lịch hiện chip "Nghỉ". Chạm vào thẻ để mở mốc "Sau khi…", số ngày tới cảnh giới sau, Hỏa hầu, heatmap, thống kê, Sửa / Chuyển tu / Bỏ. Nền thẻ ánh màu theo cấp công pháp.
+- D-63: nút "Sắp xếp" trên danh sách (khi có từ 2 thói quen): bấm mũi tên lên/xuống để đổi chỗ, "Xong" để lưu. Thứ tự lưu trong thói quen (trường `thuTu`, hành động `sap-xep`), đồng bộ giữa các máy; thói quen mới lĩnh ngộ đứng cuối. Thẻ Tích Tiểu vẫn ở cuối tab.

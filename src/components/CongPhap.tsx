@@ -5,6 +5,7 @@ import {CP_COLOR, HE_COLOR, WEEKDAY_SHORT, capIndex, cpImage, cpLabel, cpMoTa, s
 import {bookName, heOf, hopLinhCan, ngoDaoChance, type CongPhap, type HabitInput, type HabitStats} from '../data/congPhap';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
+import {ThanKhaiMo, useKhaiMo, type KhaiMoBac} from './ThanKhaiMo';
 import {BacBung, BacSau, BacTruoc, bacFrame, toRung} from './BacFx';
 
 /** D-47 — các mảnh giao diện Công pháp: ô sách (hiệu ứng theo cấp D-46), lịch nhiệt, form lĩnh ngộ, ngộ đạo, cửa hàng Tàng Kinh Các. */
@@ -254,6 +255,26 @@ export function LinhNgoSheet({book, mode, tichTieuPreset = false, onClose}: {boo
 }
 
 /** Ngộ đạo khi Viên Mãn: 1 lượt, tỉ lệ theo tư chất; D-49: thành công lên cuốn cấp trên cùng dòng, thói quen khó hơn, luyện lại 66 ngày. */
+/** D-62: công pháp Thiên/Thần Cấp vừa nhận → màn khai mở riêng (sách bậc cao nhất trong lượt). */
+function CpKhaiMo({books, k}: {books: CongPhap[]; k: unknown}) {
+  const bacOf = (b: CongPhap) => (b.cap === 'than' ? 2 : b.cap === 'thien' ? 1 : 0);
+  const best = books.reduce((m, b) => Math.max(m, bacOf(b)), 0);
+  const top = best ? books.find((b) => bacOf(b) === best) : undefined;
+  const km = useKhaiMo(top ? k : null);
+  if (!km.show || !top) return null;
+  const bac: KhaiMoBac = best === 2 ? 'than' : 'thien';
+  return (
+    <ThanKhaiMo
+      bac={bac}
+      visual={<CpBookTile b={top} size={140} />}
+      name={bookName(top)}
+      label={`Công pháp · ${cpLabel(top.cap, top.pham)}`}
+      more={books.filter((b) => bacOf(b) === best).length - 1}
+      onDone={km.dismiss}
+    />
+  );
+}
+
 export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => void}) {
   const snapshot = useAppStore((s) => s.snapshot);
   const congPhap = useAppStore((s) => s.congPhap);
@@ -275,6 +296,7 @@ export function NgoDaoModal({book, onClose}: {book: CongPhap; onClose: () => voi
   };
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={phase === 'thanh' ? undefined : onClose}>
+      {phase === 'thanh' && nb && <CpKhaiMo books={[nb]} k={nb.itemId} />}
       {phase === 'thanh' && nb && cpRung(nb) >= 4 && <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: CP_COLOR[nb.cap]}} />}
       <div className="relative w-full max-w-sm space-y-3 rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center" onClick={(e) => e.stopPropagation()}>
         {phase === 'hoi' && (
@@ -339,6 +361,7 @@ export function CpRevealModal({ids, title, footer, onClose}: {ids: string[]; tit
   const top = books.find((b) => cpRung(b) === best);
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" onClick={onClose}>
+      <CpKhaiMo books={books} k={ids.join(',')} />
       {best >= 3 && top && <span aria-hidden="true" className="bac-chop" style={{['--bac' as string]: CP_COLOR[top.cap]}} />}
       <div className="relative max-h-[90vh] w-full max-w-sm space-y-3 overflow-y-auto rounded-3xl border border-amber-400/40 bg-[#14161F] p-5 text-center" onClick={(e) => e.stopPropagation()}>
         <p className="font-display text-sm font-bold text-amber-300">

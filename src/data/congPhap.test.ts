@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {balance} from '../config/balance';
 import {CP_CAPS, CP_DONG, CP_SACH, mucOf, sachOf, thoiQuenSach} from '../config/congPhap';
 import {
+  activeBooks,
   addDays,
   cpFromRow,
   habitStats,
@@ -282,5 +283,23 @@ describe('D-47 Công pháp', () => {
     expect(ics).toContain('DTSTART;TZID=Asia/Ho_Chi_Minh:20261228T213000');
     expect(icsFor([book()], T)).toBeNull();
     expect(weekKey('2027-01-03')).toBe('2026-12-28');
+  });
+  it('D-63: tự xếp thứ tự thói quen; cuốn chưa xếp đứng sau, chỉ ghi cuốn đổi vị trí', () => {
+    const a = book({itemId: 'cong-phap-a', thoiQuen: habit({ten: 'A'})});
+    const b = book({itemId: 'cong-phap-b', thoiQuen: habit({ten: 'B'})});
+    const c = book({itemId: 'cong-phap-c', thoiQuen: habit({ten: 'C'})});
+    const idle = book({itemId: 'cong-phap-x'});
+    const p1 = ok(planCp(ctx([a, b, c, idle]), {kind: 'sap-xep', itemIds: ['cong-phap-c', 'cong-phap-a']}, Math.random));
+    expect(p1.updates.map((u) => [u.itemId, u.meta.congPhap.thoiQuen?.thuTu])).toEqual([
+      ['cong-phap-c', 0],
+      ['cong-phap-a', 1],
+    ]);
+    const after = [a, b, c, idle].map((x) => {
+      const u = p1.updates.find((v) => v.itemId === x.itemId);
+      return u ? {...x, thoiQuen: u.meta.congPhap.thoiQuen ?? null} : x;
+    });
+    expect(activeBooks(after).map((x) => x.thoiQuen!.ten)).toEqual(['C', 'A', 'B']);
+    const p2 = ok(planCp(ctx(after), {kind: 'sap-xep', itemIds: ['cong-phap-c', 'cong-phap-a']}, Math.random));
+    expect(p2.updates).toHaveLength(0);
   });
 });
