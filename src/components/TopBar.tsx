@@ -62,7 +62,7 @@ export function TopBar({title}: TopBarProps) {
     setOpen(false);
   };
 
-  const item = 'flex w-full items-center gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-3 py-2 text-xs font-bold text-[#F3EEE3] transition hover:opacity-80';
+  const item = 'flex w-full min-w-0 items-center gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-3 py-2 text-xs font-bold text-[#F3EEE3] transition hover:opacity-80';
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
@@ -177,9 +177,14 @@ export function TopBar({title}: TopBarProps) {
                     <button onClick={go(() => openHoSoTab('inventory'))} className={item}>
                       <Backpack className="h-3.5 w-3.5 shrink-0 text-purple-400" /> Túi đồ
                     </button>
-                    <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={item}>
-                      <Trophy className="h-3.5 w-3.5 shrink-0 text-[#E8C46A]" /> <span className="whitespace-nowrap">Thành tựu</span>
-                      {claimable > 0 && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[11px] leading-4 font-bold text-white">{claimable}</span>}
+                    {/* D-68b: số phần thưởng chờ nằm ở góc trên phải nút (trước nằm trong hàng, chữ to thì tràn sang nút Xếp hạng và bị đè) */}
+                    <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={`${item} relative`}>
+                      <Trophy className="h-3.5 w-3.5 shrink-0 text-[#E8C46A]" /> <span className="min-w-0 truncate">Thành tựu</span>
+                      {claimable > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 z-10 min-w-[18px] rounded-full bg-rose-500 px-1 text-center text-[11px] leading-[18px] font-bold text-white ring-2 ring-[#14161F]" aria-label={`${claimable} phần thưởng chờ nhận`}>
+                          {claimable}
+                        </span>
+                      )}
                     </button>
                     <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
                       <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> Xếp hạng

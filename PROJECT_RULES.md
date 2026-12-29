@@ -471,4 +471,5 @@ Quy tắc khi dùng nhiều AI:
   - Thanh trên: tên, cảnh giới, tư chất không còn bị cắt ("Hóa Thần · …", "HUYỀN C…"); tư chất bỏ in hoa giãn chữ; màn hẹp dưới 390px ẩn chữ tiêu đề trang (giữ biểu tượng, thanh dưới đã ghi tên tab).
   - Công pháp: dòng "Tuần …% · x/5 cuốn đang luyện" xuống dòng thay vì cắt; Thống kê → Bảng chuỗi: tên thói quen hiện 2 dòng.
   - Thành tựu: tên thành tựu dài xuống dòng (trước cắt "Nguyên Anh Xuất Khi…").
+  - Menu ảnh đại diện (D-68b, Sponsor báo 29/12/2026): số phần thưởng chờ ở nút Thành tựu chuyển lên góc trên phải nút, có viền tách nền (trước nằm trong hàng, máy để chữ to thì tràn sang và bị nút Xếp hạng đè).
   - Chữ nhỏ 10px nâng lên 11px: nhãn "Đã có", khóa mở bán ở Tàng Bảo Các, chữ Hán dưới tên bảng xếp hạng, nhãn "Bạn".
