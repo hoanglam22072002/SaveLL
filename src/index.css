@@ -476,31 +476,43 @@
 @keyframes thuHaoQuang { 0%, 100% { filter: brightness(0.95); } 50% { filter: brightness(1.25); } }
 @media (prefers-reduced-motion: reduce) { .tc-cuc-quang, .thu-hao-quang { animation: none; } }
 
-/* D-36 — Danh hiệu: mỗi độ hiếm một kiểu, tăng dần Phàm → Thiên */
-.dh { position: relative; display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; border-radius: 9999px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; overflow: hidden; vertical-align: middle; }
-.dh-sm { font-size: 10px; padding: 3px 8px; }
-.dh-md { font-size: 11.5px; padding: 5px 11px; }
-.dh-lg { font-size: 14px; padding: 7px 16px; }
-.dh-orn { font-size: 0.85em; opacity: 0.9; }
+/* D-36 → D-67 — Danh hiệu: tấm biển vẽ bằng Gemini theo độ hiếm (border-image 9 lát: 2 đầu giữ nguyên, thân giữa giãn theo chữ).
+   --slice = bề rộng phần đầu trong ảnh (px, ảnh cao 120px); --cap = --slice / 120. Bậc Thiên, Thần cao hơn vì có rồng / cánh. */
+.dh {
+  --h: 30px; --k: 1; --cap: 1; --slice: 120;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; vertical-align: middle;
+  height: calc(var(--h) * var(--k)); padding: 0 3px; font-weight: 800; letter-spacing: 0.03em; line-height: 1; overflow: hidden;
+  border-style: solid; border-color: transparent; border-width: 0 calc(var(--h) * var(--k) * var(--cap));
+  border-image-source: var(--img); border-image-slice: 0 var(--slice) fill; border-image-width: 0 calc(var(--h) * var(--k) * var(--cap)); border-image-repeat: stretch;
+}
+.dh-sm { --h: 22px; font-size: 10px; }
+.dh-md { --h: 28px; font-size: 11.5px; }
+.dh-lg { --h: 38px; font-size: 14.5px; }
 .dh-text { position: relative; z-index: 1; }
-.dh-pham { color: #d9d3c7; background: rgba(243,238,227,0.06); border: 1px solid rgba(243,238,227,0.22); }
-.dh-linh { color: #9ff2cb; background: linear-gradient(90deg, rgba(40,160,110,0.12), rgba(60,200,140,0.22), rgba(40,160,110,0.12)); border: 1px solid rgba(90,220,160,0.55); text-shadow: 0 0 6px rgba(80,230,160,0.45); }
-.dh-huyen { color: #cfe0ff; background: linear-gradient(90deg, rgba(50,90,220,0.25), rgba(130,80,240,0.28)); border: 1px solid rgba(140,160,255,0.7); box-shadow: 0 0 8px rgba(110,130,255,0.45), inset 0 0 6px rgba(150,170,255,0.25); text-shadow: 0 0 6px rgba(140,170,255,0.7); }
-.dh-huyen .dh-orn { color: #a9c4ff; }
-.dh-dia { background: linear-gradient(90deg, #3a1350, #5d1f6e, #3a1350); border: 1px solid #d08cff; box-shadow: 0 0 10px rgba(200,110,255,0.55), inset 0 0 8px rgba(255,150,230,0.25); animation: dhDia 2.6s ease-in-out infinite; }
-.dh-dia .dh-text { background: linear-gradient(90deg, #ffd6f6, #f6a8ff, #ffd6f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.dh-dia .dh-orn { color: #ff9de2; text-shadow: 0 0 6px #ff6fd8; }
-@keyframes dhDia { 0%, 100% { box-shadow: 0 0 8px rgba(200,110,255,0.45), inset 0 0 8px rgba(255,150,230,0.2); } 50% { box-shadow: 0 0 16px rgba(220,130,255,0.8), inset 0 0 10px rgba(255,170,240,0.35); } }
-.dh-thien { background: linear-gradient(90deg, #3d2a06, #6b4a0c, #3d2a06); border: 1px solid #ffd36e; box-shadow: 0 0 12px rgba(255,200,80,0.6), 0 0 2px #fff3c4 inset; }
-.dh-thien .dh-text { background: linear-gradient(90deg, #fff3c4 0%, #ffc24a 30%, #fffbe8 50%, #ffc24a 70%, #fff3c4 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: dhThienChu 3s linear infinite; }
-.dh-thien .dh-orn { color: #ffe08a; text-shadow: 0 0 6px #ffb300; }
-.dh-thien::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,246,210,0.55), transparent); animation: dhQuet 2.8s ease-in-out infinite; }
+.dh-orn { display: none; }
+.dh-pham { --img: url('/assets/ngoai-hinh/danh-hieu/dh-pham.webp'); --slice: 112; --cap: 0.93; color: #f6e7cc; text-shadow: 0 1px 1px rgba(0,0,0,0.85); }
+.dh-linh { --img: url('/assets/ngoai-hinh/danh-hieu/dh-linh.webp'); --slice: 150; --cap: 1.25; color: #124631; text-shadow: 0 1px 0 rgba(255,255,255,0.55); }
+.dh-huyen { --img: url('/assets/ngoai-hinh/danh-hieu/dh-huyen.webp'); --slice: 145; --cap: 1.21; color: #e3ecff; text-shadow: 0 0 6px rgba(120,160,255,0.9), 0 1px 1px #000; filter: drop-shadow(0 0 3px rgba(110,140,255,0.45)); }
+.dh-dia { --img: url('/assets/ngoai-hinh/danh-hieu/dh-dia.webp'); --slice: 145; --cap: 1.21; filter: drop-shadow(0 0 4px rgba(240,120,230,0.55)); animation: dhDia 2.6s ease-in-out infinite; }
+.dh-dia .dh-text { background: linear-gradient(90deg, #fff0fb, #ffb8f2, #fff0fb); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 1px rgba(60,0,60,0.8)); }
+@keyframes dhDia { 0%, 100% { filter: drop-shadow(0 0 3px rgba(240,120,230,0.45)); } 50% { filter: drop-shadow(0 0 7px rgba(255,150,240,0.85)); } }
+.dh-thien { --img: url('/assets/ngoai-hinh/danh-hieu/dh-thien.webp'); --slice: 150; --cap: 1.25; --k: 1.25; filter: drop-shadow(0 0 5px rgba(255,195,70,0.6)); }
+.dh-thien .dh-text { background: linear-gradient(90deg, #fff3c4 0%, #ffc24a 30%, #fffbe8 50%, #ffc24a 70%, #fff3c4 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: dhThienChu 3s linear infinite; filter: drop-shadow(0 1px 1px rgba(40,0,0,0.9)); }
+.dh-thien::after, .dh-than::after { content: ''; position: absolute; top: 18%; bottom: 18%; width: 35%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,246,210,0.45), transparent); animation: dhQuet 2.8s ease-in-out infinite; }
+.dh-than { --img: url('/assets/ngoai-hinh/danh-hieu/dh-than.webp'); --slice: 132; --cap: 1.1; --k: 1.3; animation: dhThanGlow 3s linear infinite; }
+.dh-than .dh-text { background: linear-gradient(90deg, #ff9a9a, #ffd27a, #fff6a8, #a8ffcf, #9ae6ff, #c7b0ff, #ffb0e6, #ff9a9a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: dhThienChu 3s linear infinite; filter: drop-shadow(0 0 3px rgba(255,255,255,0.7)) drop-shadow(0 1px 1px rgba(0,0,30,0.9)); }
+.dh-than::after { background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent); }
+@keyframes dhThanGlow {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(255,140,220,0.7)); } 33% { filter: drop-shadow(0 0 5px rgba(120,220,255,0.75)); }
+  66% { filter: drop-shadow(0 0 5px rgba(255,225,120,0.75)); }
+}
 @keyframes dhThienChu { to { background-position: -200% 0; } }
 @keyframes dhQuet { 0% { left: -60%; } 60%, 100% { left: 130%; } }
-.dh-locked { filter: grayscale(1); opacity: 0.35; animation: none; box-shadow: none; }
+.dh-locked { filter: grayscale(1) !important; opacity: 0.4; animation: none; }
 .dh-locked::after, .dh-locked .dh-text { animation: none; }
-@media (prefers-reduced-motion: reduce) { .dh-dia, .dh-thien::after, .dh-thien .dh-text { animation: none; } }
-.dh-nhan-pham { color: #d9d3c7; } .dh-nhan-linh { color: #8fe8bf; } .dh-nhan-huyen { color: #b3c8ff; } .dh-nhan-dia { color: #f0a8ff; } .dh-nhan-thien { color: #ffd36e; text-shadow: 0 0 6px rgba(255,190,60,0.5); }
+@media (prefers-reduced-motion: reduce) { .dh-dia, .dh-than, .dh-thien::after, .dh-than::after, .dh-thien .dh-text, .dh-than .dh-text { animation: none; } }
+.dh-nhan-pham { color: #d9c3a0; } .dh-nhan-linh { color: #8fe8bf; } .dh-nhan-huyen { color: #b3c8ff; } .dh-nhan-dia { color: #f0a8ff; } .dh-nhan-thien { color: #ffd36e; text-shadow: 0 0 6px rgba(255,190,60,0.5); }
+.dh-nhan-than { background: linear-gradient(90deg, #ff9a9a, #ffd27a, #a8ffcf, #9ae6ff, #c7b0ff, #ffb0e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* D-40 — Nguyên Thần: mỗi bậc một kiểu, bậc càng cao càng rực */
 .nt-card { background: #161822; border: 1.5px solid color-mix(in srgb, var(--nt) 55%, transparent); }

@@ -17,7 +17,8 @@ describe('D-36 Danh hiệu', () => {
   it('thành tựu khó hơn cho danh hiệu hiếm hơn', () => {
     expect(titleRarity('so-nhap-dao-mon')).toBe('pham');
     expect(titleRarity('nhat-nien-tu-hanh')).toBe('dia');
-    expect(titleRarity('vien-man-dao-qua')).toBe('thien');
+    expect(titleRarity('vien-man-dao-qua')).toBe('than');
+    expect(titleRarity('dh-chuoi-1000')).toBe('than');
     const keys = TITLE_RARITIES.map((r) => r.key);
     for (const r of keys) expect(balance.achievements.some((a) => titleRarity(a.id) === r)).toBe(true);
   });

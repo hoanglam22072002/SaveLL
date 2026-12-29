@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.65 — 29/12/2026
+> Phiên bản: 0.66 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -449,3 +449,15 @@ Quy tắc khi dùng nhiều AI:
   - Trung cấp: hộp bạch ngọc vân lam, góc bạc chạm mây, khóa bạc ngọc lam, phù văn lam phát sáng, khí lam sáng hơn.
   - Cao cấp: hộp hoàng kim sơn tím đen, rồng vàng cuộn quanh, đá quý ở góc, nắp hé ánh vàng tỏa lên, khí vàng tím, bệ viền vàng rực.
 - Ảnh `public/assets/ngoai-hinh/bao-cac/bao-hop-<so|trung|cao>-cap.webp` (384px). Hộp trung cấp trước dùng tạm ảnh rương gỗ `vat-pham/hop-mu-dong.webp`. Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 11.
+
+### 6ar. Danh hiệu vẽ lại thành tấm biển theo bậc, thêm bậc Thần (D-67, Sponsor yêu cầu 29/12/2026)
+- Danh hiệu không còn là viên thuốc viền CSS mà là **tấm biển vẽ bằng Gemini** (cùng một cuộc trò chuyện để đồng bộ kiểu), mỗi bậc một chất liệu, càng cao càng khác biệt:
+  - Phàm: biển gỗ nâu đinh sắt, chữ kem.
+  - Linh: biển ngọc bích lục, lá và dây leo ở hai đầu, chữ xanh đậm.
+  - Huyền: biển sơn mài lam tím ánh sao, mây bạc như ý, ngọc lam, chữ trắng ánh lam.
+  - Địa: biển tím hồng viền vàng hồng, lông phượng hai đầu, ngọc hồng, chữ hồng nhũ, nhịp sáng.
+  - Thiên: biển vàng lòng đỏ, **hai đầu rồng vàng** mắt hồng ngọc, chữ ánh kim chạy, vệt sáng quét, cao hơn 25%.
+  - **Thần (mới)**: lòng biển là tinh vân bảy màu, viền bạch kim, **đôi cánh thiên thần và mặt trời** hai đầu, chữ cầu vồng chạy, hào quang đổi màu, vệt sáng quét, cao hơn 30%.
+- Kỹ thuật: ảnh `public/assets/ngoai-hinh/danh-hieu/dh-<bậc>.webp` (cao 120px, nền tách trong suốt); CSS `border-image` 9 lát — hai đầu giữ nguyên, thân giữa giãn theo độ dài chữ (`.dh-*` trong index.css, biến `--slice`, `--cap`, `--k`). Bỏ ký hiệu ✧ ✦ ❖ hai bên. Danh hiệu chưa khai phá: xám, mờ.
+- **Bậc Thần**: `balance.title.rarityByMerit` thêm `than` (thành tựu thưởng trên 2.000 CH → Thần; Thiên còn tới 2.000 CH). Hiện có 3 danh hiệu Thần: Viên Mãn Đạo Quả (thành tựu, 3.000 CH), **Thiên Thu Bất Diệt** (chuỗi tu hành 1.000 ngày), **Thần Công Đại Thành** (luyện một cuốn công pháp Thần cấp tới Viên Mãn). Chỉ để thể hiện, không buff (INV-02, INV-10).
+- Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 12. Tiếp theo (Sponsor yêu cầu cùng lúc): vẽ lại huân chương, biểu tượng thành tựu.

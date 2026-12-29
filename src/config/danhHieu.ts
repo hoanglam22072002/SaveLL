@@ -36,7 +36,7 @@ export interface ExtraTitle {
   hint: string;
   realm?: string;
   streak?: number;
-  cp?: 'vien-man' | 'ngo-dao' | 'than';
+  cp?: 'vien-man' | 'ngo-dao' | 'than' | 'than-vien-man';
 }
 export const TITLE_GROUP_NAME: Record<TitleGroup, string> = {
   'canh-gioi': 'Theo cảnh giới',
@@ -58,9 +58,11 @@ export const EXTRA_TITLES: ExtraTitle[] = [
   {id: 'dh-chuoi-66', title: 'Thói Quen Thành Đạo', chinese: '习惯成道', rarity: 'huyen', group: 'chuoi', streak: 66, hint: 'Chuỗi tu hành 66 ngày'},
   {id: 'dh-chuoi-100', title: 'Bách Nhật Bất Đoạn', chinese: '百日不断', rarity: 'dia', group: 'chuoi', streak: 100, hint: 'Chuỗi tu hành 100 ngày'},
   {id: 'dh-chuoi-365', title: 'Nhất Niên Như Nhất', chinese: '一年如一', rarity: 'thien', group: 'chuoi', streak: 365, hint: 'Chuỗi tu hành 365 ngày'},
+  {id: 'dh-chuoi-1000', title: 'Thiên Thu Bất Diệt', chinese: '千秋不灭', rarity: 'than', group: 'chuoi', streak: 1000, hint: 'Chuỗi tu hành 1.000 ngày'},
   {id: 'dh-cp-vien-man', title: 'Công Pháp Viên Mãn', chinese: '功法圆满', rarity: 'huyen', group: 'cong-phap', cp: 'vien-man', hint: 'Một cuốn công pháp tới Viên Mãn'},
   {id: 'dh-cp-ngo-dao', title: 'Ngộ Đạo Giả', chinese: '悟道者', rarity: 'dia', group: 'cong-phap', cp: 'ngo-dao', hint: 'Ngộ đạo thành công lần đầu'},
   {id: 'dh-cp-than', title: 'Thần Cấp Truyền Nhân', chinese: '神级传人', rarity: 'thien', group: 'cong-phap', cp: 'than', hint: 'Có một cuốn công pháp Thần cấp'},
+  {id: 'dh-cp-than-vien-man', title: 'Thần Công Đại Thành', chinese: '神功大成', rarity: 'than', group: 'cong-phap', cp: 'than-vien-man', hint: 'Luyện một cuốn Thần cấp tới Viên Mãn'},
 ];
 export function extraTitle(id: string): ExtraTitle | undefined {
   return EXTRA_TITLES.find((t) => t.id === id);

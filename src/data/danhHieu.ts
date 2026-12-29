@@ -33,13 +33,14 @@ export function extraTitleViews(s: TitleCtx, today: string): ExtraTitleView[] {
   const vienMan = habits.some((h) => stageOf(h).key === 'vien-man' || h.ngoDao !== null);
   const ngoDao = habits.some((h) => h.ngoDao?.ok) || books.some((b) => b.nguon === 'ngo-dao');
   const than = books.some((b) => b.cap === 'than');
+  const thanVienMan = books.some((b) => b.cap === 'than' && b.thoiQuen && stageOf(b.thoiQuen).key === 'vien-man');
   return EXTRA_TITLES.map((def) => {
     if (def.realm) {
       const need = balance.realms.findIndex((r) => r.key === def.realm);
       return {def, earned: realmIdx >= need, progress: null};
     }
     if (def.streak) return {def, earned: best >= def.streak, progress: best < def.streak ? `kỷ lục ${best}/${def.streak} ngày` : null};
-    const earned = def.cp === 'vien-man' ? vienMan : def.cp === 'ngo-dao' ? ngoDao : def.cp === 'than' ? than : false;
+    const earned = def.cp === 'vien-man' ? vienMan : def.cp === 'ngo-dao' ? ngoDao : def.cp === 'than' ? than : def.cp === 'than-vien-man' ? thanVienMan : false;
     return {def, earned, progress: null};
   });
 }

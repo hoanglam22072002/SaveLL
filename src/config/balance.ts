@@ -248,7 +248,9 @@ export const balance = {
       { key: 'linh',  name: 'Linh',  maxMerit: 250 },
       { key: 'huyen', name: 'Huyền', maxMerit: 500 },
       { key: 'dia',   name: 'Địa',   maxMerit: 1000 },
-      { key: 'thien', name: 'Thiên', maxMerit: 1_000_000 },
+      { key: 'thien', name: 'Thiên', maxMerit: 2_000 },
+      // D-67: bậc Thần (thành tựu thưởng trên 2.000 CH, hiện có Viên Mãn Đạo Quả) và 2 danh hiệu Thần ngoài thành tựu.
+      { key: 'than',  name: 'Thần',  maxMerit: 1_000_000 },
     ],
   },
   // D-25: Thành tựu — mốc một lần, đạt thì bấm nhận thưởng (CH, đan dược, huân chương thành tựu, danh hiệu).
