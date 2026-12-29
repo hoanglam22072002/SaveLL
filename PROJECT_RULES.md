@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.72 — 29/12/2026
+> Phiên bản: 0.73 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -491,3 +491,8 @@ Quy tắc khi dùng nhiều AI:
 - **Sửa phân rã / bỏ từ 1.000 món trở lên bị lỗi**: danh sách mã món nằm trên địa chỉ yêu cầu, quá dài thì Supabase từ chối. Nay xóa theo từng đợt 150 món (`deleteInventory`), dùng cho Phân rã, Bỏ đồ, Lãng quên công pháp.
 - **Nơi để ảnh**: mọi ảnh app dùng nằm chung ở `public/assets/ngoai-hinh/<loại>/` (logo ở `public/assets/brand/`; icon cài app PWA bắt buộc ở gốc `public/`). Ảnh gốc Gemini chưa xử lý để chung ở `anh-goc/<ngày>/` trên máy Sponsor (không lên git), có README liệt kê; câu lệnh vẽ ở `docs/art/BO_CAU_LENH_VE.md`.
 - Chỉnh D-72 (Sponsor yêu cầu 29/12/2026): vẽ thêm 9 biểu tượng thao tác với đồ (Gemini, cùng kiểu): **bỏ đồ** (vò gốm vỡ), **phân rã** (lò luyện chảy kiếm ra vàng), **khóa / mở khóa** (khóa vàng khảm ngọc), **lãng quên** (trang sách bay theo gió), **cảnh báo** (bùa đỏ), chọn nhiều, **sắp xếp** (bàn tính), **bán nhanh** (đồng vàng tia sét). Thay ở Túi đồ (nút Bỏ nhanh, thanh chọn nhiều, hộp xác nhận bỏ / phân rã, khóa trang bị), Công pháp (Bỏ, Lãng quên, Sắp xếp) và ô Bán nhanh ở Tàng Bảo Các.
+
+### 6aw. Đan dược và ảnh Tàng Bảo Các vẽ lại kiểu tu tiên mềm mại (D-73, Sponsor yêu cầu 29/12/2026)
+- Bỏ kiểu quả cầu phát sáng neon giống nhau. 11 viên đan vẽ lại bằng Gemini theo lối **màu nước, thủy mặc, gam phấn nhẹ**, mỗi viên một cách bày khác nhau trên nền giấy màu riêng: Trúc Cơ (viên ngọc lục trên lá trúc có giọt sương), Kết Kim (viên vàng trên đĩa sứ trắng bốc khói), Nguyên Anh (nụ sen hồng trên mặt nước), Hóa Thần (viên lam trong lọ thủy tinh có sương xoáy), Luyện Hư (viên bạc tan vào mây), Hợp Thể (hai viên trắng đen như âm dương trên đá), Đại Thừa (viên hổ phách trong hồ lô gỗ), Độ Kiếp (viên tím trong đám mây có sét mảnh), Hộ Mạch (viên đỏ gói lụa chỉ vàng), Tiến Phẩm (viên tím trên bệ ngọc ba bậc), Tẩy Tủy (giọt nước trong suốt chứa ngọc trai trên suối). Ảnh `dan-duoc/<mã>.webp` (256px).
+- Ảnh đầu trang Tàng Bảo Các (`bao-cac/tang-bao-cac.webp`) vẽ lại cùng kiểu: lầu gỗ hai tầng, đèn lồng đỏ, kệ bình và quyển trục, hoa mai, sương nhẹ.
+- Ảnh gốc: `anh-goc/2026-12-29/d73-dan-duoc-tang-bao-cac/` (có thêm một bản đầu trang khác: rương báu trước cổng lầu). Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 16.

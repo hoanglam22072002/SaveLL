@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzp. D-72/73 — Biểu tượng thao tác với đồ; đan dược và ảnh Tàng Bảo Các kiểu màu nước (29/12/2026)
+- VeIcon thêm bo-do, phan-ra, khoa, mo-khoa, lang-quen, canh-bao, chon-nhieu, sap-xep, ban-nhanh; dan-duoc/*.webp và bao-cac/tang-bao-cac.webp vẽ lại. Chi tiết PROJECT_RULES.md mục 6av, 6aw.
+
 ## 0zzo. D-71 — Bán nhanh khi mở bảo hộp; VeIcon; xóa theo đợt 150 món; ảnh gốc ở anh-goc/2026-12-29 (29/12/2026)
 - Store `autoSellTiers` / `lastAutoSold`; TangBaoCacScreen chọn phẩm bán nhanh; `components/VeIcon.tsx` + `ngoai-hinh/icon/`; supabaseRepository `deleteInventory`. Chi tiết PROJECT_RULES.md mục 6av.
 
