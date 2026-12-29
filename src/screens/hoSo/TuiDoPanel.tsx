@@ -57,6 +57,12 @@ const chip = (on: boolean) =>
 const gearRank = (i?: InventoryItem) =>
   i?.meta?.qiClass && i.meta.qiGrade ? QI_CLASSES.indexOf(i.meta.qiClass) * 4 + QI_GRADES.indexOf(i.meta.qiGrade) : -1;
 
+/** D-70: xếp đồ phẩm cao lên trên. Đan dược, ngoại trang, khung, nền theo giá ở Tàng Bảo Các (món không bán, vd thưởng thành tựu, lên đầu). */
+const GIA = new Map<string, number>(balance.shop.catalog.map((c) => [c.id, c.price]));
+const giaOf = (id: string) => GIA.get(id) ?? Number.MAX_SAFE_INTEGER;
+const pbRank = (p: {id: string; rolls: Record<string, number | undefined>}) =>
+  PB_TIERS.findIndex((t) => t.key === phapBaoDef(p.id)?.tier) * 1000 + Object.values(p.rolls).reduce<number>((a, v) => a + (v ?? 0), 0);
+
 type Selected = {kind: 'pill'; pillId: string} | {kind: 'item'; itemId: string} | {kind: 'pb'; itemId: string} | null;
 
 export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-dan' | 'tay-tuy-dan') => void}) {
@@ -89,13 +95,14 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   const ofType = (t: InventoryType) => inventory.filter((i) => i.itemType === t);
   const equippedInSlot = (slot?: GearSlot) => inventory.find((g) => g.itemType === 'gear' && g.equipped && g.meta?.slot === slot);
 
-  const pillGroups = Object.values(
+  const pillGroups0 = Object.values(
     ofType('pill').reduce<Record<string, {pillId: string; inv: InventoryItem; count: number}>>((acc, inv) => {
       const id = inv.meta?.pillId ?? inv.itemId;
       acc[id] = acc[id] ? {...acc[id], count: acc[id].count + 1} : {pillId: id, inv, count: 1};
       return acc;
     }, {}),
   );
+  const pillGroups = [...pillGroups0].sort((a, b) => giaOf(b.pillId) - giaOf(a.pillId));
   const pillRows = (pillId: string) => ofType('pill').filter((i) => (i.meta?.pillId ?? i.itemId) === pillId).map((i) => i.itemId);
   const allLoose = ofType('gear').filter((g) => !g.equipped);
   const looseGear = allLoose
@@ -189,7 +196,8 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     section === 'all' || section === s || (section === 'ngoai-hinh' && (s === 'outfit' || s === 'frame' || s === 'background') && (nhSub === 'all' || nhSub === s));
 
   const simpleSection = (t: 'phap-tuong' | 'background' | 'outfit' | 'frame') => {
-    const list = ofType(t);
+    // D-70: món đang dùng trước, rồi phẩm cao (giá cao) trước
+    const list = ofType(t).sort((a, b) => Number(b.equipped) - Number(a.equipped) || giaOf(b.itemId) - giaOf(a.itemId));
     if (!list.length || !show(t)) return null;
     return (
       <div key={t}>
@@ -475,7 +483,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
           {/* D-50: ô icon như các món khác — bấm xem chi tiết, bấm đúp đeo / gỡ */}
           <div className={grid}>
             {[...pbList]
-              .sort((a, b) => Number(b.equipped) - Number(a.equipped))
+              .sort((a, b) => pbRank(b) - pbRank(a) || Number(b.equipped) - Number(a.equipped))
               .map((p) => (
                 <button
                   key={p.itemId}

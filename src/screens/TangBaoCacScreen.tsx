@@ -239,14 +239,16 @@ export function TangBaoCacScreen() {
                 >
                   +
                 </button>
+                {/* D-70b: +5 / +10 cộng dồn mỗi lần bấm (đang 1 thì thành 5 / 10), tối đa shopMaxQty */}
                 {[5, 10].map((n) => (
                   <button
                     key={n}
                     type="button"
-                    onClick={() => setQty(n)}
-                    className={`h-8 rounded-lg border ${line} ${surfaceAlt} px-2 font-mono text-[11px] ${secondary}`}
+                    onClick={() => setQty(qty === 1 ? n : qty + n)}
+                    disabled={qty >= balance.shopMaxQty}
+                    className={`h-8 rounded-lg border ${line} ${surfaceAlt} px-2 font-mono text-[11px] ${secondary} disabled:opacity-40`}
                   >
-                    ×{n}
+                    +{n}
                   </button>
                 ))}
               </div>

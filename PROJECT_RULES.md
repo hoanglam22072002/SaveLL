@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.68 — 29/12/2026
+> Phiên bản: 0.69 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -479,3 +479,7 @@ Quy tắc khi dùng nhiều AI:
 - Bộ sưu tập huân chương: lưới 3 cột, mỗi ô ảnh huân chương, tên, bậc (màu theo bậc), buff; ô đã có có nền và viền ánh màu theo bậc (Thiên nhịp sáng vàng); chưa có thì hiện bóng xám của huân chương bậc đó và "Chưa khai mở".
 - **Biểu tượng 28 thành tựu** (Gemini, 3 lưới 3×3 + 1 ảnh riêng, cùng khung huy hiệu tròn nền xanh đen viền vàng, mỗi cái một hình đúng nội dung: dấu chân tới sơn môn, thẻ tre đánh dấu, mặt trời mọc, ngọn đèn sen, rương linh thạch, túi tiền lương, cung tên trúng hồng tâm, Kim Đan, Nguyên Anh trên sen, Bảo Các, Kỳ Lân đội vương miện, giáp trụ, đồng hồ cát bốn mùa, thỏi vàng bạc, hồ lô đổ vàng…; Viên Mãn Đạo Quả có viền vàng ánh bảy màu đính ngọc). Ảnh `thanh-tuu/<mã thành tựu>.webp` (160px), thay biểu tượng nét lucide trong danh sách: chưa đạt xám mờ, đạt chờ nhận phát sáng và nhịp nhẹ, đã nhận có dấu tích xanh.
 - Chỉ đổi hình ảnh, không đổi điều kiện, thưởng hay buff (INV-02, INV-10). Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 14.
+
+### 6au. Túi đồ xếp phẩm cao lên trên; nút +5 / +10 ở Tàng Bảo Các cộng dồn (D-70, Sponsor yêu cầu 29/12/2026)
+- Túi đồ: **Pháp bảo** xếp theo bậc Thiên → Phàm, cùng bậc thì tổng chỉ số cao trước (trước chỉ đưa món đang đeo lên đầu); **đan dược** xếp theo giá cao → thấp; **ngoại trang, khung, nền** món đang dùng trước rồi giá cao → thấp (món không bán, vd thưởng thành tựu, xếp đầu). Trang bị chưa mặc vẫn xếp Thần → Hoàng, Cực → Hạ như trước.
+- Tàng Bảo Các, chọn số lượng: nút "×5 / ×10" đổi thành **"+5 / +10"**, mỗi lần bấm cộng thêm (đang 1 thì thành 5 / 10, bấm tiếp 20, 30…; tối đa `shopMaxQty` = 99, đủ rồi thì nút mờ). Trước bấm lần hai vẫn giữ nguyên 10.
