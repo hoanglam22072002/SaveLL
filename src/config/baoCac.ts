@@ -41,9 +41,56 @@ export function gearImage(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): s
   return `${BASE}/trang-bi/${qiClass}/${qiGrade}/${slot.replace('_', '-')}.webp`;
 }
 
+/**
+ * D-75 — Mỗi Phẩm Cấp × Phẩm Chất là một BỘ trang bị có tên riêng (20 bộ), ảnh 10 món trong bộ vẽ chung một kiểu,
+ * màu theo màu Phẩm Cấp (Hoàng lam · Huyền lục · Địa tím · Thiên cam · Thần đỏ). Tên món = tên bộ + danh từ của ô.
+ */
+export const GEAR_SETS: Record<QiClass, Record<QiGrade, {name: string; chinese: string}>> = {
+  hoang: {ha: {name: 'Thanh Vân', chinese: '青云'}, trung: {name: 'Lam Thủy', chinese: '蓝水'}, thuong: {name: 'Hàn Băng', chinese: '寒冰'}, cuc: {name: 'Thương Lan', chinese: '沧澜'}},
+  huyen: {ha: {name: 'Thanh Trúc', chinese: '青竹'}, trung: {name: 'Phỉ Thúy', chinese: '翡翠'}, thuong: {name: 'Mộc Linh', chinese: '木灵'}, cuc: {name: 'Thanh Đế', chinese: '青帝'}},
+  dia: {ha: {name: 'Tử Tinh', chinese: '紫晶'}, trung: {name: 'U Minh', chinese: '幽冥'}, thuong: {name: 'Tử Lôi', chinese: '紫雷'}, cuc: {name: 'Tử Vi', chinese: '紫微'}},
+  thien: {ha: {name: 'Liệt Diễm', chinese: '烈焰'}, trung: {name: 'Lưu Kim', chinese: '流金'}, thuong: {name: 'Chu Tước', chinese: '朱雀'}, cuc: {name: 'Đại Nhật', chinese: '大日'}},
+  than: {ha: {name: 'Xích Tiêu', chinese: '赤霄'}, trung: {name: 'Huyết Hoàng', chinese: '血凰'}, thuong: {name: 'Chúc Long', chinese: '烛龙'}, cuc: {name: 'Hỗn Độn', chinese: '混沌'}},
+};
+
+/** Danh từ của từng ô trong tên món (Hán Việt). */
+export const GEAR_SLOT_NOUN: Record<GearSlot, {name: string; chinese: string}> = {
+  vu_khi: {name: 'Kiếm', chinese: '剑'},
+  giap: {name: 'Đạo Bào', chinese: '道袍'},
+  mu: {name: 'Quan', chinese: '冠'},
+  bao_tay: {name: 'Thủ Sáo', chinese: '手套'},
+  giay: {name: 'Ngoa', chinese: '靴'},
+  ho_uyen: {name: 'Hộ Uyển', chinese: '护腕'},
+  day_chuyen: {name: 'Hạng Liên', chinese: '项链'},
+  ngoc_boi: {name: 'Ngọc Bội', chinese: '玉佩'},
+  that_lung: {name: 'Yêu Đái', chinese: '腰带'},
+  nhan: {name: 'Giới Chỉ', chinese: '戒指'},
+};
+
+/** D-75: bật tên bộ khi ảnh 20 bộ mới đã vẽ xong (tránh tên lệch ảnh cũ). */
+export const GEAR_SET_NAMES_ON = false;
+
+export function gearSetName(qiClass: QiClass, qiGrade: QiGrade): string {
+  return GEAR_SETS[qiClass]?.[qiGrade]?.name ?? `${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;
+}
+
 export function gearName(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
+  const set = GEAR_SETS[qiClass]?.[qiGrade];
+  const noun = GEAR_SLOT_NOUN[slot];
+  if (GEAR_SET_NAMES_ON && set && noun) return `${set.name} ${noun.name}`;
   const s = GEAR_SLOTS.find((g) => g.key === slot)?.name ?? slot;
   return `${s} ${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;
+}
+
+export function gearChinese(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
+  return `${GEAR_SETS[qiClass]?.[qiGrade]?.chinese ?? ''}${GEAR_SLOT_NOUN[slot]?.chinese ?? ''}`;
+}
+
+/** D-75 — lớp viền + hiệu ứng theo bậc (index.css .gf-*): màu theo Phẩm Cấp, Phẩm Chất tăng độ rực. */
+export function gearFrameClass(qiClass?: QiClass, qiGrade?: QiGrade): string {
+  const c = qiClass ?? 'hoang';
+  const g = Math.max(0, ['ha', 'trung', 'thuong', 'cuc'].indexOf(qiGrade ?? 'ha'));
+  return `gf gf-${c} gf-g${g}`;
 }
 
 /** Ảnh nền Động phủ của từng món nền (dùng lại 4 tranh nền đã vẽ). */

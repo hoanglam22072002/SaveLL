@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.74 — 29/12/2026
+> Phiên bản: 0.75 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -499,3 +499,8 @@ Quy tắc khi dùng nhiều AI:
 
 ### 6ax. Túi đồ bỏ mục "Tất Cả" (D-74, Sponsor yêu cầu 29/12/2026)
 - Bỏ mục "Tất Cả" ở Túi đồ (dồn mọi loại vào một trang rất loạn) và mục con "Tất Cả" trong Ngoại Hình. Thứ tự mục: **Trang Bị** (mở mặc định) · Pháp Bảo · Đan Dược · Ngoại Hình (mặc định Ngoại Trang). Mục chưa có món nào thì báo rõ và chỉ đường tới Tàng Bảo Các.
+
+### 6ay. Trang bị: viền + hiệu ứng theo bậc, tên bộ, vẽ lại ảnh (D-75, Sponsor yêu cầu 29/12/2026)
+- **Viền theo bậc** (lớp `.gf gf-<cấp> gf-g<phẩm>` trong index.css, hàm `gearFrameClass`): màu giữ theo Phẩm Cấp (Hoàng lam · Huyền lục · Địa tím · Thiên cam · Thần đỏ), càng cao càng cầu kỳ — Hoàng viền trơn; Huyền viền kép + sáng trong; Địa viền chuyển sắc + quầng thở; Thiên viền xoay + tia sáng sau món đồ; Thần viền xoay nhanh đỏ-vàng + tia sáng + tàn lửa bay. Phẩm Chất tăng độ rực; Cực Phẩm thêm vệt sáng quét. Áp ở Túi đồ, ô trang bị Hồ sơ, danh sách đổi trang bị, kết quả mở hộp. Tắt chuyển động khi máy bật "giảm chuyển động".
+- **Tên bộ**: 20 bộ (Cấp × Phẩm) có tên riêng (`GEAR_SETS`), tên món = tên bộ + danh từ ô (Kiếm, Đạo Bào, Quan, Thủ Sáo, Ngoa, Hộ Uyển, Hạng Liên, Ngọc Bội, Yêu Đái, Giới Chỉ). Bật bằng `GEAR_SET_NAMES_ON` khi ảnh mới vẽ xong.
+- **Ảnh**: vẽ lại 200 ảnh theo tên bộ, phong cách tu tiên mềm mại (đạo bào lụa, phát quan, giày vải thêu; không giáp sắt phương Tây; bao tay không vẽ tay người), màu theo màu Phẩm Cấp. Đan dược giữ tên, vẽ lại ảnh khớp nghĩa tên (Trúc Cơ = xây nền 筑基).

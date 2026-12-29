@@ -978,3 +978,124 @@
 .hc-chua .hc-anh { filter: brightness(0) invert(0.35); opacity: 0.35; }
 .hc-nhan-pham { color: #d9a878; } .hc-nhan-linh { color: #8fe8bf; } .hc-nhan-huyen { color: #b3c8ff; } .hc-nhan-dia { color: #f0a8ff; } .hc-nhan-thien { color: #ffd36e; }
 @media (prefers-reduced-motion: reduce) { .tt-icon-san img, .hc-co.hc-o-thien .hc-anh { animation: none; } }
+
+/* ===== D-75 — Viền + hiệu ứng trang bị theo bậc (.gf gf-<cấp> gf-g<phẩm>) =====
+   Màu theo Phẩm Cấp (Hoàng lam · Huyền lục · Địa tím · Thiên cam · Thần đỏ).
+   Càng lên cao càng cầu kỳ: Hoàng viền trơn → Huyền viền kép → Địa viền chuyển sắc + thở sáng
+   → Thiên viền xoay + tia sáng → Thần viền xoay nhanh + tia sáng + tàn lửa bay. Cực Phẩm thêm vệt sáng quét. */
+@property --gf-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.gf {
+  --gf-k: 1;
+  --gf-bg: #14161f;
+  isolation: isolate;
+  border-color: var(--gf-c) !important;
+  background: radial-gradient(circle at 50% 58%, rgba(var(--gf-rgb), calc(0.16 * var(--gf-k))) 0%, transparent 72%), var(--gf-bg);
+}
+.gf > img { position: relative; z-index: 2; }
+.gf-hoang { --gf-c: #4a7ac8; --gf-l: #7ab0e8; --gf-d: #1e3a7a; --gf-rgb: 90, 160, 240; }
+.gf-huyen { --gf-c: #3ac878; --gf-l: #7ae0a8; --gf-d: #1e5a3a; --gf-rgb: 90, 220, 150; }
+.gf-dia { --gf-c: #a878e8; --gf-l: #d0a0ff; --gf-d: #5a2ea0; --gf-rgb: 180, 130, 240; }
+.gf-thien { --gf-c: #ff9040; --gf-l: #ffc080; --gf-d: #a04010; --gf-rgb: 255, 160, 80; }
+.gf-than { --gf-c: #e04040; --gf-l: #ff8080; --gf-d: #801010; --gf-rgb: 255, 90, 80; }
+.gf-g0 { --gf-k: 0.6; }
+.gf-g1 { --gf-k: 0.8; }
+.gf-g2 { --gf-k: 1; }
+.gf-g3 { --gf-k: 1.3; }
+
+/* Hoàng — viền trơn, ánh trong nhẹ */
+.gf-hoang { box-shadow: inset 0 0 6px rgba(var(--gf-rgb), calc(0.28 * var(--gf-k))); }
+
+/* Huyền — viền kép (khung trong mảnh), sáng trong + quầng ngoài nhẹ */
+.gf-huyen {
+  box-shadow: inset 0 0 10px rgba(var(--gf-rgb), calc(0.4 * var(--gf-k))), 0 0 6px rgba(var(--gf-rgb), calc(0.35 * var(--gf-k)));
+}
+.gf-huyen::before, .gf-dia::before {
+  content: ''; position: absolute; inset: 3px; z-index: 1; pointer-events: none;
+  border: 1px solid rgba(var(--gf-rgb), calc(0.5 * var(--gf-k)));
+  border-radius: inherit;
+}
+
+/* Địa — viền chuyển sắc sáng-tối + quầng thở */
+.gf-dia {
+  border-color: transparent !important;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(var(--gf-rgb), calc(0.2 * var(--gf-k))) 0%, transparent 72%) padding-box,
+    linear-gradient(var(--gf-bg), var(--gf-bg)) padding-box,
+    linear-gradient(135deg, var(--gf-l), var(--gf-d) 30%, var(--gf-l) 50%, var(--gf-d) 70%, var(--gf-l)) border-box;
+  animation: gf-breathe 2.8s ease-in-out infinite;
+}
+@keyframes gf-breathe {
+  0%, 100% { box-shadow: inset 0 0 10px rgba(var(--gf-rgb), calc(0.35 * var(--gf-k))), 0 0 6px rgba(var(--gf-rgb), calc(0.4 * var(--gf-k))); }
+  50% { box-shadow: inset 0 0 14px rgba(var(--gf-rgb), calc(0.55 * var(--gf-k))), 0 0 12px rgba(var(--gf-rgb), calc(0.7 * var(--gf-k))); }
+}
+
+/* Thiên + Thần — viền xoay (conic) + tia sáng phía sau món đồ */
+.gf-thien, .gf-than {
+  border-color: transparent !important;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(var(--gf-rgb), calc(0.24 * var(--gf-k))) 0%, transparent 72%) padding-box,
+    linear-gradient(var(--gf-bg), var(--gf-bg)) padding-box,
+    conic-gradient(from var(--gf-a), var(--gf-d), var(--gf-l), #fff3c8, var(--gf-l), var(--gf-d), var(--gf-l), #fff3c8, var(--gf-l), var(--gf-d)) border-box;
+  animation: gf-spin 4.5s linear infinite, gf-glow 2.4s ease-in-out infinite;
+}
+.gf-than {
+  background:
+    radial-gradient(circle at 50% 58%, rgba(var(--gf-rgb), calc(0.3 * var(--gf-k))) 0%, transparent 72%) padding-box,
+    linear-gradient(#1a1014, #14161f) padding-box,
+    conic-gradient(from var(--gf-a), #6a0a0a, #e02a2a, #ff6a50, #ffe0b0, #ff6a50, #e02a2a, #6a0a0a, #b01818, #ff3a30, #ffd0a0, #ff3a30, #b01818, #6a0a0a) border-box;
+  animation: gf-spin 2.6s linear infinite, gf-glow-than 1.8s ease-in-out infinite;
+}
+@keyframes gf-spin { to { --gf-a: 360deg; } }
+@keyframes gf-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(var(--gf-rgb), calc(0.5 * var(--gf-k))), inset 0 0 10px rgba(var(--gf-rgb), calc(0.35 * var(--gf-k))); }
+  50% { box-shadow: 0 0 16px rgba(var(--gf-rgb), calc(0.8 * var(--gf-k))), inset 0 0 14px rgba(var(--gf-rgb), calc(0.5 * var(--gf-k))); }
+}
+@keyframes gf-glow-than {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 70, 60, calc(0.6 * var(--gf-k))), 0 0 2px rgba(255, 210, 120, 0.8), inset 0 0 12px rgba(255, 70, 60, calc(0.45 * var(--gf-k))); }
+  50% { box-shadow: 0 0 22px rgba(255, 70, 60, calc(0.9 * var(--gf-k))), 0 0 4px rgba(255, 220, 140, 0.9), inset 0 0 18px rgba(255, 90, 60, calc(0.6 * var(--gf-k))); }
+}
+.gf-thien::before, .gf-than::before {
+  content: ''; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--gf-rgb), calc(0.11 * var(--gf-k))) 0deg 6deg, transparent 6deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%);
+  mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation: gf-rays 16s linear infinite;
+}
+.gf-than::before {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 70, 60, calc(0.14 * var(--gf-k))) 0deg 6deg, transparent 6deg 15deg, rgba(255, 200, 120, calc(0.08 * var(--gf-k))) 15deg 17deg, transparent 17deg 30deg);
+  animation-duration: 10s;
+}
+@keyframes gf-rays { to { transform: rotate(360deg); } }
+
+/* Thần — tàn lửa bay lên */
+.gf-than::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 210, 120, 0.95) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 90, 60, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgba(255, 240, 200, 0.85) 0 0.8px, transparent 1.4px);
+  background-size: 23px 31px, 37px 43px, 29px 19px;
+  background-position: 3px 0, 14px 9px, 7px 4px;
+  opacity: calc(0.45 + 0.35 * var(--gf-k) / 1.3);
+  animation: gf-embers 3.2s linear infinite;
+}
+@keyframes gf-embers {
+  from { background-position: 3px 0, 14px 9px, 7px 4px; }
+  to { background-position: 6px -62px, 10px -77px, 11px -57px; }
+}
+
+/* Cực Phẩm (Hoàng → Thiên) — vệt sáng quét chéo */
+.gf-g3:not(.gf-than)::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 48%, rgba(var(--gf-rgb), 0.25) 52%, transparent 62%);
+  background-size: 250% 100%;
+  animation: gf-shine 3.6s ease-in-out infinite;
+}
+@keyframes gf-shine {
+  0% { background-position: 130% 0; }
+  55%, 100% { background-position: -30% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gf, .gf::before, .gf::after { animation: none !important; }
+}

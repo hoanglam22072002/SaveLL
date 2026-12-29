@@ -4,6 +4,7 @@ import {VeIcon, type VeIconName} from '../components/VeIcon';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {
+  gearFrameClass,
   BACKGROUND_IMAGE,
   dropRateLines,
   inventoryImage,
@@ -544,7 +545,11 @@ export function TangBaoCacScreen() {
               </div>
             )}
             {lastOpenedList.length === 1 && opened?.image && (
-              <div className={`mx-auto h-32 w-32 overflow-hidden rounded-2xl border ${line} ${surfaceAlt}`}>
+              <div
+                className={`relative mx-auto h-32 w-32 overflow-hidden rounded-2xl ${
+                  lastOpened?.itemType === 'gear' ? `border-2 p-1.5 ${gearFrameClass(lastOpened.meta?.qiClass, lastOpened.meta?.qiGrade)}` : `border ${line} ${surfaceAlt}`
+                }`}
+              >
                 <img src={opened.image} alt="" className="h-full w-full object-contain" />
               </div>
             )}
@@ -559,7 +564,13 @@ export function TangBaoCacScreen() {
             {lastOpenedList.length > 1 && (
               <div className="grid max-h-56 grid-cols-4 gap-2 overflow-y-auto">
                 {lastOpenedList.map((it) => (
-                  <div key={it.itemId} title={inventoryName(it)} className={`aspect-square overflow-hidden rounded-xl border ${line} ${surfaceAlt} p-1`}>
+                  <div
+                    key={it.itemId}
+                    title={inventoryName(it)}
+                    className={`relative aspect-square overflow-hidden rounded-xl p-1 ${
+                      it.itemType === 'gear' ? `border-2 ${gearFrameClass(it.meta?.qiClass, it.meta?.qiGrade)}` : `border ${line} ${surfaceAlt}`
+                    }`}
+                  >
                     <img src={inventoryImage(it)} alt={inventoryName(it)} className="h-full w-full object-contain" />
                   </div>
                 ))}

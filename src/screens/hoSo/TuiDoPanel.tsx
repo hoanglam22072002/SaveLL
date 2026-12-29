@@ -1,7 +1,7 @@
 import {ArrowDown, ArrowUp, Check, X} from 'lucide-react';
 import {useRef, useState, type CSSProperties} from 'react';
 import {balance} from '../../config/balance';
-import {GEAR_SLOTS, ITEM_META, inventoryImage, inventoryName} from '../../config/baoCac';
+import {GEAR_SET_NAMES_ON, GEAR_SLOTS, ITEM_META, gearChinese, gearFrameClass, gearSetName, inventoryImage, inventoryName} from '../../config/baoCac';
 import {STAT_KEYS, statsOfGear} from '../../config/chiSo';
 import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass} from '../../config/linhCan';
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
@@ -40,13 +40,6 @@ const TITLE: Record<Exclude<Section, 'all'>, string> = {
   background: 'Nền Động Phủ',
   outfit: 'Ngoại Trang',
   frame: 'Khung Ảnh Đại Diện',
-};
-const TIER_RING: Record<string, string> = {
-  hoang: 'border-[#4a7ac8]',
-  huyen: 'border-[#3ac878]',
-  dia: 'border-[#a878e8]',
-  thien: 'border-[#ff9040] shadow-[0_0_10px_rgba(255,160,80,0.55)]',
-  than: 'border-[#e04040] shadow-[0_0_12px_rgba(255,90,80,0.75)]',
 };
 const ROOT_PILLS = ['tien-pham-dan', 'tay-tuy-dan'];
 const chip = (on: boolean) =>
@@ -309,12 +302,17 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     const st = m.qiClass && m.qiGrade ? rootNameStyle(m.qiClass, m.qiGrade) : null;
     return (
       <div className="space-y-2 text-center">
-        <div className={`mx-auto h-24 w-24 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1.5 ${TIER_RING[m.qiClass ?? 'hoang']}`}>
+        <div className={`relative mx-auto h-24 w-24 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1.5 ${gearFrameClass(m.qiClass, m.qiGrade)}`}>
           <img src={inventoryImage(g)} alt="" className="h-full w-full object-contain" />
         </div>
         <div className={`text-sm font-bold ${st?.className ?? ''}`} style={st?.style as CSSProperties | undefined}>
           {inventoryName(g)}
         </div>
+        {GEAR_SET_NAMES_ON && m.slot && m.qiClass && m.qiGrade && (
+          <div className="text-[11px] text-[#F3EEE3]/70">
+            Bộ {gearSetName(m.qiClass, m.qiGrade)} <span className="text-[#F3EEE3]/45">{gearChinese(m.slot, m.qiClass, m.qiGrade)}</span>
+          </div>
+        )}
         <div className="text-[11px] text-[#F3EEE3]/55">
           {GEAR_SLOTS.find((s) => s.key === m.slot)?.name} · {m.qiClass && classInfo(m.qiClass).name} {m.qiGrade && gradeInfo(m.qiGrade).name}
         </div>
@@ -449,9 +447,10 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                         pickClick([g.itemId], g.meta?.locked ? 'Trang bị đã khóa — mở khóa trước' : undefined) ||
                         tap(g.itemId, () => setSelected({kind: 'item', itemId: g.itemId}), () => void useItem(g))
                       }
-                      className={`absolute inset-0 select-none overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition active:scale-[0.97] ${
-                        TIER_RING[g.meta?.qiClass ?? 'hoang']
-                      } ${on ? 'scale-95 ring-2 ring-rose-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
+                      className={`absolute inset-0 select-none overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 transition active:scale-[0.97] ${gearFrameClass(
+                        g.meta?.qiClass,
+                        g.meta?.qiGrade,
+                      )} ${on ? 'scale-95 ring-2 ring-rose-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''}`}
                     >
                       <img src={inventoryImage(g)} alt={inventoryName(g)} className="h-full w-full object-contain" />
                       {cmp && (

@@ -32,7 +32,7 @@ import {
 import {useEffect, useState, type CSSProperties, type FormEvent} from 'react';
 import {DEFAULT_GENDER, DEFAULT_OUTFIT_ID, frameFor, outfitImage, spiritBeast, type SpiritBeastId} from '../config/ngoaiHinh';
 import {KhiBayLuon} from '../components/KhiBayLuon';
-import {gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
+import {gearFrameClass, gearImage, inventoryImage, inventoryName, OUTFIT_OF_ITEM} from '../config/baoCac';
 import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
 import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
@@ -164,14 +164,6 @@ export function HoSoScreen() {
     if (ok) setEditing(false);
   };
 
-  const TIER_BORDER: Record<string, string> = {
-    hoang: 'border-[#4a7ac8]',
-    huyen: 'border-[#3ac878]',
-    dia: 'border-[#a878e8]',
-    thien: 'border-[#ff9040] shadow-[0_0_10px_rgba(255,160,80,0.6)]',
-    than: 'border-[#e04040] shadow-[0_0_12px_rgba(255,90,80,0.8)]',
-  };
-
   const renderRingSlot = (slot: Slot) => {
     const Icon = slot.icon;
     const isSelected = selectedSlot?.key === slot.key;
@@ -185,7 +177,7 @@ export function HoSoScreen() {
       >
         {g && g.meta?.qiClass && g.meta.qiGrade ? (
           <div
-            className={`h-[60px] w-[60px] overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 shadow-md ${TIER_BORDER[g.meta.qiClass]} ${
+            className={`relative h-[60px] w-[60px] overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1 shadow-md ${gearFrameClass(g.meta.qiClass, g.meta.qiGrade)} ${
               isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''
             }`}
           >
@@ -429,7 +421,9 @@ export function HoSoScreen() {
                     {gearOf(selectedSlot.key).map((g) => (
                       <div key={g.itemId} className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                          <img src={inventoryImage(g)} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-[#1B1E2A] object-contain" />
+                          <span className={`relative block h-10 w-10 shrink-0 overflow-hidden rounded-lg border-2 p-0.5 ${gearFrameClass(g.meta?.qiClass, g.meta?.qiGrade)}`}>
+                            <img src={inventoryImage(g)} alt="" className="h-full w-full object-contain" />
+                          </span>
                           <span className="min-w-0">
                             <span className={`block truncate text-[11px] ${primaryText}`}>{inventoryName(g)}</span>
                             <span className="block font-mono text-[10px] text-[#F3EEE3]/60">
