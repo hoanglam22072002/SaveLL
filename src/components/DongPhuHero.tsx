@@ -129,12 +129,13 @@ export function DongPhuHero({character, children}: DongPhuHeroProps) {
               alt=""
               aria-hidden="true"
               className="phap-tuong"
-              style={{height: `${Math.min(300, 250 + phapTuong * 6)}px`, opacity: Math.min(0.75, 0.32 + phapTuong * 0.07)}}
+              style={{height: `${Math.min(290, 240 + phapTuong * 6)}px`, opacity: Math.min(0.42, 0.18 + phapTuong * 0.03)}}
             />
           )}
           {/* D-27: hiệu ứng tu luyện theo Phẩm Cấp tư chất (càng cao càng đẹp), Phẩm Chất làm đậm dần */}
           {/* D-32 (chỉnh 22/12): có pháp tướng thì khí tràng thu gọn quanh người, pháp tướng lùi lên cao làm nền (không đè nhau) */}
-          <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng) || phapTuong > 0} />
+          {/* D-68: chỉ thu gọn khí tràng khi có Nguyên Thần; bóng pháp tướng mặc định giờ mờ nhẹ, không che khí tràng */}
+          <TuLuyenAura qiClass={character.qiClass} qiGrade={character.qiGrade} gon={Boolean(ptRieng)} />
           {pbDef && (
             <div
               className={`pb-bay pb-r${pbRung} pointer-events-none absolute bottom-[96px] -left-[76px] z-[2] h-16 w-16`}

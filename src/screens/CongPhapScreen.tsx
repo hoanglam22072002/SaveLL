@@ -423,7 +423,7 @@ export function CongPhapScreen() {
             <p className="truncate text-sm font-semibold text-[#F3EEE3]">
               {todayDue ? (todayDone >= todayDue ? 'Đã luyện đủ hôm nay' : `Còn ${todayDue - todayDone} việc hôm nay`) : active.length ? 'Hôm nay nghỉ theo lịch' : 'Chưa luyện cuốn nào'}
             </p>
-            <p className="mt-0.5 truncate text-[11.5px] text-[#F3EEE3]/60">
+            <p className="mt-0.5 text-[11.5px] leading-snug text-[#F3EEE3]/60">
               {wk.total ? `Tuần ${pct(wk.done / wk.total)} · ` : ''}
               {active.length}/{C.maxActive} cuốn đang luyện
             </p>

@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzl. D-67b/D-68 — Sửa biển danh hiệu bị cắt; hiệu ứng tư chất Thiên mới; soát giao diện (29/12/2026)
+- Tách nền lại dh-*.webp, danh hiệu menu một hàng riêng; khi-trang-thien.webp mới; DongPhuHero: bóng pháp tướng mặc định mờ + mask, `gon` chỉ khi có Nguyên Thần; TopBar, Công pháp, CpThongKe, ThanhTuu, BangXepHang, TangBaoCac sửa cắt chữ / chữ nhỏ. Chi tiết PROJECT_RULES.md mục 6ar, 6as.
+
 ## 0zzk. D-67 — Danh hiệu thành tấm biển vẽ theo bậc, thêm bậc Thần (29/12/2026)
 - `DanhHieuBadge` + CSS `.dh-*` dùng border-image từ `danh-hieu/dh-<bậc>.webp`; `rarityByMerit` thêm `than`; 2 danh hiệu Thần mới (dh-chuoi-1000, dh-cp-than-vien-man). Việc tiếp: vẽ lại huân chương, icon thành tựu. Chi tiết PROJECT_RULES.md mục 6ar.
 

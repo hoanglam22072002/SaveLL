@@ -66,17 +66,18 @@ export function TopBar({title}: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
-      <div className="flex shrink-0 items-center gap-2">
+      {/* D-68: tiêu đề trang nhường chỗ cho tên, cảnh giới, tư chất (trước bị cắt "Hóa Thần · …", "HUYỀN C…") */}
+      <div className="flex min-w-0 shrink items-center gap-2">
         <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center">
           {/* D-27: ảnh biểu tượng vẽ bằng AI theo từng tab (thay biểu tượng nét) */}
           <span className="absolute inset-1 rounded-full bg-[#D9A441]/15 blur-md" />
           <img src={`/assets/ngoai-hinh/tab/${activeTab}.webp`} alt="" width={40} height={40} className="relative h-10 w-10 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" />
         </span>
-        <span className="font-display text-[17px] leading-none font-semibold tracking-wide whitespace-nowrap text-[#F3EEE3]">{title}</span>
+        <span className="hidden truncate font-display text-[16px] leading-none font-semibold whitespace-nowrap text-[#F3EEE3] min-[390px]:inline">{title}</span>
         
       </div>
 
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         {isDemoMode && (
           <button
             type="button"
@@ -91,12 +92,12 @@ export function TopBar({title}: TopBarProps) {
         )}
 
         {c && !snapshot?.needsSetup && (
-          <div className="relative flex min-w-0 items-center gap-2">
+          <div className="relative flex shrink-0 items-center gap-2">
             {/* Như Navbar SIU: tên + cảnh giới + tư chất cạnh ảnh đại diện */}
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="flex min-w-0 flex-col items-end gap-[3px] overflow-hidden text-right"
+              className="flex max-w-[168px] min-w-0 flex-col items-end gap-[3px] overflow-hidden text-right"
               tabIndex={-1}
             >
               <span className="max-w-full truncate text-[13px] leading-none font-semibold text-[#F3EEE3]">{c.daoName}</span>
@@ -105,7 +106,7 @@ export function TopBar({title}: TopBarProps) {
               </span>
               {tc && (
                 <span
-                  className={`max-w-full truncate rounded-full border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[2px] text-[10px] leading-none font-bold tracking-wide uppercase ${tc.className}`}
+                  className={`max-w-full truncate rounded-full border border-[#F3EEE3]/10 bg-[#0E1017]/60 px-1.5 py-[2px] text-[10.5px] leading-none font-bold whitespace-nowrap ${tc.className}`}
                   style={tc.style as CSSProperties}
                 >
                   {c.spiritRootName}
@@ -138,7 +139,7 @@ export function TopBar({title}: TopBarProps) {
               <>
                 {createPortal(<div className="fixed inset-0 z-[25]" onClick={() => setOpen(false)} />, document.body)}
                 <div className="absolute top-full right-0 z-[100] mt-2 max-h-[80vh] w-64 space-y-3 overflow-y-auto rounded-2xl border border-[#F3EEE3]/15 bg-[#14161F] p-4 text-[#F3EEE3] shadow-2xl">
-                  <div className="flex items-center gap-3 border-b border-[#F3EEE3]/10 pb-3">
+                  <div className={`flex items-center gap-3 ${snapshot?.equippedTitleId ? '' : 'border-b border-[#F3EEE3]/10'} pb-3`}>
                     <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={56} outfitItemId={c.equippedOutfitId} />
                     <div className="min-w-0 overflow-hidden">
                       <h4 className="truncate text-sm font-bold">{c.daoName}</h4>
@@ -153,13 +154,14 @@ export function TopBar({title}: TopBarProps) {
                           {classInfo(c.qiClass).name}
                         </span>
                       )}
-                      {snapshot?.equippedTitleId && (
-                        <div className="mt-1.5">
-                          <DanhHieuBadge id={snapshot.equippedTitleId} size="sm" />
-                        </div>
-                      )}
                     </div>
                   </div>
+                  {/* D-67b: danh hiệu (tấm biển) đứng riêng một hàng đủ rộng, không bị cắt mất đầu biển */}
+                  {snapshot?.equippedTitleId && (
+                    <div className="-mt-1 flex justify-center border-b border-[#F3EEE3]/10 pb-3">
+                      <DanhHieuBadge id={snapshot.equippedTitleId} size="md" />
+                    </div>
+                  )}
 
                   {/* D-60: chuỗi tu hành, bấm để mở Công pháp → Thống kê */}
                   <button type="button" onClick={moThongKe} className="flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-[#3FA38A]/30 bg-[#3FA38A]/10 px-3 text-left">

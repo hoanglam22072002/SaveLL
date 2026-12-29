@@ -110,7 +110,7 @@ export function CpThongKe({books, today, onLuyen, tools}: {books: CongPhap[]; to
             return (
               <div key={b.itemId}>
                 <button type="button" onClick={() => setMo(open ? null : b.itemId)} aria-expanded={open} className="grid min-h-[40px] w-full grid-cols-[92px_minmax(0,1fr)_40px] items-center gap-2 text-left">
-                  <span className="truncate text-[12px] font-semibold text-[#F3EEE3]">{h.ten}</span>
+                  <span className="line-clamp-2 text-[12px] leading-tight font-semibold break-words text-[#F3EEE3]">{h.ten}</span>
                   <span className="grid gap-[2px]" style={{gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))`}} role="img" aria-label={`${h.ten}: chuỗi ${st.streak} ngày`}>
                     {cellsOf(st, days).map((c) => (
                       <span key={c.day} title={c.day} className={`${days === 14 ? 'h-3.5' : 'h-2.5'} rounded-[3px] ${CELL[c.s]}`} />

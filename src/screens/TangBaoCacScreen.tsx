@@ -404,13 +404,13 @@ export function TangBaoCacScreen() {
               <div className="relative">
                 {renderThumb(item)}
                 {owned && (
-                  <span className="absolute top-1 right-1 rounded-full bg-emerald-400 px-1.5 py-px text-[10px] font-bold text-[#14161F]">Đã có</span>
+                  <span className="absolute top-1 right-1 rounded-full bg-emerald-400 px-1.5 py-px text-[11px] font-bold text-[#14161F]">Đã có</span>
                 )}
                 {pillCount > 0 && (
                   <span className="absolute top-1 right-1 rounded-full bg-cyan-400 px-1.5 py-px text-[10px] font-bold text-[#14161F]">×{pillCount}</span>
                 )}
                 {locked && (
-                  <span className="absolute bottom-1 left-1 flex max-w-[calc(100%-8px)] items-center gap-0.5 truncate rounded-full bg-black/75 px-1.5 py-px text-[10px] font-semibold text-rose-200">
+                  <span className="absolute bottom-1 left-1 flex max-w-[calc(100%-8px)] items-center gap-0.5 truncate rounded-full bg-black/75 px-1.5 py-px text-[11px] font-semibold text-rose-200">
                     <Lock className="h-2.5 w-2.5" /> {shortLock(locked)}
                   </span>
                 )}

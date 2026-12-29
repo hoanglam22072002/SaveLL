@@ -274,7 +274,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[13px] font-semibold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
+                    <span className={`block text-[13px] leading-snug font-semibold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
                     {v.claimed ? (
                       <span className="block text-[11.5px] text-[#3FA38A]">Đã nhận · +{formatNumber(v.def.merit)} CH</span>
                     ) : (

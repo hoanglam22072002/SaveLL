@@ -58,7 +58,7 @@ function Row({kind, r}: {kind: BxhKind; r: BxhRow}) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-[#F3EEE3]">
           {r.daoName}
-          {r.isMe && <span className="ml-1.5 rounded-full bg-[#3FA38A]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#7FD8BF]">Bạn</span>}
+          {r.isMe && <span className="ml-1.5 rounded-full bg-[#3FA38A]/25 px-1.5 py-0.5 text-[11px] font-bold text-[#7FD8BF]">Bạn</span>}
         </div>
         <div className="truncate text-[11px]">
           <Detail kind={kind} r={r} />
@@ -132,7 +132,7 @@ export function BangXepHang() {
             }`}
           >
             {t.name}
-            <span className="block text-[10px] font-normal opacity-70">{t.chinese}</span>
+            <span className="block text-[11px] font-normal opacity-70">{t.chinese}</span>
           </button>
         ))}
       </div>

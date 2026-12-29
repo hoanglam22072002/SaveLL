@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.66 — 29/12/2026
+> Phiên bản: 0.67 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -461,3 +461,14 @@ Quy tắc khi dùng nhiều AI:
 - Kỹ thuật: ảnh `public/assets/ngoai-hinh/danh-hieu/dh-<bậc>.webp` (cao 120px, nền tách trong suốt); CSS `border-image` 9 lát — hai đầu giữ nguyên, thân giữa giãn theo độ dài chữ (`.dh-*` trong index.css, biến `--slice`, `--cap`, `--k`). Bỏ ký hiệu ✧ ✦ ❖ hai bên. Danh hiệu chưa khai phá: xám, mờ.
 - **Bậc Thần**: `balance.title.rarityByMerit` thêm `than` (thành tựu thưởng trên 2.000 CH → Thần; Thiên còn tới 2.000 CH). Hiện có 3 danh hiệu Thần: Viên Mãn Đạo Quả (thành tựu, 3.000 CH), **Thiên Thu Bất Diệt** (chuỗi tu hành 1.000 ngày), **Thần Công Đại Thành** (luyện một cuốn công pháp Thần cấp tới Viên Mãn). Chỉ để thể hiện, không buff (INV-02, INV-10).
 - Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 12. Tiếp theo (Sponsor yêu cầu cùng lúc): vẽ lại huân chương, biểu tượng thành tựu.
+- Chỉnh D-67b (Sponsor báo 29/12/2026): tấm biển bị cắt mất đầu rồng và có viền tối hình chữ nhật trong menu ảnh đại diện. Sửa: tách nền lại cả 6 ảnh (bỏ phần nền gần đen còn sót); danh hiệu trong menu đứng riêng một hàng đủ rộng; biển không bao giờ rộng quá chỗ chứa (`max-width: 100%`), chữ quá dài thì thành "…" chứ không cắt mất đầu biển.
+
+### 6as. Soát hiệu ứng tu luyện theo tư chất, làm lại hiệu ứng Thiên, soát giao diện (D-68, Sponsor yêu cầu 29/12/2026)
+- **Thiên cấp vẽ lại** (Gemini): bỏ cột sáng bị cắt ngang ở mép trên ảnh; thay bằng vòng 8 thẻ ngọc bát quái lơ lửng thành vòng cung, mây trời lam trắng, tia sét bạc, lông vũ, đài mây dưới chân — nằm gọn trong khung. Ảnh `tu-chat/khi-trang-thien.webp`.
+- **Bị che**: bóng pháp tướng mặc định theo cảnh giới (hư ảnh trắng của nhân vật) phủ trắng khí tràng tư chất. Sửa: bóng này mờ hơn (tối đa 0,42) và mờ dần ở nửa dưới; khí tràng chỉ thu gọn khi có Nguyên Thần (trước thu gọn từ Trúc Cơ trở lên nên gần như không thấy); khi thu gọn vẫn to và rõ hơn trước (245 / 275px, độ đậm 0,95).
+- Hoàng, Huyền, Địa, Thần soát lại: ảnh không lỗi, nay hiện rõ hơn nhờ sửa bóng pháp tướng.
+- **Soát giao diện** (đo tự động ở 360px: chữ bị cắt, tràn ngang, chữ dưới 10,5px; xem ảnh từng màn):
+  - Thanh trên: tên, cảnh giới, tư chất không còn bị cắt ("Hóa Thần · …", "HUYỀN C…"); tư chất bỏ in hoa giãn chữ; màn hẹp dưới 390px ẩn chữ tiêu đề trang (giữ biểu tượng, thanh dưới đã ghi tên tab).
+  - Công pháp: dòng "Tuần …% · x/5 cuốn đang luyện" xuống dòng thay vì cắt; Thống kê → Bảng chuỗi: tên thói quen hiện 2 dòng.
+  - Thành tựu: tên thành tựu dài xuống dòng (trước cắt "Nguyên Anh Xuất Khi…").
+  - Chữ nhỏ 10px nâng lên 11px: nhãn "Đã có", khóa mở bán ở Tàng Bảo Các, chữ Hán dưới tên bảng xếp hạng, nhãn "Bạn".
