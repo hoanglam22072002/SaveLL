@@ -19,15 +19,14 @@ import {ownedPhapBao} from '../../data/phapBao';
  */
 type Section = 'all' | 'pill' | 'gear' | 'phap-bao' | 'ngoai-hinh' | 'phap-tuong' | 'background' | 'outfit' | 'frame';
 const SECTIONS: {id: Section; label: string}[] = [
-  {id: 'all', label: 'Tất Cả'},
-  {id: 'pill', label: 'Đan Dược'},
+  // D-74: bỏ mục "Tất Cả" (dồn mọi loại vào một trang rất loạn) — mở Túi đồ vào mục Trang Bị
   {id: 'gear', label: 'Trang Bị'},
   {id: 'phap-bao', label: 'Pháp Bảo'},
+  {id: 'pill', label: 'Đan Dược'},
   {id: 'ngoai-hinh', label: 'Ngoại Hình'},
 ];
 /** D-53: Ngoại Hình gồm các mục con Ngoại Trang, Khung Ảnh, Nền Động Phủ. */
 const NGOAI_HINH_SUB: {id: 'all' | 'outfit' | 'frame' | 'background'; label: string}[] = [
-  {id: 'all', label: 'Tất Cả'},
   {id: 'outfit', label: 'Ngoại Trang'},
   {id: 'frame', label: 'Khung Ảnh'},
   {id: 'background', label: 'Nền'},
@@ -80,8 +79,8 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
   // D-50: nhấn giữ 450ms để vào chế độ chọn nhiều
   const lp = useRef<{t: ReturnType<typeof setTimeout> | null; fired: boolean}>({t: null, fired: false});
   const [boBusy, setBoBusy] = useState(false);
-  const [section, setSection] = useState<Section>('all');
-  const [nhSub, setNhSub] = useState<(typeof NGOAI_HINH_SUB)[number]['id']>('all');
+  const [section, setSection] = useState<Section>('gear');
+  const [nhSub, setNhSub] = useState<(typeof NGOAI_HINH_SUB)[number]['id']>('outfit');
   const [selected, setSelected] = useState<Selected>(null);
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
   const [tierFilter, setTierFilter] = useState<QiClass | 'all'>('all');
@@ -328,7 +327,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     <div className={`tui-nhan space-y-5 ${batch ? 'pb-32' : ''}`}>
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
         {SECTIONS.map((s) => (
-          <button key={s.id} onClick={() => (setSection(s.id), setNhSub('all'))} className={chip(section === s.id)}>
+          <button key={s.id} onClick={() => (setSection(s.id), setNhSub('outfit'))} className={chip(section === s.id)}>
             {s.label}
           </button>
         ))}
@@ -358,6 +357,16 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
       </div>
 
       {empty && <p className="text-xs text-[#F3EEE3]/60">Túi đồ trống — đổi bảo vật ở Tàng Bảo Các bằng Điểm cống hiến.</p>}
+      {/* D-74: mục đang xem chưa có món nào thì báo rõ (đã bỏ mục "Tất Cả") */}
+      {!empty &&
+        ((section === 'gear' && allLoose.length === 0) ||
+          (section === 'phap-bao' && pbList.length === 0) ||
+          (section === 'pill' && pillGroups.length === 0) ||
+          (section === 'ngoai-hinh' && ofType(nhSub === 'all' ? 'outfit' : nhSub).length === 0)) && (
+          <p className="rounded-xl border border-dashed border-[#F3EEE3]/15 px-3 py-6 text-center text-xs text-[#F3EEE3]/60">
+            {section === 'gear' ? 'Chưa có trang bị nào chưa mặc — mở bảo hộp ở Tàng Bảo Các.' : 'Mục này chưa có món nào — đổi ở Tàng Bảo Các bằng Điểm cống hiến.'}
+          </p>
+        )}
 
       {show('pill') && pillGroups.length > 0 && (
         <div>

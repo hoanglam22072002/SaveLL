@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.73 — 29/12/2026
+> Phiên bản: 0.74 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -496,3 +496,6 @@ Quy tắc khi dùng nhiều AI:
 - Bỏ kiểu quả cầu phát sáng neon giống nhau. 11 viên đan vẽ lại bằng Gemini theo lối **màu nước, thủy mặc, gam phấn nhẹ**, mỗi viên một cách bày khác nhau trên nền giấy màu riêng: Trúc Cơ (viên ngọc lục trên lá trúc có giọt sương), Kết Kim (viên vàng trên đĩa sứ trắng bốc khói), Nguyên Anh (nụ sen hồng trên mặt nước), Hóa Thần (viên lam trong lọ thủy tinh có sương xoáy), Luyện Hư (viên bạc tan vào mây), Hợp Thể (hai viên trắng đen như âm dương trên đá), Đại Thừa (viên hổ phách trong hồ lô gỗ), Độ Kiếp (viên tím trong đám mây có sét mảnh), Hộ Mạch (viên đỏ gói lụa chỉ vàng), Tiến Phẩm (viên tím trên bệ ngọc ba bậc), Tẩy Tủy (giọt nước trong suốt chứa ngọc trai trên suối). Ảnh `dan-duoc/<mã>.webp` (256px).
 - Ảnh đầu trang Tàng Bảo Các (`bao-cac/tang-bao-cac.webp`) vẽ lại cùng kiểu: lầu gỗ hai tầng, đèn lồng đỏ, kệ bình và quyển trục, hoa mai, sương nhẹ.
 - Ảnh gốc: `anh-goc/2026-12-29/d73-dan-duoc-tang-bao-cac/` (có thêm một bản đầu trang khác: rương báu trước cổng lầu). Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 16.
+
+### 6ax. Túi đồ bỏ mục "Tất Cả" (D-74, Sponsor yêu cầu 29/12/2026)
+- Bỏ mục "Tất Cả" ở Túi đồ (dồn mọi loại vào một trang rất loạn) và mục con "Tất Cả" trong Ngoại Hình. Thứ tự mục: **Trang Bị** (mở mặc định) · Pháp Bảo · Đan Dược · Ngoại Hình (mặc định Ngoại Trang). Mục chưa có món nào thì báo rõ và chỉ đường tới Tàng Bảo Các.
