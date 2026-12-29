@@ -1,4 +1,5 @@
-import {ArrowDown, ArrowRightLeft, ArrowUp, ArrowUpDown, BookOpen, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
+import {VeIcon} from '../components/VeIcon';
+import {ArrowDown, ArrowRightLeft, ArrowUp, ArrowUpDown, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
 import {useRef, useState} from 'react';
 import {balance} from '../config/balance';
 import {CP_CAPS, CP_COLOR, CP_PHAMS, capIndex, capName, cpLabel, cpMoTa, sachOf, thoiQuenSach} from '../config/congPhap';
@@ -462,7 +463,7 @@ export function CongPhapScreen() {
           {!hasNhapMon && (
             <section className="relative overflow-hidden rounded-2xl border border-[#D9A441]/50 bg-gradient-to-b from-[#2a2414] to-[#1B1E2A] p-4 text-center">
               <span aria-hidden="true" className="bac-quet" />
-              <BookOpen className="relative mx-auto h-10 w-10 text-[#E8C46A]" aria-hidden="true" />
+              <VeIcon name="cong-phap" className="relative mx-auto block h-14 w-14" />
               <p className="relative mt-2 font-display text-base font-bold text-[#E8C46A]">Nhập môn nhận công pháp</p>
               <p className="relative mt-1 text-xs text-[#F3EEE3]/75">Tông môn tặng {C.nhapMon.count} cuốn công pháp ngẫu nhiên, mỗi cuốn có sẵn một thói quen để luyện. Cao nhất là Huyền cấp, rất hiếm.</p>
               <button type="button" disabled={busy} onClick={nhapMon} className="relative mt-3 min-h-[48px] w-full rounded-full bg-[#D9A441] text-sm font-bold text-[#14161F] disabled:opacity-60">

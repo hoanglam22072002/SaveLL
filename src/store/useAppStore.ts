@@ -93,6 +93,11 @@ interface AppStoreState {
   discardItems: (ids: string[], label: string) => Promise<boolean>;
   /** D-27: các món vừa khai mở khi mua nhiều hộp mù / trứng một lần. */
   lastOpenedList: InventoryItem[];
+  /** D-71: bán nhanh — phẩm cấp trang bị tự phân rã ngay khi mở bảo hộp (lưu trên máy). */
+  autoSellTiers: string[];
+  setAutoSellTiers: (tiers: string[]) => void;
+  /** D-71: kết quả bán nhanh của lượt mở vừa rồi. */
+  lastAutoSold: {count: number; merit: number} | null;
   updateGoalSettingsMock: (payload: {
     gender?: 'nam' | 'nu';
     daoName?: string;
@@ -188,7 +193,24 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   setupFlowOpen: false,
   lastOpened: null,
   lastOpenedList: [],
-  clearLastOpened: () => set({lastOpened: null, lastOpenedList: []}),
+  clearLastOpened: () => set({lastOpened: null, lastOpenedList: [], lastAutoSold: null}),
+  autoSellTiers: (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('tlt-ban-nhanh') ?? '[]');
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  })(),
+  setAutoSellTiers: (tiers) => {
+    try {
+      localStorage.setItem('tlt-ban-nhanh', JSON.stringify(tiers));
+    } catch {
+      /* máy không cho lưu thì chỉ nhớ trong phiên */
+    }
+    set({autoSellTiers: tiers});
+  },
+  lastAutoSold: null,
 
   closeSetupFlow: () => set({setupFlowOpen: false, activeTab: 'dong-phu'}),
 
@@ -417,11 +439,26 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
     try {
       const before = new Set(prev?.inventory.map((i) => i.itemId) ?? []);
-      const next = await repository.buyItemMock(itemId, qty);
+      let next = await repository.buyItemMock(itemId, qty);
       const gotAll = next.inventory.filter((i) => !before.has(i.itemId));
-      const blindList = gotAll.filter((g) => g.itemType === 'gear' || g.itemType === 'pet');
-      set({snapshot: next, lastOpened: blindList[0] ?? null, lastOpenedList: blindList});
-      if (!blindList.length) {
+      let blindList = gotAll.filter((g) => g.itemType === 'gear' || g.itemType === 'pet');
+      // D-71: bán nhanh — trang bị thuộc phẩm cấp đã chọn tự phân rã ngay sau khi mở (kết quả mở đã lưu trước, INV-04).
+      let autoSold: {count: number; merit: number} | null = null;
+      const tiers = get().autoSellTiers;
+      const sellIds = itemId.startsWith('bao-hop-') && tiers.length ? blindList.filter((g) => g.itemType === 'gear' && !g.meta?.locked && g.meta?.qiClass && tiers.includes(g.meta.qiClass)).map((g) => g.itemId) : [];
+      if (sellIds.length) {
+        try {
+          const r = await repository.decomposeGearMock(sellIds);
+          next = r.snapshot;
+          autoSold = {count: r.count, merit: r.merit};
+          const sold = new Set(sellIds);
+          blindList = blindList.filter((g) => !sold.has(g.itemId));
+        } catch (e) {
+          get().showToast(`Bán nhanh chưa được: ${errText(e)} — đồ vẫn trong Túi Đồ`);
+        }
+      }
+      set({snapshot: next, lastOpened: blindList[0] ?? null, lastOpenedList: blindList, lastAutoSold: autoSold});
+      if (!blindList.length && !autoSold) {
         const label = `${item?.name ?? 'bảo vật'}${qty > 1 ? ` ×${qty}` : ''}`;
         get().showToast(repository.kind === 'supabase' ? `Đã đổi ${label} — vào Túi Đồ để dùng` : `Đã đổi ${label} (chế độ demo)`);
       }

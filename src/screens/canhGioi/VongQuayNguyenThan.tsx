@@ -1,4 +1,5 @@
-import {Sparkles, X} from 'lucide-react';
+import {X} from 'lucide-react';
+import {VeIcon} from '../../components/VeIcon';
 import {useState} from 'react';
 import {NguyenThanCard} from '../../components/NguyenThanCard';
 import {NGUYEN_THAN, nguyenThanDef, nguyenThanImage, NT_TIERS, tierInfo} from '../../config/nguyenThan';
@@ -80,7 +81,7 @@ export function VongQuayNguyenThan({onClose}: {onClose: () => void}) {
                 ))}
               </div>
               <div className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-300/60 bg-[#11121a]">
-                <Sparkles className="h-6 w-6 text-amber-300" />
+                <VeIcon name="nguyen-than" className="h-8 w-8" />
               </div>
             </div>
             <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">

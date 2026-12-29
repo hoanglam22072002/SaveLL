@@ -86,6 +86,18 @@ export class SupabaseRepository implements Repository {
     return {data: out, error: null};
   }
 
+  /**
+   * D-71b: xóa nhiều dòng túi đồ theo từng đợt 150 mã. Danh sách mã nằm trên địa chỉ yêu cầu; phân rã / bỏ 1.000 món
+   * một lần làm địa chỉ quá dài và Supabase từ chối (lỗi khi phân rã từ 1.000 trang bị trở lên).
+   */
+  private async deleteInventory(ids: readonly string[]): Promise<{error: {message?: string} | null}> {
+    for (let i = 0; i < ids.length; i += 150) {
+      const d = await this.db.from('inventory').delete().in('item_id', ids.slice(i, i + 150));
+      if (d.error) return {error: d.error};
+    }
+    return {error: null};
+  }
+
   private async loadRows(now: number): Promise<DbRows> {
     await this.userId();
     const since = vnDate(now - 7 * DAY_MS);
@@ -391,7 +403,7 @@ export class SupabaseRepository implements Repository {
       if (r.error && r.error.code !== '23505') fail('Ghi dấu nhập môn', r.error);
     }
     if (p.deletes.length) {
-      const r = await this.db.from('inventory').delete().in('item_id', p.deletes);
+      const r = await this.deleteInventory(p.deletes);
       if (r.error) fail('Lãng quên công pháp', r.error);
     }
     if (p.tuSoi) {
@@ -553,7 +565,7 @@ export class SupabaseRepository implements Repository {
     const rows = await this.requireCharacter(now);
     const plan = planDecompose(rows.inventory, ids);
     if (!plan.ok) throw new Error(plan.error);
-    const d = await this.db.from('inventory').delete().in('item_id', plan.ids);
+    const d = await this.deleteInventory(plan.ids);
     if (d.error) fail('Phân rã', d.error);
     const row = {delta: plan.merit, reason: 'decompose', ref_id: `phan-ra:${plan.ids.length}:${now}`};
     let l = await this.db.from('merit_ledger').insert(row);
@@ -573,7 +585,7 @@ export class SupabaseRepository implements Repository {
       ids,
     );
     if (!plan.ok) throw new Error(plan.error);
-    const d = await this.db.from('inventory').delete().in('item_id', plan.ids);
+    const d = await this.deleteInventory(plan.ids);
     if (d.error) fail('Bỏ đồ', d.error);
     return this.getSnapshot();
   }

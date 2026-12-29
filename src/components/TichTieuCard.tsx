@@ -1,4 +1,5 @@
-import {Check, Coins, Flame, Shield} from 'lucide-react';
+import {Check, Flame, Shield} from 'lucide-react';
+import {VeIcon} from './VeIcon';
 import {useState} from 'react';
 import {balance} from '../config/balance';
 import {stateOf, tichTieuBuff, tichTieuStreak} from '../data/tichTieu';
@@ -27,7 +28,7 @@ export function TichTieuCard() {
   if (!cfg.enabled) {
     return (
       <section aria-label="Tích Tiểu mỗi ngày" className="flex items-center gap-3 rounded-2xl border border-amber-300/25 bg-[#1B1E2A] p-3">
-        <Coins className="h-7 w-7 shrink-0 text-amber-300" aria-hidden="true" />
+        <VeIcon name="tich-tieu" className="h-10 w-10" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[#F3EEE3]">Tích Tiểu mỗi ngày</p>
           <p className="text-[11px] text-[#F3EEE3]/60">

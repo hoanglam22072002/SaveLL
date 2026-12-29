@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.70 — 29/12/2026
+> Phiên bản: 0.71 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -484,3 +484,9 @@ Quy tắc khi dùng nhiều AI:
 - Túi đồ: **Pháp bảo** xếp theo bậc Thiên → Phàm, cùng bậc thì tổng chỉ số cao trước (trước chỉ đưa món đang đeo lên đầu); **đan dược** xếp theo giá cao → thấp; **ngoại trang, khung, nền** món đang dùng trước rồi giá cao → thấp (món không bán, vd thưởng thành tựu, xếp đầu). Trang bị chưa mặc vẫn xếp Thần → Hoàng, Cực → Hạ như trước.
 - Tàng Bảo Các, chọn số lượng: nút "×5 / ×10" đổi thành **"+5 / +10"**, mỗi lần bấm cộng thêm (đang 1 thì thành 5 / 10, bấm tiếp 20, 30…; tối đa `shopMaxQty` = 99, đủ rồi thì nút mờ). Trước bấm lần hai vẫn giữ nguyên 10.
 - **Sửa lỗi D-70c (Sponsor báo 29/12/2026: mở 99 hộp chỉ hiện 5 món):** Supabase trả tối đa 1.000 dòng mỗi lần đọc. Túi đồ của tài khoản đã quá 1.000 dòng nên món mới nhất không được tải (vẫn nằm trong CSDL, không mất), màn kết quả chỉ thấy vài món. Sửa: đọc lần lượt từng trang 1.000 dòng cho tới hết (`allRows` trong `supabaseRepository.ts`) cho túi đồ, sổ CH, huân chương, lịch sử số dư, khoản lương; bản sao lưu JSON cũng đọc đủ mọi dòng. Sổ CH quá 1.000 dòng trước đây có thể làm số CH hiện thiếu — nay tính đủ.
+
+### 6av. Bán nhanh khi mở bảo hộp trang bị; biểu tượng vẽ thay icon nét; sửa phân rã từ 1.000 món; nơi để ảnh (D-71, Sponsor yêu cầu 29/12/2026)
+- **Bán nhanh** (bảng chi tiết bảo hộp trang bị ở Tàng Bảo Các): tích chọn phẩm cấp Hoàng / Huyền / Địa / Thiên / Thần. Mở hộp ra trang bị thuộc phẩm đã chọn thì **tự phân rã ra CH ngay** (theo `balance.gearDecompose`, như Phân rã ở Túi đồ). Kết quả mở vẫn random crypto và lưu trước (INV-03/04), rồi mới phân rã. Màn kết quả ghi "Bán nhanh N trang bị · +X CH" và chỉ hiện các món giữ lại. Lựa chọn lưu trên máy (localStorage `tlt-ban-nhanh`); chọn cả Thiên / Thần thì có dòng cảnh báo. Trang bị đã khóa không bị bán.
+- **Biểu tượng vẽ** (Gemini, 2 lưới 3×3, cùng nét vẽ, nền tách trong suốt; component `VeIcon`, ảnh `ngoai-hinh/icon/<tên>.webp`) thay icon nét lucide ở chỗ trang trí: cúp ở đầu Thành tựu và hộp nhận thưởng, cả menu ảnh đại diện (Nhân vật, Túi đồ, Thành tựu, Xếp hạng, Linh Thú, Thiên Đạo Lệnh, Tài khoản, Đăng xuất), thẻ danh mục Tàng Bảo Các (Công pháp, Đan dược, Trang bị, Trứng, Ngoại hình, Khung, Nền, Pháp bảo), thẻ Nguyên Thần xuất khiếu và vòng quay, thẻ Nhập môn Công pháp, thẻ Tích Tiểu. Icon nhỏ chức năng trong nút (đóng, mũi tên, khóa, tích…) giữ dạng nét cho rõ.
+- **Sửa phân rã / bỏ từ 1.000 món trở lên bị lỗi**: danh sách mã món nằm trên địa chỉ yêu cầu, quá dài thì Supabase từ chối. Nay xóa theo từng đợt 150 món (`deleteInventory`), dùng cho Phân rã, Bỏ đồ, Lãng quên công pháp.
+- **Nơi để ảnh**: mọi ảnh app dùng nằm chung ở `public/assets/ngoai-hinh/<loại>/` (logo ở `public/assets/brand/`; icon cài app PWA bắt buộc ở gốc `public/`). Ảnh gốc Gemini chưa xử lý để chung ở `anh-goc/<ngày>/` trên máy Sponsor (không lên git), có README liệt kê; câu lệnh vẽ ở `docs/art/BO_CAU_LENH_VE.md`.

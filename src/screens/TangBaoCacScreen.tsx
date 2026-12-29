@@ -1,5 +1,6 @@
 import {isStackable} from '../data/shopLogic';
-import {Amphora, BookOpen, Egg, FlaskConical, Frame, Gem, Lock, Mountain, Search, Shirt, Sparkles, Swords, X, type LucideIcon} from 'lucide-react';
+import {Check, Lock, Search, X} from 'lucide-react';
+import {VeIcon, type VeIconName} from '../components/VeIcon';
 import {useState, type CSSProperties} from 'react';
 import {balance} from '../config/balance';
 import {
@@ -28,7 +29,7 @@ import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {useNgoaiHinhDemo} from '../store/useNgoaiHinhDemo';
 import {ThanKhaiMo, useKhaiMo} from '../components/ThanKhaiMo';
-import {classInfo, gradeInfo} from '../config/linhCan';
+import {classInfo, gradeInfo, QI_CLASSES} from '../config/linhCan';
 import type {ShopItem, ShopItemType} from '../types';
 
 /**
@@ -43,17 +44,17 @@ const primary = 'text-[#F3EEE3]';
 const secondary = 'text-[#F3EEE3]/70';
 const muted = 'text-[#F3EEE3]/60';
 
-/** D-46: icon nét (lucide) cho thẻ danh mục, thay emoji. */
-const CATEGORY_ICON: Partial<Record<ShopItemType, LucideIcon>> = {
-  pill: FlaskConical,
-  'gear-box': Swords,
-  egg: Egg,
-  frame: Frame,
-  background: Mountain,
-  outfit: Shirt,
-  souvenir: Amphora,
-  'phap-bao': Gem,
-  'cong-phap': BookOpen,
+/** D-46 → D-71: biểu tượng thẻ danh mục — ảnh vẽ (VeIcon) thay icon nét. */
+const CATEGORY_ICON: Partial<Record<ShopItemType, VeIconName>> = {
+  pill: 'dan-duoc',
+  'gear-box': 'trang-bi',
+  egg: 'trung',
+  frame: 'khung',
+  background: 'nen',
+  outfit: 'ngoai-trang',
+  souvenir: 'tui-do',
+  'phap-bao': 'phap-bao',
+  'cong-phap': 'cong-phap',
 };
 /** D-53: Ngoại trang, Khung ảnh, Nền Động phủ gộp chung một mục "Ngoại Hình", bên trong có mục con. */
 const NGOAI_HINH: ShopItemType[] = ['outfit', 'frame', 'background'];
@@ -104,6 +105,9 @@ export function TangBaoCacScreen() {
   /** D-61: hộp mù / trứng vừa mở để "Mở tiếp" cùng số lượng. */
   const [lastBuy, setLastBuy] = useState<{id: string; qty: number} | null>(null);
   const lastOpenedList = useAppStore((s) => s.lastOpenedList);
+  const lastAutoSold = useAppStore((s) => s.lastAutoSold);
+  const autoSellTiers = useAppStore((s) => s.autoSellTiers);
+  const setAutoSellTiers = useAppStore((s) => s.setAutoSellTiers);
   // D-62: đồ Thiên/Thần vừa khai mở (trang bị Thiên/Thần Cấp, Linh Thú Thần) → màn khai mở riêng.
   const moList = lastOpenedList.length ? lastOpenedList : lastOpened ? [lastOpened] : [];
   const bacMo = (it: (typeof moList)[number]): 0 | 1 | 2 =>
@@ -254,6 +258,35 @@ export function TangBaoCacScreen() {
               </div>
             </div>
           )}
+          {/* D-71: bán nhanh — chọn phẩm cấp, mở ra trang bị phẩm đó thì tự phân rã ra CH luôn */}
+          {isGearBox(item.id) && (
+            <div className={`rounded-xl border ${line} ${surfaceAlt} p-2.5 text-left`}>
+              <p className={`text-[12px] font-semibold ${primary}`}>
+                Bán nhanh khi mở
+                <span className={`font-normal ${muted}`}> · trang bị phẩm đã chọn tự phân rã ra CH</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {QI_CLASSES.map((q) => {
+                  const on = autoSellTiers.includes(q);
+                  return (
+                    <button
+                      key={q}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setAutoSellTiers(on ? autoSellTiers.filter((x) => x !== q) : [...autoSellTiers, q])}
+                      className={`flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-bold transition ${on ? 'border-rose-400/70 bg-rose-500/20 text-rose-100' : `${line} ${secondary}`}`}
+                    >
+                      <span aria-hidden="true" className={`flex h-3.5 w-3.5 items-center justify-center rounded border ${on ? 'border-rose-300 bg-rose-400 text-[#14161F]' : 'border-[#F3EEE3]/30'}`}>
+                        {on && <Check className="h-3 w-3" strokeWidth={3} />}
+                      </span>
+                      {classInfo(q).name.replace(/ Cấp$/i, '')}
+                    </button>
+                  );
+                })}
+              </div>
+              {autoSellTiers.some((q) => q === 'thien' || q === 'than') && <p className="mt-1.5 text-[11px] text-amber-300">Đang chọn bán cả đồ Thiên / Thần — đồ hiếm sẽ bị phân rã luôn.</p>}
+            </div>
+          )}
           <div className={`flex items-center justify-between border-t ${line} pt-3`}>
             <div className="flex flex-col font-mono text-sm font-bold text-amber-300">
               {khongBan(item.id) ? <span className="font-sans text-xs text-fuchsia-300">Không bán</span> : <span>{CH} {formatNumber(item.price * qty)} CH</span>}
@@ -345,7 +378,7 @@ export function TangBaoCacScreen() {
         {SHOP_CATEGORIES.filter((c) => !NGOAI_HINH.includes(c.id) || c.id === NGOAI_HINH.find((k) => SHOP_CATEGORIES.some((x) => x.id === k))).map((cat) => {
           const nhom = NGOAI_HINH.includes(cat.id);
           const on = nhom ? NGOAI_HINH.includes(category) : category === cat.id;
-          const Icon = nhom ? Sparkles : CATEGORY_ICON[cat.id];
+          const Icon = nhom ? 'ngoai-trang' : CATEGORY_ICON[cat.id];
           return (
             <button
               key={nhom ? 'ngoai-hinh' : cat.id}
@@ -354,7 +387,7 @@ export function TangBaoCacScreen() {
                 on ? 'bg-[#F3EEE3] text-[#14161F] shadow-md' : `border ${line} ${surfaceAlt} ${secondary}`
               }`}
             >
-              {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              {Icon ? <VeIcon name={Icon} className="h-5 w-5" /> : null}
               {nhom ? 'Ngoại Hình' : cat.label}
             </button>
           );
@@ -376,7 +409,7 @@ export function TangBaoCacScreen() {
                     category === c.id ? 'border-amber-300/60 bg-amber-300/15 text-amber-100' : `${line} ${secondary}`
                   }`}
                 >
-                  {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                  {Icon ? <VeIcon name={Icon} className="h-5 w-5" /> : null}
                   {c.id === 'frame' ? 'Khung Ảnh' : c.id === 'background' ? 'Nền Động Phủ' : c.label}
                 </button>
               );
@@ -495,7 +528,7 @@ export function TangBaoCacScreen() {
         />
       )}
       {/* Kết quả khai mở hộp mù / nở trứng */}
-      {opened && (
+      {(opened || lastAutoSold) && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={clearLastOpened}>
           <div
             className={`w-full max-w-xs space-y-4 rounded-3xl border border-amber-500/40 ${surface} p-6 text-center shadow-2xl`}
@@ -504,12 +537,17 @@ export function TangBaoCacScreen() {
             <div className="font-mono text-[11px] tracking-widest text-amber-300 uppercase">
               {lastOpened?.itemType === 'pet' ? 'Linh Thú Phá Xác' : 'Khai Mở Thành Công'}
             </div>
-            {lastOpenedList.length <= 1 && opened.image && (
+            {lastAutoSold && (
+              <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-[12px] font-semibold text-emerald-200">
+                Bán nhanh {lastAutoSold.count} trang bị · +{formatNumber(lastAutoSold.merit)} CH
+              </div>
+            )}
+            {lastOpenedList.length === 1 && opened?.image && (
               <div className={`mx-auto h-32 w-32 overflow-hidden rounded-2xl border ${line} ${surfaceAlt}`}>
                 <img src={opened.image} alt="" className="h-full w-full object-contain" />
               </div>
             )}
-            {lastOpenedList.length <= 1 && (
+            {lastOpenedList.length === 1 && opened && (
             <div
               className={`text-lg font-bold ${openedStyle ? openedStyle.className : primary}`}
               style={openedStyle?.style as CSSProperties | undefined}
@@ -527,7 +565,11 @@ export function TangBaoCacScreen() {
               </div>
             )}
             <p className={`text-xs ${muted}`}>
-              {lastOpenedList.length > 1 ? `Khai mở ${lastOpenedList.length} món, đã cất vào Túi Đồ.` : 'Đã cất vào Túi Đồ — vào Hồ sơ để trang bị.'}
+              {lastOpenedList.length === 0
+                ? 'Mọi món mở ra đều đã bán nhanh.'
+                : lastOpenedList.length > 1
+                  ? `${lastAutoSold ? 'Giữ lại' : 'Khai mở'} ${lastOpenedList.length} món, đã cất vào Túi Đồ.`
+                  : 'Đã cất vào Túi Đồ — vào Hồ sơ để trang bị.'}
             </p>
             {/* D-61: mở xong thì Mở tiếp (cùng món, cùng số lượng) hoặc Đóng */}
             {(() => {

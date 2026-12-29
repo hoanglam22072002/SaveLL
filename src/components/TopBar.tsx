@@ -1,4 +1,5 @@
-import {Backpack, BarChart3, Crown, Layers, LogOut, PawPrint, Trophy, User, UserCog} from 'lucide-react';
+import {Layers} from 'lucide-react';
+import {VeIcon} from './VeIcon';
 import {useEffect, useState, type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import {classInfo, rootNameStyle} from '../config/linhCan';
@@ -62,7 +63,7 @@ export function TopBar({title}: TopBarProps) {
     setOpen(false);
   };
 
-  const item = 'flex w-full min-w-0 items-center gap-2 rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-3 py-2 text-xs font-bold text-[#F3EEE3] transition hover:opacity-80';
+  const item = 'flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-[#F3EEE3]/10 bg-[#1B1E2A] px-2.5 py-2 text-xs font-bold text-[#F3EEE3] transition hover:opacity-80';
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3EEE3]/10 bg-[#14161F]/95 px-4 backdrop-blur-md">
@@ -172,14 +173,14 @@ export function TopBar({title}: TopBarProps) {
                   {/* D-35: 4 lối vào Hồ sơ (khớp 4 tab con) + tài khoản */}
                   <div className="grid grid-cols-2 gap-1.5">
                     <button onClick={go(() => openHoSoTab('info'))} className={item}>
-                      <User className="h-3.5 w-3.5 shrink-0 text-cyan-400" /> Nhân vật
+                      <VeIcon name="nhan-vat" className="h-[18px] w-[18px]" /> Nhân vật
                     </button>
                     <button onClick={go(() => openHoSoTab('inventory'))} className={item}>
-                      <Backpack className="h-3.5 w-3.5 shrink-0 text-purple-400" /> Túi đồ
+                      <VeIcon name="tui-do" className="h-[18px] w-[18px]" /> Túi đồ
                     </button>
                     {/* D-68b: số phần thưởng chờ nằm ở góc trên phải nút (trước nằm trong hàng, chữ to thì tràn sang nút Xếp hạng và bị đè) */}
                     <button onClick={go(() => openHoSoTab('thanh-tuu'))} className={`${item} relative`}>
-                      <Trophy className="h-3.5 w-3.5 shrink-0 text-[#E8C46A]" /> <span className="min-w-0 truncate">Thành tựu</span>
+                      <VeIcon name="cup" className="h-[18px] w-[18px]" /> <span className="min-w-0 truncate">Thành tựu</span>
                       {claimable > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 z-10 min-w-[18px] rounded-full bg-rose-500 px-1 text-center text-[11px] leading-[18px] font-bold text-white ring-2 ring-[#14161F]" aria-label={`${claimable} phần thưởng chờ nhận`}>
                           {claimable}
@@ -187,11 +188,11 @@ export function TopBar({title}: TopBarProps) {
                       )}
                     </button>
                     <button onClick={go(() => openHoSoTab('xep-hang'))} className={item}>
-                      <BarChart3 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> Xếp hạng
+                      <VeIcon name="xep-hang" className="h-[18px] w-[18px]" /> Xếp hạng
                     </button>
                     {/* D-59: lối vào màn Linh Thú (sau mở rộng nuôi Linh Thú) */}
                     <button onClick={go(() => openHoSoTab('pets'))} className={`${item} col-span-2`}>
-                      <PawPrint className="h-3.5 w-3.5 shrink-0 text-emerald-300" /> Linh Thú
+                      <VeIcon name="linh-thu" className="h-[18px] w-[18px]" /> Linh Thú
                       <span className="ml-auto text-[11px] font-medium text-amber-200/80">Nuôi dưỡng sắp mở</span>
                     </button>
                   </div>
@@ -199,18 +200,18 @@ export function TopBar({title}: TopBarProps) {
                     <PWAInstallButton compact />
                     {isAdmin && (
                       <button onClick={go(() => openHoSoTab('admin'))} className={`${item} border-rose-500/40`}>
-                        <Crown className="h-3.5 w-3.5 text-rose-400" /> Thiên Đạo Lệnh (Admin)
+                        <VeIcon name="thien-dao-lenh" className="h-[18px] w-[18px]" /> Thiên Đạo Lệnh (Admin)
                       </button>
                     )}
                     <button onClick={go(() => openHoSoTab('account'))} className={item}>
-                      <UserCog className="h-3.5 w-3.5 text-cyan-400" /> Tài khoản & sao lưu
+                      <VeIcon name="tai-khoan" className="h-[18px] w-[18px]" /> Tài khoản & sao lưu
                     </button>
                     {session && (
                       <button
                         onClick={go(() => void signOutAccount())}
                         className="flex w-full items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300"
                       >
-                        <LogOut className="h-3.5 w-3.5" /> Đăng xuất
+                        <VeIcon name="dang-xuat" className="h-[18px] w-[18px]" /> Đăng xuất
                       </button>
                     )}
                   </div>

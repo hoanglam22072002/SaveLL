@@ -4,7 +4,8 @@ import {TITLE_GROUP_NAME, TITLE_RARITIES, titleRarity, type TitleGroup} from '..
 import {extraTitleViews} from '../data/danhHieu';
 import {vnDay} from '../data/tichTieu';
 import {MedalCollection} from './thanhTuu/MedalCollection';
-import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
+import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles} from 'lucide-react';
+import {VeIcon} from '../components/VeIcon';
 import {useMemo, useState} from 'react';
 import {balance} from '../config/balance';
 import {ITEM_META} from '../config/baoCac';
@@ -76,7 +77,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
     <div className={embedded ? 'space-y-3' : 'space-y-3 px-4 pt-4 pb-6'}>
       {/* D-34: tóm tắt gọn một dòng */}
       <div className="flex items-center gap-3 rounded-2xl border border-[#D9A441]/25 bg-gradient-to-r from-[#2A2416] to-[#1B1E2A] px-3.5 py-2.5">
-        <Trophy className="h-5 w-5 shrink-0 text-[#E8C46A]" />
+        <VeIcon name="cup" className="h-8 w-8 drop-shadow-[0_0_6px_rgba(232,196,106,0.45)]" />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between text-[11px]">
             <span className="font-semibold text-[#F3EEE3]">Đã nhận {claimed.length}/{views.length}</span>
@@ -368,7 +369,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#D9A441]/50 bg-[#D9A441]/15 text-[#E8C46A] shadow-[0_0_30px_rgba(217,164,65,0.35)]">
-              <Trophy className="h-8 w-8" />
+              <VeIcon name="cup" className="h-12 w-12" />
             </div>
             <div>
               <div className="font-mono text-[11px] tracking-widest text-[#E8C46A] uppercase">Thành Tựu Đạt Thành</div>
