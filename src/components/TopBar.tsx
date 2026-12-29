@@ -122,7 +122,7 @@ export function TopBar({title}: TopBarProps) {
             >
               <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
             </button>
-            {/* D-61c: lửa đạo tâm ở góc dưới phải ảnh đại diện (phần trống ngoài khung tròn), không nền, số ngày nằm trong chân lửa */}
+            {/* D-61c/D-64: lửa đạo tâm ở góc dưới phải ảnh đại diện, không nền, không số; màu theo mốc chuỗi (luaBac) như mọi chỗ khác */}
             <button
               type="button"
               onClick={moThongKe}
@@ -131,7 +131,6 @@ export function TopBar({title}: TopBarProps) {
               className="lua-goc absolute -right-2.5 -bottom-2 h-[28px] w-[28px]"
             >
               <LuaChuoi n={chuoi} size={28} />
-              <span className="absolute inset-x-0 bottom-[1px] text-center tabular-nums text-[10px] leading-none font-black text-white">{chuoi}</span>
             </button>
             </span>
 
