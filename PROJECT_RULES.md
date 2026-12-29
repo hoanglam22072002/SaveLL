@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.60 — 29/12/2026
+> Phiên bản: 0.61 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -430,3 +430,6 @@ Quy tắc khi dùng nhiều AI:
   - Danh hiệu theo cảnh giới tính theo cảnh giới hiện tại. Tab Danh Hiệu: 3 nhóm mới lên đầu, có điều kiện và tiến độ dưới danh hiệu chưa đạt; danh hiệu thành tựu ở dưới.
   - Lưu danh hiệu đang dùng: dòng ẩn inventory `danh-hieu-<mã>` (equipped, item_type 'souvenir'); khi chọn, server tính lại điều kiện rồi mới cho dùng. Danh hiệu thành tựu vẫn lưu ở `thanh-tuu-<id>` như D-36; chỉ một danh hiệu đang dùng ở cả hai loại.
 - **Chỉnh D-60b (Sponsor chốt 29/12/2026): lửa đạo tâm đổi màu theo số ngày chuỗi tu hành**, càng lâu càng đẹp — 1–10 ngày **trắng** (lửa đơn); 11–50 **xanh lam** (thêm 2 ngọn phụ); 51–100 **vàng** (thêm vầng hào quang); 101–200 **đỏ** (4 ngọn phụ, nhiều tàn lửa, quầng mạnh); từ 201 **xanh lục** (thêm vòng sáng xoay và sao lấp lánh). 0 ngày: lửa xám đứng yên. Ảnh `public/assets/ngoai-hinh/lua/lua-<trang|lam|vang|do|xanh>.webp` (động, 24 khung) và `-tinh.webp` (đứng yên), Claude tự vẽ bằng code; số ngày cạnh lửa cùng màu. Bỏ huy hiệu số nền vàng chữ đen (bậc cảnh giới) ở góc ảnh đại diện; lửa + số ngày chuyển sang góc dưới phải ảnh đại diện. Xóa ảnh lửa cũ `khi/lua-chuoi*.webp`.
+
+### 6ao. Mở tiếp ngay sau khi mở hộp (D-61, Sponsor yêu cầu 29/12/2026)
+- Màn kết quả sau khi mở hộp có 2 nút **Đóng** và **Mở tiếp N** (đúng loại và số lượng vừa mở, ghi giá CH; thiếu CH thì nút mờ). Bấm Mở tiếp là mở luôn, kết quả mới thay vào cùng màn. Áp dụng cho: Bảo Hạp Pháp Bảo (Mở 1 / Mở 10), Tàng Kinh Các (tàn thư Mua 1 / Mua 5 → "Mua tiếp", hộp công pháp Mở 1 / Mở 10; thêm nút nhỏ "Tới Công pháp để lĩnh ngộ"), bảo hộp trang bị và trứng Linh Thú ở Tàng Bảo Các ("Mở tiếp" / "Ấp tiếp" theo số lượng đã chọn). Thay các nút cũ "Nhận Pháp bảo", "Nhận Bảo Vật", "Mua tiếp" (chỉ đóng). Mỗi lần mở vẫn random crypto và lưu trước khi hiện (INV-03/04).

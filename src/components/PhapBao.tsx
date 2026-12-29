@@ -124,6 +124,8 @@ export function PhapBaoShop() {
   const [result, setResult] = useState<PhapBaoOwned[] | null>(null);
   /** D-57: ngoại trang có hiệu ứng nhận thêm nhờ cơ duyên. */
   const [tienY, setTienY] = useState<string | null>(null);
+  /** D-61: số hộp vừa mở để "Mở tiếp" đúng số đó. */
+  const [lastQty, setLastQty] = useState(1);
   if (!snapshot) return null;
   const price = balance.phapBao.boxPrice;
   const merit = snapshot.character.meritPoints;
@@ -132,6 +134,7 @@ export function PhapBaoShop() {
     const r = await openBox(qty);
     setBusy(false);
     if (!r) return;
+    setLastQty(qty);
     const all = ownedPhapBao(useAppStore.getState().snapshot ?? snapshot);
     setTienY(r.tienY);
     setResult(r.ids.map((id) => all.find((p) => p.itemId === id)).filter((x): x is PhapBaoOwned => Boolean(x)));
@@ -291,9 +294,20 @@ export function PhapBaoShop() {
                 })}
               </div>
             )}
-            <button type="button" onClick={() => setResult(null)} className="min-h-[48px] w-full rounded-full bg-[#F3EEE3] text-sm font-bold text-[#14161F]">
-              Nhận Pháp bảo
-            </button>
+            {/* D-61: mở xong thì Mở tiếp (cùng số hộp) hoặc Đóng */}
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => { setResult(null); setTienY(null); }} className="min-h-[48px] rounded-full border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
+                Đóng
+              </button>
+              <button
+                type="button"
+                disabled={busy || (!adminFree && (useAppStore.getState().snapshot?.character.meritPoints ?? 0) < price * lastQty)}
+                onClick={() => void onOpen(lastQty)}
+                className="min-h-[48px] rounded-full bg-amber-400 px-2 text-sm font-bold text-[#14161F] disabled:opacity-50"
+              >
+                {busy ? 'Đang mở…' : (<>Mở tiếp {lastQty}<span className="block text-[11px] font-semibold opacity-80">{formatNumber(adminFree ? 0 : price * lastQty)} CH</span></>)}
+              </button>
+            </div>
             <p className="text-[11px] text-[#F3EEE3]/60">Đeo ở Hồ sơ → Nhân vật → ô Pháp bảo.</p>
           </div>
         </div>

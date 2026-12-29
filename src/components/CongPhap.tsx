@@ -384,14 +384,20 @@ export function CongPhapShop() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const [ids, setIds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
+  /** D-61: lượt mua vừa rồi để "Mở tiếp" / "Mua tiếp" đúng loại và số lượng. */
+  const [last, setLast] = useState<{loai: 'tan-thu' | 'tang-kinh'; soLuong: number} | null>(null);
   if (!snapshot) return null;
   const merit = snapshot.character.meritPoints;
   const buy = async (loai: 'tan-thu' | 'tang-kinh', soLuong = 1) => {
     setBusy(true);
     const r = await congPhap({kind: 'mua', loai, soLuong});
     setBusy(false);
-    if (r) setIds(r.ids);
+    if (r) {
+      setIds(r.ids);
+      setLast({loai, soLuong});
+    }
   };
+  const giaLast = last ? (last.loai === 'tan-thu' ? C.tanThu.price : C.tangKinh.price) * last.soLuong : 0;
   const rates = C.tangKinh.capRates as Record<string, number>;
   return (
     <div className="space-y-3">
@@ -446,20 +452,33 @@ export function CongPhapShop() {
           title="Nhận công pháp"
           onClose={() => setIds(null)}
           footer={
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setIds(null)} className="min-h-[48px] rounded-full border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
-                Mua tiếp
-              </button>
+            <div className="space-y-2">
+              {/* D-61: mở xong thì Mở tiếp (cùng loại, cùng số) hoặc Đóng */}
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setIds(null)} className="min-h-[48px] rounded-full border border-[#F3EEE3]/20 text-sm font-semibold text-[#F3EEE3]/85">
+                  Đóng
+                </button>
+                {last && (
+                  <button
+                    type="button"
+                    disabled={busy || (useAppStore.getState().snapshot?.character.meritPoints ?? 0) < giaLast}
+                    onClick={() => void buy(last.loai, last.soLuong)}
+                    className="min-h-[48px] rounded-full bg-[#D9A441] px-2 text-sm font-bold text-[#14161F] disabled:opacity-50"
+                  >
+                    {busy ? 'Đang mở…' : (<>{last.loai === 'tan-thu' ? 'Mua' : 'Mở'} tiếp {last.soLuong}<span className="block text-[11px] font-semibold opacity-80">{formatNumber(giaLast)} CH</span></>)}
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   setIds(null);
                   setActiveTab('cong-phap');
                 }}
-                className="min-h-[48px] rounded-full bg-[#F3EEE3] text-sm font-bold text-[#14161F]"
+                className="min-h-[40px] w-full text-xs font-semibold text-[#bff0e2]"
               >
                 <Check className="mr-1 inline h-4 w-4" aria-hidden="true" />
-                Tới Công pháp
+                Tới Công pháp để lĩnh ngộ
               </button>
             </div>
           }

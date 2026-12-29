@@ -99,6 +99,8 @@ export function TangBaoCacScreen() {
   const [buying, setBuying] = useState<string | null>(null);
   // D-27: số lượng muốn mua của từng món (đan, hộp mù, trứng).
   const [qtyOf, setQtyOf] = useState<Record<string, number>>({});
+  /** D-61: hộp mù / trứng vừa mở để "Mở tiếp" cùng số lượng. */
+  const [lastBuy, setLastBuy] = useState<{id: string; qty: number} | null>(null);
   const lastOpenedList = useAppStore((s) => s.lastOpenedList);
 
   if (!snapshot) return null;
@@ -251,6 +253,7 @@ export function TangBaoCacScreen() {
                 setBuying(item.id);
                 await buyItem(item.id, qty);
                 setBuying(null);
+                if (blind) setLastBuy({id: item.id, qty});
               }}
               disabled={owned || !!locked || !canAfford || buying !== null}
               className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-md transition ${
@@ -501,12 +504,31 @@ export function TangBaoCacScreen() {
             <p className={`text-xs ${muted}`}>
               {lastOpenedList.length > 1 ? `Khai mở ${lastOpenedList.length} món, đã cất vào Túi Đồ.` : 'Đã cất vào Túi Đồ — vào Hồ sơ để trang bị.'}
             </p>
-            <button
-              onClick={clearLastOpened}
-              className="w-full rounded-full bg-[#F3EEE3] py-2.5 text-xs font-semibold text-[#14161F] hover:opacity-90"
-            >
-              Nhận Bảo Vật
-            </button>
+            {/* D-61: mở xong thì Mở tiếp (cùng món, cùng số lượng) hoặc Đóng */}
+            {(() => {
+              const it = lastBuy ? shopItems.find((s) => s.id === lastBuy.id) : undefined;
+              const gia = it && lastBuy ? it.price * lastBuy.qty : 0;
+              return (
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={clearLastOpened} className={`min-h-[44px] rounded-full border ${line} text-xs font-semibold ${secondary}`}>
+                    Đóng
+                  </button>
+                  {it && lastBuy && (
+                    <button
+                      disabled={buying !== null || (!adminFree && character.meritPoints < gia)}
+                      onClick={async () => {
+                        setBuying(it.id);
+                        await buyItem(it.id, lastBuy.qty);
+                        setBuying(null);
+                      }}
+                      className="min-h-[44px] rounded-full bg-[#F3EEE3] px-2 text-xs font-bold text-[#14161F] hover:opacity-90 disabled:opacity-50"
+                    >
+                      {buying ? 'Đang mở…' : (<>{isEgg(it.id) ? 'Ấp tiếp' : 'Mở tiếp'} {lastBuy.qty}<span className="block text-[10.5px] font-semibold opacity-80">{formatNumber(adminFree ? 0 : gia)} CH</span></>)}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
