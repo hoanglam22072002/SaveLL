@@ -1,7 +1,6 @@
 import {Backpack, BarChart3, Crown, Layers, LogOut, PawPrint, Trophy, User, UserCog} from 'lucide-react';
 import {useEffect, useState, type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
-import {balance} from '../config/balance';
 import {classInfo, rootNameStyle} from '../config/linhCan';
 import {subRealmLabel} from '../data/tuLuyen';
 import {useAppStore} from '../store/useAppStore';
@@ -10,7 +9,7 @@ import {DanhHieuBadge} from './DanhHieuBadge';
 import {PWAInstallButton} from './PWAInstallButton';
 import {claimableCount} from '../data/thanhTuu';
 import {chuoiTuHanh} from './CpThongKe';
-import {LuaChuoi} from './LuaChuoi';
+import {LuaChuoi, luaMau} from './LuaChuoi';
 import {vnDay} from '../data/tichTieu';
 
 interface TopBarProps {
@@ -49,9 +48,6 @@ export function TopBar({title}: TopBarProps) {
   useEffect(() => setOpen(false), [activeTab]);
 
   const c = snapshot?.character;
-  const realmIdx = c ? Math.max(0, balance.realms.findIndex((r) => r.key === c.realmKey)) : 0;
-  const subIdx = c ? Math.max(0, balance.subRealms.findIndex((r) => r.name === c.subRealmName)) : 0;
-  const stage = realmIdx * balance.subRealms.length + subIdx + 1;
   const tc = c ? rootNameStyle(c.qiClass, c.qiGrade) : null;
   // D-60: chuỗi tu hành (ngày liên tục có luyện ≥ 1 công pháp) — lửa xanh ở góc ảnh đại diện
   const chuoi = chuoiTuHanh(snapshot?.congPhap, vnDay(Date.now()));
@@ -125,16 +121,13 @@ export function TopBar({title}: TopBarProps) {
               aria-label="Mở menu tài khoản"
             >
               <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
-              <span className="absolute -right-1 -bottom-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-black bg-amber-500 px-0.5 text-[10px] font-black text-black">
-                {stage}
-              </span>
             </button>
             <button
               type="button"
               onClick={moThongKe}
               title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
               aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
-              className={`lua-pill absolute -bottom-1.5 -left-2.5 flex h-[18px] items-center gap-[1px] rounded-full border border-black/70 bg-[#0E1017] pr-1.5 pl-0.5 ${chuoi ? 'text-[#9ff0c8]' : 'text-[#F3EEE3]/45'}`}
+              className={`lua-pill absolute -right-2 -bottom-1.5 flex h-[18px] items-center gap-[1px] rounded-full border border-black/70 bg-[#0E1017] pr-1.5 pl-0.5 ${luaMau(chuoi)}`}
             >
               <LuaChuoi n={chuoi} size={15} />
               <span className="tabular-nums text-[10.5px] leading-none font-black">{chuoi}</span>

@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzd. D-60b — Lửa đạo tâm 5 màu theo số ngày, bỏ số bậc ở ảnh đại diện (29/12/2026)
+- Trắng 1–10, lam 11–50, vàng 51–100, đỏ 101–200, xanh lục từ 201; bậc cao thêm ngọn phụ, hào quang, vòng sáng, sao. Bỏ huy hiệu số nền vàng ở ảnh đại diện. Chi tiết PROJECT_RULES.md mục 6an.
+
 ## 0zzc. D-60 — Thống kê Công pháp, lửa chuỗi tu hành, 17 danh hiệu mới (29/12/2026)
 - Tab Thống kê làm lại (bảng chuỗi mọi thói quen, hành trình 66 ngày, lịch đạo tâm, nhịp tuần); lửa xanh động + số ngày chuỗi tu hành ở ảnh đại diện; 17 danh hiệu theo cảnh giới / chuỗi / công pháp. 180/180 test. Còn hỏi Sponsor: danh hiệu cho cả tiểu cảnh giới không. Chi tiết PROJECT_RULES.md mục 6an.
 
