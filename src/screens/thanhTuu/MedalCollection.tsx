@@ -1,8 +1,7 @@
-import {Award} from 'lucide-react';
 import {balance} from '../../config/balance';
 import type {Medal} from '../../types';
 
-/** Bộ sưu tập huân chương (D-27: chuyển từ tab Cảnh giới sang tab Thành tựu). */
+/** Bộ sưu tập huân chương (D-27: chuyển từ tab Cảnh giới sang tab Thành tựu). D-69: ảnh huân chương vẽ theo độ hiếm. */
 export function MedalCollection({medals}: {medals: Medal[]}) {
   const ownedCount = medals.filter((m) => m.owned).length;
   return (
@@ -19,37 +18,20 @@ export function MedalCollection({medals}: {medals: Medal[]}) {
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <div className="mt-3 grid grid-cols-3 gap-2">
           {medals.map((medal) => (
             <div
               key={medal.id}
-              className={`rounded-xl border p-3 ${
-                medal.owned
-                  ? 'border-[#D9A441]/55 bg-[#14161F]'
-                  : 'border-[#F3EEE3]/10 bg-[#14161F]/60'
+              className={`hc-o hc-o-${medal.rarityKey} flex flex-col items-center rounded-xl border px-1.5 pt-2 pb-2.5 text-center ${
+                medal.owned ? 'hc-co' : 'hc-chua border-[#F3EEE3]/10 bg-[#14161F]/60'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <Award
-                  className={`h-4 w-4 shrink-0 ${
-                    medal.owned ? 'text-[#D9A441]' : 'text-[#F3EEE3]/30'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="text-[11px] font-medium text-[#F3EEE3]/65">
-                  {medal.rarityName}
-                </span>
-              </div>
-              <p
-                className={`mt-2 text-xs font-semibold ${
-                  medal.owned ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/60'
-                }`}
-              >
-                {medal.owned ? medal.name : '? (Chưa khai mở)'}
+              <img src={`/assets/ngoai-hinh/huan-chuong/hc-${medal.rarityKey}.webp`} alt="" className="hc-anh h-16 w-16 object-contain" />
+              <p className={`mt-1 text-[11.5px] leading-tight font-semibold ${medal.owned ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/55'}`}>
+                {medal.owned ? medal.name : 'Chưa khai mở'}
               </p>
-              <p className="tabular-nums mt-0.5 text-[11px] text-[#3FA38A]">
-                +{medal.buffPercent}% tụ linh
-              </p>
+              <p className={`hc-nhan-${medal.rarityKey} mt-0.5 text-[11px] font-medium`}>{medal.rarityName}</p>
+              <p className="tabular-nums text-[11px] text-[#3FA38A]">+{medal.buffPercent}% tụ linh</p>
             </div>
           ))}
         </div>

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.67 — 29/12/2026
+> Phiên bản: 0.68 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -473,3 +473,9 @@ Quy tắc khi dùng nhiều AI:
   - Thành tựu: tên thành tựu dài xuống dòng (trước cắt "Nguyên Anh Xuất Khi…").
   - Menu ảnh đại diện (D-68b, Sponsor báo 29/12/2026): số phần thưởng chờ ở nút Thành tựu chuyển lên góc trên phải nút, có viền tách nền (trước nằm trong hàng, máy để chữ to thì tràn sang và bị nút Xếp hạng đè).
   - Chữ nhỏ 10px nâng lên 11px: nhãn "Đã có", khóa mở bán ở Tàng Bảo Các, chữ Hán dưới tên bảng xếp hạng, nhãn "Bạn".
+
+### 6at. Huân chương và biểu tượng thành tựu vẽ lại (D-69, Sponsor yêu cầu 29/12/2026)
+- **Huân chương** (Gemini, một ảnh 5 chiếc để cùng kiểu, tách nền): Phàm đồng tiền đồng dây đỏ; Linh đĩa ngọc bích chạm lá, tua lục; Huyền sao bạc tám cánh, ngọc lam giữa, dải lam tím; Địa huy chương vàng hồng hình phượng tím; Thiên mặt trời vàng có rồng cuộn quanh hồng ngọc, dải đỏ vàng. Ảnh `huan-chuong/hc-<bậc>.webp` (256px). Mọi huân chương cùng bậc dùng chung ảnh, phân biệt bằng tên.
+- Bộ sưu tập huân chương: lưới 3 cột, mỗi ô ảnh huân chương, tên, bậc (màu theo bậc), buff; ô đã có có nền và viền ánh màu theo bậc (Thiên nhịp sáng vàng); chưa có thì hiện bóng xám của huân chương bậc đó và "Chưa khai mở".
+- **Biểu tượng 28 thành tựu** (Gemini, 3 lưới 3×3 + 1 ảnh riêng, cùng khung huy hiệu tròn nền xanh đen viền vàng, mỗi cái một hình đúng nội dung: dấu chân tới sơn môn, thẻ tre đánh dấu, mặt trời mọc, ngọn đèn sen, rương linh thạch, túi tiền lương, cung tên trúng hồng tâm, Kim Đan, Nguyên Anh trên sen, Bảo Các, Kỳ Lân đội vương miện, giáp trụ, đồng hồ cát bốn mùa, thỏi vàng bạc, hồ lô đổ vàng…; Viên Mãn Đạo Quả có viền vàng ánh bảy màu đính ngọc). Ảnh `thanh-tuu/<mã thành tựu>.webp` (160px), thay biểu tượng nét lucide trong danh sách: chưa đạt xám mờ, đạt chờ nhận phát sáng và nhịp nhẹ, đã nhận có dấu tích xanh.
+- Chỉ đổi hình ảnh, không đổi điều kiện, thưởng hay buff (INV-02, INV-10). Câu lệnh vẽ: docs/art/BO_CAU_LENH_VE.md mục 14.

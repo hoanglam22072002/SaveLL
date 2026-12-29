@@ -959,3 +959,22 @@
   .tp-hondon, .tp-long { opacity: 1; }
   .tp-song { display: none; }
 }
+
+/* D-69 — Huân chương và biểu tượng thành tựu vẽ bằng Gemini */
+.tt-icon img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.tt-icon-khoa img { filter: grayscale(1) brightness(0.7); opacity: 0.45; }
+.tt-icon-san img { filter: drop-shadow(0 0 6px rgba(232, 196, 106, 0.75)); animation: ttSan 2.4s ease-in-out infinite; }
+@keyframes ttSan { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.hc-co { background: radial-gradient(circle at 50% 30%, var(--hc-q, rgba(217,164,65,0.18)), #14161F 70%); border-color: var(--hc-v, rgba(217,164,65,0.55)); }
+.hc-o-pham { --hc-q: rgba(205,140,80,0.18); --hc-v: rgba(205,140,80,0.5); }
+.hc-o-linh { --hc-q: rgba(80,200,130,0.2); --hc-v: rgba(90,210,140,0.55); }
+.hc-o-huyen { --hc-q: rgba(110,130,255,0.22); --hc-v: rgba(130,150,255,0.6); }
+.hc-o-dia { --hc-q: rgba(230,110,220,0.22); --hc-v: rgba(230,130,230,0.6); }
+.hc-o-thien { --hc-q: rgba(255,195,70,0.28); --hc-v: rgba(255,205,90,0.75); }
+.hc-co.hc-o-thien .hc-anh { animation: hcThien 2.6s ease-in-out infinite; }
+@keyframes hcThien { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,200,80,0.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,210,100,0.95)); } }
+.hc-co.hc-o-dia .hc-anh { filter: drop-shadow(0 0 5px rgba(240,120,230,0.6)); }
+.hc-co.hc-o-huyen .hc-anh { filter: drop-shadow(0 0 4px rgba(120,140,255,0.55)); }
+.hc-chua .hc-anh { filter: brightness(0) invert(0.35); opacity: 0.35; }
+.hc-nhan-pham { color: #d9a878; } .hc-nhan-linh { color: #8fe8bf; } .hc-nhan-huyen { color: #b3c8ff; } .hc-nhan-dia { color: #f0a8ff; } .hc-nhan-thien { color: #ffd36e; }
+@media (prefers-reduced-motion: reduce) { .tt-icon-san img, .hc-co.hc-o-thien .hc-anh { animation: none; } }

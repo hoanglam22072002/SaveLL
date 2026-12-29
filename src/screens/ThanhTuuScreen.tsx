@@ -247,7 +247,6 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
       <div className="overflow-hidden rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] divide-y divide-[#F3EEE3]/8">
         {shown.map((v) => {
           const text = ACHIEVEMENT_TEXT[v.def.id];
-          const Icon = text.icon;
           const cat = ACHIEVEMENT_CATEGORIES.find((c) => c.id === v.def.cat)!;
           const ready = v.unlocked && !v.claimed;
           const pct = Math.min(100, (v.progress / v.def.need) * 100);
@@ -262,16 +261,21 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
                   className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   aria-expanded={isOpen}
                 >
-                  <span
-                    className={`shrink-0 rounded-lg border p-1.5 ${
-                      v.claimed
-                        ? 'border-[#3FA38A]/40 bg-[#3FA38A]/10 text-[#3FA38A]'
-                        : v.unlocked
-                          ? 'border-[#D9A441]/40 bg-[#D9A441]/10 text-[#E8C46A]'
-                          : 'border-[#F3EEE3]/10 bg-[#14161F] text-[#F3EEE3]/35'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
+                  {/* D-69: biểu tượng thành tựu vẽ bằng Gemini (huy hiệu tròn viền vàng); chưa đạt thì xám mờ, đã nhận có dấu tích */}
+                  <span className={`tt-icon relative h-11 w-11 shrink-0 ${v.claimed ? 'tt-icon-nhan' : v.unlocked ? 'tt-icon-san' : 'tt-icon-khoa'}`}>
+                    <img
+                      src={`/assets/ngoai-hinh/thanh-tuu/${v.def.id}.webp`}
+                      alt=""
+                      className="h-full w-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                    {v.claimed && (
+                      <span className="absolute -right-0.5 -bottom-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#3FA38A] text-[#0b1a15] ring-2 ring-[#1B1E2A]">
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      </span>
+                    )}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={`block text-[13px] leading-snug font-semibold ${v.unlocked ? 'text-[#F3EEE3]' : 'text-[#F3EEE3]/70'}`}>{text.title}</span>
