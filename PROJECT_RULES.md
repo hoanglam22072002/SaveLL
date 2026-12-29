@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.71 — 29/12/2026
+> Phiên bản: 0.72 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -490,3 +490,4 @@ Quy tắc khi dùng nhiều AI:
 - **Biểu tượng vẽ** (Gemini, 2 lưới 3×3, cùng nét vẽ, nền tách trong suốt; component `VeIcon`, ảnh `ngoai-hinh/icon/<tên>.webp`) thay icon nét lucide ở chỗ trang trí: cúp ở đầu Thành tựu và hộp nhận thưởng, cả menu ảnh đại diện (Nhân vật, Túi đồ, Thành tựu, Xếp hạng, Linh Thú, Thiên Đạo Lệnh, Tài khoản, Đăng xuất), thẻ danh mục Tàng Bảo Các (Công pháp, Đan dược, Trang bị, Trứng, Ngoại hình, Khung, Nền, Pháp bảo), thẻ Nguyên Thần xuất khiếu và vòng quay, thẻ Nhập môn Công pháp, thẻ Tích Tiểu. Icon nhỏ chức năng trong nút (đóng, mũi tên, khóa, tích…) giữ dạng nét cho rõ.
 - **Sửa phân rã / bỏ từ 1.000 món trở lên bị lỗi**: danh sách mã món nằm trên địa chỉ yêu cầu, quá dài thì Supabase từ chối. Nay xóa theo từng đợt 150 món (`deleteInventory`), dùng cho Phân rã, Bỏ đồ, Lãng quên công pháp.
 - **Nơi để ảnh**: mọi ảnh app dùng nằm chung ở `public/assets/ngoai-hinh/<loại>/` (logo ở `public/assets/brand/`; icon cài app PWA bắt buộc ở gốc `public/`). Ảnh gốc Gemini chưa xử lý để chung ở `anh-goc/<ngày>/` trên máy Sponsor (không lên git), có README liệt kê; câu lệnh vẽ ở `docs/art/BO_CAU_LENH_VE.md`.
+- Chỉnh D-72 (Sponsor yêu cầu 29/12/2026): vẽ thêm 9 biểu tượng thao tác với đồ (Gemini, cùng kiểu): **bỏ đồ** (vò gốm vỡ), **phân rã** (lò luyện chảy kiếm ra vàng), **khóa / mở khóa** (khóa vàng khảm ngọc), **lãng quên** (trang sách bay theo gió), **cảnh báo** (bùa đỏ), chọn nhiều, **sắp xếp** (bàn tính), **bán nhanh** (đồng vàng tia sét). Thay ở Túi đồ (nút Bỏ nhanh, thanh chọn nhiều, hộp xác nhận bỏ / phân rã, khóa trang bị), Công pháp (Bỏ, Lãng quên, Sắp xếp) và ô Bán nhanh ở Tàng Bảo Các.

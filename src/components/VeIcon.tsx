@@ -20,7 +20,17 @@ export type VeIconName =
   | 'phap-bao'
   | 'khung'
   | 'nen'
-  | 'nguyen-than';
+  | 'nguyen-than'
+  // D-72: thao tác với đồ
+  | 'bo-do'
+  | 'phan-ra'
+  | 'khoa'
+  | 'mo-khoa'
+  | 'lang-quen'
+  | 'canh-bao'
+  | 'chon-nhieu'
+  | 'sap-xep'
+  | 'ban-nhanh';
 
 export function VeIcon({name, className = 'h-5 w-5'}: {name: VeIconName; className?: string}) {
   return <img src={`/assets/ngoai-hinh/icon/${name}.webp`} alt="" aria-hidden="true" draggable={false} className={`inline-block shrink-0 object-contain ${className}`} />;

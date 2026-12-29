@@ -1,5 +1,5 @@
 import {VeIcon} from '../components/VeIcon';
-import {ArrowDown, ArrowRightLeft, ArrowUp, ArrowUpDown, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store, Trash2, Wind} from 'lucide-react';
+import {ArrowDown, ArrowRightLeft, ArrowUp, CalendarPlus, Check, ChevronDown, ChevronUp, Coins, Flame, Pencil, Sparkles, Store} from 'lucide-react';
 import {useRef, useState} from 'react';
 import {balance} from '../config/balance';
 import {CP_CAPS, CP_COLOR, CP_PHAMS, capIndex, capName, cpLabel, cpMoTa, sachOf, thoiQuenSach} from '../config/congPhap';
@@ -219,7 +219,7 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
               onClick={() => (sureBo ? act({kind: 'bo', itemId: b.itemId}) : setSureBo(true))}
               className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl border text-xs font-semibold ${sureBo ? 'border-rose-400 bg-rose-500/20 text-rose-100' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/85'}`}
             >
-              <Trash2 className="h-3.5 w-3.5" /> {sureBo ? 'Bấm lần nữa' : 'Bỏ'}
+              <VeIcon name="bo-do" className="h-[18px] w-[18px]" /> {sureBo ? 'Bấm lần nữa' : 'Bỏ'}
             </button>
           </div>
           {sureBo && <p className="text-[11px] text-rose-200">Bỏ thói quen sẽ xóa nhật ký luyện của nó, cuốn công pháp quay về Tàng Kinh.</p>}
@@ -488,7 +488,7 @@ export function CongPhapScreen() {
                 }}
                 className={`flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-semibold ${xep ? 'bg-[#3FA38A] text-[#0b1a15]' : 'border border-[#F3EEE3]/15 text-[#F3EEE3]/80'}`}
               >
-                {xep ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />}
+                {xep ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <VeIcon name="sap-xep" className="h-[18px] w-[18px]" />}
                 {xep ? 'Xong' : 'Sắp xếp'}
               </button>
             </div>
@@ -542,7 +542,7 @@ export function CongPhapScreen() {
               <p className="text-[11.5px] text-[#F3EEE3]/60">Chạm để lĩnh ngộ · nhấn giữ để chọn nhiều</p>
               {!quen && (
                 <button type="button" onClick={() => setQuen(true)} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-300">
-                  <Wind className="h-3.5 w-3.5" aria-hidden="true" /> Lãng quên
+                  <VeIcon name="lang-quen" className="h-[18px] w-[18px]" /> Lãng quên
                 </button>
               )}
             </div>
@@ -680,7 +680,7 @@ export function CongPhapScreen() {
               onClick={() => setHoiQuen(true)}
               className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-40"
             >
-              <Wind className="h-4 w-4" aria-hidden="true" /> Lãng quên ({chon.size})
+              <VeIcon name="lang-quen" className="h-5 w-5" /> Lãng quên ({chon.size})
             </button>
           </div>
         </div>
@@ -688,7 +688,7 @@ export function CongPhapScreen() {
       {hoiQuen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6" onClick={() => !busy && setHoiQuen(false)}>
           <div role="alertdialog" aria-modal="true" aria-label="Xác nhận lãng quên công pháp" className="w-full max-w-xs space-y-3 rounded-2xl border border-rose-500/30 bg-[#1B1E2A] p-4 text-center" onClick={(e) => e.stopPropagation()}>
-            <Wind className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
+            <VeIcon name="lang-quen" className="mx-auto block h-12 w-12" />
             <p className="text-sm font-bold text-[#F3EEE3]">Lãng quên {chon.size} cuốn công pháp?</p>
             <p className="text-xs leading-relaxed text-[#F3EEE3]/70">Công pháp đã lãng quên sẽ tan biến khỏi Tàng Kinh, không lấy lại được và không hoàn Điểm cống hiến.</p>
             <div className="grid grid-cols-2 gap-2">

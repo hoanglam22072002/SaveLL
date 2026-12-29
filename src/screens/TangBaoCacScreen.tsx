@@ -261,7 +261,8 @@ export function TangBaoCacScreen() {
           {/* D-71: bán nhanh — chọn phẩm cấp, mở ra trang bị phẩm đó thì tự phân rã ra CH luôn */}
           {isGearBox(item.id) && (
             <div className={`rounded-xl border ${line} ${surfaceAlt} p-2.5 text-left`}>
-              <p className={`text-[12px] font-semibold ${primary}`}>
+              <p className={`flex items-center gap-1.5 text-[12px] font-semibold ${primary}`}>
+                <VeIcon name="ban-nhanh" className="h-5 w-5" />
                 Bán nhanh khi mở
                 <span className={`font-normal ${muted}`}> · trang bị phẩm đã chọn tự phân rã ra CH</span>
               </p>

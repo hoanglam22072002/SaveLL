@@ -1,4 +1,4 @@
-import {ArrowDown, ArrowUp, Check, Lock, Trash2, Unlock, X} from 'lucide-react';
+import {ArrowDown, ArrowUp, Check, X} from 'lucide-react';
 import {useRef, useState, type CSSProperties} from 'react';
 import {balance} from '../../config/balance';
 import {GEAR_SLOTS, ITEM_META, inventoryImage, inventoryName} from '../../config/baoCac';
@@ -7,6 +7,7 @@ import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
 import {useAppStore} from '../../store/useAppStore';
 import {PhapBaoTile, statLine} from '../../components/PhapBao';
+import {VeIcon} from '../../components/VeIcon';
 import {PB_TIERS, pbTierInfo, phapBaoDef} from '../../config/phapBao';
 import {ownedPhapBao} from '../../data/phapBao';
 
@@ -279,7 +280,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
       onClick={() => setBo({ids, label})}
       className="flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 text-xs font-bold text-rose-300 disabled:opacity-40"
     >
-      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> {text}
+      <VeIcon name="bo-do" className="h-[18px] w-[18px]" /> {text}
     </button>
   );
 
@@ -351,7 +352,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
         <p className="text-[11.5px] text-[#F3EEE3]/60">Chạm: xem · chạm đúp: dùng · giữ: chọn nhiều</p>
         {!batch && !empty && (
           <button type="button" onClick={() => (setBatch(true), setSelected(null))} className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-300">
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Bỏ nhanh
+            <VeIcon name="bo-do" className="h-[18px] w-[18px]" /> Bỏ nhanh
           </button>
         )}
       </div>
@@ -466,7 +467,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                         g.meta?.locked ? 'border-amber-300 bg-amber-500/90 text-black' : 'border-white/10 bg-black/50 text-white/45'
                       }`}
                     >
-                      {g.meta?.locked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+                      {g.meta?.locked ? <VeIcon name="khoa" className="h-4 w-4" /> : <VeIcon name="mo-khoa" className="h-4 w-4" />}
                     </button>
                   </div>
                 );
@@ -598,7 +599,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                     className={`rounded-xl border p-2 ${sel.meta?.locked ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-[#F3EEE3]/10 text-[#F3EEE3]/70'}`}
                     title={sel.meta?.locked ? 'Mở khóa' : 'Khóa'}
                   >
-                    {sel.meta?.locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                    {sel.meta?.locked ? <VeIcon name="khoa" className="h-5 w-5" /> : <VeIcon name="mo-khoa" className="h-5 w-5" />}
                   </button>
                   <button
                     disabled={Boolean(sel.meta?.locked)}
@@ -695,7 +696,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
               }
               className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 text-sm font-bold text-white disabled:opacity-40"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <VeIcon name={pickedGear.length && !pickedOther.length ? 'phan-ra' : 'bo-do'} className="h-5 w-5" />
               {pickedGear.length && pickedOther.length ? `Bỏ / phân rã (${picked.size})` : pickedGear.length ? `Phân rã (${picked.size})` : `Bỏ đi (${picked.size})`}
             </button>
           </div>
@@ -705,7 +706,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
       {bo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6" onClick={() => !boBusy && setBo(null)}>
           <div role="alertdialog" aria-modal="true" aria-label="Xác nhận bỏ đồ" className="w-full max-w-xs space-y-3 rounded-2xl border border-rose-500/30 bg-[#1B1E2A] p-4 text-center" onClick={(e) => e.stopPropagation()}>
-            <Trash2 className="mx-auto h-8 w-8 text-rose-300" aria-hidden="true" />
+            <VeIcon name={bo.gearIds?.length && !bo.ids.length ? 'phan-ra' : 'bo-do'} className="mx-auto block h-12 w-12" />
             <p className="text-sm font-bold text-[#F3EEE3]">{bo.gearIds?.length ? (bo.ids.length ? 'Bỏ / phân rã' : 'Phân rã') : 'Bỏ đi'} {bo.label}?</p>
             {bo.gearIds?.length ? (
               <p className="text-xs leading-relaxed text-[#F3EEE3]/70">
