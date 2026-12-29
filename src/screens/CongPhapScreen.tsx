@@ -20,6 +20,7 @@ import {vnDay} from '../data/tichTieu';
 import {formatNumber} from '../lib/format';
 import {useAppStore} from '../store/useAppStore';
 import {TichTieuCard} from '../components/TichTieuCard';
+import {CpThongKe} from '../components/CpThongKe';
 import {CpBookTile, CpBookTitle, CpHeatmap, CpName, CpRevealModal, HeChip, LinhNgoSheet, NgoDaoModal} from '../components/CongPhap';
 
 /**
@@ -287,7 +288,8 @@ export function CongPhapScreen() {
   const [pickTT, setPickTT] = useState(false);
   const [sheet, setSheet] = useState<{b: CongPhap; tt: boolean} | null>(null);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<'hom-nay' | 'tang-kinh' | 'thong-ke'>('hom-nay');
+  const tab = useAppStore((s) => s.cpTab);
+  const setTab = useAppStore((s) => s.setCpTab);
   const [loc, setLoc] = useState<string>('all');
   // D-51: lãng quên (bỏ nhanh) cuốn chưa luyện — nhấn giữ hoặc nút "Lãng quên", chọn theo cấp, một hộp xác nhận.
   const [quen, setQuen] = useState(false);
@@ -530,42 +532,28 @@ export function CongPhapScreen() {
         </section>
       )}
 
+      {/* D-60: Thống kê làm lại — chuỗi tu hành, bảng chuỗi mọi thói quen, hành trình 66 ngày, lịch đạo tâm, nhịp tuần */}
       {tab === 'thong-ke' && (
-        <>
-          {active.length > 0 ? (
-            <section aria-label="Thống kê tổng" className="space-y-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-4">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-[#14161F] p-2.5">
-                  <div className="tabular-nums text-lg font-bold text-[#bff0e2]">{wk.total ? pct(wk.done / wk.total) : '—'}</div>
-                  <div className="text-[11px] text-[#F3EEE3]/60">7 ngày qua</div>
-                </div>
-                <div className="rounded-xl bg-[#14161F] p-2.5">
-                  <div className="tabular-nums text-lg font-bold text-[#E8C46A]">{active.reduce((s, b) => s + habitStats(b.thoiQuen!, today).doneDays, 0)}</div>
-                  <div className="text-[11px] text-[#F3EEE3]/60">Ngày luyện</div>
-                </div>
-                <div className="rounded-xl bg-[#14161F] p-2.5">
-                  <div className="tabular-nums text-lg font-bold text-[#F3EEE3]">{Math.max(0, ...active.map((b) => habitStats(b.thoiQuen!, today).best))}</div>
-                  <div className="text-[11px] text-[#F3EEE3]/60">Chuỗi dài nhất</div>
-                </div>
-              </div>
-              {ranked.length > 1 && ranked[0].r > ranked[ranked.length - 1].r && (
-                <p className="text-[11.5px] text-[#F3EEE3]/75">
-                  Vững nhất: <b className="text-[#bff0e2]">{ranked[0].b.thoiQuen!.ten}</b> ({pct(ranked[0].r)} trong 30 ngày). Cần chú ý: <b className="text-rose-200">{ranked[ranked.length - 1].b.thoiQuen!.ten}</b> ({pct(ranked[ranked.length - 1].r)}).
-                </p>
-              )}
+        <CpThongKe
+          books={books}
+          today={today}
+          onLuyen={() => {
+            setTab('hom-nay');
+            window.scrollTo({top: 0});
+          }}
+          tools={
+            <>
               <SavingsChart />
               <button type="button" onClick={downloadIcs} className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#F3EEE3]/15 text-xs font-semibold text-[#F3EEE3]/85">
                 <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Tải lịch nhắc vào điện thoại (.ics)
               </button>
-            </section>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#F3EEE3]/15 p-5 text-center text-sm text-[#F3EEE3]/75">Luyện ít nhất một công pháp để xem thống kê.</div>
-          )}
-          {active.length > 0 && <TuSoiTuan today={today} />}
-          <p className="px-1 text-[11px] leading-relaxed text-[#F3EEE3]/55">
-            Mỗi thói quen là một cuốn công pháp. Luyện bản 2 phút vẫn tính; lỡ 1 ngày không sao, đừng lỡ 2 ngày liền. Trung bình khoảng 66 ngày một thói quen mới thành nếp.
-          </p>
-        </>
+              <TuSoiTuan today={today} />
+              <p className="text-[11px] leading-relaxed text-[#F3EEE3]/55">
+                Mỗi thói quen là một cuốn công pháp. Luyện bản 2 phút vẫn tính; lỡ 1 ngày không sao, đừng lỡ 2 ngày liền. Trung bình khoảng 66 ngày một thói quen mới thành nếp.
+              </p>
+            </>
+          }
+        />
       )}
 
       {quen && tab === 'tang-kinh' && (

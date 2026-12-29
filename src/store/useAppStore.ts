@@ -45,6 +45,9 @@ interface AppStoreState {
   /** Tab đang mở trong màn Hồ sơ (menu ảnh đại diện mở thẳng tới tab). */
   hoSoTab: string;
   setHoSoTab: (tab: string) => void;
+  /** D-60: mục đang mở ở Công pháp (Hôm nay / Tàng Kinh / Thống kê) — lửa chuỗi ở ảnh đại diện mở thẳng Thống kê. */
+  cpTab: 'hom-nay' | 'tang-kinh' | 'thong-ke';
+  setCpTab: (tab: 'hom-nay' | 'tang-kinh' | 'thong-ke') => void;
   openHoSoTab: (tab: string) => void;
   demoScreen: DemoOverlayScreen;
   demoDrawerOpen: boolean;
@@ -155,6 +158,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   activeTab: 'dong-phu',
   hoSoTab: 'info',
   setHoSoTab: (tab) => set({hoSoTab: tab}),
+  cpTab: 'hom-nay',
+  setCpTab: (tab) => set({cpTab: tab}),
   openHoSoTab: (tab) => set({hoSoTab: tab, activeTab: 'ho-so'}),
   demoScreen: null,
   demoDrawerOpen: false,

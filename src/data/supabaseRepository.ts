@@ -1,7 +1,8 @@
 import {nguyenThanDef} from '../config/nguyenThan';
 import {CP_NHAP_MON_ID, CP_TU_SOI_ID, planCp, type CpAction} from './congPhap';
+import {DANH_HIEU_PREFIX, earnedExtraTitleIds, isExtraTitle} from './danhHieu';
 import {missingAchievementPhapBao, newRow as newPhapBaoRow, nguyenThanIdFromPhapTuong, PHAP_BAO_PREFIX, planOpenBox} from './phapBao';
-import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, type TichTieuCfg} from './tichTieu';
+import {planAutoFreeze, planBuyFreeze, planDisable, planEnable, planTichTieu, TICH_TIEU_CFG_ID, TICH_TIEU_REASON, vnDay, type TichTieuCfg} from './tichTieu';
 import {grantMeta, missingAchievementNguyenThan, NGUYEN_THAN_PREFIX, planBuyNguyenThan, planSpin} from './nguyenThan';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {DailyMissionKey} from '../types';
@@ -474,13 +475,23 @@ export class SupabaseRepository implements Repository {
     const now = Date.now();
     const rows = await this.requireCharacter(now);
     const markers = rows.inventory.filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX));
-    if (id && !markers.some((m) => m.item_id === `${ACHIEVEMENT_ITEM_PREFIX}${id}`)) throw new Error('Đạo hữu chưa khai phá danh hiệu này.');
-    const on = markers.filter((m) => m.equipped).map((m) => m.item_id);
+    const extra = id !== null && isExtraTitle(id);
+    // D-60: danh hiệu cảnh giới / chuỗi / công pháp — đạt hay chưa tính lại từ dữ liệu hiện có
+    if (extra && !earnedExtraTitleIds(await this.getSnapshot(), vnDay(now)).includes(id as string)) throw new Error('Đạo hữu chưa khai phá danh hiệu này.');
+    if (id && !extra && !markers.some((m) => m.item_id === `${ACHIEVEMENT_ITEM_PREFIX}${id}`)) throw new Error('Đạo hữu chưa khai phá danh hiệu này.');
+    const extraRows = rows.inventory.filter((i) => i.item_id.startsWith(DANH_HIEU_PREFIX));
+    const on = [...markers, ...extraRows].filter((m) => m.equipped).map((m) => m.item_id);
     if (on.length) {
       const a = await this.db.from('inventory').update({equipped: false}).in('item_id', on);
       if (a.error) fail('Bỏ danh hiệu', a.error);
     }
-    if (id) {
+    if (id && extra) {
+      const rid = `${DANH_HIEU_PREFIX}${id}`;
+      const r = extraRows.some((m) => m.item_id === rid)
+        ? await this.db.from('inventory').update({equipped: true}).eq('item_id', rid)
+        : await this.db.from('inventory').insert({item_id: rid, item_type: 'souvenir', equipped: true, meta: {danhHieu: id}});
+      if (r.error) fail('Chọn danh hiệu', r.error);
+    } else if (id) {
       const b = await this.db.from('inventory').update({equipped: true}).eq('item_id', `${ACHIEVEMENT_ITEM_PREFIX}${id}`);
       if (b.error) fail('Chọn danh hiệu', b.error);
     }

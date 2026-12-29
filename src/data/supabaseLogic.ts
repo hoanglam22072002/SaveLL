@@ -8,6 +8,7 @@ import {PHAP_BAO_PREFIX, phapBaoFromRow} from './phapBao';
 import {CP_NHAP_MON_ID, CP_PREFIX, CP_TU_SOI_ID, cpFromRow, tuSoiFromRows} from './congPhap';
 import {stateFromRows, TICH_TIEU_CFG_ID, TICH_TIEU_NOTE, TICH_TIEU_REASON, tichTieuBuff} from './tichTieu';
 import {ACHIEVEMENT_ITEM_PREFIX, ACHIEVEMENT_REF_PREFIX, achievementMedals, historyFromRows} from './thanhTuu';
+import {DANH_HIEU_PREFIX} from './danhHieu';
 import {
   cryptoRandom,
   makeRootKey,
@@ -334,7 +335,7 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
   const shop = shopItems();
   const avatarRow = rows.inventory.find((i) => i.item_id === AVATAR_ITEM_ID);
   const isHidden = (id: string) =>
-    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX) || id.startsWith(PHAP_BAO_PREFIX) || id.startsWith(CP_PREFIX) || id === CP_TU_SOI_ID || id === CP_NHAP_MON_ID || id === TICH_TIEU_CFG_ID;
+    id === AVATAR_ITEM_ID || id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || id.startsWith(DANH_HIEU_PREFIX) || id.startsWith(VIEN_MAN_PREFIX) || id.startsWith(NGUYEN_THAN_PREFIX) || id.startsWith(PHAP_BAO_PREFIX) || id.startsWith(CP_PREFIX) || id === CP_TU_SOI_ID || id === CP_NHAP_MON_ID || id === TICH_TIEU_CFG_ID;
   const claimedAchievements = rows.inventory
     .filter((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX))
     .map((i) => ({id: i.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length), claimedAt: i.obtained_at}));
@@ -493,8 +494,12 @@ export function buildSnapshot(rows: DbRows, now: number): AppSnapshot {
         const v = ((i.meta ?? {}) as {vienMan?: {hit?: boolean; chosen?: boolean | null; done?: boolean}}).vienMan ?? {};
         return {realmKey: i.item_id.slice(VIEN_MAN_PREFIX.length), hit: Boolean(v.hit), chosen: typeof v.chosen === 'boolean' ? v.chosen : null, done: Boolean(v.done)};
       }),
-    equippedTitleId:
-      rows.inventory.find((i) => i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX) && i.equipped)?.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length) ?? null,
+    // D-60: danh hiệu đang dùng có thể là danh hiệu thành tựu (`thanh-tuu-<id>`) hoặc danh hiệu cảnh giới/chuỗi/công pháp (`danh-hieu-<id>`)
+    equippedTitleId: (() => {
+      const r = rows.inventory.find((i) => (i.item_id.startsWith(ACHIEVEMENT_ITEM_PREFIX) || i.item_id.startsWith(DANH_HIEU_PREFIX)) && i.equipped);
+      if (!r) return null;
+      return r.item_id.startsWith(DANH_HIEU_PREFIX) ? r.item_id.slice(DANH_HIEU_PREFIX.length) : r.item_id.slice(ACHIEVEMENT_ITEM_PREFIX.length);
+    })(),
     achievementHistory: historyFromRows(rows),
   };
 }

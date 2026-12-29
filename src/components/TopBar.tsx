@@ -9,6 +9,9 @@ import {AvatarFrame} from './AvatarFrame';
 import {DanhHieuBadge} from './DanhHieuBadge';
 import {PWAInstallButton} from './PWAInstallButton';
 import {claimableCount} from '../data/thanhTuu';
+import {chuoiTuHanh} from './CpThongKe';
+import {LuaChuoi} from './LuaChuoi';
+import {vnDay} from '../data/tichTieu';
 
 interface TopBarProps {
   title: string;
@@ -24,6 +27,8 @@ export function TopBar({title}: TopBarProps) {
   const claimable = useAppStore((s) => claimableCount(s.snapshot));
   const setDemoDrawerOpen = useAppStore((s) => s.setDemoDrawerOpen);
   const openHoSoTab = useAppStore((s) => s.openHoSoTab);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const setCpTab = useAppStore((s) => s.setCpTab);
   const signOutAccount = useAppStore((s) => s.signOutAccount);
   const snapshot = useAppStore((s) => s.snapshot);
   const session = useAppStore((s) => s.session);
@@ -48,6 +53,13 @@ export function TopBar({title}: TopBarProps) {
   const subIdx = c ? Math.max(0, balance.subRealms.findIndex((r) => r.name === c.subRealmName)) : 0;
   const stage = realmIdx * balance.subRealms.length + subIdx + 1;
   const tc = c ? rootNameStyle(c.qiClass, c.qiGrade) : null;
+  // D-60: chuỗi tu hành (ngày liên tục có luyện ≥ 1 công pháp) — lửa xanh ở góc ảnh đại diện
+  const chuoi = chuoiTuHanh(snapshot?.congPhap, vnDay(Date.now()));
+  const moThongKe = () => {
+    setCpTab('thong-ke');
+    setActiveTab('cong-phap');
+    setOpen(false);
+  };
 
   const go = (fn: () => void) => () => {
     fn();
@@ -104,6 +116,7 @@ export function TopBar({title}: TopBarProps) {
                 </span>
               )}
             </button>
+            <span className="relative block shrink-0">
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -116,6 +129,17 @@ export function TopBar({title}: TopBarProps) {
                 {stage}
               </span>
             </button>
+            <button
+              type="button"
+              onClick={moThongKe}
+              title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
+              aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
+              className={`lua-pill absolute -bottom-1.5 -left-2.5 flex h-[18px] items-center gap-[1px] rounded-full border border-black/70 bg-[#0E1017] pr-1.5 pl-0.5 ${chuoi ? 'text-[#9ff0c8]' : 'text-[#F3EEE3]/45'}`}
+            >
+              <LuaChuoi n={chuoi} size={15} />
+              <span className="tabular-nums text-[10.5px] leading-none font-black">{chuoi}</span>
+            </button>
+            </span>
 
             {open && (
               <>
@@ -144,6 +168,12 @@ export function TopBar({title}: TopBarProps) {
                     </div>
                   </div>
 
+                  {/* D-60: chuỗi tu hành, bấm để mở Công pháp → Thống kê */}
+                  <button type="button" onClick={moThongKe} className="flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-[#3FA38A]/30 bg-[#3FA38A]/10 px-3 text-left">
+                    <LuaChuoi n={chuoi} size={22} />
+                    <span className="text-xs font-bold whitespace-nowrap text-[#bff0e2]">{chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành'}</span>
+                    <span className="ml-auto text-[11px] font-medium whitespace-nowrap text-[#F3EEE3]/60">Xem ›</span>
+                  </button>
                   {/* D-35: 4 lối vào Hồ sơ (khớp 4 tab con) + tài khoản */}
                   <div className="grid grid-cols-2 gap-1.5">
                     <button onClick={go(() => openHoSoTab('info'))} className={item}>

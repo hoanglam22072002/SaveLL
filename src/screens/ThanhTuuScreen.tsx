@@ -1,6 +1,8 @@
 import {achievementRewardNames} from '../data/thanhTuu';
 import {DanhHieuBadge} from '../components/DanhHieuBadge';
-import {TITLE_RARITIES, titleRarity} from '../config/danhHieu';
+import {TITLE_GROUP_NAME, TITLE_RARITIES, titleRarity, type TitleGroup} from '../config/danhHieu';
+import {extraTitleViews} from '../data/danhHieu';
+import {vnDay} from '../data/tichTieu';
 import {MedalCollection} from './thanhTuu/MedalCollection';
 import {Award, Check, ChevronDown, Gift, Lock, Medal as MedalIcon, Sparkles, Trophy} from 'lucide-react';
 import {useMemo, useState} from 'react';
@@ -52,6 +54,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
   const claimable = views.filter((v) => v.unlocked && !v.claimed);
   const claimed = views.filter((v) => v.claimed);
   const equippedTitle = snapshot.equippedTitleId ?? null;
+  const extraViews = extraTitleViews(snapshot, vnDay(Date.now()));
   const shown = views
     .filter((v) => (filter === 'all' ? true : filter === 'claimable' ? v.unlocked && !v.claimed : v.def.cat === filter))
     .sort((a, b) => order(a) - order(b));
@@ -128,6 +131,46 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
               </button>
             )}
           </div>
+          {/* D-60: danh hiệu theo cảnh giới, chuỗi tu hành, Công pháp — tự khai phá khi đạt */}
+          {(['canh-gioi', 'chuoi', 'cong-phap'] as TitleGroup[]).map((g) => {
+            const list = extraViews.filter((v) => v.def.group === g);
+            return (
+              <div key={g} className="space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[11px] font-bold tracking-widest text-[#F3EEE3]/60 uppercase">{TITLE_GROUP_NAME[g]}</span>
+                  <span className="font-mono text-[11.5px] text-[#F3EEE3]/60">
+                    {list.filter((v) => v.earned).length}/{list.length}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {list.map((v) =>
+                    v.earned ? (
+                      <button
+                        key={v.def.id}
+                        onClick={() => void setTitle(v.def.id)}
+                        title={v.def.hint}
+                        className={`relative rounded-full transition active:scale-95 ${equippedTitle === v.def.id ? 'ring-2 ring-[#3FA38A] ring-offset-2 ring-offset-[#14161F]' : ''}`}
+                        aria-pressed={equippedTitle === v.def.id}
+                      >
+                        <DanhHieuBadge id={v.def.id} />
+                        {equippedTitle === v.def.id && (
+                          <span className="absolute -top-1.5 -right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-[#3FA38A] text-[#14161F]">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <span key={v.def.id} title={`${v.def.hint}${v.progress ? ` (${v.progress})` : ''}`} className="flex flex-col items-start gap-0.5">
+                        <DanhHieuBadge id={v.def.id} locked />
+                        <span className="pl-1 text-[10.5px] text-[#F3EEE3]/50">{v.def.hint}</span>
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <div className="text-[11px] font-bold tracking-widest text-[#F3EEE3]/60 uppercase">Theo thành tựu</div>
           {[...TITLE_RARITIES].reverse().map((r) => {
             const list = views
               .filter((v) => titleRarity(v.def.id) === r.key)
@@ -171,7 +214,7 @@ export function ThanhTuuScreen({embedded = false}: {embedded?: boolean} = {}) {
             );
           })}
           <p className="text-[11.5px] text-[#F3EEE3]/60">
-            Danh hiệu chỉ để thể hiện, không tăng tu vi. Nhận thưởng thành tựu để khai phá thêm danh hiệu.
+            Danh hiệu chỉ để thể hiện, không tăng tu vi. Nhận thưởng thành tựu, lên cảnh giới, giữ chuỗi tu hành và luyện Công pháp để khai phá thêm danh hiệu.
           </p>
         </div>
       )}

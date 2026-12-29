@@ -268,6 +268,108 @@ export function weekCompletion(list: CongPhap[], today: string): {done: number; 
   return {done, total};
 }
 
+// ---------- D-60: Chuỗi tu hành (gộp mọi Công pháp đang luyện) ----------
+export interface TuHanhStats {
+  /** Số ngày liên tục có luyện ít nhất 1 cuốn (hôm nay chưa luyện thì tính tới hôm qua, chưa đứt). */
+  streak: number;
+  /** Chuỗi tu hành dài nhất từng có. */
+  best: number;
+  /** Số ngày liên tục luyện đủ mọi cuốn có lịch (ngày không có lịch thì bỏ qua, không đứt). */
+  vienMan: number;
+  vienManBest: number;
+  doneToday: boolean;
+  /** 7 ngày gần nhất (cũ → mới): số cuốn đã luyện / số cuốn có lịch. */
+  last7: {day: string; done: number; due: number}[];
+  /** Tổng số ngày có luyện, tổng lượt luyện, tổng lần cứu chuỗi (luật không lỡ hai lần). */
+  totalDays: number;
+  totalLuot: number;
+  saved: number;
+  /** Tỉ lệ làm được theo thứ trong tuần (0 = Chủ nhật) trong 12 tuần gần nhất; null = không có lịch. */
+  weekdayRate: (number | null)[];
+  /** Lịch đạo tâm 84 ngày (cũ → mới): tỉ lệ cuốn đã luyện / cuốn có lịch; null = không có lịch và không luyện. */
+  heat: {day: string; ratio: number | null}[];
+}
+
+function dayInfo(habits: ThoiQuen[], d: string): {done: number; due: number} {
+  let done = 0;
+  let due = 0;
+  for (const h of habits) {
+    if (diffDays(h.batDau, d) < 0) continue;
+    const lg = h.log[d];
+    if (lg) done += 1;
+    if (scheduled(h, d) || lg) due += 1;
+  }
+  return {done, due};
+}
+
+export function tuHanhStats(list: CongPhap[], today: string): TuHanhStats {
+  const habits = list.map((b) => b.thoiQuen).filter((h): h is ThoiQuen => Boolean(h));
+  const days = new Set<string>();
+  let totalLuot = 0;
+  let saved = 0;
+  for (const h of habits) {
+    for (const d of Object.keys(h.log)) days.add(d);
+    totalLuot += Object.keys(h.log).length;
+    saved += habitStats(h, today).saved;
+  }
+  const start = habits.length ? habits.map((h) => h.batDau).sort()[0] : today;
+  const span = Math.max(0, diffDays(start, today));
+  // Chuỗi tu hành: ngày có ≥ 1 lượt luyện
+  let run = 0;
+  let best = 0;
+  let vmRun = 0;
+  let vmBest = 0;
+  for (let i = 0; i <= span; i += 1) {
+    const d = addDays(start, i);
+    if (days.has(d)) {
+      run += 1;
+      best = Math.max(best, run);
+    } else if (d !== today) run = 0;
+    const {done, due} = dayInfo(habits, d);
+    if (due > 0) {
+      if (done >= due) {
+        vmRun += 1;
+        vmBest = Math.max(vmBest, vmRun);
+      } else if (d !== today) vmRun = 0;
+    }
+  }
+  const last7 = Array.from({length: 7}, (_, k) => {
+    const d = addDays(today, k - 6);
+    return {day: d, ...dayInfo(habits, d)};
+  });
+  const wd: {done: number; due: number}[] = Array.from({length: 7}, () => ({done: 0, due: 0}));
+  const heat: TuHanhStats['heat'] = [];
+  for (let i = 83; i >= 0; i -= 1) {
+    const d = addDays(today, -i);
+    const {done, due} = dayInfo(habits, d);
+    heat.push({day: d, ratio: due ? done / due : null});
+    if (d !== today || done > 0) {
+      wd[weekday(d)].done += done;
+      wd[weekday(d)].due += due;
+    }
+  }
+  return {
+    streak: run,
+    best,
+    vienMan: vmRun,
+    vienManBest: vmBest,
+    doneToday: days.has(today),
+    last7,
+    totalDays: days.size,
+    totalLuot,
+    saved,
+    weekdayRate: wd.map((w) => (w.due ? w.done / w.due : null)),
+    heat,
+  };
+}
+
+/** D-60: chặng kế tiếp trên hành trình 66 ngày (mốc 7 / 21 / 44 / 66) và thưởng CH của mốc đó. */
+export function nextMilestone(h: ThoiQuen): {at: number; left: number; merit: number} | null {
+  const n = doneDays(h);
+  const m = C.milestones.find((x) => n < x.days);
+  return m ? {at: m.days, left: m.days - n, merit: m.merit} : null;
+}
+
 // ---------- Thưởng ----------
 export function rewardOf(b: Pick<CongPhap, 'cap' | 'pham'>, level: 1 | 2, hop = false): {m: number; t: number} {
   const k = cpMultiplier(b.cap, b.pham) * (hop ? 1 + C.elementBonus : 1);
