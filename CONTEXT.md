@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzs. D-76 — 5 loại vũ khí + thẻ chi tiết trang bị (29/12/2026)
+- WEAPON_TYPES, WEAPON_ART_READY (đang có: hoang ×4, huyen ha/trung); components/GearDetail.tsx. Còn: ảnh vũ khí Huyền Thượng/Cực + Địa (vẽ khi Gemini u/3 hồi 22:59), Thiên/Thần vẽ chung đợt làm lại Chủ nhật 03/01 (lịch đã hẹn). Chi tiết PROJECT_RULES 6az.
+
 ## 0zzr. D-75 — Viền theo bậc trang bị + tên bộ + vẽ lại ảnh (29/12/2026)
 - Đợt 1 (55ae9cf): viền/hiệu ứng .gf-*. Đợt 2: tên SIU 20 cấp + danh từ ô SIU, 200 ảnh trang bị + 11 ảnh đan vẽ lại (Gemini tài khoản u/3), nền ô đan .dan-nen, GEAR_SET_NAMES_ON=true. Chi tiết PROJECT_RULES.md mục 6ay.
 

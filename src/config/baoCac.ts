@@ -3,7 +3,7 @@ import {balance} from './balance';
 import {classInfo, gradeInfo, type QiClass, type QiGrade} from './linhCan';
 import {SPIRIT_BEAST_IDS, spiritBeast, type SpiritBeastId, type OutfitId} from './ngoaiHinh';
 import {gearStats, rollRatio} from './chiSo';
-import type {GearSlot, InventoryItem, RealmKey, ShopItemType} from '../types';
+import type {GearSlot, InventoryItem, RealmKey, ShopItemType, WeaponType} from '../types';
 
 /**
  * D-23 — Tàng Bảo Các dựng theo Trân Bảo Các của SIU Chinese: danh mục, ảnh, tên Hán, mô tả.
@@ -37,8 +37,27 @@ export const GEAR_SLOTS: {key: GearSlot; name: string; chinese: string}[] = [
   {key: 'nhan', name: 'Nhẫn', chinese: '戒指'},
 ];
 
-export function gearImage(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
-  return `${BASE}/trang-bi/${qiClass}/${qiGrade}/${slot.replace('_', '-')}.webp`;
+/** D-76: 5 loại vũ khí — chỉ đổi tên + ảnh của ô Vũ Khí, không đổi chỉ số. */
+export const WEAPON_TYPES: {key: WeaponType; name: string; chinese: string}[] = [
+  {key: 'kiem', name: 'Kiếm', chinese: '剑'},
+  {key: 'dao', name: 'Đao', chinese: '刀'},
+  {key: 'thuong', name: 'Thương', chinese: '枪'},
+  {key: 'cung', name: 'Cung', chinese: '弓'},
+  {key: 'truong', name: 'Trượng', chinese: '杖'},
+];
+
+/** D-76: bộ đã có ảnh Đao/Thương/Cung/Trượng (thêm dần khi vẽ xong). Bộ chưa có thì ô Vũ Khí chỉ ra Kiếm. */
+export const WEAPON_ART_READY: Partial<Record<QiClass, QiGrade[]>> = {
+  hoang: ['ha', 'trung', 'thuong', 'cuc'],
+  huyen: ['ha', 'trung'],
+};
+export function weaponArtReady(qiClass: QiClass, qiGrade: QiGrade): boolean {
+  return WEAPON_ART_READY[qiClass]?.includes(qiGrade) ?? false;
+}
+
+export function gearImage(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade, weaponType?: WeaponType): string {
+  const w = slot === 'vu_khi' && weaponType && weaponType !== 'kiem' && weaponArtReady(qiClass, qiGrade) ? `-${weaponType}` : '';
+  return `${BASE}/trang-bi/${qiClass}/${qiGrade}/${slot.replace('_', '-')}${w}.webp`;
 }
 
 /**
@@ -75,16 +94,66 @@ export function gearSetName(qiClass: QiClass, qiGrade: QiGrade): string {
   return GEAR_SETS[qiClass]?.[qiGrade]?.name ?? `${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;
 }
 
-export function gearName(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
+function slotNoun(slot: GearSlot, weaponType?: WeaponType): {name: string; chinese: string} | undefined {
+  if (slot === 'vu_khi' && weaponType) return WEAPON_TYPES.find((w) => w.key === weaponType) ?? GEAR_SLOT_NOUN[slot];
+  return GEAR_SLOT_NOUN[slot];
+}
+
+export function gearName(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade, weaponType?: WeaponType): string {
   const set = GEAR_SETS[qiClass]?.[qiGrade];
-  const noun = GEAR_SLOT_NOUN[slot];
+  const noun = slotNoun(slot, weaponType);
   if (GEAR_SET_NAMES_ON && set && noun) return `${set.name} ${noun.name}`;
   const s = GEAR_SLOTS.find((g) => g.key === slot)?.name ?? slot;
   return `${s} ${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;
 }
 
-export function gearChinese(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): string {
-  return `${GEAR_SETS[qiClass]?.[qiGrade]?.chinese ?? ''}${GEAR_SLOT_NOUN[slot]?.chinese ?? ''}`;
+export function gearChinese(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade, weaponType?: WeaponType): string {
+  return `${GEAR_SETS[qiClass]?.[qiGrade]?.chinese ?? ''}${slotNoun(slot, weaponType)?.chinese ?? ''}`;
+}
+
+/** D-76 — mô tả trang bị: khí chất theo Phẩm Cấp (chép SIU GEAR_TIER_FLAVOR) + nét riêng của từng bộ. */
+const GEAR_CLASS_FLAVOR: Record<QiClass, string> = {
+  hoang: 'Chất liệu mộc mạc, ít hoa văn — khí chất của kẻ sơ nhập tiên lộ.',
+  huyen: 'Linh văn ẩn hiện, linh khí bắt đầu thức tỉnh.',
+  dia: 'Mang hơi thở địa mạch cổ xưa, trầm mặc nặng uy áp.',
+  thien: 'Chan chứa lôi đình tinh không, tiên ý hiện rõ trong từng đường nét.',
+  than: 'Khắc thần văn hỗn độn thái sơ, vượt khỏi thiên đạo — tự thân đã là chí bảo.',
+};
+const GEAR_SET_FLAVOR: Record<QiClass, Record<QiGrade, string>> = {
+  hoang: {
+    ha: 'Vải lam nhạt điểm khóa đồng cũ, giản dị mà bền.',
+    trung: 'Lụa lam viền sắt đỏ, chắc chắn và gọn gàng.',
+    thuong: 'Thêu ngọn lửa vàng nhỏ, hơi ấm ẩn trong lớp lụa xanh.',
+    cuc: 'Lụa lam thẫm viền vàng, khảm lam ngọc — tinh phẩm bậc nhất Hoàng Cấp.',
+  },
+  huyen: {
+    ha: 'Lụa ngọc bích sẫm, khóa huyền thiết khắc linh văn mờ.',
+    trung: 'Lụa xanh bạc hà thêu trăng khuyết, lạnh như ánh nguyệt.',
+    thuong: 'Sa xanh thẫm, u khí lượn lờ như sương đêm.',
+    cuc: 'Lụa lục bảo hoa văn vàng sắc, linh văn xanh phát sáng.',
+  },
+  dia: {
+    ha: 'Lụa oải hương vân địa mạch, khảm thạch anh tím.',
+    trung: 'Thêu lửa tím, tàn hỏa lập lòe quanh vạt áo.',
+    thuong: 'Phù văn cổ khắc trên bạc cũ, sát khí trầm lắng.',
+    cuc: 'Rồng tím từ vực sâu cuộn quanh, bạc long văn, tử quang bao phủ.',
+  },
+  thien: {
+    ha: 'Thêu chòm Bắc Đẩu, sao vàng điểm trên lụa cam.',
+    trung: 'Lôi văn vàng kim, dấu ấn thiên cung sấm sét.',
+    thuong: 'Vệt sao băng rơi trên lụa hổ phách.',
+    cuc: 'Thái cực bát quái, hào quang đạo vận vàng kim.',
+  },
+  than: {
+    ha: 'Thần văn vàng phát sáng phủ kín lụa đỏ thẫm.',
+    trung: 'Sắc đỏ và vàng bình minh — ánh sáng đầu tiên của trời đất.',
+    thuong: 'Tinh vân hỗn độn xoay trong lụa đỏ, phù văn vàng.',
+    cuc: 'Vòng lửa vĩnh cửu, tinh tú và thần quang — chí bảo vượt thời gian.',
+  },
+};
+
+export function gearDescription(qiClass: QiClass, qiGrade: QiGrade): string {
+  return `${GEAR_SET_FLAVOR[qiClass]?.[qiGrade] ?? ''} ${GEAR_CLASS_FLAVOR[qiClass] ?? ''}`.trim();
 }
 
 /** D-75 — lớp viền + hiệu ứng theo bậc (index.css .gf-*): màu theo Phẩm Cấp, Phẩm Chất tăng độ rực. */
@@ -325,10 +394,15 @@ export function rollGear(boxId: GearBoxId, rand: () => number) {
   const roll = rollRatio(qiGrade, rand());
   const pickIndex = Math.floor(rand() * 6);
   const stats = gearStats(slot, qiClass, qiGrade, roll, pickIndex);
+  const itemId = `gear-${slot}-${qiClass}-${qiGrade}-${shortId(rand)}`;
+  // D-76: ô Vũ Khí random 1 trong 5 loại (lấy số ngẫu nhiên SAU các bước cũ để không đổi kết quả cũ).
+  const wr = slot === 'vu_khi' ? rand() : 0;
+  const weaponType =
+    slot === 'vu_khi' ? (weaponArtReady(qiClass, qiGrade) ? WEAPON_TYPES[Math.min(WEAPON_TYPES.length - 1, Math.floor(wr * WEAPON_TYPES.length))].key : 'kiem') : undefined;
   return {
-    item_id: `gear-${slot}-${qiClass}-${qiGrade}-${shortId(rand)}`,
+    item_id: itemId,
     item_type: 'gear' as const,
-    meta: {slot, qiClass, qiGrade, roll, stats},
+    meta: weaponType ? {slot, qiClass, qiGrade, roll, stats, weaponType} : {slot, qiClass, qiGrade, roll, stats},
   };
 }
 
@@ -415,7 +489,7 @@ export function petDisplayName(petId: string): string {
 /** Tên hiển thị của một món trong túi đồ. */
 export function inventoryName(inv: InventoryItem): string {
   if (inv.itemType === 'gear' && inv.meta?.slot && inv.meta.qiClass && inv.meta.qiGrade) {
-    return gearName(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
+    return gearName(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade, inv.meta.weaponType);
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return petDisplayName(inv.meta.petId);
   if (inv.itemType === 'pill' && inv.meta?.pillId) return balance.shop.catalog.find((c) => c.id === inv.meta?.pillId)?.name ?? inv.meta.pillId;
@@ -426,7 +500,7 @@ export function inventoryName(inv: InventoryItem): string {
 /** Ảnh của một món trong túi đồ (nếu có). */
 export function inventoryImage(inv: InventoryItem): string | undefined {
   if (inv.itemType === 'gear' && inv.meta?.slot && inv.meta.qiClass && inv.meta.qiGrade) {
-    return gearImage(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade);
+    return gearImage(inv.meta.slot, inv.meta.qiClass, inv.meta.qiGrade, inv.meta.weaponType);
   }
   if (inv.itemType === 'pet' && inv.meta?.petId) return spiritBeast(inv.meta.petId as SpiritBeastId).image;
   if (inv.itemType === 'pill' && inv.meta?.pillId) return ITEM_META[inv.meta.pillId]?.image;

@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.75 — 29/12/2026
+> Phiên bản: 0.76 — 29/12/2026
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -505,3 +505,8 @@ Quy tắc khi dùng nhiều AI:
 - **Tên trang bị chép nguyên SIU Chinese** (Sponsor nhắc 29/12): danh hiệu 20 cấp (`GEAR_SETS`) — Hoàng: Tàn Đồng, Xích Thiết, Kim Diễm, Hoàng Tuyệt · Huyền: Huyền Thiết, Nguyệt Băng, U Minh, Huyền Sát · Địa: Địa Mạch, Liệt Hỏa, Cổ Sát, Long Uyên · Thiên: Thiên Cang, Lôi Khuyết, Tinh Vẫn, Đạo Cực · Thần: Thần Văn, Thái Sơ, Hỗn Nguyên, Vĩnh Hằng; + danh từ ô (Kiếm, Tiên Bào, Diệp Khôi, Chiến Thủ, Khinh Hài, Hộ Uyển, Trụy Liên, Linh Bội, Yêu Đái, Nhẫn). Vd "Vĩnh Hằng Kiếm". Chi tiết món ghi thêm "Bộ <tên> <chữ Hán>".
 - **Ảnh trang bị**: vẽ lại đủ 200 ảnh (Gemini, 20 tấm × 10 món) theo nghĩa danh hiệu, phong cách tu tiên mềm mại (đạo bào lụa, phát quan, giày vải thêu, dải lụa bay; không giáp sắt phương Tây; bao tay không vẽ tay người), màu theo Phẩm Cấp, càng cao càng rực. Tách nền isnet, 160px webp; ảnh gốc ở `anh-goc/2026-12-29/trang-bi-dan-duoc/`.
 - **Đan dược**: giữ tên, vẽ lại 11 ảnh khớp nghĩa tên (Trúc Cơ = viên trên bệ đá "xây nền" 筑基, Kết Kim = xoáy kim khí, Nguyên Anh = anh nhi trong ngọc, Hợp Thể = âm dương, Đại Thừa = đài sen, Độ Kiếp = mây sét, Hộ Mạch = kinh mạch bao bọc, Tiến Phẩm = bậc thang ánh sáng, Tẩy Tủy = dòng suối gột tạp chất…), nền trong suốt 256px. Ô đan dược ở Tàng Bảo Các / Túi đồ dùng nền tối chung `.dan-nen` (quầng sáng mềm + bệ mờ) cho đồng bộ với các ô khác (bỏ nền giấy màu nhạt cũ).
+
+### 6az. 5 loại vũ khí + bấm trang bị xem chi tiết (D-76, Sponsor yêu cầu 29/12/2026)
+- Ô Vũ Khí có 5 loại: **Kiếm, Đao, Thương, Cung, Trượng** (`WEAPON_TYPES`, `meta.weaponType`). Chỉ đổi tên + ảnh, không đổi chỉ số. Mở hộp random đều 1 trong 5 (bộ chưa có ảnh vũ khí mới thì chỉ ra Kiếm — `WEAPON_ART_READY`). Đồ cũ không có trường này = Kiếm. Tên vd "Tàn Đồng Cung". Ảnh `trang-bi/<cấp>/<phẩm>/vu-khi-<loại>.webp` (Kiếm giữ `vu-khi.webp`).
+- Ảnh đã có: Hoàng (4 bộ), Huyền Hạ/Trung. Còn lại vẽ tiếp khi Gemini hồi lượt; Thiên/Thần vẽ chung đợt làm lại bộ Thiên/Thần (Chủ nhật 03/01/2027, đã hẹn lịch).
+- Bấm vào trang bị (Túi đồ, danh sách đổi đồ ở ô trang bị Hồ sơ, kết quả mở hộp) hiện thẻ chi tiết `GearDetail`: ảnh có viền bậc, tên, bộ + chữ Hán, loại ô, **Phẩm chất** (Cấp · Phẩm, màu theo cấp), **Thông số** (so với món đang mặc), **Mô tả** (nét riêng của bộ + khí chất theo cấp chép SIU).

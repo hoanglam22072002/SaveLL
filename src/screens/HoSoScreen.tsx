@@ -37,6 +37,7 @@ import type {GearSlot, InventoryItem} from '../types';
 import {classInfo, flavorText, gradeInfo, parseRootKey, rootKeyName, rootNameStyle, tierColor} from '../config/linhCan';
 import {DoiHoSoPanel} from './hoSo/DoiHoSoPanel';
 import {STAT_KEYS, statsOfGear} from '../config/chiSo';
+import {GearDetail} from '../components/GearDetail';
 import {ChiSoPanel} from './hoSo/ChiSoPanel';
 import {NguyenThanPanel} from './hoSo/NguyenThanPanel';
 import {nguyenThanDef, nguyenThanImage, tierIndex, tierInfo} from '../config/nguyenThan';
@@ -108,6 +109,8 @@ export function HoSoScreen() {
   }, [rawTab, setRawTab]);
   const [newName, setNewName] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  // D-76: bấm vào một món trong ô trang bị → xem chi tiết (thông số, mô tả, phẩm chất)
+  const [gearInfoId, setGearInfoId] = useState<string | null>(null);
 
   if (!snapshot) return null;
   const {character, inventory, goal, incomeSources, currentBalance} = snapshot;
@@ -181,7 +184,7 @@ export function HoSoScreen() {
               isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#1B1E2A]' : ''
             }`}
           >
-            <img src={gearImage(slot.key, g.meta.qiClass, g.meta.qiGrade)} alt={inventoryName(g)} className="h-full w-full object-contain" />
+            <img src={gearImage(slot.key, g.meta.qiClass, g.meta.qiGrade, g.meta.weaponType)} alt={inventoryName(g)} className="h-full w-full object-contain" />
           </div>
         ) : (
           <div
@@ -420,7 +423,7 @@ export function HoSoScreen() {
                   <div className="max-h-56 space-y-2 overflow-y-auto">
                     {gearOf(selectedSlot.key).map((g) => (
                       <div key={g.itemId} className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
+                        <button type="button" onClick={() => setGearInfoId(g.itemId)} title="Xem chi tiết" className="flex min-w-0 items-center gap-2 text-left">
                           <span className={`relative block h-10 w-10 shrink-0 overflow-hidden rounded-lg border-2 p-0.5 ${gearFrameClass(g.meta?.qiClass, g.meta?.qiGrade)}`}>
                             <img src={inventoryImage(g)} alt="" className="h-full w-full object-contain" />
                           </span>
@@ -432,7 +435,7 @@ export function HoSoScreen() {
                                 .join(' · ')}
                             </span>
                           </span>
-                        </div>
+                        </button>
                         {equipButton(g, 'Gỡ Ra', 'Mặc')}
                       </div>
                     ))}
@@ -445,6 +448,23 @@ export function HoSoScreen() {
           {!snapshot.needsSetup && <ChiSoPanel />}
         </div>
       )}
+
+      {gearInfoId &&
+        (() => {
+          const g = inventory.find((i) => i.itemId === gearInfoId);
+          if (!g) return null;
+          const worn = !g.equipped ? inventory.find((i) => i.itemType === 'gear' && i.equipped && i.meta?.slot === g.meta?.slot) : undefined;
+          return (
+            <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={() => setGearInfoId(null)}>
+              <div className="relative w-full max-w-xs rounded-3xl border border-[#F3EEE3]/15 bg-[#1B1E2A] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <button onClick={() => setGearInfoId(null)} aria-label="Đóng" className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full text-[#F3EEE3]/60">
+                  <X className="h-4 w-4" />
+                </button>
+                <GearDetail item={g} compare={worn} actions={<div className="flex justify-center pt-1">{equipButton(g, 'Gỡ Ra', 'Mặc')}</div>} />
+              </div>
+            </div>
+          );
+        })()}
 
       {tab === 'inventory' && <TuiDoPanel onUseRootPill={(k) => void onUseRootPill(k)} />}
 

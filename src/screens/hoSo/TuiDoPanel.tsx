@@ -3,6 +3,7 @@ import {useRef, useState, type CSSProperties} from 'react';
 import {balance} from '../../config/balance';
 import {GEAR_SET_NAMES_ON, GEAR_SLOTS, ITEM_META, gearChinese, gearFrameClass, gearSetName, inventoryImage, inventoryName} from '../../config/baoCac';
 import {STAT_KEYS, statsOfGear} from '../../config/chiSo';
+import {GearDetail} from '../../components/GearDetail';
 import {classInfo, gradeInfo, QI_CLASSES, QI_GRADES, rootNameStyle, type QiClass} from '../../config/linhCan';
 import type {GearSlot, InventoryItem, InventoryType} from '../../types';
 import {useAppStore} from '../../store/useAppStore';
@@ -297,29 +298,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
     );
   };
 
-  const gearCard = (g: InventoryItem, other?: InventoryItem) => {
-    const m = g.meta!;
-    const st = m.qiClass && m.qiGrade ? rootNameStyle(m.qiClass, m.qiGrade) : null;
-    return (
-      <div className="space-y-2 text-center">
-        <div className={`relative mx-auto h-24 w-24 overflow-hidden rounded-2xl border-2 bg-[#14161F] p-1.5 ${gearFrameClass(m.qiClass, m.qiGrade)}`}>
-          <img src={inventoryImage(g)} alt="" className="h-full w-full object-contain" />
-        </div>
-        <div className={`text-sm font-bold ${st?.className ?? ''}`} style={st?.style as CSSProperties | undefined}>
-          {inventoryName(g)}
-        </div>
-        {GEAR_SET_NAMES_ON && m.slot && m.qiClass && m.qiGrade && (
-          <div className="text-[11px] text-[#F3EEE3]/70">
-            Bộ {gearSetName(m.qiClass, m.qiGrade)} <span className="text-[#F3EEE3]/45">{gearChinese(m.slot, m.qiClass, m.qiGrade)}</span>
-          </div>
-        )}
-        <div className="text-[11px] text-[#F3EEE3]/55">
-          {GEAR_SLOTS.find((s) => s.key === m.slot)?.name} · {m.qiClass && classInfo(m.qiClass).name} {m.qiGrade && gradeInfo(m.qiGrade).name}
-        </div>
-        {statLines(g, other)}
-      </div>
-    );
-  };
+  const gearCard = (g: InventoryItem, other?: InventoryItem) => <GearDetail item={g} compare={other} />;
 
   return (
     <div className={`tui-nhan space-y-5 ${batch ? 'pb-32' : ''}`}>

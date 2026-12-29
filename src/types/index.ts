@@ -10,8 +10,11 @@ export type ShopItemType = 'frame' | 'souvenir' | 'gear-box' | 'egg' | 'backgrou
 export type InventoryType = 'frame' | 'souvenir' | 'background' | 'outfit' | 'pet' | 'gear' | 'pill' | 'phap-tuong';
 export type GearSlot =
   | 'vu_khi' | 'giap' | 'mu' | 'bao_tay' | 'giay' | 'ho_uyen' | 'day_chuyen' | 'ngoc_boi' | 'that_lung' | 'nhan';
+/** D-76: 5 loại vũ khí (ô vu_khi). Đồ cũ không có trường này = Kiếm. */
+export type WeaponType = 'kiem' | 'dao' | 'thuong' | 'cung' | 'truong';
 export interface InventoryMeta {
   slot?: GearSlot;
+  weaponType?: WeaponType;
   qiClass?: QiClass;
   qiGrade?: QiGrade;
   petId?: string;

@@ -16,6 +16,7 @@ import {
   SHOP_CATEGORIES,
   SHOP_HEADER_IMAGE,
 } from '../config/baoCac';
+import {GearDetail} from '../components/GearDetail';
 import {rootNameStyle} from '../config/linhCan';
 import {PhapBaoShop} from '../components/PhapBao';
 import {CongPhapShop} from '../components/CongPhap';
@@ -169,6 +170,8 @@ export function TangBaoCacScreen() {
     );
   };
 
+  // D-76: bấm 1 món trong danh sách vừa mở → xem chi tiết
+  const [openedInfo, setOpenedInfo] = useState<string | null>(null);
   const opened = lastOpened ? {name: inventoryName(lastOpened), image: inventoryImage(lastOpened)} : null;
   const openedStyle =
     lastOpened?.itemType === 'gear' && lastOpened.meta?.qiClass && lastOpened.meta.qiGrade
@@ -544,16 +547,15 @@ export function TangBaoCacScreen() {
                 Bán nhanh {lastAutoSold.count} trang bị · +{formatNumber(lastAutoSold.merit)} CH
               </div>
             )}
-            {lastOpenedList.length === 1 && opened?.image && (
+            {lastOpenedList.length === 1 && lastOpened?.itemType === 'gear' && <GearDetail item={lastOpened} />}
+            {lastOpenedList.length === 1 && lastOpened?.itemType !== 'gear' && opened?.image && (
               <div
-                className={`relative mx-auto h-32 w-32 overflow-hidden rounded-2xl ${
-                  lastOpened?.itemType === 'gear' ? `border-2 p-1.5 ${gearFrameClass(lastOpened.meta?.qiClass, lastOpened.meta?.qiGrade)}` : `border ${line} ${surfaceAlt}`
-                }`}
+                className={`relative mx-auto h-32 w-32 overflow-hidden rounded-2xl border ${line} ${surfaceAlt}`}
               >
                 <img src={opened.image} alt="" className="h-full w-full object-contain" />
               </div>
             )}
-            {lastOpenedList.length === 1 && opened && (
+            {lastOpenedList.length === 1 && lastOpened?.itemType !== 'gear' && opened && (
             <div
               className={`text-lg font-bold ${openedStyle ? openedStyle.className : primary}`}
               style={openedStyle?.style as CSSProperties | undefined}
@@ -567,6 +569,8 @@ export function TangBaoCacScreen() {
                   <div
                     key={it.itemId}
                     title={inventoryName(it)}
+                    role={it.itemType === 'gear' ? 'button' : undefined}
+                    onClick={it.itemType === 'gear' ? () => setOpenedInfo(it.itemId) : undefined}
                     className={`relative aspect-square overflow-hidden rounded-xl p-1 ${
                       it.itemType === 'gear' ? `border-2 ${gearFrameClass(it.meta?.qiClass, it.meta?.qiGrade)}` : `border ${line} ${surfaceAlt}`
                     }`}
@@ -576,6 +580,18 @@ export function TangBaoCacScreen() {
                 ))}
               </div>
             )}
+            {openedInfo &&
+              (() => {
+                const g = lastOpenedList.find((x) => x.itemId === openedInfo);
+                return g ? (
+                  <div className="rounded-2xl border border-[#F3EEE3]/10 bg-[#14161F]/60 p-3">
+                    <GearDetail item={g} compact />
+                    <button onClick={() => setOpenedInfo(null)} className={`mt-2 min-h-[36px] w-full rounded-full border ${line} text-xs font-semibold ${secondary}`}>
+                      Thu gọn
+                    </button>
+                  </div>
+                ) : null;
+              })()}
             <p className={`text-xs ${muted}`}>
               {lastOpenedList.length === 0
                 ? 'Mọi món mở ra đều đã bán nhanh.'
