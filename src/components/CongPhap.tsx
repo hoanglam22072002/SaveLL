@@ -377,7 +377,7 @@ export function CpRevealModal({ids, title, footer, onClose}: {ids: string[]; tit
                   <CpBookTile b={b} size={books.length > 3 ? 64 : books.length > 1 ? 72 : 112} />
                 </div>
               </div>
-              <p className="line-clamp-2 text-xs leading-tight">
+              <p className="text-xs leading-tight [overflow-wrap:anywhere]">
                 <CpName b={b} />
               </p>
               <p className="text-[11px] text-[#F3EEE3]/60">{cpLabel(b.cap, b.pham)}</p>

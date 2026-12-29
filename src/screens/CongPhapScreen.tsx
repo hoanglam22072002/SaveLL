@@ -70,18 +70,19 @@ function HabitCard({b, today, all}: {b: CongPhap; today: string; all: CongPhap[]
         <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <CpBookTile b={b} size={48} />
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <span className="truncate text-[15px] font-semibold text-[#F3EEE3]">{h.ten}</span>
+            {/* D-66: tên công pháp lên trên, xuống dòng khi dài (không cắt); tên thói quen nhỏ ở dưới */}
+            <span className="flex items-start gap-1.5">
+              <span className="min-w-0 flex-1 text-[14.5px] leading-snug [overflow-wrap:anywhere]">
+                <CpName b={b} />
+              </span>
               {st.streak > 0 && (
-                <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-[#E8C46A]/12 px-1.5 text-[11px] leading-[18px] font-bold text-[#E8C46A]" aria-label={`Chuỗi ${st.streak} ngày`}>
+                <span className="mt-0.5 flex shrink-0 items-center gap-0.5 rounded-full bg-[#E8C46A]/12 px-1.5 text-[11px] leading-[18px] font-bold text-[#E8C46A]" aria-label={`Chuỗi ${st.streak} ngày`}>
                   <Flame className="h-3 w-3" aria-hidden="true" />
                   {st.streak}
                 </span>
               )}
             </span>
-            <span className="block truncate text-[12px]">
-              <CpName b={b} />
-            </span>
+            <span className="mt-0.5 block text-[12px] leading-snug text-[#F3EEE3]/75 [overflow-wrap:anywhere]">{h.ten}</span>
             <span className="mt-1 flex items-center gap-2 text-[11px]">
               <span className="shrink-0 font-semibold text-[#bff0e2]">{stage.name}</span>
               <span className="h-1 min-w-[24px] flex-1 overflow-hidden rounded-full bg-[#14161F]">
@@ -506,10 +507,10 @@ export function CongPhapScreen() {
                   <div key={id} className="flex items-center gap-3 rounded-2xl border border-[#F3EEE3]/10 bg-[#1B1E2A] p-2 pl-3">
                     <CpBookTile b={b} size={36} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#F3EEE3]">{b.thoiQuen!.ten}</p>
-                      <p className="truncate text-[11px]">
+                      <p className="text-sm leading-snug [overflow-wrap:anywhere]">
                         <CpName b={b} />
                       </p>
+                      <p className="text-[11px] leading-snug text-[#F3EEE3]/70 [overflow-wrap:anywhere]">{b.thoiQuen!.ten}</p>
                     </div>
                     <button type="button" aria-label={`Đưa ${b.thoiQuen!.ten} lên`} disabled={i === 0} onClick={() => doi(-1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F3EEE3]/15 text-[#F3EEE3]/85 disabled:opacity-30">
                       <ArrowUp className="h-4 w-4" />
@@ -589,7 +590,7 @@ export function CongPhapScreen() {
                       </span>
                     )}
                     <CpBookTile b={b} size={76} />
-                    <p className="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight">
+                    <p className="mt-2 min-h-[2.5em] text-[13px] leading-tight [overflow-wrap:anywhere]">
                       <CpName b={b} />
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#F3EEE3]/55">{cpLabel(b.cap, b.pham)}</p>
