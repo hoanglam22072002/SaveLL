@@ -112,6 +112,17 @@ export function TopBar({title}: TopBarProps) {
                 </span>
               )}
             </button>
+            {/* D-61b: lửa đạo tâm đứng riêng cạnh ảnh đại diện, không nền, không che khung ảnh */}
+            <button
+              type="button"
+              onClick={moThongKe}
+              title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
+              aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
+              className={`lua-ben flex min-h-[44px] shrink-0 flex-col items-center justify-center ${luaMau(chuoi)}`}
+            >
+              <LuaChuoi n={chuoi} size={22} />
+              <span className="-mt-0.5 tabular-nums text-[11px] leading-none font-black">{chuoi}</span>
+            </button>
             <span className="relative block shrink-0">
             <button
               type="button"
@@ -121,16 +132,6 @@ export function TopBar({title}: TopBarProps) {
               aria-label="Mở menu tài khoản"
             >
               <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
-            </button>
-            <button
-              type="button"
-              onClick={moThongKe}
-              title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
-              aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
-              className={`lua-pill absolute -right-2 -bottom-1.5 flex h-[18px] items-center gap-[1px] rounded-full border border-black/70 bg-[#0E1017] pr-1.5 pl-0.5 ${luaMau(chuoi)}`}
-            >
-              <LuaChuoi n={chuoi} size={15} />
-              <span className="tabular-nums text-[10.5px] leading-none font-black">{chuoi}</span>
             </button>
             </span>
 
