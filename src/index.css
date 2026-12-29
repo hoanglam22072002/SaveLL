@@ -862,4 +862,5 @@
 /* D-60b: lửa đạo tâm — màu và hiệu ứng nằm sẵn trong ảnh theo bậc (trắng/lam/vàng/đỏ/xanh lục); 0 ngày xám, đứng yên */
 .lua-chuoi img { display: block; }
 .lua-b0 img { filter: grayscale(1) brightness(0.7); opacity: 0.6; }
-.lua-ben span { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.lua-goc span { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 1px #000; letter-spacing: -0.02em; }
+.lua-goc .lua-chuoi { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }

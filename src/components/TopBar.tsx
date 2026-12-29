@@ -9,7 +9,7 @@ import {DanhHieuBadge} from './DanhHieuBadge';
 import {PWAInstallButton} from './PWAInstallButton';
 import {claimableCount} from '../data/thanhTuu';
 import {chuoiTuHanh} from './CpThongKe';
-import {LuaChuoi, luaMau} from './LuaChuoi';
+import {LuaChuoi} from './LuaChuoi';
 import {vnDay} from '../data/tichTieu';
 
 interface TopBarProps {
@@ -112,17 +112,6 @@ export function TopBar({title}: TopBarProps) {
                 </span>
               )}
             </button>
-            {/* D-61b: lửa đạo tâm đứng riêng cạnh ảnh đại diện, không nền, không che khung ảnh */}
-            <button
-              type="button"
-              onClick={moThongKe}
-              title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
-              aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
-              className={`lua-ben flex min-h-[44px] shrink-0 flex-col items-center justify-center ${luaMau(chuoi)}`}
-            >
-              <LuaChuoi n={chuoi} size={22} />
-              <span className="-mt-0.5 tabular-nums text-[11px] leading-none font-black">{chuoi}</span>
-            </button>
             <span className="relative block shrink-0">
             <button
               type="button"
@@ -132,6 +121,17 @@ export function TopBar({title}: TopBarProps) {
               aria-label="Mở menu tài khoản"
             >
               <AvatarFrame frameId={c.equippedFrameId} element={c.primaryElement} size={50} outfitItemId={c.equippedOutfitId} />
+            </button>
+            {/* D-61c: lửa đạo tâm ở góc dưới phải ảnh đại diện (phần trống ngoài khung tròn), không nền, số ngày nằm trong chân lửa */}
+            <button
+              type="button"
+              onClick={moThongKe}
+              title={chuoi ? `Chuỗi tu hành ${chuoi} ngày` : 'Chưa có chuỗi tu hành — luyện 1 công pháp hôm nay'}
+              aria-label={`Chuỗi tu hành ${chuoi} ngày, mở thống kê`}
+              className="lua-goc absolute -right-2.5 -bottom-2 h-[28px] w-[28px]"
+            >
+              <LuaChuoi n={chuoi} size={28} />
+              <span className="absolute inset-x-0 bottom-[1px] text-center tabular-nums text-[10px] leading-none font-black text-white">{chuoi}</span>
             </button>
             </span>
 
