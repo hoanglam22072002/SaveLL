@@ -376,7 +376,7 @@ export function TuiDoPanel({onUseRootPill}: {onUseRootPill: (kind: 'tien-pham-da
                 title="Bấm để xem chi tiết — bấm đúp để dùng ngay — nhấn giữ để chọn nhiều"
                 {...press(pillRows(g.pillId))}
                 onClick={() => pickClick(pillRows(g.pillId)) || tap(g.pillId, () => setSelected({kind: 'pill', pillId: g.pillId}), () => usePill(g.pillId))}
-                className="relative aspect-square select-none rounded-2xl border border-[#F3EEE3]/10 bg-gradient-to-b from-[#1B1E2A] to-[#14161F] p-1.5 transition active:scale-[0.97] hover:border-amber-400/50"
+                className="relative aspect-square select-none rounded-2xl border border-[#F3EEE3]/10 dan-nen p-1.5 transition active:scale-[0.97] hover:border-amber-400/50"
               >
                 <img src={ITEM_META[g.pillId]?.image ?? inventoryImage(g.inv)} alt="" draggable={false} className="h-full w-full object-contain" />
                 {countBadge(g.count)}

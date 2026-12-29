@@ -93,7 +93,7 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
 ## 0zzr. D-75 — Viền theo bậc trang bị + tên bộ + vẽ lại ảnh (29/12/2026)
-- Đợt 1 (đã đẩy): viền/hiệu ứng .gf-*; GEAR_SETS có sẵn nhưng GEAR_SET_NAMES_ON=false. Đợt 2: ảnh 20 bộ + 11 đan (Gemini) rồi bật tên. Chi tiết PROJECT_RULES.md mục 6ay.
+- Đợt 1 (55ae9cf): viền/hiệu ứng .gf-*. Đợt 2: tên SIU 20 cấp + danh từ ô SIU, 200 ảnh trang bị + 11 ảnh đan vẽ lại (Gemini tài khoản u/3), nền ô đan .dan-nen, GEAR_SET_NAMES_ON=true. Chi tiết PROJECT_RULES.md mục 6ay.
 
 ## 0zzq. D-74 — Túi đồ bỏ mục Tất Cả (29/12/2026)
 - TuiDoPanel: SECTIONS bỏ 'all', mặc định 'gear'; Ngoại Hình mặc định 'outfit'; thông báo mục trống. Chi tiết PROJECT_RULES.md mục 6ax.

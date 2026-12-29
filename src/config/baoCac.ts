@@ -43,32 +43,33 @@ export function gearImage(slot: GearSlot, qiClass: QiClass, qiGrade: QiGrade): s
 
 /**
  * D-75 — Mỗi Phẩm Cấp × Phẩm Chất là một BỘ trang bị có tên riêng (20 bộ), ảnh 10 món trong bộ vẽ chung một kiểu,
- * màu theo màu Phẩm Cấp (Hoàng lam · Huyền lục · Địa tím · Thiên cam · Thần đỏ). Tên món = tên bộ + danh từ của ô.
+ * màu theo màu Phẩm Cấp (Hoàng lam · Huyền lục · Địa tím · Thiên cam · Thần đỏ). Tên món = danh hiệu cấp + danh từ của ô, chép nguyên SIU Chinese (vd "Vĩnh Hằng Kiếm").
  */
 export const GEAR_SETS: Record<QiClass, Record<QiGrade, {name: string; chinese: string}>> = {
-  hoang: {ha: {name: 'Thanh Vân', chinese: '青云'}, trung: {name: 'Lam Thủy', chinese: '蓝水'}, thuong: {name: 'Hàn Băng', chinese: '寒冰'}, cuc: {name: 'Thương Lan', chinese: '沧澜'}},
-  huyen: {ha: {name: 'Thanh Trúc', chinese: '青竹'}, trung: {name: 'Phỉ Thúy', chinese: '翡翠'}, thuong: {name: 'Mộc Linh', chinese: '木灵'}, cuc: {name: 'Thanh Đế', chinese: '青帝'}},
-  dia: {ha: {name: 'Tử Tinh', chinese: '紫晶'}, trung: {name: 'U Minh', chinese: '幽冥'}, thuong: {name: 'Tử Lôi', chinese: '紫雷'}, cuc: {name: 'Tử Vi', chinese: '紫微'}},
-  thien: {ha: {name: 'Liệt Diễm', chinese: '烈焰'}, trung: {name: 'Lưu Kim', chinese: '流金'}, thuong: {name: 'Chu Tước', chinese: '朱雀'}, cuc: {name: 'Đại Nhật', chinese: '大日'}},
-  than: {ha: {name: 'Xích Tiêu', chinese: '赤霄'}, trung: {name: 'Huyết Hoàng', chinese: '血凰'}, thuong: {name: 'Chúc Long', chinese: '烛龙'}, cuc: {name: 'Hỗn Độn', chinese: '混沌'}},
+  // Danh hiệu 20 cấp trang bị chép nguyên SIU Chinese (GEAR_TIER_TITLE, cấp 0..19).
+  hoang: {ha: {name: 'Tàn Đồng', chinese: '残铜'}, trung: {name: 'Xích Thiết', chinese: '赤铁'}, thuong: {name: 'Kim Diễm', chinese: '金焰'}, cuc: {name: 'Hoàng Tuyệt', chinese: '煌绝'}},
+  huyen: {ha: {name: 'Huyền Thiết', chinese: '玄铁'}, trung: {name: 'Nguyệt Băng', chinese: '月冰'}, thuong: {name: 'U Minh', chinese: '幽冥'}, cuc: {name: 'Huyền Sát', chinese: '玄煞'}},
+  dia: {ha: {name: 'Địa Mạch', chinese: '地脉'}, trung: {name: 'Liệt Hỏa', chinese: '烈火'}, thuong: {name: 'Cổ Sát', chinese: '古煞'}, cuc: {name: 'Long Uyên', chinese: '龙渊'}},
+  thien: {ha: {name: 'Thiên Cang', chinese: '天罡'}, trung: {name: 'Lôi Khuyết', chinese: '雷阙'}, thuong: {name: 'Tinh Vẫn', chinese: '星陨'}, cuc: {name: 'Đạo Cực', chinese: '道极'}},
+  than: {ha: {name: 'Thần Văn', chinese: '神纹'}, trung: {name: 'Thái Sơ', chinese: '太初'}, thuong: {name: 'Hỗn Nguyên', chinese: '混元'}, cuc: {name: 'Vĩnh Hằng', chinese: '永恒'}},
 };
 
-/** Danh từ của từng ô trong tên món (Hán Việt). */
+/** Danh từ theo ô — chép nguyên SIU Chinese (GEAR_SLOT_NOUN; vũ khí dùng "Kiếm"). */
 export const GEAR_SLOT_NOUN: Record<GearSlot, {name: string; chinese: string}> = {
   vu_khi: {name: 'Kiếm', chinese: '剑'},
-  giap: {name: 'Đạo Bào', chinese: '道袍'},
-  mu: {name: 'Quan', chinese: '冠'},
-  bao_tay: {name: 'Thủ Sáo', chinese: '手套'},
-  giay: {name: 'Ngoa', chinese: '靴'},
+  giap: {name: 'Tiên Bào', chinese: '仙袍'},
+  mu: {name: 'Diệp Khôi', chinese: '叶盔'},
+  bao_tay: {name: 'Chiến Thủ', chinese: '战手'},
+  giay: {name: 'Khinh Hài', chinese: '轻鞋'},
   ho_uyen: {name: 'Hộ Uyển', chinese: '护腕'},
-  day_chuyen: {name: 'Hạng Liên', chinese: '项链'},
-  ngoc_boi: {name: 'Ngọc Bội', chinese: '玉佩'},
+  day_chuyen: {name: 'Trụy Liên', chinese: '坠链'},
+  ngoc_boi: {name: 'Linh Bội', chinese: '灵佩'},
   that_lung: {name: 'Yêu Đái', chinese: '腰带'},
-  nhan: {name: 'Giới Chỉ', chinese: '戒指'},
+  nhan: {name: 'Nhẫn', chinese: '戒'},
 };
 
-/** D-75: bật tên bộ khi ảnh 20 bộ mới đã vẽ xong (tránh tên lệch ảnh cũ). */
-export const GEAR_SET_NAMES_ON = false;
+/** D-75: ảnh 20 bộ mới đã vẽ xong (29/12/2026) → bật tên theo SIU. */
+export const GEAR_SET_NAMES_ON = true;
 
 export function gearSetName(qiClass: QiClass, qiGrade: QiGrade): string {
   return GEAR_SETS[qiClass]?.[qiGrade]?.name ?? `${classInfo(qiClass).name} ${gradeInfo(qiGrade).name}`;

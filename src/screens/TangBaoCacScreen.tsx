@@ -149,7 +149,7 @@ export function TangBaoCacScreen() {
         onClick={blind ? () => setRateItem(item) : undefined}
         className={`group relative mx-auto w-full overflow-hidden rounded-2xl border ${line} ${
           item.type === 'background' ? 'aspect-video' : 'aspect-square max-w-[220px]'
-        } ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}
+        } ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : item.type === 'pill' ? 'dan-nen' : surfaceAlt}`}
       >
         {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} gender={gender} lop="sau" className="khi-xem" />}
         {src && (
@@ -350,7 +350,7 @@ export function TangBaoCacScreen() {
     if (item.type === 'outfit' && OUTFIT_OF_ITEM[item.id]) src = outfitImage(OUTFIT_OF_ITEM[item.id], gender);
     const contain = item.type === 'outfit' || item.type === 'souvenir' || item.type === 'pill';
     return (
-      <div className={`relative aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : surfaceAlt}`}>
+      <div className={`relative aspect-square w-full overflow-hidden ${item.type === 'outfit' ? 'bg-gradient-to-b from-[#1B1E2A] to-[#14161F]' : item.type === 'pill' ? 'dan-nen' : surfaceAlt}`}>
         {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} gender={gender} lop="sau" className="khi-the" />}
         {src && <img src={src} alt="" loading="lazy" className={`relative z-[2] h-full w-full ${contain ? 'object-contain p-1.5' : 'object-cover'}`} />}
         {item.type === 'outfit' && OUTFIT_OF_ITEM[item.id] && <KhiBayLuon outfit={OUTFIT_OF_ITEM[item.id]} gender={gender} lop="truoc" className="khi-the" />}
