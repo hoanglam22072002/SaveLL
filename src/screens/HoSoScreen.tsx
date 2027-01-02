@@ -174,7 +174,8 @@ export function HoSoScreen() {
     return (
       <button
         key={slot.key}
-        onClick={() => setSelectedSlot(isSelected ? null : slot)}
+        // D-77b: ô đang mặc đồ → bấm là xem thẻ thông tin (thông số, mô tả, phẩm chất); ô trống → danh sách đồ để mặc
+        onClick={() => (g ? (setSelectedSlot(null), setGearInfoId(g.itemId)) : setSelectedSlot(isSelected ? null : slot))}
         title={slot.name}
         className="flex w-[64px] shrink-0 flex-col items-center gap-1 transition active:scale-95"
       >
@@ -460,7 +461,27 @@ export function HoSoScreen() {
                 <button onClick={() => setGearInfoId(null)} aria-label="Đóng" className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full text-[#F3EEE3]/60">
                   <X className="h-4 w-4" />
                 </button>
-                <GearDetail item={g} compare={worn} actions={<div className="flex justify-center pt-1">{equipButton(g, 'Gỡ Ra', 'Mặc')}</div>} />
+                <GearDetail
+                  item={g}
+                  compare={worn}
+                  actions={
+                    <div className="flex justify-center gap-2 pt-1">
+                      {equipButton(g, 'Gỡ Ra', 'Mặc')}
+                      {g.equipped && (
+                        <button
+                          onClick={() => {
+                            const sl = [...LEFT_COLUMN, ...RIGHT_COLUMN].find((x) => x.key === g.meta?.slot);
+                            setGearInfoId(null);
+                            if (sl) setSelectedSlot(sl);
+                          }}
+                          className="shrink-0 rounded-xl border border-[#F3EEE3]/20 px-3 py-1.5 text-xs font-semibold text-[#F3EEE3]/85"
+                        >
+                          Đổi Đồ
+                        </button>
+                      )}
+                    </div>
+                  }
+                />
               </div>
             </div>
           );

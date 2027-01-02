@@ -979,233 +979,77 @@
 .hc-nhan-pham { color: #d9a878; } .hc-nhan-linh { color: #8fe8bf; } .hc-nhan-huyen { color: #b3c8ff; } .hc-nhan-dia { color: #f0a8ff; } .hc-nhan-thien { color: #ffd36e; }
 @media (prefers-reduced-motion: reduce) { .tt-icon-san img, .hc-co.hc-o-thien .hc-anh { animation: none; } }
 
-/* ===== D-77 — Khung + hiệu ứng trang bị theo bậc (.gf gf-<cấp> gf-g<phẩm>), làm lại toàn bộ =====
-   Mỗi BẬC một ngôn ngữ riêng, khác hẳn nhau; mỗi PHẨM khác nhẹ (độ rực --gk, vạch phẩm 1–4 dưới đáy, chi tiết thêm).
-   Hoàng: khung gỗ-đồng mộc, tĩnh. Huyền: viền ngọc kép + nút mây 4 góc + sương linh khí trôi.
-   Địa: viền pha lê nhiều mặt + vòng phù văn xoay + địa khí tím bốc lên. Thiên: viền vàng-cam xoay + tia thái dương + sao lấp lánh.
-   Thần: viền đỏ-vàng xoay nhanh + vòng ngoài + thần hỏa bốc cháy + tàn lửa bay. */
-@property --gf-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.gf {
-  --gk: 1; --gf-pw: 3px;
-  isolation: isolate;
-  position: relative;
-}
+/* ===== D-77b — Khung trang bị vẽ vector (public/assets/ngoai-hinh/khung-trang-bi/<cấp>-<phẩm>.svg) =====
+   Khung, hoạ tiết và hạt (lấp lánh, tàn lửa, tinh thể) nằm trong SVG — mượt ở mọi cỡ. Lớp ::before là hào quang phía sau
+   món đồ, chỉ xoay/mờ bằng transform/opacity. Mỗi bậc một kiểu khung: Hoàng thép mộc · Huyền ngọc + mây ngọc · Địa pha lê vát góc
+   · Thiên vàng ròng + hoa văn cuộn + mặt trời · Thần đỏ thần hỏa + lửa góc + vương miện. Phẩm cao thêm hoạ tiết. */
+.gf { --gk: 1; --gf-fr: none; --gf-halo: none; position: relative; isolation: isolate; border: 0 !important; }
 .gf > img { position: relative; z-index: 2; }
-.gf-g0 { --gk: 0.55; --gf-pw: 3px; }
-.gf-g1 { --gk: 0.75; --gf-pw: 10px; }
-.gf-g2 { --gk: 1; --gf-pw: 17px; }
-.gf-g3 { --gk: 1.3; --gf-pw: 24px; }
-/* vạch phẩm: 1–4 vạch nhỏ ở đáy ô */
-.gf { --gf-pip: repeating-linear-gradient(90deg, var(--gf-l) 0 3px, transparent 3px 7px); }
-
-/* ---------- HOÀNG — khung gỗ đồng mộc mạc, không chuyển động ---------- */
-.gf-hoang {
-  --gf-c: #4a7ac8; --gf-l: #9cc2ee; --gf-d: #1e3a7a; --gf-rgb: 90, 160, 240;
-  border-color: #3d5f96 !important;
-  background:
-    var(--gf-pip) 50% calc(100% - 4px) / var(--gf-pw) 3px no-repeat,
-    radial-gradient(circle at 50% 55%, rgba(var(--gf-rgb), calc(0.12 * var(--gk))), transparent 70%),
-    linear-gradient(160deg, #1b2436, #141820);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
-}
-.gf-hoang.gf-g1::before, .gf-hoang.gf-g2::before, .gf-hoang.gf-g3::before {
-  content: ''; position: absolute; inset: 3px; z-index: 1; pointer-events: none; border-radius: inherit;
-  border: 1px solid rgba(var(--gf-rgb), 0.28);
-}
-/* đinh đồng 4 góc (Thượng, Cực) */
-.gf-hoang.gf-g2::after, .gf-hoang.gf-g3::after {
+.gf::after {
   content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background:
-    radial-gradient(circle at 7px 7px, #c9a46a 0 1.8px, transparent 2.4px),
-    radial-gradient(circle at calc(100% - 7px) 7px, #c9a46a 0 1.8px, transparent 2.4px),
-    radial-gradient(circle at 7px calc(100% - 7px), #c9a46a 0 1.8px, transparent 2.4px),
-    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #c9a46a 0 1.8px, transparent 2.4px);
+  background: var(--gf-fr) center / 100% 100% no-repeat;
 }
-.gf-hoang.gf-g3 { border-color: #5b86c8 !important; box-shadow: inset 0 0 8px rgba(var(--gf-rgb), 0.35); }
+.gf::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; z-index: 1; pointer-events: none;
+  translate: -50% -50%;
+  background: var(--gf-halo) center / contain no-repeat;
+  opacity: calc(0.35 + 0.5 * var(--gk));
+}
+.gf-g0 { --gk: 0.45; } .gf-g1 { --gk: 0.65; } .gf-g2 { --gk: 0.85; } .gf-g3 { --gk: 1.05; }
 
-/* ---------- HUYỀN — viền ngọc kép, nút mây 4 góc, sương linh khí trôi ---------- */
+.gf-hoang { background: radial-gradient(circle at 50% 45%, rgba(90, 150, 230, 0.16), transparent 70%), linear-gradient(165deg, #1a2436, #12161f); }
+.gf-hoang.gf-g0 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/hoang-0.svg'); }
+.gf-hoang.gf-g1 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/hoang-1.svg'); }
+.gf-hoang.gf-g2 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/hoang-2.svg'); }
+.gf-hoang.gf-g3 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/hoang-3.svg'); }
+
 .gf-huyen {
-  --gf-c: #3ac878; --gf-l: #9ff0c4; --gf-d: #14462c; --gf-rgb: 90, 220, 150;
-  border-color: transparent !important;
-  background:
-    var(--gf-pip) 50% calc(100% - 4px) / var(--gf-pw) 3px no-repeat padding-box,
-    radial-gradient(circle at 50% 58%, rgba(var(--gf-rgb), calc(0.2 * var(--gk))), transparent 68%) padding-box,
-    linear-gradient(170deg, #0f1c16, #0b100e) padding-box,
-    linear-gradient(135deg, #b9f5d4, #2f9f63 35%, #0e3a23 55%, #5fd596 80%, #c8ffe0) border-box;
-  box-shadow: 0 0 calc(8px * var(--gk)) rgba(var(--gf-rgb), calc(0.35 * var(--gk))), inset 0 0 10px rgba(var(--gf-rgb), calc(0.25 * var(--gk)));
+  --gf-halo: url('/assets/ngoai-hinh/khung-trang-bi/halo-huyen.svg');
+  background: radial-gradient(circle at 50% 55%, rgba(80, 220, 150, calc(0.12 + 0.12 * var(--gk))), transparent 68%), linear-gradient(170deg, #10201a, #0b100e);
+  box-shadow: 0 0 calc(6px * var(--gk)) rgba(90, 220, 150, calc(0.35 * var(--gk)));
 }
-.gf-huyen::before {
-  /* viền trong + nút mây ngọc 4 góc */
-  content: ''; position: absolute; inset: 3px; z-index: 1; pointer-events: none; border-radius: inherit;
-  border: 1px solid rgba(var(--gf-rgb), calc(0.45 * var(--gk)));
-  background:
-    radial-gradient(circle at 6px 6px, transparent 0 2px, rgba(159, 240, 196, 0.85) 2.2px 3.4px, transparent 3.8px),
-    radial-gradient(circle at calc(100% - 6px) 6px, transparent 0 2px, rgba(159, 240, 196, 0.85) 2.2px 3.4px, transparent 3.8px),
-    radial-gradient(circle at 6px calc(100% - 6px), transparent 0 2px, rgba(159, 240, 196, 0.85) 2.2px 3.4px, transparent 3.8px),
-    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), transparent 0 2px, rgba(159, 240, 196, 0.85) 2.2px 3.4px, transparent 3.8px);
-}
-.gf-huyen.gf-g0::before { background: none; }
-.gf-huyen:not(.gf-g0)::after {
-  /* sương linh khí trôi ngang */
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 40% 18% at 20% 78%, rgba(var(--gf-rgb), 0.22), transparent 70%),
-    radial-gradient(ellipse 35% 14% at 70% 24%, rgba(var(--gf-rgb), 0.16), transparent 70%),
-    radial-gradient(ellipse 30% 16% at 85% 70%, rgba(200, 255, 225, 0.12), transparent 70%);
-  background-size: 200% 100%;
-  opacity: calc(0.5 + 0.4 * var(--gk));
-  animation: gf-mist 9s ease-in-out infinite alternate;
-}
-@keyframes gf-mist { from { background-position: 0% 0; } to { background-position: 100% 0; } }
-.gf-huyen.gf-g3 { animation: gf-jade 3.2s ease-in-out infinite; }
-@keyframes gf-jade {
-  0%, 100% { box-shadow: 0 0 10px rgba(90, 220, 150, 0.45), inset 0 0 10px rgba(90, 220, 150, 0.3); }
-  50% { box-shadow: 0 0 16px rgba(90, 220, 150, 0.7), inset 0 0 14px rgba(90, 220, 150, 0.45); }
-}
+.gf-huyen::before { width: 100%; }
+.gf-huyen.gf-g0 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/huyen-0.svg'); }
+.gf-huyen.gf-g1 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/huyen-1.svg'); }
+.gf-huyen.gf-g2 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/huyen-2.svg'); }
+.gf-huyen.gf-g3 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/huyen-3.svg'); }
 
-/* ---------- ĐỊA — viền pha lê nhiều mặt, vòng phù văn xoay, địa khí bốc lên ---------- */
 .gf-dia {
-  --gf-c: #a878e8; --gf-l: #dcc0ff; --gf-d: #3a1b6e; --gf-rgb: 180, 130, 240;
-  border-color: transparent !important;
-  background:
-    var(--gf-pip) 50% calc(100% - 4px) / var(--gf-pw) 3px no-repeat padding-box,
-    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(var(--gf-rgb), calc(0.3 * var(--gk))), transparent 70%) padding-box,
-    linear-gradient(180deg, #160f22, #0f0b16) padding-box,
-    conic-gradient(from 20deg, #f2e6ff 0 8%, #7b4fc0 8% 21%, #c9a8ff 21% 29%, #3a1b6e 29% 42%, #e6d3ff 42% 50%, #8a5ad6 50% 63%, #d4b8ff 63% 71%, #4a2488 71% 84%, #f0e2ff 84% 92%, #6a3fb0 92%) border-box;
-  animation: gf-breathe 3s ease-in-out infinite;
+  --gf-halo: url('/assets/ngoai-hinh/khung-trang-bi/halo-dia.svg');
+  background: radial-gradient(ellipse 75% 55% at 50% 100%, rgba(170, 120, 240, calc(0.18 + 0.15 * var(--gk))), transparent 70%), linear-gradient(180deg, #171024, #0e0a15);
+  box-shadow: 0 0 calc(8px * var(--gk)) rgba(180, 130, 240, calc(0.45 * var(--gk)));
 }
-@keyframes gf-breathe {
-  0%, 100% { box-shadow: 0 0 calc(6px * var(--gk)) rgba(180, 130, 240, calc(0.4 * var(--gk))), inset 0 0 10px rgba(180, 130, 240, calc(0.3 * var(--gk))); }
-  50% { box-shadow: 0 0 calc(14px * var(--gk)) rgba(180, 130, 240, calc(0.75 * var(--gk))), inset 0 0 14px rgba(180, 130, 240, calc(0.5 * var(--gk))); }
-}
-.gf-dia::before {
-  /* vòng phù văn: vạch khắc quanh vòng tròn, xoay chậm */
-  content: ''; position: absolute; left: 50%; top: 50%; width: 88%; aspect-ratio: 1; z-index: 1; pointer-events: none;
-  border-radius: 50%; translate: -50% -50%;
-  background: repeating-conic-gradient(rgba(220, 192, 255, calc(0.55 * var(--gk))) 0 2deg, transparent 2deg 10deg);
-  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61% 66%, transparent 67%);
-  mask: radial-gradient(circle, transparent 60%, #000 61% 66%, transparent 67%);
-  animation: gf-rot 18s linear infinite;
-}
-.gf-dia.gf-g0::before { opacity: 0.45; animation: none; }
-.gf-dia.gf-g3::before {
-  /* Cực Phẩm: vòng đôi */
-  -webkit-mask: radial-gradient(circle, transparent 52%, #000 53% 57%, transparent 58% 61%, #000 62% 67%, transparent 68%);
-  mask: radial-gradient(circle, transparent 52%, #000 53% 57%, transparent 58% 61%, #000 62% 67%, transparent 68%);
-  animation-duration: 11s;
-}
-@keyframes gf-rot { to { rotate: 360deg; } }
-.gf-dia.gf-g2::after, .gf-dia.gf-g3::after {
-  /* địa khí + mảnh thạch anh bay lên */
-  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background-image:
-    linear-gradient(45deg, transparent 45%, rgba(230, 210, 255, 0.9) 46% 54%, transparent 55%),
-    linear-gradient(45deg, transparent 45%, rgba(200, 160, 255, 0.85) 46% 54%, transparent 55%);
-  background-size: 5px 5px, 4px 4px;
-  background-repeat: no-repeat;
-  animation: gf-shard 4.5s linear infinite;
-}
-@keyframes gf-shard {
-  0% { background-position: 22% 100%, 74% 110%; opacity: 0; }
-  20% { opacity: 1; }
-  100% { background-position: 30% -10%, 66% 0%; opacity: 0; }
-}
+.gf-dia::before { width: 96%; animation: gf-turn 24s linear infinite; }
+.gf-dia.gf-g0 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/dia-0.svg'); }
+.gf-dia.gf-g1 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/dia-1.svg'); }
+.gf-dia.gf-g2 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/dia-2.svg'); }
+.gf-dia.gf-g3 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/dia-3.svg'); }
 
-/* ---------- THIÊN — viền vàng-cam xoay, tia thái dương, sao lấp lánh ---------- */
 .gf-thien {
-  --gf-c: #ff9040; --gf-l: #ffd9a0; --gf-d: #a04010; --gf-rgb: 255, 160, 80;
-  border-color: transparent !important;
-  background:
-    var(--gf-pip) 50% calc(100% - 4px) / var(--gf-pw) 3px no-repeat padding-box,
-    radial-gradient(circle at 50% 52%, rgba(255, 200, 120, calc(0.32 * var(--gk))), rgba(255, 140, 60, calc(0.1 * var(--gk))) 45%, transparent 70%) padding-box,
-    linear-gradient(180deg, #23160c, #150e08) padding-box,
-    conic-gradient(from var(--gf-a), #a04010, #ffb060, #fff4d0, #ffb060, #a04010, #ffb060, #fff4d0, #ffb060, #a04010) border-box;
-  animation: gf-spin 5s linear infinite, gf-glow 2.6s ease-in-out infinite;
+  --gf-halo: url('/assets/ngoai-hinh/khung-trang-bi/halo-thien.svg');
+  background: radial-gradient(circle at 50% 50%, rgba(255, 190, 110, calc(0.2 + 0.15 * var(--gk))), rgba(255, 130, 50, 0.06) 45%, transparent 70%), linear-gradient(180deg, #24170c, #140d07);
+  box-shadow: 0 0 calc(10px * var(--gk)) rgba(255, 165, 80, calc(0.55 * var(--gk)));
 }
-@keyframes gf-spin { to { --gf-a: 360deg; } }
-@keyframes gf-glow {
-  0%, 100% { box-shadow: 0 0 calc(9px * var(--gk)) rgba(255, 160, 80, calc(0.55 * var(--gk))), inset 0 0 10px rgba(255, 170, 90, calc(0.3 * var(--gk))); }
-  50% { box-shadow: 0 0 calc(18px * var(--gk)) rgba(255, 170, 90, calc(0.85 * var(--gk))), inset 0 0 14px rgba(255, 190, 110, calc(0.45 * var(--gk))); }
-}
-.gf-thien::before {
-  /* tia thái dương xoay sau món đồ */
-  content: ''; position: absolute; inset: -45%; z-index: 0; pointer-events: none;
-  background: repeating-conic-gradient(rgba(255, 210, 140, calc(0.16 * var(--gk))) 0 5deg, transparent 5deg 20deg);
-  -webkit-mask: radial-gradient(circle, #000 15%, transparent 58%);
-  mask: radial-gradient(circle, #000 15%, transparent 58%);
-  animation: gf-rot 20s linear infinite;
-}
-.gf-thien::after {
-  /* sao lấp lánh */
-  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background-image:
-    radial-gradient(circle, #fff7e0 0 1px, transparent 1.6px),
-    radial-gradient(circle, #ffd59a 0 1.2px, transparent 2px),
-    radial-gradient(circle, #fff 0 0.8px, transparent 1.4px);
-  background-size: 31px 29px, 41px 37px, 23px 43px;
-  background-position: 5px 7px, 19px 3px, 11px 21px;
-  opacity: calc(0.25 + 0.45 * var(--gk) / 1.3);
-  animation: gf-twinkle 2.4s ease-in-out infinite alternate;
-}
-@keyframes gf-twinkle { from { opacity: 0.15; } to { opacity: calc(0.35 + 0.5 * var(--gk) / 1.3); } }
-.gf-thien.gf-g3 { outline: 1px solid rgba(255, 220, 150, 0.55); outline-offset: 2px; }
+.gf-thien::before { animation: gf-turn 30s linear infinite; }
+.gf-thien.gf-g0 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/thien-0.svg'); }
+.gf-thien.gf-g1 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/thien-1.svg'); }
+.gf-thien.gf-g2 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/thien-2.svg'); }
+.gf-thien.gf-g3 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/thien-3.svg'); }
 
-/* ---------- THẦN — viền đỏ-vàng xoay nhanh, vòng ngoài, thần hỏa, tàn lửa ---------- */
 .gf-than {
-  --gf-c: #e04040; --gf-l: #ffb0a0; --gf-d: #801010; --gf-rgb: 255, 90, 80;
-  border-color: transparent !important;
-  background:
-    var(--gf-pip) 50% calc(100% - 4px) / var(--gf-pw) 3px no-repeat padding-box,
-    radial-gradient(circle at 50% 50%, rgba(255, 120, 80, calc(0.28 * var(--gk))), rgba(120, 10, 30, calc(0.25 * var(--gk))) 50%, transparent 75%) padding-box,
-    radial-gradient(circle at 30% 20%, rgba(255, 200, 150, 0.06), transparent 40%) padding-box,
-    linear-gradient(180deg, #230a0e, #12070a) padding-box,
-    conic-gradient(from var(--gf-a), #5a0606, #ff3a2a, #ffcf80, #fff3dc, #ffcf80, #ff3a2a, #5a0606, #ff3a2a, #ffcf80, #fff3dc, #ffcf80, #ff3a2a, #5a0606) border-box;
-  outline: 1px solid rgba(255, 190, 120, calc(0.25 + 0.3 * var(--gk) / 1.3));
-  outline-offset: 2px;
-  animation: gf-spin 2.4s linear infinite, gf-glow-than 1.7s ease-in-out infinite;
+  --gf-halo: url('/assets/ngoai-hinh/khung-trang-bi/halo-than.svg');
+  background: radial-gradient(circle at 50% 52%, rgba(255, 110, 70, calc(0.2 + 0.15 * var(--gk))), rgba(110, 10, 25, 0.3) 50%, transparent 76%), linear-gradient(180deg, #230a0e, #110608);
+  box-shadow: 0 0 calc(12px * var(--gk)) rgba(255, 80, 60, calc(0.6 * var(--gk))), 0 0 2px rgba(255, 210, 140, 0.6);
 }
-@keyframes gf-glow-than {
-  0%, 100% { box-shadow: 0 0 calc(10px * var(--gk)) rgba(255, 70, 60, calc(0.6 * var(--gk))), inset 0 0 12px rgba(255, 70, 60, calc(0.4 * var(--gk))); }
-  50% { box-shadow: 0 0 calc(24px * var(--gk)) rgba(255, 80, 50, calc(0.95 * var(--gk))), inset 0 0 18px rgba(255, 110, 60, calc(0.55 * var(--gk))); }
-}
-.gf-than::before {
-  /* thần hỏa bốc lên từ đáy */
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 18% 46% at 20% 100%, rgba(255, 120, 50, 0.55), transparent 70%),
-    radial-gradient(ellipse 22% 60% at 50% 100%, rgba(255, 160, 70, 0.6), transparent 70%),
-    radial-gradient(ellipse 18% 48% at 80% 100%, rgba(255, 100, 50, 0.55), transparent 70%),
-    radial-gradient(ellipse 60% 30% at 50% 100%, rgba(255, 60, 40, 0.5), transparent 75%);
-  transform-origin: 50% 100%;
-  opacity: calc(0.35 + 0.5 * var(--gk) / 1.3);
-  scale: 1 calc(0.6 + 0.4 * var(--gk) / 1.3);
-  animation: gf-flame 1.3s ease-in-out infinite alternate;
-}
-@keyframes gf-flame {
-  from { transform: scaleY(0.92) skewX(-2deg); filter: brightness(0.95); }
-  to { transform: scaleY(1.08) skewX(2deg); filter: brightness(1.2); }
-}
-.gf-than::after {
-  /* tàn lửa bay lên */
-  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background-image:
-    radial-gradient(circle, rgba(255, 220, 140, 0.95) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(255, 90, 60, 0.95) 0 1.3px, transparent 2px),
-    radial-gradient(circle, rgba(255, 245, 210, 0.9) 0 0.8px, transparent 1.4px);
-  background-size: 23px 31px, 37px 43px, 29px 19px;
-  background-position: 3px 0, 14px 9px, 7px 4px;
-  opacity: calc(0.4 + 0.45 * var(--gk) / 1.3);
-  animation: gf-embers 3s linear infinite;
-}
-@keyframes gf-embers {
-  from { background-position: 3px 0, 14px 9px, 7px 4px; }
-  to { background-position: 6px -62px, 10px -86px, 11px -57px; }
-}
-.gf-than.gf-g3 { outline-width: 2px; outline-color: rgba(255, 215, 140, 0.75); }
+.gf-than::before { animation: gf-turn 16s linear infinite, gf-pulse 2.4s ease-in-out infinite; }
+.gf-than.gf-g0 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/than-0.svg'); }
+.gf-than.gf-g1 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/than-1.svg'); }
+.gf-than.gf-g2 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/than-2.svg'); }
+.gf-than.gf-g3 { --gf-fr: url('/assets/ngoai-hinh/khung-trang-bi/than-3.svg'); }
 
-@media (prefers-reduced-motion: reduce) {
-  .gf, .gf::before, .gf::after { animation: none !important; }
-}
+@keyframes gf-turn { to { rotate: 360deg; } }
+@keyframes gf-pulse { 0%, 100% { scale: 0.96; } 50% { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { .gf::before { animation: none !important; } }
 
 /* ===== D-75 — Nền ô đan dược: sân khấu tối + quầng sáng mềm + bệ đá mờ, cùng tông các bảo hộp ở Tàng Bảo Các ===== */
 .dan-nen {
