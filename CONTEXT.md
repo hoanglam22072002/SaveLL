@@ -92,6 +92,9 @@ Kết quả kiểm tra (13/12/2026, trên bản sao): lint pass · `npm test` 7/
 - Đổi tên & ảnh đại diện (như SIU): Hồ sơ → bút chì, hoặc menu ảnh đại diện. Chọn mặt nhân vật, Linh Thú đã có, ảnh tải lên (thu nhỏ JPEG 160px) hoặc liên kết; đổi được giới tính. Cột characters.avatar_url — migration `20261214120000_avatar.sql`.
 - Treo: Sponsor chạy 2 migration (`20261213200000_inventory_cosmetics.sql`, `20261214000000_dan_duoc.sql`) — chưa chạy thì không mua được đan/trang bị/trứng và không có Linh Thú khởi đầu.
 
+## 0zzt. D-77 — Vẽ lại Huyền/Địa/Thiên/Thần theo ngôn ngữ riêng + khung/hiệu ứng mới (02/01/2027)
+- Công cụ vẽ: /home/claude/d75/tiers.py (prompt theo bậc), cut.py. Còn: Thiên Thượng/Cực, Thần ×4, vũ khí kiểu mới 4 bậc. Chi tiết PROJECT_RULES 6ba.
+
 ## 0zzs. D-76 — 5 loại vũ khí + thẻ chi tiết trang bị (29/12/2026)
 - WEAPON_TYPES, WEAPON_ART_READY (02/01: hoang, huyen, dia đủ 4 phẩm); components/GearDetail.tsx. Còn: ảnh vũ khí Huyền Thượng/Cực + Địa (vẽ khi Gemini u/3 hồi 22:59), Thiên/Thần vẽ chung đợt làm lại Chủ nhật 03/01 (lịch đã hẹn). Chi tiết PROJECT_RULES 6az.
 

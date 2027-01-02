@@ -3,7 +3,7 @@
 > Bản rút gọn của tab "Quy chế dự án (PM)" và tab "Nguyên tắc & thay đổi" trong bộ tài liệu
 > LamDH_09-12-2026_Bo_tai_lieu_BA_Tich_Tieu_Thanh_Tien (https://claude.ai/artifact/ByKK8w8GqFuCoeEjfQZAEP).
 > Khi file này lệch với tài liệu gốc thì tài liệu gốc thắng. Sửa tài liệu gốc thì phải sửa file này trong cùng một lần (NT-06).
-> Phiên bản: 0.76 — 29/12/2026
+> Phiên bản: 0.77 — 02/01/2027
 
 ## 0. Đọc trước khi làm bất cứ việc gì
 1. Đọc file này, CONTEXT.md và tiêu chí chấp nhận của US đang làm. Toàn bộ tài liệu thiết kế (BRD, GDD, SRS, Backlog, Quy chế, Nguyên tắc) có bản xuất trong `docs/` (mục lục `docs/README.md`); bản gốc trên claude.ai thắng khi lệch.
@@ -510,3 +510,14 @@ Quy tắc khi dùng nhiều AI:
 - Ô Vũ Khí có 5 loại: **Kiếm, Đao, Thương, Cung, Trượng** (`WEAPON_TYPES`, `meta.weaponType`). Chỉ đổi tên + ảnh, không đổi chỉ số. Mở hộp random đều 1 trong 5 (bộ chưa có ảnh vũ khí mới thì chỉ ra Kiếm — `WEAPON_ART_READY`). Đồ cũ không có trường này = Kiếm. Tên vd "Tàn Đồng Cung". Ảnh `trang-bi/<cấp>/<phẩm>/vu-khi-<loại>.webp` (Kiếm giữ `vu-khi.webp`).
 - Ảnh đã có (02/01/2027): Hoàng, Huyền, Địa (12 bộ). Thiên/Thần vẽ chung đợt làm lại bộ Thiên/Thần (Chủ nhật 03/01/2027, đã hẹn lịch).
 - Bấm vào trang bị (Túi đồ, danh sách đổi đồ ở ô trang bị Hồ sơ, kết quả mở hộp) hiện thẻ chi tiết `GearDetail`: ảnh có viền bậc, tên, bộ + chữ Hán, loại ô, **Phẩm chất** (Cấp · Phẩm, màu theo cấp), **Thông số** (so với món đang mặc), **Mô tả** (nét riêng của bộ + khí chất theo cấp chép SIU).
+
+### 6ba. Mỗi bậc trang bị một ngôn ngữ hình ảnh + khung/hiệu ứng làm lại (D-77, Sponsor yêu cầu 02/01/2027)
+- Sponsor: Huyền, Địa, Thiên, Thần đang "đại trà, giống Hoàng". Vẽ lại để mỗi BẬC khác hẳn, không còn kiểu lụa + ruy băng chung:
+  - Hoàng: vải mộc + đồng (giữ D-75).
+  - Huyền: ngọc bích chạm + sơn mài/huyền thiết đen, nút mây ngọc, bùa giấy, sương linh khí xanh.
+  - Địa: cổ vật đồng/bạc cũ mọc thạch anh tím, phù văn phát sáng, mảnh pha lê bay, địa khí tím.
+  - Thiên: hổ phách cam + vàng ròng, vầng hào quang + tia sáng trời, đồ lơ lửng (Bắc Đẩu, lôi cung, sao băng, bát quái).
+  - Thần: pha lê đỏ thần hỏa + vàng thiêng, hào quang rực, tàn lửa (thần văn, bình minh, hỗn độn, lửa vĩnh hằng).
+  - Bao tay vẽ thành ống hộ tay rỗng, không có bàn tay.
+- Khung + hiệu ứng (`.gf gf-<cấp> gf-g<phẩm>`, index.css) làm lại, khác hẳn giữa 5 bậc: Hoàng khung trơn tĩnh (Thượng/Cực thêm viền trong, đinh đồng 4 góc); Huyền viền ngọc kép chuyển sắc + nút mây 4 góc + sương trôi (Cực nhịp sáng); Địa viền pha lê nhiều mặt + vòng phù văn xoay (Cực vòng đôi) + địa khí + mảnh thạch anh bay; Thiên viền vàng-cam xoay + tia thái dương (phẩm càng cao tia càng dày) + sao lấp lánh + viền ngoài; Thần viền đỏ-vàng xoay nhanh + viền ngoài + thần hỏa bốc từ đáy + tàn lửa. Mỗi phẩm khác nhẹ: độ rực tăng dần và 1–4 vạch phẩm dưới đáy ô.
+- Tiến độ 02/01: đã vẽ Huyền ×4, Địa ×4, Thiên Hạ/Trung. Còn Thiên Thượng/Cực, Thần ×4 và vũ khí Đao/Thương/Cung/Trượng kiểu mới cho Huyền/Địa/Thiên/Thần (Gemini hết lượt, vẽ tiếp khi hồi). Trong lúc chờ, các bộ đó chỉ ra Kiếm (`WEAPON_ART_READY` chỉ còn Hoàng).
