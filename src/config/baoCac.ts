@@ -49,7 +49,8 @@ export const WEAPON_TYPES: {key: WeaponType; name: string; chinese: string}[] = 
 /** D-76: bộ đã có ảnh Đao/Thương/Cung/Trượng (thêm dần khi vẽ xong). Bộ chưa có thì ô Vũ Khí chỉ ra Kiếm. */
 export const WEAPON_ART_READY: Partial<Record<QiClass, QiGrade[]>> = {
   hoang: ['ha', 'trung', 'thuong', 'cuc'],
-  huyen: ['ha', 'trung'],
+  huyen: ['ha', 'trung', 'thuong', 'cuc'],
+  dia: ['ha', 'trung', 'thuong', 'cuc'],
 };
 export function weaponArtReady(qiClass: QiClass, qiGrade: QiGrade): boolean {
   return WEAPON_ART_READY[qiClass]?.includes(qiGrade) ?? false;

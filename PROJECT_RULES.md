@@ -508,5 +508,5 @@ Quy tắc khi dùng nhiều AI:
 
 ### 6az. 5 loại vũ khí + bấm trang bị xem chi tiết (D-76, Sponsor yêu cầu 29/12/2026)
 - Ô Vũ Khí có 5 loại: **Kiếm, Đao, Thương, Cung, Trượng** (`WEAPON_TYPES`, `meta.weaponType`). Chỉ đổi tên + ảnh, không đổi chỉ số. Mở hộp random đều 1 trong 5 (bộ chưa có ảnh vũ khí mới thì chỉ ra Kiếm — `WEAPON_ART_READY`). Đồ cũ không có trường này = Kiếm. Tên vd "Tàn Đồng Cung". Ảnh `trang-bi/<cấp>/<phẩm>/vu-khi-<loại>.webp` (Kiếm giữ `vu-khi.webp`).
-- Ảnh đã có: Hoàng (4 bộ), Huyền Hạ/Trung. Còn lại vẽ tiếp khi Gemini hồi lượt; Thiên/Thần vẽ chung đợt làm lại bộ Thiên/Thần (Chủ nhật 03/01/2027, đã hẹn lịch).
+- Ảnh đã có (02/01/2027): Hoàng, Huyền, Địa (12 bộ). Thiên/Thần vẽ chung đợt làm lại bộ Thiên/Thần (Chủ nhật 03/01/2027, đã hẹn lịch).
 - Bấm vào trang bị (Túi đồ, danh sách đổi đồ ở ô trang bị Hồ sơ, kết quả mở hộp) hiện thẻ chi tiết `GearDetail`: ảnh có viền bậc, tên, bộ + chữ Hán, loại ô, **Phẩm chất** (Cấp · Phẩm, màu theo cấp), **Thông số** (so với món đang mặc), **Mô tả** (nét riêng của bộ + khí chất theo cấp chép SIU).
